@@ -18,14 +18,15 @@ statement, so it is off by default. It follows the report, and it is offered onl
 and the type of the example, elaborated here as the `example` command elaborates them, with the
 variables of the section, are the statement, and the whole example elaborates without errors
 here to a declaration of the statement with no `sorry`. Each pinned suggestion is followed by its
-pasted copy. Gradients and the digits and derivatives of `erf` have none, since `cas` does not
-prove their statements. The powers print the types of their closed numeric operands, also of a
-power inside such an operand. The last three cases run in sections under `open Real`. With a local
-notation for `Real.sin` the report and the suggestion print with it. With a section variable `sin`
-the suggestion names `Real.sin` in full, since the printer avoids the name of the variable, while
-the `Proposition:` line of the report, printed without the variables of the section, reads
-`sin x`. A section variable that clashes with no name leaves the suggestion as it is. Each pasted
-copy elaborates within its section.
+pasted copy. Gradients and the digits and derivatives of `erf` have none, since `cas` does not prove
+their statements. `#cas [solve t]` with parameters offers its theorem where `cas` proves it, as for
+`a * t = b`, and nothing for a quadratic, such as the kinematics equation. The powers print the
+types of their closed numeric operands, also of a power inside such an operand. The last three cases
+run in sections under `open Real`. With a local notation for `Real.sin` the report and the
+suggestion print with it. With a section variable `sin` the suggestion names `Real.sin` in full,
+since the printer avoids the name of the variable, while the `Proposition:` line of the report,
+printed without the variables of the section, reads `sin x`. A section variable that clashes with no
+name leaves the suggestion as it is. Each pasted copy elaborates within its section.
 -/
 
 set_option linter.hashCommand false
@@ -618,6 +619,98 @@ example (a b : ℝ) :
     ∫ (x : ℝ) in a..b, Real.exp (-x ^ 2) =
       1 / 2 * √Real.pi * CAS.erf b - 1 / 2 * √Real.pi * CAS.erf a := by
   cas
+
+set_option linter.style.longLine false in
+/--
+info: #cas [solve t]
+Domain: t ∈ ℝ, (a, b) ∈ ℝ^2
+Input (equation with the parameters a, b): (a * t = b)
+Output (equivalent real solution predicate under the conditions): t = b/a
+Conditions: a ≠ 0
+
+[CAS.Command.details] More details
+  Guarantee: the input and output are equivalent for every real value of t and of the parameters where the conditions hold
+  [CAS.explanation] Proof evidence
+    [CAS.explanation.checkedEvidence] Checked proof steps
+      [CAS.explanation.checkedStep] Solutions for every value of the parameters
+        Proposition: ∀ (a b : ℝ), a ≠ 0 → ∀ (t : ℝ), a * t = b ↔ t = b / a
+        Validation: proof term checked by the kernel against this proposition
+        Theorem: CAS.Command.iff_of_isolate
+      [CAS.explanation.checkedStep] Soundness of isolate for the reflected equation
+        Proposition: ∀ (ρ : Fin 3 → ℝ),
+          CAS.Verified.Expr.Alg.SideHolds ρ [𝕏[1]] →
+            (∀ c ∈ [], 0 ≤ CAS.Verified.Expr.eval ρ c) →
+              (CAS.Verified.Expr.eval ρ (𝕏[1].mul 𝕏[0]) = CAS.Verified.Expr.eval ρ 𝕏[2] ↔
+                ∃ root ∈ [𝕏[2].div 𝕏[1]], ρ 0 = CAS.Verified.Expr.eval ρ root)
+        Validation: proof term checked by the kernel against this proposition
+        Theorem: CAS.Verified.Expr.Alg.isolate_sound
+    [CAS.explanation.plannerMetadata] Planner metadata (not proof)
+---
+info: Try this:
+  [apply] example (a b : ℝ) (h : a ≠ 0) (t : ℝ) : a * t = b ↔ t = b / a := by cas
+-/
+#guard_msgs in
+set_option cas.suggest true in
+#cas [solve t] (a * t = b)
+
+example (a b : ℝ) (h : a ≠ 0) (t : ℝ) : a * t = b ↔ t = b / a := by cas
+
+set_option linter.style.longLine false in
+/--
+info: #cas [solve t]
+Domain: t ∈ ℝ, (x1, x0, v0, a) ∈ ℝ^4
+Input (equation with the parameters x1, x0, v0, a): (x1 = x0 + v0*t + a*t^2/2)
+Output (equivalent real solution predicate under the conditions): t = (-v0 + 1/2*sqrt(8*x1*a - 8*x0*a + 4*v0^2))/a ∨ t = (-v0 - 1/2*sqrt(8*x1*a - 8*x0*a + 4*v0^2))/a
+Conditions: a ≠ 0; 2*x1*a - 2*x0*a + v0^2 ≥ 0
+
+[CAS.Command.details] More details
+  Guarantee: the input and output are equivalent for every real value of t and of the parameters where the conditions hold
+  [CAS.explanation] Proof evidence
+    [CAS.explanation.checkedEvidence] Checked proof steps
+      [CAS.explanation.checkedStep] Solutions for every value of the parameters
+        Proposition: ∀ (x1 x0 v0 a : ℝ),
+          a ≠ 0 →
+            0 ≤ 8 * (x1 * a) - 8 * (x0 * a) + 4 * v0 ^ 2 →
+              ∀ (t : ℝ),
+                x1 = x0 + v0 * t + a * t ^ 2 / 2 ↔
+                  t = (-v0 + 1 / 2 * √(8 * (x1 * a) - 8 * (x0 * a) + 4 * v0 ^ 2)) / a ∨
+                    t = (-v0 - 1 / 2 * √(8 * (x1 * a) - 8 * (x0 * a) + 4 * v0 ^ 2)) / a
+        Validation: proof term checked by the kernel against this proposition
+        Theorem: CAS.Command.iff_of_isolate
+      [CAS.explanation.checkedStep] Soundness of isolate for the reflected equation
+        Proposition: ∀ (ρ : Fin 5 → ℝ),
+          CAS.Verified.Expr.Alg.SideHolds ρ [𝕏[4]] →
+            (∀
+                c ∈
+                  [(((CAS.Verified.Expr.nat 8).mul (𝕏[1].mul 𝕏[4])).sub
+                          ((CAS.Verified.Expr.nat 8).mul (𝕏[2].mul 𝕏[4]))).add
+                      ((CAS.Verified.Expr.nat 4).mul (𝕏[3].pow 2))],
+                0 ≤ CAS.Verified.Expr.eval ρ c) →
+              (CAS.Verified.Expr.eval ρ 𝕏[1] =
+                  CAS.Verified.Expr.eval ρ
+                    ((𝕏[2].add (𝕏[3].mul 𝕏[0])).add ((𝕏[4].mul (𝕏[0].pow 2)).div (CAS.Verified.Expr.nat 2))) ↔
+                ∃
+                  root ∈
+                    [(𝕏[3].neg.add
+                            ((CAS.Verified.Expr.rat 1 2).mul
+                              ((((CAS.Verified.Expr.nat 8).mul (𝕏[1].mul 𝕏[4])).sub
+                                      ((CAS.Verified.Expr.nat 8).mul (𝕏[2].mul 𝕏[4]))).add
+                                  ((CAS.Verified.Expr.nat 4).mul (𝕏[3].pow 2))).sqrt)).div
+                        𝕏[4],
+                      (𝕏[3].neg.sub
+                            ((CAS.Verified.Expr.rat 1 2).mul
+                              ((((CAS.Verified.Expr.nat 8).mul (𝕏[1].mul 𝕏[4])).sub
+                                      ((CAS.Verified.Expr.nat 8).mul (𝕏[2].mul 𝕏[4]))).add
+                                  ((CAS.Verified.Expr.nat 4).mul (𝕏[3].pow 2))).sqrt)).div
+                        𝕏[4]],
+                  ρ 0 = CAS.Verified.Expr.eval ρ root)
+        Validation: proof term checked by the kernel against this proposition
+        Theorem: CAS.Verified.Expr.Alg.isolate_sound
+    [CAS.explanation.plannerMetadata] Planner metadata (not proof)
+-/
+#guard_msgs in
+set_option cas.suggest true in
+#cas [solve t] (x1 = x0 + v0*t + a*t^2/2)
 
 /--
 info: #cas [simplify]

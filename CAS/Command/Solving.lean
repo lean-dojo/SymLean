@@ -35,8 +35,9 @@ and the printed form; the kernel checks the elaborated proof when `evidenceRepor
 validates the report.
 
 Equations of degree three or more, and the other polynomial and rational relations of
-`#cas [reduce x]`, go to `CAS.Command.Reduce`, which states their real roots exactly. Further
-variables and transcendental functions are refused, with a pointer to
+`#cas [reduce x]`, go to `CAS.Command.Reduce`, which states their real roots exactly. An
+equation that names symbols besides `x` goes to `CAS.Command.ParamEquations`, which solves it
+with those symbols as parameters. Transcendental functions are refused, with a pointer to
 `#cas [findRoot x in [a, b]]` for a certified numerical root.
 -/
 
@@ -236,17 +237,34 @@ polynomial with coefficient list `a` in the rational interval `(lo, hi)` of widt
 `10 ^ (-8)`; the theorem also states `lo < AlgRoot.real a lo hi < hi`, and the output names the
 root `ρ0`, `ρ1`, … with its interval (`CAS.Polynomial.RealRoot.solve_of_solveCheck`).
 
+When the equation names symbols besides `x`, they are parameters, and the report proves
+`∀ p₁ … pₘ : ℝ, P₁ → … → Pⱼ → ∀ x : ℝ, X₁ → … → Xₖ → (lhs = rhs ↔ x = r₁ ∨ … ∨ x = rₙ)` for
+the printed roots `rᵢ`, under the conditions `Pᵢ` without `x` and `Xᵢ` with `x`, each `c ≠ 0` or
+`0 ≤ c` (`CAS.Command.iff_of_isolate`). The `Conditions` line prints them in an equivalent form,
+which can be simpler: `a > 0` for `√a ≠ 0`.
+
 ## Conditions and limits
-`lhs` and `rhs` are polynomials with rational coefficients in `x` alone, of any degree; an
-equation whose root certificate needs more than 1,024 cells is refused. A multiple root is listed
-once. For several unknowns, `#cas [solve x, y, …] (e₁ ∧ … ∧ eₘ)` solves linear
-systems with rational coefficients by exact elimination, square linear systems whose coefficients
-are polynomials in one parameter by the cases of the parameter, and polynomial systems with
-finitely many complex solutions through a lexicographic Gröbner basis and the certified real roots
-of its eliminant; the theorem `∀ x y … : ℝ, e₁ ∧ … ∧ eₘ ↔ S` lists the real solutions `S`.
+Without parameters, `lhs` and `rhs` are polynomials with rational coefficients in `x`, of any
+degree; an equation whose root certificate needs more than 1,024 cells is refused. A multiple root
+is listed once. With parameters, the equation has degree 1 or 2 in `x`, or in the inverse of the
+one divisor that holds `x`, and `x` occurs inside no function. Its conditions are meant to be
+only those the equivalence needs under Lean's division, where `1 / 0 = 0`: `1 / x = b` gives
+`x = 1 / b` with none. A divisor of the parameters keeps its own condition, which can be more
+than needed: `1 / x = 1 / a` gives `x = a / 1` under `a ≠ 0`. A divisor that holds `x` and is not
+solved for as a whole, as in `x + 1 / x = b`, keeps the condition `x ≠ 0`, stated after `∀ x`,
+and a root can fail it: `x / x = b` gives `x = 0` under `x ≠ 0`. For several unknowns,
+`#cas [solve x, y, …] (e₁ ∧ … ∧ eₘ)` solves linear systems with rational coefficients by exact
+elimination, square linear systems whose coefficients are polynomials in one parameter by the cases
+of the parameter, and polynomial systems with finitely many complex solutions through a
+lexicographic Gröbner basis and the certified real roots of its eliminant; the theorem
+`∀ x y … : ℝ, e₁ ∧ … ∧ eₘ ↔ S` lists the real solutions `S`.
 
 ## Options
-None.
+With parameters, under `set_option cas.suggest true` the report also offers the theorem above as
+an `example` to paste in place of the command, when that example elaborates where the command is
+to a declaration of the theorem with no `sorry`, proved by `cas` (`cas.suggest`). `cas` proves
+some of these theorems, such as that of `a * t = b`, and not others, such as that of a quadratic,
+for which nothing is offered. Without parameters, none.
 
 ## Examples
 ```lean
@@ -261,6 +279,13 @@ Output (equivalent real solution predicate): x = sqrt(2) ∨ x = -sqrt(2)
 ```output
 Output (equivalent real solution predicate): x = ρ0
 ρ0: the root of x^3 - 2 in (1.25992104, 1.25992105)
+```
+```lean
+#cas [solve t] (a * t = b)
+```
+```output
+Output (equivalent real solution predicate under the conditions): t = b/a
+Conditions: a ≠ 0
 ```
 ```lean
 #cas [solve x, y] (x^2 + y^2 = 5 ∧ x * y = 2)

@@ -42,6 +42,7 @@ public import CAS.Command.NIntegrate
 public import CAS.Command.NIntegrateSingular
 public import CAS.Command.NumberTheory.Functions
 public import CAS.Command.OrthogonalPolynomials
+public import CAS.Command.ParamEquations
 public import CAS.Command.ParamSystems
 public import CAS.Command.PolySystems
 public import CAS.Command.Product
