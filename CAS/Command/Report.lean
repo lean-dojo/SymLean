@@ -9,6 +9,7 @@ module
 public meta import Lean.Elab.Command
 public import Lean.Message
 public meta import CAS.Command.Syntax
+public meta import CAS.Command.TraceChildren
 
 /-!
 # Shared InfoView reports for symbolic commands
@@ -69,7 +70,10 @@ structure ReportSummary where
   /-- Optional side conditions under which the reported theorem applies. -/
   conditions? : Option String := none
 
-/-- A collapsible node in the detailed symbolic computation tree. -/
+/--
+A collapsible node in the detailed symbolic computation tree. Its plain children are lines, each on
+a line of its own in the InfoView as in the text (`joinPlainChildren`).
+-/
 def computationNode (label : String) (children : Array MessageData) : MessageData :=
   .trace
     {
@@ -77,7 +81,7 @@ def computationNode (label : String) (children : Array MessageData) : MessageDat
       collapsed := true
     }
     m!"{label}"
-    children
+    (joinPlainChildren children)
 
 private def moreDetailsNode (children : Array MessageData) : MessageData :=
   .trace
@@ -86,7 +90,7 @@ private def moreDetailsNode (children : Array MessageData) : MessageData :=
       collapsed := true
     }
     m!"More details"
-    children
+    (joinPlainChildren children)
 
 /--
 The command `stx` as typed, from `#cas` to the bracket that closes its mode, on one line, such as
