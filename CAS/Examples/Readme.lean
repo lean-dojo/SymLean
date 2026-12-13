@@ -33,14 +33,14 @@ Output (scalar ℝ): x^2 + 1
 Conditions: x^2 - 1 ≠ 0
 
 [CAS.Command.details] More details
-  Variables: x
+  [CAS] Variables: x
   [CAS.Command.computation] Checked symbolic computation
-    Raw checked nonzero requirements: x^2 - 1
-    Guarantee: these assumptions justify conditional rewrites and preserve real evaluation
+    [CAS] Raw checked nonzero requirements: x^2 - 1
+    [CAS] Guarantee: these assumptions justify conditional rewrites and preserve real evaluation
   [CAS.explanation] Proof evidence
     [CAS.explanation.checkedEvidence] Checked proof steps
       [CAS.explanation.checkedStep] Identity with the simplified form
-        Proposition: ∀ (x : ℝ), x * x - 1 ≠ 0 → (x ^ 4 - 1) / (x ^ 2 - 1) = x ^ 2 + 1
+        [CAS] Proposition: ∀ (x : ℝ), x * x - 1 ≠ 0 → (x ^ 4 - 1) / (x ^ 2 - 1) = x ^ 2 + 1
 -/
 #guard_msgs (info, substring := true) in
 #cas [simplify] ((x ^ 4 - 1) / (x ^ 2 - 1))
@@ -55,19 +55,19 @@ Output (the only real solution, by 20 decimals, truncated): 1.167303978261418684
 
 [CAS.Command.details] More details
   [CAS.Command.computation] Certified isolation
-    Square-free polynomial of degree 5, Cauchy bound 3, 7 cells
-    Guarantee: the listed solutions are distinct, each rational is a solution, each decimal
+    [CAS] Square-free polynomial of degree 5, Cauchy bound 3, 7 cells
+    [CAS] Guarantee: the listed solutions are distinct, each rational is a solution, each decimal
     interval contains exactly one solution, and there are no other real solutions
   [CAS.explanation] Proof evidence
     [CAS.explanation.checkedEvidence] Checked proof steps
       [CAS.explanation.checkedStep] Complete list of real solutions
-        Proposition: (∃! x,
+        [CAS] Proposition: (∃! x,
             x ∈ Set.Ioo (116730397826141868425 / 10 ^ 20) (116730397826141868426 / 10 ^ 20) ∧
             x ^ 5 - x - 1 = 0) ∧
           ∀ (x : ℝ), x ^ 5 - x - 1 = 0 →
           x ∈ Set.Ioo (116730397826141868425 / 10 ^ 20) (116730397826141868426 / 10 ^ 20)
-        Validation: proof term checked by the kernel against this proposition
-        Theorem: CAS.Polynomial.RealRoot.of_exprRootCheck
+        [CAS] Validation: proof term checked by the kernel against this proposition
+        [CAS] Theorem: CAS.Polynomial.RealRoot.of_exprRootCheck
     [CAS.explanation.plannerMetadata] Planner metadata (not proof)
 -/
 #guard_msgs (whitespace := lax) in

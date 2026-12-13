@@ -52,9 +52,9 @@ Output (exact limit from the terms of order 0): 1/2
   [CAS.explanation] Proof evidence
     [CAS.explanation.checkedEvidence] Checked proof steps
       [CAS.explanation.checkedStep] Limit
-        Proposition: Filter.Tendsto (fun x ↦ (x ^ 2 + 1) / (2 * x ^ 2 - 3)) Filter.atTop (nhds (1 /
+        [CAS] Proposition: Filter.Tendsto (fun x ↦ (x ^ 2 + 1) / (2 * x ^ 2 - 3)) Filter.atTop (nhds (1 /
 2))
-        Validation: proof term checked by the kernel against this proposition
+        [CAS] Validation: proof term checked by the kernel against this proposition
     [CAS.explanation.plannerMetadata] Planner metadata (not proof)
 -/
 #guard_msgs in

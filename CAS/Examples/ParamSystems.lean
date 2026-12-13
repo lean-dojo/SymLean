@@ -44,11 +44,11 @@ Output (solution by cases of the parameter): x = 1/(a + 1) ∧ y = 1/(a + 1) for
   [CAS.explanation] Proof evidence
     [CAS.explanation.checkedEvidence] Checked proof steps
       [CAS.explanation.checkedStep] The solution for every value of the parameter
-        Proposition: (∀ (a x y : ℝ),
-            a ≠ 1 → a ≠ -1 → (a * x + y = 1 ∧ x + a * y = 1 ↔ x = 1 / (a + 1) ∧ y = 1 / (a + 1))) ∧
-          (∀ (a x y : ℝ), a = 1 → (a * x + y = 1 ∧ x + a * y = 1 ↔ x = 1 - y)) ∧
-            ∀ (a x y : ℝ), a = -1 → ¬(a * x + y = 1 ∧ x + a * y = 1)
-        Validation: proof term checked by the kernel against this proposition
+        [CAS] Proposition: (∀ (a x y : ℝ),
+                a ≠ 1 → a ≠ -1 → (a * x + y = 1 ∧ x + a * y = 1 ↔ x = 1 / (a + 1) ∧ y = 1 / (a + 1))) ∧
+              (∀ (a x y : ℝ), a = 1 → (a * x + y = 1 ∧ x + a * y = 1 ↔ x = 1 - y)) ∧
+                ∀ (a x y : ℝ), a = -1 → ¬(a * x + y = 1 ∧ x + a * y = 1)
+        [CAS] Validation: proof term checked by the kernel against this proposition
     [CAS.explanation.plannerMetadata] Planner metadata (not proof)
 -/
 #guard_msgs in

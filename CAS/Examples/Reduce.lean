@@ -53,12 +53,12 @@ Output (equivalent condition on the real roots): x < 1 ∨ 2 < x
 
 [CAS.Command.details] More details
   [CAS.Command.computation] Certified roots
-    2 real roots of the polynomial, 1 cell; cuts [0, 3/2, 3]; signs [true, false, true]
+    [CAS] 2 real roots of the polynomial, 1 cell; cuts [0, 3/2, 3]; signs [true, false, true]
   [CAS.explanation] Proof evidence
     [CAS.explanation.checkedEvidence] Checked proof steps
       [CAS.explanation.checkedStep] Solution set for every real value
-        Proposition: ∀ (x : ℝ), 0 < x ^ 2 - 3 * x + 2 ↔ x < 1 ∨ 2 < x
-        Validation: proof term checked by the kernel against this proposition
+        [CAS] Proposition: ∀ (x : ℝ), 0 < x ^ 2 - 3 * x + 2 ↔ x < 1 ∨ 2 < x
+        [CAS] Validation: proof term checked by the kernel against this proposition
     [CAS.explanation.plannerMetadata] Planner metadata (not proof)
 -/
 #guard_msgs in

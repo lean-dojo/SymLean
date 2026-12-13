@@ -922,21 +922,21 @@ Output (Gröbner basis of the same ideal (checked)): 2*x + y^3 - 5*y, y^4 - 5*y^
 
 [CAS.Command.details] More details
   [CAS.Command.computation] Gröbner basis
-    the reduced basis for the lexicographic order x > y, each element scaled to coprime integer
+    [CAS] the reduced basis for the lexicographic order x > y, each element scaled to coprime integer
 coefficients with a positive leading coefficient; computed by SymLean's Buchberger algorithm, 4
 polynomials in the derivation, 2 in the basis
   [CAS.explanation] Proof evidence
     [CAS.explanation.checkedEvidence] Checked proof steps
       [CAS.explanation.checkedStep] Ideal of the inputs
-        Proposition: Ideal.span {X 0 ^ 2 + X 1 ^ 2 - 5, X 0 * X 1 - 2} =
-          Ideal.span {2 * X 0 + X 1 ^ 3 - 5 * X 1, X 1 ^ 4 - 5 * X 1 ^ 2 + 4}
-        Validation: proof term checked by the kernel against this proposition
+        [CAS] Proposition: Ideal.span {X 0 ^ 2 + X 1 ^ 2 - 5, X 0 * X 1 - 2} =
+              Ideal.span {2 * X 0 + X 1 ^ 3 - 5 * X 1, X 1 ^ 4 - 5 * X 1 ^ 2 + 4}
+        [CAS] Validation: proof term checked by the kernel against this proposition
       [CAS.explanation.checkedStep] Gröbner property of the basis
-        Proposition: ∀ p ∈ Ideal.span {2 * X 0 + X 1 ^ 3 - 5 * X 1, X 1 ^ 4 - 5 * X 1 ^ 2 + 4},
-          p ≠ 0 →
-            ∃ g ∈ {2 * X 0 + X 1 ^ 3 - 5 * X 1, X 1 ^ 4 - 5 * X 1 ^ 2 + 4},
-              MonomialOrder.lex.leadingTerm g ∣ MonomialOrder.lex.leadingTerm p
-        Validation: proof term checked by the kernel against this proposition
+        [CAS] Proposition: ∀ p ∈ Ideal.span {2 * X 0 + X 1 ^ 3 - 5 * X 1, X 1 ^ 4 - 5 * X 1 ^ 2 + 4},
+              p ≠ 0 →
+                ∃ g ∈ {2 * X 0 + X 1 ^ 3 - 5 * X 1, X 1 ^ 4 - 5 * X 1 ^ 2 + 4},
+                  MonomialOrder.lex.leadingTerm g ∣ MonomialOrder.lex.leadingTerm p
+        [CAS] Validation: proof term checked by the kernel against this proposition
     [CAS.explanation.plannerMetadata] Planner metadata (not proof)
 -/
 #guard_msgs in
@@ -1014,8 +1014,8 @@ Output (a combination of the generators (checked)): x^2 - 1 = (x*y - 1) + x*(x -
   [CAS.explanation] Proof evidence
     [CAS.explanation.checkedEvidence] Checked proof steps
       [CAS.explanation.checkedStep] Membership in the ideal of the generators
-        Proposition: X 0 ^ 2 - 1 ∈ Ideal.span {X 0 * X 1 - 1, X 0 - X 1}
-        Validation: proof term checked by the kernel against this proposition
+        [CAS] Proposition: X 0 ^ 2 - 1 ∈ Ideal.span {X 0 * X 1 - 1, X 0 - X 1}
+        [CAS] Validation: proof term checked by the kernel against this proposition
     [CAS.explanation.plannerMetadata] Planner metadata (not proof)
 -/
 #guard_msgs in

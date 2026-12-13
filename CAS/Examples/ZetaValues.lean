@@ -42,8 +42,8 @@ Output (Bernoulli number): 1
   [CAS.explanation] Proof evidence
     [CAS.explanation.checkedEvidence] Checked proof steps
       [CAS.explanation.checkedStep] Bernoulli number from the kernel-evaluated numerators
-        Proposition: bernoulli 0 = 1
-        Validation: proof term checked by the kernel against this proposition
+        [CAS] Proposition: bernoulli 0 = 1
+        [CAS] Validation: proof term checked by the kernel against this proposition
     [CAS.explanation.plannerMetadata] Planner metadata (not proof)
 -/
 #guard_msgs in
@@ -59,8 +59,8 @@ Output (Bernoulli number): -1/2
   [CAS.explanation] Proof evidence
     [CAS.explanation.checkedEvidence] Checked proof steps
       [CAS.explanation.checkedStep] Bernoulli number from the kernel-evaluated numerators
-        Proposition: bernoulli 1 = -(1 / 2)
-        Validation: proof term checked by the kernel against this proposition
+        [CAS] Proposition: bernoulli 1 = -(1 / 2)
+        [CAS] Validation: proof term checked by the kernel against this proposition
     [CAS.explanation.plannerMetadata] Planner metadata (not proof)
 -/
 #guard_msgs in
@@ -76,8 +76,8 @@ Output (Bernoulli number): 5/66
   [CAS.explanation] Proof evidence
     [CAS.explanation.checkedEvidence] Checked proof steps
       [CAS.explanation.checkedStep] Bernoulli number from the kernel-evaluated numerators
-        Proposition: bernoulli 10 = 5 / 66
-        Validation: proof term checked by the kernel against this proposition
+        [CAS] Proposition: bernoulli 10 = 5 / 66
+        [CAS] Validation: proof term checked by the kernel against this proposition
     [CAS.explanation.plannerMetadata] Planner metadata (not proof)
 -/
 #guard_msgs in
@@ -93,8 +93,8 @@ Output (Bernoulli number): -174611/330
   [CAS.explanation] Proof evidence
     [CAS.explanation.checkedEvidence] Checked proof steps
       [CAS.explanation.checkedStep] Bernoulli number from the kernel-evaluated numerators
-        Proposition: bernoulli 20 = -(174611 / 330)
-        Validation: proof term checked by the kernel against this proposition
+        [CAS] Proposition: bernoulli 20 = -(174611 / 330)
+        [CAS] Validation: proof term checked by the kernel against this proposition
     [CAS.explanation.plannerMetadata] Planner metadata (not proof)
 -/
 #guard_msgs in
@@ -123,8 +123,8 @@ Output (exact value of ζ): pi^2/6
   [CAS.explanation] Proof evidence
     [CAS.explanation.checkedEvidence] Checked proof steps
       [CAS.explanation.checkedStep] ζ(2k) by Bernoulli numbers (riemannZeta_two_mul_nat)
-        Proposition: riemannZeta 2 = ↑Real.pi ^ 2 / 6
-        Validation: proof term checked by the kernel against this proposition
+        [CAS] Proposition: riemannZeta 2 = ↑Real.pi ^ 2 / 6
+        [CAS] Validation: proof term checked by the kernel against this proposition
     [CAS.explanation.plannerMetadata] Planner metadata (not proof)
 -/
 #guard_msgs in
@@ -140,8 +140,8 @@ Output (exact value of ζ): pi^4/90
   [CAS.explanation] Proof evidence
     [CAS.explanation.checkedEvidence] Checked proof steps
       [CAS.explanation.checkedStep] ζ(2k) by Bernoulli numbers (riemannZeta_two_mul_nat)
-        Proposition: riemannZeta 4 = ↑Real.pi ^ 4 / 90
-        Validation: proof term checked by the kernel against this proposition
+        [CAS] Proposition: riemannZeta 4 = ↑Real.pi ^ 4 / 90
+        [CAS] Validation: proof term checked by the kernel against this proposition
     [CAS.explanation.plannerMetadata] Planner metadata (not proof)
 -/
 #guard_msgs in
@@ -157,8 +157,8 @@ Output (exact value of ζ): 691*pi^12/638512875
   [CAS.explanation] Proof evidence
     [CAS.explanation.checkedEvidence] Checked proof steps
       [CAS.explanation.checkedStep] ζ(2k) by Bernoulli numbers (riemannZeta_two_mul_nat)
-        Proposition: riemannZeta 12 = 691 * ↑Real.pi ^ 12 / 638512875
-        Validation: proof term checked by the kernel against this proposition
+        [CAS] Proposition: riemannZeta 12 = 691 * ↑Real.pi ^ 12 / 638512875
+        [CAS] Validation: proof term checked by the kernel against this proposition
     [CAS.explanation.plannerMetadata] Planner metadata (not proof)
 -/
 #guard_msgs in
@@ -174,8 +174,8 @@ Output (exact value of ζ): -1/2
   [CAS.explanation] Proof evidence
     [CAS.explanation.checkedEvidence] Checked proof steps
       [CAS.explanation.checkedStep] ζ(-k) by Bernoulli numbers (riemannZeta_neg_nat_eq_bernoulli)
-        Proposition: riemannZeta 0 = -(1 / 2)
-        Validation: proof term checked by the kernel against this proposition
+        [CAS] Proposition: riemannZeta 0 = -(1 / 2)
+        [CAS] Validation: proof term checked by the kernel against this proposition
     [CAS.explanation.plannerMetadata] Planner metadata (not proof)
 -/
 #guard_msgs in
@@ -191,8 +191,8 @@ Output (exact value of ζ): -1/12
   [CAS.explanation] Proof evidence
     [CAS.explanation.checkedEvidence] Checked proof steps
       [CAS.explanation.checkedStep] ζ(-k) by Bernoulli numbers (riemannZeta_neg_nat_eq_bernoulli)
-        Proposition: riemannZeta (-1) = -(1 / 12)
-        Validation: proof term checked by the kernel against this proposition
+        [CAS] Proposition: riemannZeta (-1) = -(1 / 12)
+        [CAS] Validation: proof term checked by the kernel against this proposition
     [CAS.explanation.plannerMetadata] Planner metadata (not proof)
 -/
 #guard_msgs in
@@ -208,8 +208,8 @@ Output (exact value of ζ): 0
   [CAS.explanation] Proof evidence
     [CAS.explanation.checkedEvidence] Checked proof steps
       [CAS.explanation.checkedStep] ζ(-k) by Bernoulli numbers (riemannZeta_neg_nat_eq_bernoulli)
-        Proposition: riemannZeta (-2) = 0
-        Validation: proof term checked by the kernel against this proposition
+        [CAS] Proposition: riemannZeta (-2) = 0
+        [CAS] Validation: proof term checked by the kernel against this proposition
     [CAS.explanation.plannerMetadata] Planner metadata (not proof)
 -/
 #guard_msgs in
@@ -225,8 +225,8 @@ Output (exact value of ζ): 1/240
   [CAS.explanation] Proof evidence
     [CAS.explanation.checkedEvidence] Checked proof steps
       [CAS.explanation.checkedStep] ζ(-k) by Bernoulli numbers (riemannZeta_neg_nat_eq_bernoulli)
-        Proposition: riemannZeta (-7) = 1 / 240
-        Validation: proof term checked by the kernel against this proposition
+        [CAS] Proposition: riemannZeta (-7) = 1 / 240
+        [CAS] Validation: proof term checked by the kernel against this proposition
     [CAS.explanation.plannerMetadata] Planner metadata (not proof)
 -/
 #guard_msgs in
@@ -269,8 +269,8 @@ Output (sum of the series (ζ value)): pi^2/6
   [CAS.explanation] Proof evidence
     [CAS.explanation.checkedEvidence] Checked proof steps
       [CAS.explanation.checkedStep] Sum of the series by hasSum_zeta_nat
-        Proposition: HasSum (fun k ↦ 1 / ↑(k + 1) ^ 2) (Real.pi ^ 2 / 6)
-        Validation: proof term checked by the kernel against this proposition
+        [CAS] Proposition: HasSum (fun k ↦ 1 / ↑(k + 1) ^ 2) (Real.pi ^ 2 / 6)
+        [CAS] Validation: proof term checked by the kernel against this proposition
     [CAS.explanation.plannerMetadata] Planner metadata (not proof)
 -/
 #guard_msgs in
@@ -286,8 +286,8 @@ Output (sum of the series (ζ value)): pi^4/90
   [CAS.explanation] Proof evidence
     [CAS.explanation.checkedEvidence] Checked proof steps
       [CAS.explanation.checkedStep] Sum of the series by hasSum_zeta_nat
-        Proposition: HasSum (fun k ↦ 1 / ↑(k + 1) ^ 4) (Real.pi ^ 4 / 90)
-        Validation: proof term checked by the kernel against this proposition
+        [CAS] Proposition: HasSum (fun k ↦ 1 / ↑(k + 1) ^ 4) (Real.pi ^ 4 / 90)
+        [CAS] Validation: proof term checked by the kernel against this proposition
     [CAS.explanation.plannerMetadata] Planner metadata (not proof)
 -/
 #guard_msgs in
@@ -303,8 +303,8 @@ Output (sum of the series (ζ value)): pi^2 - 15/2
   [CAS.explanation] Proof evidence
     [CAS.explanation.checkedEvidence] Checked proof steps
       [CAS.explanation.checkedStep] Sum of the series by hasSum_zeta_nat
-        Proposition: HasSum (fun k ↦ 6 / ↑(k + 3) ^ 2) (Real.pi ^ 2 - 15 / 2)
-        Validation: proof term checked by the kernel against this proposition
+        [CAS] Proposition: HasSum (fun k ↦ 6 / ↑(k + 3) ^ 2) (Real.pi ^ 2 - 15 / 2)
+        [CAS] Validation: proof term checked by the kernel against this proposition
     [CAS.explanation.plannerMetadata] Planner metadata (not proof)
 -/
 #guard_msgs in
@@ -320,8 +320,8 @@ Output (sum of the series (ζ value)): -pi^2/2 + 3
   [CAS.explanation] Proof evidence
     [CAS.explanation.checkedEvidence] Checked proof steps
       [CAS.explanation.checkedStep] Sum of the series by hasSum_zeta_nat
-        Proposition: HasSum (fun k ↦ -3 / ↑(k + 2) ^ 2) (-(Real.pi ^ 2 / 2) + 3)
-        Validation: proof term checked by the kernel against this proposition
+        [CAS] Proposition: HasSum (fun k ↦ -3 / ↑(k + 2) ^ 2) (-(Real.pi ^ 2 / 2) + 3)
+        [CAS] Validation: proof term checked by the kernel against this proposition
     [CAS.explanation.plannerMetadata] Planner metadata (not proof)
 -/
 #guard_msgs in
@@ -337,8 +337,8 @@ Output (sum of the series (ζ value)): 2*pi^6/945
   [CAS.explanation] Proof evidence
     [CAS.explanation.checkedEvidence] Checked proof steps
       [CAS.explanation.checkedStep] Sum of the series by hasSum_zeta_nat
-        Proposition: HasSum (fun k ↦ 2 / ↑(k + 1) ^ 6) (2 * Real.pi ^ 6 / 945)
-        Validation: proof term checked by the kernel against this proposition
+        [CAS] Proposition: HasSum (fun k ↦ 2 / ↑(k + 1) ^ 6) (2 * Real.pi ^ 6 / 945)
+        [CAS] Validation: proof term checked by the kernel against this proposition
     [CAS.explanation.plannerMetadata] Planner metadata (not proof)
 -/
 #guard_msgs in
@@ -373,8 +373,8 @@ Output (sum of the series): 1
   [CAS.explanation] Proof evidence
     [CAS.explanation.checkedEvidence] Checked proof steps
       [CAS.explanation.checkedStep] Sum of the series
-        Proposition: HasSum (fun k ↦ (1 / 2) ^ (k + 1)) 1
-        Validation: proof term checked by the kernel against this proposition
+        [CAS] Proposition: HasSum (fun k ↦ (1 / 2) ^ (k + 1)) 1
+        [CAS] Validation: proof term checked by the kernel against this proposition
     [CAS.explanation.plannerMetadata] Planner metadata (not proof)
 -/
 #guard_msgs in
@@ -390,8 +390,8 @@ Output (sum of the series): 2
   [CAS.explanation] Proof evidence
     [CAS.explanation.checkedEvidence] Checked proof steps
       [CAS.explanation.checkedStep] Sum of the series
-        Proposition: HasSum (fun k ↦ 1 / 2 ^ k) 2
-        Validation: proof term checked by the kernel against this proposition
+        [CAS] Proposition: HasSum (fun k ↦ 1 / 2 ^ k) 2
+        [CAS] Validation: proof term checked by the kernel against this proposition
     [CAS.explanation.plannerMetadata] Planner metadata (not proof)
 -/
 #guard_msgs in

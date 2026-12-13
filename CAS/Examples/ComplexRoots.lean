@@ -47,13 +47,13 @@ Output (all 4 distinct complex roots, by certified enclosures): z₁, conj z₁ 
     [CAS.explanation.checkedEvidence] Checked proof steps
       [CAS.explanation.checkedStep] The complex roots, by certified enclosures, and no other
 root
-        Proposition: let z₁ := CAS.AlgRoot.complex [1, 0, 0, 0, 1] (-0.70710678) 0.70710678
+        [CAS] Proposition: let z₁ := CAS.AlgRoot.complex [1, 0, 0, 0, 1] (-0.70710678) 0.70710678
 2e-8;
-        let z₂ := CAS.AlgRoot.complex [1, 0, 0, 0, 1] 0.70710678 0.70710678 2e-8;
-        (z₁.re ∈ Set.Icc (-0.70710680) (-0.70710676) ∧ z₁.im ∈ Set.Icc 0.70710676 0.70710680) ∧
-          (z₂.re ∈ Set.Icc 0.70710676 0.70710680 ∧ z₂.im ∈ Set.Icc 0.70710676 0.70710680) ∧
-            ∀ (z : ℂ), z ^ 4 + 1 = 0 ↔ z ∈ [z₁, (starRingEnd ℂ) z₁, z₂, (starRingEnd ℂ) z₂]
-        Validation: proof term checked by the kernel against this proposition
+            let z₂ := CAS.AlgRoot.complex [1, 0, 0, 0, 1] 0.70710678 0.70710678 2e-8;
+            (z₁.re ∈ Set.Icc (-0.70710680) (-0.70710676) ∧ z₁.im ∈ Set.Icc 0.70710676 0.70710680) ∧
+              (z₂.re ∈ Set.Icc 0.70710676 0.70710680 ∧ z₂.im ∈ Set.Icc 0.70710676 0.70710680) ∧
+                ∀ (z : ℂ), z ^ 4 + 1 = 0 ↔ z ∈ [z₁, (starRingEnd ℂ) z₁, z₂, (starRingEnd ℂ) z₂]
+        [CAS] Validation: proof term checked by the kernel against this proposition
     [CAS.explanation.plannerMetadata] Planner metadata (not proof)
 -/
 #guard_msgs in
@@ -129,8 +129,8 @@ Output (all 2 distinct complex roots): i, -i
   [CAS.explanation] Proof evidence
     [CAS.explanation.checkedEvidence] Checked proof steps
       [CAS.explanation.checkedStep] The complex roots and no other root
-        Proposition: ∀ (z : ℂ), z ^ 2 + 1 = 0 ↔ z = Complex.I ∨ z = -Complex.I
-        Validation: proof term checked by the kernel against this proposition
+        [CAS] Proposition: ∀ (z : ℂ), z ^ 2 + 1 = 0 ↔ z = Complex.I ∨ z = -Complex.I
+        [CAS] Validation: proof term checked by the kernel against this proposition
     [CAS.explanation.plannerMetadata] Planner metadata (not proof)
 -/
 #guard_msgs in

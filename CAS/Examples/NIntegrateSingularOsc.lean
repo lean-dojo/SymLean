@@ -29,12 +29,12 @@ Output (certified value of the integral): -2.318381 ± 10^-6
 
 [CAS.Command.details] More details
   [CAS.Command.computation] Certified quadrature
-    substitution x = u^2 on [0, 4], 64 panels on [0, 2] in u
+    [CAS] substitution x = u^2 on [0, 4], 64 panels on [0, 2] in u
   [CAS.explanation] Proof evidence
     [CAS.explanation.checkedEvidence] Checked proof steps
       [CAS.explanation.checkedStep] Substitution x = u ^ 2 and certified Simpson panels
-        Proposition: |(∫ (x : ℝ) in 0..4, √x * Real.cos x) + 2318381 / 10 ^ 6| ≤ 1 / 10 ^ 6
-        Validation: proof term checked by the kernel against this proposition
+        [CAS] Proposition: |(∫ (x : ℝ) in 0..4, √x * Real.cos x) + 2318381 / 10 ^ 6| ≤ 1 / 10 ^ 6
+        [CAS] Validation: proof term checked by the kernel against this proposition
     [CAS.explanation.plannerMetadata] Planner metadata (not proof)
 -/
 #guard_msgs in

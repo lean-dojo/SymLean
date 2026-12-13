@@ -100,6 +100,23 @@ class PageCompilerTests(unittest.TestCase):
                             for h in cells[0].hovers))
         self.assertFalse(any(h["kind"] == "tactic" for h in cells[0].hovers))
 
+    def test_report_lines_are_read_as_the_text_of_their_node(self):
+        # Each line under a node of a report is a trace node of class `CAS`, which the site reads
+        # as text of the node, continuation lines included.
+        cells, problems = self.compile([("run", "#cas [simplify] (x + x)")])
+        self.assertEqual(problems, [])
+        text = next(m["data"] for m in cells[0].messages if m["severity"] == "information")
+        report = sitelean.parse_report(text.rstrip("\n"))
+        self.assertEqual(report.nodes[0].body, ["Variables: x"])
+        first, second = sitelean.find(report.nodes, "CAS.explanation.checkedStep")
+        self.assertEqual(sitelean.step_parts(first), {
+            "Proposition": "∀ (x : ℝ), x + x = 2 * x",
+            "Validation": "proof term checked by the kernel against this proposition",
+            "Theorem": "CAS.Command.eq_of_simplifyFinDisplayRoute"})
+        proposition = sitelean.step_parts(second)["Proposition"].split("\n")
+        self.assertEqual(proposition[0], "∀ (ρ : Fin 1 → ℝ),")
+        self.assertTrue(proposition[1].startswith("  CAS.Verified.Expr.Alg.SideHolds"))
+
 
 if __name__ == "__main__":
     unittest.main()

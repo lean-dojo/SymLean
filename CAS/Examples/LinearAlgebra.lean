@@ -51,8 +51,8 @@ Output (determinant): -3
   [CAS.explanation] Proof evidence
     [CAS.explanation.checkedEvidence] Checked proof steps
       [CAS.explanation.checkedStep] Determinant
-        Proposition: !![1, 2, 3; 4, 5, 6; 7, 8, 10].det = -3
-        Validation: proof term checked by the kernel against this proposition
+        [CAS] Proposition: !![1, 2, 3; 4, 5, 6; 7, 8, 10].det = -3
+        [CAS] Validation: proof term checked by the kernel against this proposition
     [CAS.explanation.plannerMetadata] Planner metadata (not proof)
 -/
 #guard_msgs in
@@ -80,8 +80,8 @@ Output (inverse): !![-2, 1; 3/2, -1/2]
   [CAS.explanation] Proof evidence
     [CAS.explanation.checkedEvidence] Checked proof steps
       [CAS.explanation.checkedStep] Inverse from the product B * A = 1
-        Proposition: !![1, 2; 3, 4]⁻¹ = !![-2, 1; 3 / 2, -(1 / 2)]
-        Validation: proof term checked by the kernel against this proposition
+        [CAS] Proposition: !![1, 2; 3, 4]⁻¹ = !![-2, 1; 3 / 2, -(1 / 2)]
+        [CAS] Validation: proof term checked by the kernel against this proposition
     [CAS.explanation.plannerMetadata] Planner metadata (not proof)
 -/
 #guard_msgs in
@@ -108,8 +108,8 @@ Output (no inverse): the matrix is singular (determinant 0); Mathlib's A⁻¹ is
   [CAS.explanation] Proof evidence
     [CAS.explanation.checkedEvidence] Checked proof steps
       [CAS.explanation.checkedStep] The determinant vanishes
-        Proposition: !![1, 2; 2, 4].det = 0
-        Validation: proof term checked by the kernel against this proposition
+        [CAS] Proposition: !![1, 2; 2, 4].det = 0
+        [CAS] Validation: proof term checked by the kernel against this proposition
     [CAS.explanation.plannerMetadata] Planner metadata (not proof)
 -/
 #guard_msgs in
@@ -147,8 +147,8 @@ Output (power): !![89, 55; 55, 34]
   [CAS.explanation] Proof evidence
     [CAS.explanation.checkedEvidence] Checked proof steps
       [CAS.explanation.checkedStep] Decided by kernel evaluation
-        Proposition: !![1, 1; 1, 0] ^ 10 = !![89, 55; 55, 34]
-        Validation: proof term checked by the kernel against this proposition
+        [CAS] Proposition: !![1, 1; 1, 0] ^ 10 = !![89, 55; 55, 34]
+        [CAS] Validation: proof term checked by the kernel against this proposition
     [CAS.explanation.plannerMetadata] Planner metadata (not proof)
 -/
 #guard_msgs in
@@ -200,11 +200,11 @@ Output (reduced row echelon form, pivot columns [0, 1]): !![1, 0, -1; 0, 1, 2; 0
   [CAS.explanation] Proof evidence
     [CAS.explanation.checkedEvidence] Checked proof steps
       [CAS.explanation.checkedStep] Row operations E with E * A = R
-        Proposition: !![-(5 / 3), 2 / 3, 0; 4 / 3, -(1 / 3), 0; 1, -2, 1] * !![1, 2, 3; 4, 5, 6; 7, 8, 9] =
-            !![1, 0, -1; 0, 1, 2; 0, 0, 0] ∧
-          !![-(5 / 3), 2 / 3, 0; 4 / 3, -(1 / 3), 0; 1, -2, 1].det ≠ 0 ∧
-            !![1, 0, -1; 0, 1, 2; 0, 0, 0].IsReducedRowEchelon
-        Validation: proof term checked by the kernel against this proposition
+        [CAS] Proposition: !![-(5 / 3), 2 / 3, 0; 4 / 3, -(1 / 3), 0; 1, -2, 1] * !![1, 2, 3; 4, 5, 6; 7, 8, 9] =
+                !![1, 0, -1; 0, 1, 2; 0, 0, 0] ∧
+              !![-(5 / 3), 2 / 3, 0; 4 / 3, -(1 / 3), 0; 1, -2, 1].det ≠ 0 ∧
+                !![1, 0, -1; 0, 1, 2; 0, 0, 0].IsReducedRowEchelon
+        [CAS] Validation: proof term checked by the kernel against this proposition
     [CAS.explanation.plannerMetadata] Planner metadata (not proof)
 -/
 #guard_msgs in
@@ -231,8 +231,8 @@ Output (rank): 2
   [CAS.explanation] Proof evidence
     [CAS.explanation.checkedEvidence] Checked proof steps
       [CAS.explanation.checkedStep] Rank from a factorization and a nonsingular minor
-        Proposition: !![1, 2, 3; 4, 5, 6; 7, 8, 9].rank = 2
-        Validation: proof term checked by the kernel against this proposition
+        [CAS] Proposition: !![1, 2, 3; 4, 5, 6; 7, 8, 9].rank = 2
+        [CAS] Validation: proof term checked by the kernel against this proposition
     [CAS.explanation.plannerMetadata] Planner metadata (not proof)
 -/
 #guard_msgs in
@@ -271,10 +271,10 @@ Output (basis of the null space, dimension 2): [![-2, 1, 0], ![-3, 0, 1]]
   [CAS.explanation] Proof evidence
     [CAS.explanation.checkedEvidence] Checked proof steps
       [CAS.explanation.checkedStep] Basis of the null space
-        Proposition: (∀ (i : Fin (Nat.succ 1)), !![1, 2, 3; 2, 4, 6].mulVec (![![-2, 1, 0], ![-3, 0, 1]] i) = 0) ∧
-          LinearIndependent ℚ ![![-2, 1, 0], ![-3, 0, 1]] ∧
-            ∀ (x : Fin 3 → ℚ), !![1, 2, 3; 2, 4, 6].mulVec x = 0 → ∃ c, x = ∑ i, c i • ![![-2, 1, 0], ![-3, 0, 1]] i
-        Validation: proof term checked by the kernel against this proposition
+        [CAS] Proposition: (∀ (i : Fin (Nat.succ 1)), !![1, 2, 3; 2, 4, 6].mulVec (![![-2, 1, 0], ![-3, 0, 1]] i) = 0) ∧
+              LinearIndependent ℚ ![![-2, 1, 0], ![-3, 0, 1]] ∧
+                ∀ (x : Fin 3 → ℚ), !![1, 2, 3; 2, 4, 6].mulVec x = 0 → ∃ c, x = ∑ i, c i • ![![-2, 1, 0], ![-3, 0, 1]] i
+        [CAS] Validation: proof term checked by the kernel against this proposition
     [CAS.explanation.plannerMetadata] Planner metadata (not proof)
 -/
 #guard_msgs in
@@ -302,11 +302,12 @@ Output (all solutions): ![1, 0, 0] + span of [![-2, 1, 0], ![-3, 0, 1]]
   [CAS.explanation] Proof evidence
     [CAS.explanation.checkedEvidence] Checked proof steps
       [CAS.explanation.checkedStep] Solution set
-        Proposition: !![1, 2, 3; 2, 4, 6].mulVec ![1, 0, 0] = ![1, 2] ∧
-          LinearIndependent ℚ ![![-2, 1, 0], ![-3, 0, 1]] ∧
-            ∀ (x : Fin 3 → ℚ),
-              !![1, 2, 3; 2, 4, 6].mulVec x = ![1, 2] ↔ ∃ c, x = ![1, 0, 0] + ∑ i, c i • ![![-2, 1, 0], ![-3, 0, 1]] i
-        Validation: proof term checked by the kernel against this proposition
+        [CAS] Proposition: !![1, 2, 3; 2, 4, 6].mulVec ![1, 0, 0] = ![1, 2] ∧
+              LinearIndependent ℚ ![![-2, 1, 0], ![-3, 0, 1]] ∧
+                ∀ (x : Fin 3 → ℚ),
+                  !![1, 2, 3; 2, 4, 6].mulVec x = ![1, 2] ↔
+                    ∃ c, x = ![1, 0, 0] + ∑ i, c i • ![![-2, 1, 0], ![-3, 0, 1]] i
+        [CAS] Validation: proof term checked by the kernel against this proposition
     [CAS.explanation.plannerMetadata] Planner metadata (not proof)
 -/
 #guard_msgs in
@@ -333,8 +334,8 @@ Output (all solutions): no solution
   [CAS.explanation] Proof evidence
     [CAS.explanation.checkedEvidence] Checked proof steps
       [CAS.explanation.checkedStep] Solution set
-        Proposition: ¬∃ x, !![1, 2, 3; 2, 4, 6].mulVec x = ![1, 3]
-        Validation: proof term checked by the kernel against this proposition
+        [CAS] Proposition: ¬∃ x, !![1, 2, 3; 2, 4, 6].mulVec x = ![1, 3]
+        [CAS] Validation: proof term checked by the kernel against this proposition
     [CAS.explanation.plannerMetadata] Planner metadata (not proof)
 -/
 #guard_msgs in
@@ -368,8 +369,8 @@ Output (det (x I - A)): x^2 - 5*x - 2
   [CAS.explanation] Proof evidence
     [CAS.explanation.checkedEvidence] Checked proof steps
       [CAS.explanation.checkedStep] Characteristic polynomial in ℚ[X]
-        Proposition: !![1, 2; 3, 4].charpoly = Polynomial.X ^ 2 - 5 * Polynomial.X - 2
-        Validation: proof term checked by the kernel against this proposition
+        [CAS] Proposition: !![1, 2; 3, 4].charpoly = Polynomial.X ^ 2 - 5 * Polynomial.X - 2
+        [CAS] Validation: proof term checked by the kernel against this proposition
     [CAS.explanation.plannerMetadata] Planner metadata (not proof)
 -/
 #guard_msgs in
@@ -396,9 +397,9 @@ Output (eigenvalues with multiplicity): [1, 2, 11]
   [CAS.explanation] Proof evidence
     [CAS.explanation.checkedEvidence] Checked proof steps
       [CAS.explanation.checkedStep] Characteristic polynomial factored over ℚ
-        Proposition: !![2, 0, 0; 0, 3, 4; 0, 4, 9].charpoly =
-          (Polynomial.X - 1) * (Polynomial.X - 2) * (Polynomial.X - 11)
-        Validation: proof term checked by the kernel against this proposition
+        [CAS] Proposition: !![2, 0, 0; 0, 3, 4; 0, 4, 9].charpoly =
+              (Polynomial.X - 1) * (Polynomial.X - 2) * (Polynomial.X - 11)
+        [CAS] Validation: proof term checked by the kernel against this proposition
     [CAS.explanation.plannerMetadata] Planner metadata (not proof)
       [CAS.explanation.plannerStep] core route of eigenvalues: selected
 -/
@@ -426,9 +427,9 @@ Output (eigenvalues with multiplicity): [1/2 - √5/2, 1/2 + √5/2]
   [CAS.explanation] Proof evidence
     [CAS.explanation.checkedEvidence] Checked proof steps
       [CAS.explanation.checkedStep] The spectrum with algebraic multiplicities
-        Proposition: spectrum ℝ !![0, 1; 1, 1] = {1 / 2 - 1 / 2 * √5, 1 / 2 + 1 / 2 * √5} ∧
-          !![0, 1; 1, 1].charpoly.roots = {1 / 2 - 1 / 2 * √5, 1 / 2 + 1 / 2 * √5}
-        Validation: proof term checked by the kernel against this proposition
+        [CAS] Proposition: spectrum ℝ !![0, 1; 1, 1] = {1 / 2 - 1 / 2 * √5, 1 / 2 + 1 / 2 * √5} ∧
+              !![0, 1; 1, 1].charpoly.roots = {1 / 2 - 1 / 2 * √5, 1 / 2 + 1 / 2 * √5}
+        [CAS] Validation: proof term checked by the kernel against this proposition
     [CAS.explanation.plannerMetadata] Planner metadata (not proof)
       [CAS.explanation.plannerStep] core route of eigenvalues: selected
 -/
@@ -445,9 +446,9 @@ Output (eigenvalues with multiplicity): [i, -i]
   [CAS.explanation] Proof evidence
     [CAS.explanation.checkedEvidence] Checked proof steps
       [CAS.explanation.checkedStep] The spectrum with algebraic multiplicities
-        Proposition: spectrum ℂ !![0, -1; 1, 0] = {Complex.I, -Complex.I} ∧
-          !![0, -1; 1, 0].charpoly.roots = {Complex.I, -Complex.I}
-        Validation: proof term checked by the kernel against this proposition
+        [CAS] Proposition: spectrum ℂ !![0, -1; 1, 0] = {Complex.I, -Complex.I} ∧
+              !![0, -1; 1, 0].charpoly.roots = {Complex.I, -Complex.I}
+        [CAS] Validation: proof term checked by the kernel against this proposition
     [CAS.explanation.plannerMetadata] Planner metadata (not proof)
       [CAS.explanation.plannerStep] core route of eigenvalues: selected
 -/
@@ -498,13 +499,13 @@ Output (eigenvalues with multiplicity): [r₁, z₁, conj z₁]; r₁ ∈ (1.259
   [CAS.explanation] Proof evidence
     [CAS.explanation.checkedEvidence] Checked proof steps
       [CAS.explanation.checkedStep] The spectrum with algebraic multiplicities
-        Proposition: let r₁ := CAS.AlgRoot.real [-2, 0, 0, 1] 1.25992104 1.25992106;
-        let z₁ := CAS.AlgRoot.complex [-2, 0, 0, 1] (-0.62996052) 1.09112364 2e-8;
-        (r₁ ∈ Set.Ioo 1.25992104 1.25992106 ∧ r₁ ^ 3 - 2 = 0) ∧
-          (z₁.re ∈ Set.Icc (-0.62996054) (-0.62996050) ∧ z₁.im ∈ Set.Icc 1.09112362 1.09112366 ∧ z₁ ^ 3 - 2 = 0) ∧
-            spectrum ℂ !![0, 0, 2; 1, 0, 0; 0, 1, 0] = {↑r₁, z₁, (starRingEnd ℂ) z₁} ∧
-              !![0, 0, 2; 1, 0, 0; 0, 1, 0].charpoly.roots = {↑r₁, z₁, (starRingEnd ℂ) z₁}
-        Validation: proof term checked by the kernel against this proposition
+        [CAS] Proposition: let r₁ := CAS.AlgRoot.real [-2, 0, 0, 1] 1.25992104 1.25992106;
+            let z₁ := CAS.AlgRoot.complex [-2, 0, 0, 1] (-0.62996052) 1.09112364 2e-8;
+            (r₁ ∈ Set.Ioo 1.25992104 1.25992106 ∧ r₁ ^ 3 - 2 = 0) ∧
+              (z₁.re ∈ Set.Icc (-0.62996054) (-0.62996050) ∧ z₁.im ∈ Set.Icc 1.09112362 1.09112366 ∧ z₁ ^ 3 - 2 = 0) ∧
+                spectrum ℂ !![0, 0, 2; 1, 0, 0; 0, 1, 0] = {↑r₁, z₁, (starRingEnd ℂ) z₁} ∧
+                  !![0, 0, 2; 1, 0, 0; 0, 1, 0].charpoly.roots = {↑r₁, z₁, (starRingEnd ℂ) z₁}
+        [CAS] Validation: proof term checked by the kernel against this proposition
     [CAS.explanation.plannerMetadata] Planner metadata (not proof)
       [CAS.explanation.plannerStep] core route of eigenvalues: selected
 -/
@@ -536,14 +537,14 @@ Output (eigenvalue ↦ basis of its eigenspace): [2 ↦ [![-1/2, 1]], 5 ↦ [![1
   [CAS.explanation] Proof evidence
     [CAS.explanation.checkedEvidence] Checked proof steps
       [CAS.explanation.checkedStep] Characteristic polynomial factored over ℚ, eigenspaces
-        Proposition: ((∀ (i : Fin (Nat.succ 0)), (!![4, 1; 2, 3] - 2 • 1).mulVec (![![-(1 / 2), 1]] i) = 0) ∧
-            LinearIndependent ℚ ![![-(1 / 2), 1]] ∧
-              ∀ (x : Fin 2 → ℚ), (!![4, 1; 2, 3] - 2 • 1).mulVec x = 0 → ∃ c, x = ∑ i, c i • ![![-(1 / 2), 1]] i) ∧
-          ((∀ (i : Fin (Nat.succ 0)), (!![4, 1; 2, 3] - 5 • 1).mulVec (![![1, 1]] i) = 0) ∧
-              LinearIndependent ℚ ![![1, 1]] ∧
-                ∀ (x : Fin 2 → ℚ), (!![4, 1; 2, 3] - 5 • 1).mulVec x = 0 → ∃ c, x = ∑ i, c i • ![![1, 1]] i) ∧
-            !![4, 1; 2, 3].charpoly = (Polynomial.X - 2) * (Polynomial.X - 5)
-        Validation: proof term checked by the kernel against this proposition
+        [CAS] Proposition: ((∀ (i : Fin (Nat.succ 0)), (!![4, 1; 2, 3] - 2 • 1).mulVec (![![-(1 / 2), 1]] i) = 0) ∧
+                LinearIndependent ℚ ![![-(1 / 2), 1]] ∧
+                  ∀ (x : Fin 2 → ℚ), (!![4, 1; 2, 3] - 2 • 1).mulVec x = 0 → ∃ c, x = ∑ i, c i • ![![-(1 / 2), 1]] i) ∧
+              ((∀ (i : Fin (Nat.succ 0)), (!![4, 1; 2, 3] - 5 • 1).mulVec (![![1, 1]] i) = 0) ∧
+                  LinearIndependent ℚ ![![1, 1]] ∧
+                    ∀ (x : Fin 2 → ℚ), (!![4, 1; 2, 3] - 5 • 1).mulVec x = 0 → ∃ c, x = ∑ i, c i • ![![1, 1]] i) ∧
+                !![4, 1; 2, 3].charpoly = (Polynomial.X - 2) * (Polynomial.X - 5)
+        [CAS] Validation: proof term checked by the kernel against this proposition
     [CAS.explanation.plannerMetadata] Planner metadata (not proof)
       [CAS.explanation.plannerStep] core route of eigenvectors: selected
 -/
@@ -575,14 +576,14 @@ Output (eigenvalue ↦ basis of its eigenspace): [α ↦ [![α, 1]]] for each α
   [CAS.explanation] Proof evidence
     [CAS.explanation.checkedEvidence] Checked proof steps
       [CAS.explanation.checkedStep] Characteristic polynomial factored over ℚ, eigenspaces
-        Proposition: ((Polynomial.map (algebraMap ℚ ℝ) (Polynomial.X ^ 2 - Polynomial.X - 1)).Splits ∧
-            ∀ (α : ℝ),
-              (Polynomial.aeval α) (Polynomial.X ^ 2 - Polynomial.X - 1) = 0 →
-                (∀ (i : Fin 1), (!![1, 1; 1, 0] - α • 1).mulVec (![![α, 1]] i) = 0) ∧
-                  LinearIndependent ℝ ![![α, 1]] ∧
-                    ∀ (x : Fin 2 → ℝ), (!![1, 1; 1, 0] - α • 1).mulVec x = 0 → ∃ c, x = ∑ i, c i • ![![α, 1]] i) ∧
-          !![1, 1; 1, 0].charpoly = Polynomial.X ^ 2 - Polynomial.X - 1
-        Validation: proof term checked by the kernel against this proposition
+        [CAS] Proposition: ((Polynomial.map (algebraMap ℚ ℝ) (Polynomial.X ^ 2 - Polynomial.X - 1)).Splits ∧
+                ∀ (α : ℝ),
+                  (Polynomial.aeval α) (Polynomial.X ^ 2 - Polynomial.X - 1) = 0 →
+                    (∀ (i : Fin 1), (!![1, 1; 1, 0] - α • 1).mulVec (![![α, 1]] i) = 0) ∧
+                      LinearIndependent ℝ ![![α, 1]] ∧
+                        ∀ (x : Fin 2 → ℝ), (!![1, 1; 1, 0] - α • 1).mulVec x = 0 → ∃ c, x = ∑ i, c i • ![![α, 1]] i) ∧
+              !![1, 1; 1, 0].charpoly = Polynomial.X ^ 2 - Polynomial.X - 1
+        [CAS] Validation: proof term checked by the kernel against this proposition
     [CAS.explanation.plannerMetadata] Planner metadata (not proof)
       [CAS.explanation.plannerStep] core route of eigenvectors: selected
 -/
@@ -602,19 +603,19 @@ Output (eigenvalue ↦ basis of its eigenspace): [α ↦ [![α, 1, 0, 0], ![0, 0
   [CAS.explanation] Proof evidence
     [CAS.explanation.checkedEvidence] Checked proof steps
       [CAS.explanation.checkedStep] Characteristic polynomial factored over ℚ, eigenspaces
-        Proposition: ((Polynomial.map (algebraMap ℚ ℝ) (Polynomial.X ^ 2 - Polynomial.X - 1)).Splits ∧
-            ∀ (α : ℝ),
-              (Polynomial.aeval α) (Polynomial.X ^ 2 - Polynomial.X - 1) = 0 →
-                (∀ (i : Fin 2),
-                    (!![1, 1, 0, 0; 1, 0, 0, 0; 0, 0, 1, 1; 0, 0, 1, 0] - α • 1).mulVec
-                        (![![α, 1, 0, 0], ![0, 0, α, 1]] i) =
-                      0) ∧
-                  LinearIndependent ℝ ![![α, 1, 0, 0], ![0, 0, α, 1]] ∧
-                    ∀ (x : Fin 4 → ℝ),
-                      (!![1, 1, 0, 0; 1, 0, 0, 0; 0, 0, 1, 1; 0, 0, 1, 0] - α • 1).mulVec x = 0 →
-                        ∃ c, x = ∑ i, c i • ![![α, 1, 0, 0], ![0, 0, α, 1]] i) ∧
-          !![1, 1, 0, 0; 1, 0, 0, 0; 0, 0, 1, 1; 0, 0, 1, 0].charpoly = (Polynomial.X ^ 2 - Polynomial.X - 1) ^ 2
-        Validation: proof term checked by the kernel against this proposition
+        [CAS] Proposition: ((Polynomial.map (algebraMap ℚ ℝ) (Polynomial.X ^ 2 - Polynomial.X - 1)).Splits ∧
+                ∀ (α : ℝ),
+                  (Polynomial.aeval α) (Polynomial.X ^ 2 - Polynomial.X - 1) = 0 →
+                    (∀ (i : Fin 2),
+                        (!![1, 1, 0, 0; 1, 0, 0, 0; 0, 0, 1, 1; 0, 0, 1, 0] - α • 1).mulVec
+                            (![![α, 1, 0, 0], ![0, 0, α, 1]] i) =
+                          0) ∧
+                      LinearIndependent ℝ ![![α, 1, 0, 0], ![0, 0, α, 1]] ∧
+                        ∀ (x : Fin 4 → ℝ),
+                          (!![1, 1, 0, 0; 1, 0, 0, 0; 0, 0, 1, 1; 0, 0, 1, 0] - α • 1).mulVec x = 0 →
+                            ∃ c, x = ∑ i, c i • ![![α, 1, 0, 0], ![0, 0, α, 1]] i) ∧
+              !![1, 1, 0, 0; 1, 0, 0, 0; 0, 0, 1, 1; 0, 0, 1, 0].charpoly = (Polynomial.X ^ 2 - Polynomial.X - 1) ^ 2
+        [CAS] Validation: proof term checked by the kernel against this proposition
     [CAS.explanation.plannerMetadata] Planner metadata (not proof)
       [CAS.explanation.plannerStep] core route of eigenvectors: selected
 -/
@@ -634,16 +635,16 @@ Output (eigenvalue ↦ basis of its eigenspace): [α ↦ [![α^2 - 3, α, 1]]] f
   [CAS.explanation] Proof evidence
     [CAS.explanation.checkedEvidence] Checked proof steps
       [CAS.explanation.checkedStep] Characteristic polynomial factored over ℚ, eigenspaces
-        Proposition: ((Polynomial.map (algebraMap ℚ ℝ) (Polynomial.X ^ 3 - 3 * Polynomial.X + 1)).Splits ∧
-            ∀ (α : ℝ),
-              (Polynomial.aeval α) (Polynomial.X ^ 3 - 3 * Polynomial.X + 1) = 0 →
-                (∀ (i : Fin 1), (!![0, 0, -1; 1, 0, 3; 0, 1, 0] - α • 1).mulVec (![![α ^ 2 - 3, α, 1]] i) = 0) ∧
-                  LinearIndependent ℝ ![![α ^ 2 - 3, α, 1]] ∧
-                    ∀ (x : Fin 3 → ℝ),
-                      (!![0, 0, -1; 1, 0, 3; 0, 1, 0] - α • 1).mulVec x = 0 →
-                        ∃ c, x = ∑ i, c i • ![![α ^ 2 - 3, α, 1]] i) ∧
-          !![0, 0, -1; 1, 0, 3; 0, 1, 0].charpoly = Polynomial.X ^ 3 - 3 * Polynomial.X + 1
-        Validation: proof term checked by the kernel against this proposition
+        [CAS] Proposition: ((Polynomial.map (algebraMap ℚ ℝ) (Polynomial.X ^ 3 - 3 * Polynomial.X + 1)).Splits ∧
+                ∀ (α : ℝ),
+                  (Polynomial.aeval α) (Polynomial.X ^ 3 - 3 * Polynomial.X + 1) = 0 →
+                    (∀ (i : Fin 1), (!![0, 0, -1; 1, 0, 3; 0, 1, 0] - α • 1).mulVec (![![α ^ 2 - 3, α, 1]] i) = 0) ∧
+                      LinearIndependent ℝ ![![α ^ 2 - 3, α, 1]] ∧
+                        ∀ (x : Fin 3 → ℝ),
+                          (!![0, 0, -1; 1, 0, 3; 0, 1, 0] - α • 1).mulVec x = 0 →
+                            ∃ c, x = ∑ i, c i • ![![α ^ 2 - 3, α, 1]] i) ∧
+              !![0, 0, -1; 1, 0, 3; 0, 1, 0].charpoly = Polynomial.X ^ 3 - 3 * Polynomial.X + 1
+        [CAS] Validation: proof term checked by the kernel against this proposition
     [CAS.explanation.plannerMetadata] Planner metadata (not proof)
       [CAS.explanation.plannerStep] core route of eigenvectors: selected
 -/
@@ -667,19 +668,21 @@ Output (eigenvalue ↦ basis of its eigenspace): [2 ↦ [![1, 0, 0]], α ↦ [![
   [CAS.explanation] Proof evidence
     [CAS.explanation.checkedEvidence] Checked proof steps
       [CAS.explanation.checkedStep] Characteristic polynomial factored over ℚ, eigenspaces
-        Proposition: ((∀ (i : Fin (Nat.succ 0)), (!![2, 0, 0; 0, 1, 1; 0, 1, 0] - 2 • 1).mulVec (![![1, 0, 0]] i) = 0) ∧
-            LinearIndependent ℚ ![![1, 0, 0]] ∧
-              ∀ (x : Fin 3 → ℚ),
-                (!![2, 0, 0; 0, 1, 1; 0, 1, 0] - 2 • 1).mulVec x = 0 → ∃ c, x = ∑ i, c i • ![![1, 0, 0]] i) ∧
-          ((Polynomial.map (algebraMap ℚ ℝ) (Polynomial.X ^ 2 - Polynomial.X - 1)).Splits ∧
-              ∀ (α : ℝ),
-                (Polynomial.aeval α) (Polynomial.X ^ 2 - Polynomial.X - 1) = 0 →
-                  (∀ (i : Fin 1), (!![2, 0, 0; 0, 1, 1; 0, 1, 0] - α • 1).mulVec (![![0, α, 1]] i) = 0) ∧
-                    LinearIndependent ℝ ![![0, α, 1]] ∧
-                      ∀ (x : Fin 3 → ℝ),
-                        (!![2, 0, 0; 0, 1, 1; 0, 1, 0] - α • 1).mulVec x = 0 → ∃ c, x = ∑ i, c i • ![![0, α, 1]] i) ∧
-            !![2, 0, 0; 0, 1, 1; 0, 1, 0].charpoly = (Polynomial.X - 2) * (Polynomial.X ^ 2 - Polynomial.X - 1)
-        Validation: proof term checked by the kernel against this proposition
+        [CAS] Proposition: ((∀ (i : Fin (Nat.succ 0)),
+                  (!![2, 0, 0; 0, 1, 1; 0, 1, 0] - 2 • 1).mulVec (![![1, 0, 0]] i) = 0) ∧
+                LinearIndependent ℚ ![![1, 0, 0]] ∧
+                  ∀ (x : Fin 3 → ℚ),
+                    (!![2, 0, 0; 0, 1, 1; 0, 1, 0] - 2 • 1).mulVec x = 0 → ∃ c, x = ∑ i, c i • ![![1, 0, 0]] i) ∧
+              ((Polynomial.map (algebraMap ℚ ℝ) (Polynomial.X ^ 2 - Polynomial.X - 1)).Splits ∧
+                  ∀ (α : ℝ),
+                    (Polynomial.aeval α) (Polynomial.X ^ 2 - Polynomial.X - 1) = 0 →
+                      (∀ (i : Fin 1), (!![2, 0, 0; 0, 1, 1; 0, 1, 0] - α • 1).mulVec (![![0, α, 1]] i) = 0) ∧
+                        LinearIndependent ℝ ![![0, α, 1]] ∧
+                          ∀ (x : Fin 3 → ℝ),
+                            (!![2, 0, 0; 0, 1, 1; 0, 1, 0] - α • 1).mulVec x = 0 →
+                              ∃ c, x = ∑ i, c i • ![![0, α, 1]] i) ∧
+                !![2, 0, 0; 0, 1, 1; 0, 1, 0].charpoly = (Polynomial.X - 2) * (Polynomial.X ^ 2 - Polynomial.X - 1)
+        [CAS] Validation: proof term checked by the kernel against this proposition
     [CAS.explanation.plannerMetadata] Planner metadata (not proof)
       [CAS.explanation.plannerStep] core route of eigenvectors: selected
 -/
@@ -712,27 +715,28 @@ Output (eigenvalue ↦ basis of its eigenspace): [α₁ ↦ [![α₁, 1, 0, 0]],
   [CAS.explanation] Proof evidence
     [CAS.explanation.checkedEvidence] Checked proof steps
       [CAS.explanation.checkedStep] Characteristic polynomial factored over ℚ, eigenspaces
-        Proposition: ((Polynomial.map (algebraMap ℚ ℝ) (Polynomial.X ^ 2 - 2)).Splits ∧
-            ∀ (α : ℝ),
-              (Polynomial.aeval α) (Polynomial.X ^ 2 - 2) = 0 →
-                (∀ (i : Fin 1),
-                    (!![0, 2, 0, 0; 1, 0, 0, 0; 0, 0, 0, 3; 0, 0, 1, 0] - α • 1).mulVec (![![α, 1, 0, 0]] i) = 0) ∧
-                  LinearIndependent ℝ ![![α, 1, 0, 0]] ∧
-                    ∀ (x : Fin 4 → ℝ),
-                      (!![0, 2, 0, 0; 1, 0, 0, 0; 0, 0, 0, 3; 0, 0, 1, 0] - α • 1).mulVec x = 0 →
-                        ∃ c, x = ∑ i, c i • ![![α, 1, 0, 0]] i) ∧
-          ((Polynomial.map (algebraMap ℚ ℝ) (Polynomial.X ^ 2 - 3)).Splits ∧
-              ∀ (α : ℝ),
-                (Polynomial.aeval α) (Polynomial.X ^ 2 - 3) = 0 →
-                  (∀ (i : Fin 1),
-                      (!![0, 2, 0, 0; 1, 0, 0, 0; 0, 0, 0, 3; 0, 0, 1, 0] - α • 1).mulVec (![![0, 0, α, 1]] i) = 0) ∧
-                    LinearIndependent ℝ ![![0, 0, α, 1]] ∧
-                      ∀ (x : Fin 4 → ℝ),
-                        (!![0, 2, 0, 0; 1, 0, 0, 0; 0, 0, 0, 3; 0, 0, 1, 0] - α • 1).mulVec x = 0 →
-                          ∃ c, x = ∑ i, c i • ![![0, 0, α, 1]] i) ∧
-            !![0, 2, 0, 0; 1, 0, 0, 0; 0, 0, 0, 3; 0, 0, 1, 0].charpoly =
-              (Polynomial.X ^ 2 - 2) * (Polynomial.X ^ 2 - 3)
-        Validation: proof term checked by the kernel against this proposition
+        [CAS] Proposition: ((Polynomial.map (algebraMap ℚ ℝ) (Polynomial.X ^ 2 - 2)).Splits ∧
+                ∀ (α : ℝ),
+                  (Polynomial.aeval α) (Polynomial.X ^ 2 - 2) = 0 →
+                    (∀ (i : Fin 1),
+                        (!![0, 2, 0, 0; 1, 0, 0, 0; 0, 0, 0, 3; 0, 0, 1, 0] - α • 1).mulVec (![![α, 1, 0, 0]] i) = 0) ∧
+                      LinearIndependent ℝ ![![α, 1, 0, 0]] ∧
+                        ∀ (x : Fin 4 → ℝ),
+                          (!![0, 2, 0, 0; 1, 0, 0, 0; 0, 0, 0, 3; 0, 0, 1, 0] - α • 1).mulVec x = 0 →
+                            ∃ c, x = ∑ i, c i • ![![α, 1, 0, 0]] i) ∧
+              ((Polynomial.map (algebraMap ℚ ℝ) (Polynomial.X ^ 2 - 3)).Splits ∧
+                  ∀ (α : ℝ),
+                    (Polynomial.aeval α) (Polynomial.X ^ 2 - 3) = 0 →
+                      (∀ (i : Fin 1),
+                          (!![0, 2, 0, 0; 1, 0, 0, 0; 0, 0, 0, 3; 0, 0, 1, 0] - α • 1).mulVec (![![0, 0, α, 1]] i) =
+                            0) ∧
+                        LinearIndependent ℝ ![![0, 0, α, 1]] ∧
+                          ∀ (x : Fin 4 → ℝ),
+                            (!![0, 2, 0, 0; 1, 0, 0, 0; 0, 0, 0, 3; 0, 0, 1, 0] - α • 1).mulVec x = 0 →
+                              ∃ c, x = ∑ i, c i • ![![0, 0, α, 1]] i) ∧
+                !![0, 2, 0, 0; 1, 0, 0, 0; 0, 0, 0, 3; 0, 0, 1, 0].charpoly =
+                  (Polynomial.X ^ 2 - 2) * (Polynomial.X ^ 2 - 3)
+        [CAS] Validation: proof term checked by the kernel against this proposition
     [CAS.explanation.plannerMetadata] Planner metadata (not proof)
       [CAS.explanation.plannerStep] core route of eigenvectors: selected
 -/
@@ -762,11 +766,12 @@ Output (eigenvalue ↦ basis of its eigenspace): [2 ↦ [![1, 0], ![0, 1]]]
   [CAS.explanation] Proof evidence
     [CAS.explanation.checkedEvidence] Checked proof steps
       [CAS.explanation.checkedStep] Characteristic polynomial factored over ℚ, eigenspaces
-        Proposition: ((∀ (i : Fin (Nat.succ 1)), (!![2, 0; 0, 2] - 2 • 1).mulVec (![![1, 0], ![0, 1]] i) = 0) ∧
-            LinearIndependent ℚ ![![1, 0], ![0, 1]] ∧
-              ∀ (x : Fin 2 → ℚ), (!![2, 0; 0, 2] - 2 • 1).mulVec x = 0 → ∃ c, x = ∑ i, c i • ![![1, 0], ![0, 1]] i) ∧
-          !![2, 0; 0, 2].charpoly = (Polynomial.X - 2) ^ 2
-        Validation: proof term checked by the kernel against this proposition
+        [CAS] Proposition: ((∀ (i : Fin (Nat.succ 1)), (!![2, 0; 0, 2] - 2 • 1).mulVec (![![1, 0], ![0, 1]] i) = 0) ∧
+                LinearIndependent ℚ ![![1, 0], ![0, 1]] ∧
+                  ∀ (x : Fin 2 → ℚ),
+                    (!![2, 0; 0, 2] - 2 • 1).mulVec x = 0 → ∃ c, x = ∑ i, c i • ![![1, 0], ![0, 1]] i) ∧
+              !![2, 0; 0, 2].charpoly = (Polynomial.X - 2) ^ 2
+        [CAS] Validation: proof term checked by the kernel against this proposition
     [CAS.explanation.plannerMetadata] Planner metadata (not proof)
       [CAS.explanation.plannerStep] core route of eigenvectors: selected
 -/

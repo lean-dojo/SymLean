@@ -51,13 +51,13 @@ Output (Fourier coefficients): a₀ = 0, aₙ = 0, bₙ = 2*(-1)^(n + 1)/n
   [CAS.explanation] Proof evidence
     [CAS.explanation.checkedEvidence] Checked proof steps
       [CAS.explanation.checkedStep] The Fourier coefficients on [-π, π], by integration by parts
-        Proposition: 1 / Real.pi * ∫ (x : ℝ) in -Real.pi..Real.pi, x = 0 ∧
-          (∀ (n : ℕ), 0 < n → 1 / Real.pi * ∫ (x : ℝ) in -Real.pi..Real.pi, x * Real.cos (↑n * x) =
+        [CAS] Proposition: 1 / Real.pi * ∫ (x : ℝ) in -Real.pi..Real.pi, x = 0 ∧
+              (∀ (n : ℕ), 0 < n → 1 / Real.pi * ∫ (x : ℝ) in -Real.pi..Real.pi, x * Real.cos (↑n * x) =
 0) ∧
-            ∀ (n : ℕ),
-              0 < n → 1 / Real.pi * ∫ (x : ℝ) in -Real.pi..Real.pi, x * Real.sin (↑n * x) = 2 * (-1)
+                ∀ (n : ℕ),
+                  0 < n → 1 / Real.pi * ∫ (x : ℝ) in -Real.pi..Real.pi, x * Real.sin (↑n * x) = 2 * (-1)
 ^ (n + 1) / ↑n
-        Validation: proof term checked by the kernel against this proposition
+        [CAS] Validation: proof term checked by the kernel against this proposition
     [CAS.explanation.plannerMetadata] Planner metadata (not proof)
 -/
 #guard_msgs in

@@ -56,14 +56,14 @@ Output (Fourier coefficients): a₀ = 2, aₙ = if n = 1 then -(1/2) else 2*(-1)
   [CAS.explanation] Proof evidence
     [CAS.explanation.checkedEvidence] Checked proof steps
       [CAS.explanation.checkedStep] The Fourier coefficients on [-π, π], by integration by parts
-        Proposition: 1 / Real.pi * ∫ (x : ℝ) in -Real.pi..Real.pi, x * Real.sin x = 2 ∧
-          (∀ (n : ℕ),
-              0 < n →
-                1 / Real.pi * ∫ (x : ℝ) in -Real.pi..Real.pi, x * Real.sin x * Real.cos (↑n * x) =
-                  if n = 1 then -(1 / 2) else 2 * (-1) ^ (n + 1) / ((↑n + 1) * (↑n - 1))) ∧
-            ∀ (n : ℕ), 0 < n → 1 / Real.pi * ∫ (x : ℝ) in -Real.pi..Real.pi, x * Real.sin x *
+        [CAS] Proposition: 1 / Real.pi * ∫ (x : ℝ) in -Real.pi..Real.pi, x * Real.sin x = 2 ∧
+              (∀ (n : ℕ),
+                  0 < n →
+                    1 / Real.pi * ∫ (x : ℝ) in -Real.pi..Real.pi, x * Real.sin x * Real.cos (↑n * x) =
+                      if n = 1 then -(1 / 2) else 2 * (-1) ^ (n + 1) / ((↑n + 1) * (↑n - 1))) ∧
+                ∀ (n : ℕ), 0 < n → 1 / Real.pi * ∫ (x : ℝ) in -Real.pi..Real.pi, x * Real.sin x *
 Real.sin (↑n * x) = 0
-        Validation: proof term checked by the kernel against this proposition
+        [CAS] Validation: proof term checked by the kernel against this proposition
     [CAS.explanation.plannerMetadata] Planner metadata (not proof)
 -/
 #guard_msgs in

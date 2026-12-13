@@ -28,13 +28,13 @@ Output (certified value of the integral): 0.746824 ± 10^-6
 
 [CAS.Command.details] More details
   [CAS.Command.computation] Certified quadrature
-    Batch Simpson certificate with 16 panels; fourth-derivative bounds by interval evaluation of the
+    [CAS] Batch Simpson certificate with 16 panels; fourth-derivative bounds by interval evaluation of the
 simplified symbolic derivative
   [CAS.explanation] Proof evidence
     [CAS.explanation.checkedEvidence] Checked proof steps
       [CAS.explanation.checkedStep] Certified Simpson panels in one kernel check
-        Proposition: |(∫ (x : ℝ) in 0..1, Real.exp (-x ^ 2)) - 746824 / 10 ^ 6| ≤ 1 / 10 ^ 6
-        Validation: proof term checked by the kernel against this proposition
+        [CAS] Proposition: |(∫ (x : ℝ) in 0..1, Real.exp (-x ^ 2)) - 746824 / 10 ^ 6| ≤ 1 / 10 ^ 6
+        [CAS] Validation: proof term checked by the kernel against this proposition
     [CAS.explanation.plannerMetadata] Planner metadata (not proof)
 -/
 #guard_msgs in

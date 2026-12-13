@@ -929,17 +929,17 @@ Output (Gröbner basis of the same ideal (checked)): x, 0, y
 
 [CAS.Command.details] More details
   [CAS.Command.computation] Oracle hints from sympy (not checked)
-    the basis is the reduced one for the lexicographic order x > y, each element scaled to coprime
+    [CAS] the basis is the reduced one for the lexicographic order x > y, each element scaled to coprime
     integer coefficients with a positive leading coefficient
   [CAS.explanation] Proof evidence
     [CAS.explanation.checkedEvidence] Checked proof steps
       [CAS.explanation.checkedStep] The proposed basis spans the same ideal
-        Proposition: Ideal.span {X 0, X 1} = Ideal.span {X 0, 0, X 1}
-        Validation: proof term checked by the kernel against this proposition
+        [CAS] Proposition: Ideal.span {X 0, X 1} = Ideal.span {X 0, 0, X 1}
+        [CAS] Validation: proof term checked by the kernel against this proposition
       [CAS.explanation.checkedStep] The proposed basis is a Gröbner basis
-        Proposition: ∀ p ∈ Ideal.span {X 0, 0, X 1}, p ≠ 0 →
+        [CAS] Proposition: ∀ p ∈ Ideal.span {X 0, 0, X 1}, p ≠ 0 →
           ∃ g ∈ {X 0, 0, X 1}, MonomialOrder.lex.leadingTerm g ∣ MonomialOrder.lex.leadingTerm p
-        Validation: proof term checked by the kernel against this proposition
+        [CAS] Validation: proof term checked by the kernel against this proposition
     [CAS.explanation.plannerMetadata] Planner metadata (not proof)
 -/
 #guard_msgs (whitespace := lax) in
@@ -986,16 +986,16 @@ Output (sum of squares with a positive term (checked)): (x - 1) ^ 2 + 2 * (x - 1
 
 [CAS.Command.details] More details
   [CAS.Command.computation] Oracle-free proof
-    example :
-        ∀ (x : ℝ), 1 < x → 1 < x ^ 2 := by
-      (intro x h₁; have h₂ := sub_pos.mpr h₁; rw [← sub_pos, show x ^ 2 - 1 = (x - 1) ^ 2 + 2 * (x - 1) by ring]; positivity)
+    [CAS] example :
+            ∀ (x : ℝ), 1 < x → 1 < x ^ 2 := by
+          (intro x h₁; have h₂ := sub_pos.mpr h₁; rw [← sub_pos, show x ^ 2 - 1 = (x - 1) ^ 2 + 2 * (x - 1) by ring]; positivity)
   [CAS.Command.computation] Oracle hints from sympy (not checked)
-    the Gram matrix was found numerically by cvxpy and rounded to exact rationals
+    [CAS] the Gram matrix was found numerically by cvxpy and rounded to exact rationals
   [CAS.explanation] Proof evidence
     [CAS.explanation.checkedEvidence] Checked proof steps
       [CAS.explanation.checkedStep] Sum of squares
-        Proposition: ∀ (x : ℝ), 1 < x → 1 < x ^ 2
-        Validation: proof term checked by the kernel against this proposition
+        [CAS] Proposition: ∀ (x : ℝ), 1 < x → 1 < x ^ 2
+        [CAS] Validation: proof term checked by the kernel against this proposition
     [CAS.explanation.plannerMetadata] Planner metadata (not proof)
 -/
 #guard_msgs (whitespace := exact) in
@@ -1020,16 +1020,16 @@ Output (sum of squares (checked)): Real.sin x ^ 2
 
 [CAS.Command.details] More details
   [CAS.Command.computation] Oracle-free proof
-    example :
-        ∀ (x : ℝ), 0 ≤ Real.sin x ^ 2 := by
-      (intro x; rw [show Real.sin x ^ 2 = Real.sin x ^ 2 by ring]; positivity)
+    [CAS] example :
+            ∀ (x : ℝ), 0 ≤ Real.sin x ^ 2 := by
+          (intro x; rw [show Real.sin x ^ 2 = Real.sin x ^ 2 by ring]; positivity)
   [CAS.Command.computation] Oracle hints from sympy (not checked)
-    the Gram matrix was found numerically by cvxpy and rounded to exact rationals
+    [CAS] the Gram matrix was found numerically by cvxpy and rounded to exact rationals
   [CAS.explanation] Proof evidence
     [CAS.explanation.checkedEvidence] Checked proof steps
       [CAS.explanation.checkedStep] Sum of squares
-        Proposition: ∀ (x : ℝ), 0 ≤ Real.sin x ^ 2
-        Validation: proof term checked by the kernel against this proposition
+        [CAS] Proposition: ∀ (x : ℝ), 0 ≤ Real.sin x ^ 2
+        [CAS] Validation: proof term checked by the kernel against this proposition
     [CAS.explanation.plannerMetadata] Planner metadata (not proof)
 -/
 #guard_msgs (whitespace := exact) in
@@ -1055,14 +1055,14 @@ Output (sum of squares (checked)): x ^ 2
 
 [CAS.Command.details] More details
   [CAS.Command.computation] Oracle-free proof
-    none: the script checks on the goal, but where the command is, the `example` with it does not state the proposition proved
+    [CAS] none: the script checks on the goal, but where the command is, the `example` with it does not state the proposition proved
   [CAS.Command.computation] Oracle hints from sympy (not checked)
-    the Gram matrix was found numerically by cvxpy and rounded to exact rationals
+    [CAS] the Gram matrix was found numerically by cvxpy and rounded to exact rationals
   [CAS.explanation] Proof evidence
     [CAS.explanation.checkedEvidence] Checked proof steps
       [CAS.explanation.checkedStep] Sum of squares
-        Proposition: ∀ (x : ℝ), 0 ≤ x ^ 2
-        Validation: proof term checked by the kernel against this proposition
+        [CAS] Proposition: ∀ (x : ℝ), 0 ≤ x ^ 2
+        [CAS] Validation: proof term checked by the kernel against this proposition
     [CAS.explanation.plannerMetadata] Planner metadata (not proof)
 -/
 #guard_msgs (whitespace := exact) in
@@ -1081,14 +1081,14 @@ Output (sum of squares (checked)): ↑⌊x⌋ ^ 2
 
 [CAS.Command.details] More details
   [CAS.Command.computation] Oracle-free proof
-    none: the script as printed does not check here; the statement is proved from the same certificate over the atoms as elaborated
+    [CAS] none: the script as printed does not check here; the statement is proved from the same certificate over the atoms as elaborated
   [CAS.Command.computation] Oracle hints from sympy (not checked)
-    the Gram matrix was found numerically by cvxpy and rounded to exact rationals
+    [CAS] the Gram matrix was found numerically by cvxpy and rounded to exact rationals
   [CAS.explanation] Proof evidence
     [CAS.explanation.checkedEvidence] Checked proof steps
       [CAS.explanation.checkedStep] Sum of squares
-        Proposition: ∀ (x : ℝ), 0 ≤ ↑⌊x⌋ ^ 2
-        Validation: proof term checked by the kernel against this proposition
+        [CAS] Proposition: ∀ (x : ℝ), 0 ≤ ↑⌊x⌋ ^ 2
+        [CAS] Validation: proof term checked by the kernel against this proposition
     [CAS.explanation.plannerMetadata] Planner metadata (not proof)
 -/
 #guard_msgs (whitespace := exact) in
@@ -1110,14 +1110,14 @@ Output (sum of squares (checked)): sos_atom ^ 2
 
 [CAS.Command.details] More details
   [CAS.Command.computation] Oracle-free proof
-    none: the script checks on the goal, but where the command is, the declaration of the `example` with it is not the proposition proved
+    [CAS] none: the script checks on the goal, but where the command is, the declaration of the `example` with it is not the proposition proved
   [CAS.Command.computation] Oracle hints from sympy (not checked)
-    the Gram matrix was found numerically by cvxpy and rounded to exact rationals
+    [CAS] the Gram matrix was found numerically by cvxpy and rounded to exact rationals
   [CAS.explanation] Proof evidence
     [CAS.explanation.checkedEvidence] Checked proof steps
       [CAS.explanation.checkedStep] Sum of squares
-        Proposition: ∀ (_x : ℝ), 0 ≤ sos_atom ^ 2
-        Validation: proof term checked by the kernel against this proposition
+        [CAS] Proposition: ∀ (_x : ℝ), 0 ≤ sos_atom ^ 2
+        [CAS] Validation: proof term checked by the kernel against this proposition
     [CAS.explanation.plannerMetadata] Planner metadata (not proof)
 -/
 #guard_msgs (whitespace := exact) in

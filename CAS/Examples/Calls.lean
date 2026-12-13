@@ -62,9 +62,9 @@ Output (polynomial with integer coefficients): 16*x^5 - 20*x^3 + 5*x
   [CAS.explanation] Proof evidence
     [CAS.explanation.checkedEvidence] Checked proof steps
       [CAS.explanation.checkedStep] Monomial expansion of ChebyshevT 5
-        Proposition: ∀ (R : Type) [inst : CommRing R],
-          Polynomial.Chebyshev.T R 5 = 16 * Polynomial.X ^ 5 - 20 * Polynomial.X ^ 3 + 5 * Polynomial.X
-        Validation: proof term checked by the kernel against this proposition
+        [CAS] Proposition: ∀ (R : Type) [inst : CommRing R],
+              Polynomial.Chebyshev.T R 5 = 16 * Polynomial.X ^ 5 - 20 * Polynomial.X ^ 3 + 5 * Polynomial.X
+        [CAS] Validation: proof term checked by the kernel against this proposition
     [CAS.explanation.plannerMetadata] Planner metadata (not proof)
 -/
 #guard_msgs in
@@ -91,8 +91,8 @@ Output (Bernoulli number): -1/30
   [CAS.explanation] Proof evidence
     [CAS.explanation.checkedEvidence] Checked proof steps
       [CAS.explanation.checkedStep] Bernoulli number from the kernel-evaluated numerators
-        Proposition: bernoulli 4 = -(1 / 30)
-        Validation: proof term checked by the kernel against this proposition
+        [CAS] Proposition: bernoulli 4 = -(1 / 30)
+        [CAS] Validation: proof term checked by the kernel against this proposition
     [CAS.explanation.plannerMetadata] Planner metadata (not proof)
 -/
 #guard_msgs in
@@ -119,8 +119,8 @@ Output (exact value of Γ): 3√π/4
   [CAS.explanation] Proof evidence
     [CAS.explanation.checkedEvidence] Checked proof steps
       [CAS.explanation.checkedStep] Gamma by a closed formula
-        Proposition: Real.Gamma (5 / 2) = 3 * √Real.pi / 4
-        Validation: proof term checked by the kernel against this proposition
+        [CAS] Proposition: Real.Gamma (5 / 2) = 3 * √Real.pi / 4
+        [CAS] Validation: proof term checked by the kernel against this proposition
     [CAS.explanation.plannerMetadata] Planner metadata (not proof)
 -/
 #guard_msgs in
@@ -136,11 +136,11 @@ Output (exact rational value and its first 2 significant digits, truncated): 1/3
   [CAS.explanation] Proof evidence
     [CAS.explanation.checkedEvidence] Checked proof steps
       [CAS.explanation.checkedStep] Exact value and digits of the Legendre polynomial
-        Proposition: Polynomial.eval (1 / 3) (Analysis.SpecialFunctions.legendre 1) = 1 / 3 ∧
-          33 / 10 ^ 2 ≤ Polynomial.eval (1 / 3) (Analysis.SpecialFunctions.legendre 1) ∧
-            Polynomial.eval (1 / 3) (Analysis.SpecialFunctions.legendre 1) < (33 + 1) / 10 ^ 2
-        Validation: proof term checked by the kernel against this proposition
-        Theorem: Analysis.SpecialFunctions.legendre_eval_ratCast
+        [CAS] Proposition: Polynomial.eval (1 / 3) (Analysis.SpecialFunctions.legendre 1) = 1 / 3 ∧
+              33 / 10 ^ 2 ≤ Polynomial.eval (1 / 3) (Analysis.SpecialFunctions.legendre 1) ∧
+                Polynomial.eval (1 / 3) (Analysis.SpecialFunctions.legendre 1) < (33 + 1) / 10 ^ 2
+        [CAS] Validation: proof term checked by the kernel against this proposition
+        [CAS] Theorem: Analysis.SpecialFunctions.legendre_eval_ratCast
     [CAS.explanation.plannerMetadata] Planner metadata (not proof)
 -/
 #guard_msgs in
@@ -158,8 +158,8 @@ Output (eulerPhi): 40
   [CAS.explanation] Proof evidence
     [CAS.explanation.checkedEvidence] Checked proof steps
       [CAS.explanation.checkedStep] eulerPhi
-        Proposition: Nat.totient 100 = 40
-        Validation: proof term checked by the kernel against this proposition
+        [CAS] Proposition: Nat.totient 100 = 40
+        [CAS] Validation: proof term checked by the kernel against this proposition
     [CAS.explanation.plannerMetadata] Planner metadata (not proof)
 -/
 #guard_msgs in
@@ -175,8 +175,8 @@ Output (binomial): 120
   [CAS.explanation] Proof evidence
     [CAS.explanation.checkedEvidence] Checked proof steps
       [CAS.explanation.checkedStep] binomial
-        Proposition: Nat.choose 10 3 = 120
-        Validation: proof term checked by the kernel against this proposition
+        [CAS] Proposition: Nat.choose 10 3 = 120
+        [CAS] Validation: proof term checked by the kernel against this proposition
     [CAS.explanation.plannerMetadata] Planner metadata (not proof)
 -/
 #guard_msgs in
@@ -261,8 +261,8 @@ Output (factorial): 6
   [CAS.explanation] Proof evidence
     [CAS.explanation.checkedEvidence] Checked proof steps
       [CAS.explanation.checkedStep] factorial
-        Proposition: Nat.factorial 3 = 6
-        Validation: proof term checked by the kernel against this proposition
+        [CAS] Proposition: Nat.factorial 3 = 6
+        [CAS] Validation: proof term checked by the kernel against this proposition
     [CAS.explanation.plannerMetadata] Planner metadata (not proof)
 -/
 #guard_msgs in
@@ -278,8 +278,8 @@ Output (factorial): 2
   [CAS.explanation] Proof evidence
     [CAS.explanation.checkedEvidence] Checked proof steps
       [CAS.explanation.checkedStep] factorial
-        Proposition: Nat.factorial 2 = 2
-        Validation: proof term checked by the kernel against this proposition
+        [CAS] Proposition: Nat.factorial 2 = 2
+        [CAS] Validation: proof term checked by the kernel against this proposition
     [CAS.explanation.plannerMetadata] Planner metadata (not proof)
 -/
 #guard_msgs in

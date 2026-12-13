@@ -38,13 +38,13 @@ Output (certified simple root): x = 0.7390851332 ± 10^-10
 
 [CAS.Command.details] More details
   [CAS.Command.computation] Certified root
-    Sign change found by interval sampling and bisection (not proof)
-    Unique root in [0.7390851331, 0.7390851333], within 10^-10 of 0.7390851332: endpoint signs and a derivative of one sign, checked by the kernel
+    [CAS] Sign change found by interval sampling and bisection (not proof)
+    [CAS] Unique root in [0.7390851331, 0.7390851333], within 10^-10 of 0.7390851332: endpoint signs and a derivative of one sign, checked by the kernel
   [CAS.explanation] Proof evidence
     [CAS.explanation.checkedEvidence] Checked proof steps
       [CAS.explanation.checkedStep] Unique root in the interval
-        Proposition: ∃! x, x ∈ Set.Icc (7390851331 / 10 ^ 10) (7390851333 / 10 ^ 10) ∧ Real.cos x = x
-        Validation: proof term checked by the kernel against this proposition
+        [CAS] Proposition: ∃! x, x ∈ Set.Icc (7390851331 / 10 ^ 10) (7390851333 / 10 ^ 10) ∧ Real.cos x = x
+        [CAS] Validation: proof term checked by the kernel against this proposition
     [CAS.explanation.plannerMetadata] Planner metadata (not proof)
 -/
 #guard_msgs in
@@ -147,12 +147,12 @@ Output (exact global minimum): min = 3 at x = 1
 
 [CAS.Command.details] More details
   [CAS.Command.computation] Critical points
-    Real roots of the derivative from the root list (not proof): 1
+    [CAS] Real roots of the derivative from the root list (not proof): 1
   [CAS.explanation] Proof evidence
     [CAS.explanation.checkedEvidence] Checked proof steps
       [CAS.explanation.checkedStep] Global bound attained at the point
-        Proposition: (∀ (x : ℝ), 3 ≤ x ^ 2 - 2 * x + 4) ∧ (fun x ↦ x ^ 2 - 2 * x + 4) 1 = 3
-        Validation: proof term checked by the kernel against this proposition
+        [CAS] Proposition: (∀ (x : ℝ), 3 ≤ x ^ 2 - 2 * x + 4) ∧ (fun x ↦ x ^ 2 - 2 * x + 4) 1 = 3
+        [CAS] Validation: proof term checked by the kernel against this proposition
     [CAS.explanation.plannerMetadata] Planner metadata (not proof)
 -/
 #guard_msgs in
@@ -167,12 +167,12 @@ Output (certified enclosure of the global minimum): min ∈ [-0.473, -0.472] nea
 
 [CAS.Command.details] More details
   [CAS.Command.computation] Critical points
-    Real roots of the derivative from the root list (not proof): 1
+    [CAS] Real roots of the derivative from the root list (not proof): 1
   [CAS.explanation] Proof evidence
     [CAS.explanation.checkedEvidence] Checked proof steps
       [CAS.explanation.checkedStep] Global bound and a nearby value
-        Proposition: (∀ (x : ℝ), -473 / 10 ^ 3 ≤ x ^ 4 - x) ∧ (fun x ↦ x ^ 4 - x) (62996 / 10 ^ 5) ≤ -472 / 10 ^ 3
-        Validation: proof term checked by the kernel against this proposition
+        [CAS] Proposition: (∀ (x : ℝ), -473 / 10 ^ 3 ≤ x ^ 4 - x) ∧ (fun x ↦ x ^ 4 - x) (62996 / 10 ^ 5) ≤ -472 / 10 ^ 3
+        [CAS] Validation: proof term checked by the kernel against this proposition
     [CAS.explanation.plannerMetadata] Planner metadata (not proof)
 -/
 #guard_msgs in
@@ -264,8 +264,8 @@ Output (exact value of Γ): 15√π/8
   [CAS.explanation] Proof evidence
     [CAS.explanation.checkedEvidence] Checked proof steps
       [CAS.explanation.checkedStep] Gamma by a closed formula
-        Proposition: Real.Gamma (7 / 2) = 15 * √Real.pi / 8
-        Validation: proof term checked by the kernel against this proposition
+        [CAS] Proposition: Real.Gamma (7 / 2) = 15 * √Real.pi / 8
+        [CAS] Validation: proof term checked by the kernel against this proposition
     [CAS.explanation.plannerMetadata] Planner metadata (not proof)
 -/
 #guard_msgs in

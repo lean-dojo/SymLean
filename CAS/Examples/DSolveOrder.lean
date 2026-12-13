@@ -84,12 +84,12 @@ Output (order 3, characteristic roots: 1, 2, 3): y(x) = c₁*exp(x) + c₂*exp(2
   [CAS.explanation] Proof evidence
     [CAS.explanation.checkedEvidence] Checked proof steps
       [CAS.explanation.checkedStep] The general solution, and every solution has this form
-        Proposition: ∀ (y : ℝ → ℝ),
-          (∀ k < 3, Differentiable ℝ (iteratedDeriv k y)) →
-            ((∀ (x : ℝ), iteratedDeriv 3 y x - 6 * iteratedDeriv 2 y x + 11 * deriv y x = 6 * y x) ↔
-              ∃ c₁ c₂ c₃, ∀ (x : ℝ), y x = c₁ * Real.exp x + c₂ * Real.exp (2 * x) + c₃ * Real.exp
+        [CAS] Proposition: ∀ (y : ℝ → ℝ),
+              (∀ k < 3, Differentiable ℝ (iteratedDeriv k y)) →
+                ((∀ (x : ℝ), iteratedDeriv 3 y x - 6 * iteratedDeriv 2 y x + 11 * deriv y x = 6 * y x) ↔
+                  ∃ c₁ c₂ c₃, ∀ (x : ℝ), y x = c₁ * Real.exp x + c₂ * Real.exp (2 * x) + c₃ * Real.exp
 (3 * x))
-        Validation: proof term checked by the kernel against this proposition
+        [CAS] Validation: proof term checked by the kernel against this proposition
     [CAS.explanation.plannerMetadata] Planner metadata (not proof)
 -/
 #guard_msgs in

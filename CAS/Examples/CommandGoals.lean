@@ -195,10 +195,10 @@ example : Tendsto (fun x : ℝ ↦ 1 / (x + x / x)) (𝓝[≠] 0) (𝓝 1) := by
 -- `cas?` names the theorem that restates the computed limit for the goal.
 /--
   [CAS.explanation.checkedStep] final proof assigned to the original goal
-    Proposition: Tendsto (fun x ↦ Real.sin x / x) (𝓝[≠] 0) (𝓝 1)
-    Validation: completed proof checked by the elaborator; kernel check occurs when the
+    [CAS] Proposition: Tendsto (fun x ↦ Real.sin x / x) (𝓝[≠] 0) (𝓝 1)
+    [CAS] Validation: completed proof checked by the elaborator; kernel check occurs when the
     declaration is accepted
-    Theorem: Verified.Expr.tendsto_div_of_univariateEval
+    [CAS] Theorem: Verified.Expr.tendsto_div_of_univariateEval
 -/
 #guard_msgs (info, whitespace := lax, substring := true) in
 set_option cas.verbose true in

@@ -73,11 +73,11 @@ Output (order 2, characteristic roots: -1, -2): y(x) = c₁*exp(-x) + c₂*exp(-
   [CAS.explanation] Proof evidence
     [CAS.explanation.checkedEvidence] Checked proof steps
       [CAS.explanation.checkedStep] The general solution, and every solution has this form
-        Proposition: ∀ (y : ℝ → ℝ),
-          (∀ k < 2, Differentiable ℝ (iteratedDeriv k y)) →
-            ((∀ (x : ℝ), iteratedDeriv 2 y x + 3 * deriv y x + 2 * y x = 0) ↔
-              ∃ c₁ c₂, ∀ (x : ℝ), y x = c₁ * Real.exp (-x) + c₂ * Real.exp (-(2 * x)))
-        Validation: proof term checked by the kernel against this proposition
+        [CAS] Proposition: ∀ (y : ℝ → ℝ),
+              (∀ k < 2, Differentiable ℝ (iteratedDeriv k y)) →
+                ((∀ (x : ℝ), iteratedDeriv 2 y x + 3 * deriv y x + 2 * y x = 0) ↔
+                  ∃ c₁ c₂, ∀ (x : ℝ), y x = c₁ * Real.exp (-x) + c₂ * Real.exp (-(2 * x)))
+        [CAS] Validation: proof term checked by the kernel against this proposition
     [CAS.explanation.plannerMetadata] Planner metadata (not proof)
 -/
 #guard_msgs in
@@ -93,11 +93,11 @@ Output (order 2, characteristic roots: 1 (multiplicity 2)): y(x) = c₁*exp(x) +
   [CAS.explanation] Proof evidence
     [CAS.explanation.checkedEvidence] Checked proof steps
       [CAS.explanation.checkedStep] The general solution, and every solution has this form
-        Proposition: ∀ (y : ℝ → ℝ),
-          (∀ k < 2, Differentiable ℝ (iteratedDeriv k y)) →
-            ((∀ (x : ℝ), iteratedDeriv 2 y x - 2 * deriv y x + y x = 0) ↔
-              ∃ c₁ c₂, ∀ (x : ℝ), y x = c₁ * Real.exp x + c₂ * (x * Real.exp x))
-        Validation: proof term checked by the kernel against this proposition
+        [CAS] Proposition: ∀ (y : ℝ → ℝ),
+              (∀ k < 2, Differentiable ℝ (iteratedDeriv k y)) →
+                ((∀ (x : ℝ), iteratedDeriv 2 y x - 2 * deriv y x + y x = 0) ↔
+                  ∃ c₁ c₂, ∀ (x : ℝ), y x = c₁ * Real.exp x + c₂ * (x * Real.exp x))
+        [CAS] Validation: proof term checked by the kernel against this proposition
     [CAS.explanation.plannerMetadata] Planner metadata (not proof)
 -/
 #guard_msgs in
@@ -169,11 +169,11 @@ Output (order 1, characteristic roots: -2): y(x) = -(1/4) + 1/2*x + c₁*exp(-(2
   [CAS.explanation] Proof evidence
     [CAS.explanation.checkedEvidence] Checked proof steps
       [CAS.explanation.checkedStep] The general solution, and every solution has this form
-        Proposition: ∀ (y : ℝ → ℝ),
-          Differentiable ℝ y →
-            ((∀ (x : ℝ), deriv y x + 2 * y x = x) ↔
-              ∃ c₁, ∀ (x : ℝ), y x = -(1 / 4) + 1 / 2 * x + c₁ * Real.exp (-(2 * x)))
-        Validation: proof term checked by the kernel against this proposition
+        [CAS] Proposition: ∀ (y : ℝ → ℝ),
+              Differentiable ℝ y →
+                ((∀ (x : ℝ), deriv y x + 2 * y x = x) ↔
+                  ∃ c₁, ∀ (x : ℝ), y x = -(1 / 4) + 1 / 2 * x + c₁ * Real.exp (-(2 * x)))
+        [CAS] Validation: proof term checked by the kernel against this proposition
     [CAS.explanation.plannerMetadata] Planner metadata (not proof)
 -/
 #guard_msgs in

@@ -43,11 +43,11 @@ Output (Laplace transform): 1/s
   [CAS.explanation] Proof evidence
     [CAS.explanation.checkedEvidence] Checked proof steps
       [CAS.explanation.checkedStep] Laplace transform
-        Proposition: ∀ (s : ℝ),
-          0 < s →
-            MeasureTheory.IntegrableOn (fun t ↦ Real.exp (-(s * t)) * 1) (Set.Ioi 0) MeasureTheory.volume ∧
-              ∫ (t : ℝ) in Set.Ioi 0, Real.exp (-(s * t)) * 1 = 1 / s
-        Validation: proof term checked by the kernel against this proposition
+        [CAS] Proposition: ∀ (s : ℝ),
+              0 < s →
+                MeasureTheory.IntegrableOn (fun t ↦ Real.exp (-(s * t)) * 1) (Set.Ioi 0) MeasureTheory.volume ∧
+                  ∫ (t : ℝ) in Set.Ioi 0, Real.exp (-(s * t)) * 1 = 1 / s
+        [CAS] Validation: proof term checked by the kernel against this proposition
     [CAS.explanation.plannerMetadata] Planner metadata (not proof)
 -/
 #guard_msgs in
@@ -64,13 +64,14 @@ Output (Laplace transform): 6/(s - 2)^3 + s/(s^2 + 25)
   [CAS.explanation] Proof evidence
     [CAS.explanation.checkedEvidence] Checked proof steps
       [CAS.explanation.checkedStep] Laplace transform
-        Proposition: ∀ (s : ℝ),
-          2 < s →
-            MeasureTheory.IntegrableOn (fun t ↦ Real.exp (-(s * t)) * (3 * t ^ 2 * Real.exp (2 * t) + Real.cos (5 * t)))
-                (Set.Ioi 0) MeasureTheory.volume ∧
-              ∫ (t : ℝ) in Set.Ioi 0, Real.exp (-(s * t)) * (3 * t ^ 2 * Real.exp (2 * t) + Real.cos (5 * t)) =
-                6 / (s - 2) ^ 3 + s / (s ^ 2 + 25)
-        Validation: proof term checked by the kernel against this proposition
+        [CAS] Proposition: ∀ (s : ℝ),
+              2 < s →
+                MeasureTheory.IntegrableOn
+                    (fun t ↦ Real.exp (-(s * t)) * (3 * t ^ 2 * Real.exp (2 * t) + Real.cos (5 * t))) (Set.Ioi 0)
+                    MeasureTheory.volume ∧
+                  ∫ (t : ℝ) in Set.Ioi 0, Real.exp (-(s * t)) * (3 * t ^ 2 * Real.exp (2 * t) + Real.cos (5 * t)) =
+                    6 / (s - 2) ^ 3 + s / (s ^ 2 + 25)
+        [CAS] Validation: proof term checked by the kernel against this proposition
     [CAS.explanation.plannerMetadata] Planner metadata (not proof)
 -/
 #guard_msgs in
@@ -87,12 +88,12 @@ Output (Laplace transform): 4*s/(s^2 + 4)^2
   [CAS.explanation] Proof evidence
     [CAS.explanation.checkedEvidence] Checked proof steps
       [CAS.explanation.checkedStep] Laplace transform
-        Proposition: ∀ (s : ℝ),
-          0 < s →
-            MeasureTheory.IntegrableOn (fun t ↦ Real.exp (-(s * t)) * (t * Real.sin (2 * t))) (Set.Ioi 0)
-                MeasureTheory.volume ∧
-              ∫ (t : ℝ) in Set.Ioi 0, Real.exp (-(s * t)) * (t * Real.sin (2 * t)) = 4 * s / (s ^ 2 + 4) ^ 2
-        Validation: proof term checked by the kernel against this proposition
+        [CAS] Proposition: ∀ (s : ℝ),
+              0 < s →
+                MeasureTheory.IntegrableOn (fun t ↦ Real.exp (-(s * t)) * (t * Real.sin (2 * t))) (Set.Ioi 0)
+                    MeasureTheory.volume ∧
+                  ∫ (t : ℝ) in Set.Ioi 0, Real.exp (-(s * t)) * (t * Real.sin (2 * t)) = 4 * s / (s ^ 2 + 4) ^ 2
+        [CAS] Validation: proof term checked by the kernel against this proposition
     [CAS.explanation.plannerMetadata] Planner metadata (not proof)
 -/
 #guard_msgs in
@@ -109,12 +110,12 @@ Output (Laplace transform): 1/(s + 1) - 12/s^4
   [CAS.explanation] Proof evidence
     [CAS.explanation.checkedEvidence] Checked proof steps
       [CAS.explanation.checkedStep] Laplace transform
-        Proposition: ∀ (s : ℝ),
-          0 < s →
-            MeasureTheory.IntegrableOn (fun t ↦ Real.exp (-(s * t)) * (Real.exp (-t) - 2 * t ^ 3)) (Set.Ioi 0)
-                MeasureTheory.volume ∧
-              ∫ (t : ℝ) in Set.Ioi 0, Real.exp (-(s * t)) * (Real.exp (-t) - 2 * t ^ 3) = 1 / (s + 1) - 12 / s ^ 4
-        Validation: proof term checked by the kernel against this proposition
+        [CAS] Proposition: ∀ (s : ℝ),
+              0 < s →
+                MeasureTheory.IntegrableOn (fun t ↦ Real.exp (-(s * t)) * (Real.exp (-t) - 2 * t ^ 3)) (Set.Ioi 0)
+                    MeasureTheory.volume ∧
+                  ∫ (t : ℝ) in Set.Ioi 0, Real.exp (-(s * t)) * (Real.exp (-t) - 2 * t ^ 3) = 1 / (s + 1) - 12 / s ^ 4
+        [CAS] Validation: proof term checked by the kernel against this proposition
     [CAS.explanation.plannerMetadata] Planner metadata (not proof)
 -/
 #guard_msgs in
@@ -131,13 +132,13 @@ Output (Laplace transform): (2*(s - 1/2)^3 - 54*(s - 1/2))/((s - 1/2)^2 + 9)^3
   [CAS.explanation] Proof evidence
     [CAS.explanation.checkedEvidence] Checked proof steps
       [CAS.explanation.checkedStep] Laplace transform
-        Proposition: ∀ (s : ℝ),
-          1 / 2 < s →
-            MeasureTheory.IntegrableOn (fun t ↦ Real.exp (-(s * t)) * (t ^ 2 * Real.exp (t / 2) * Real.cos (3 * t)))
-                (Set.Ioi 0) MeasureTheory.volume ∧
-              ∫ (t : ℝ) in Set.Ioi 0, Real.exp (-(s * t)) * (t ^ 2 * Real.exp (t / 2) * Real.cos (3 * t)) =
-                (2 * (s - 1 / 2) ^ 3 - 54 * (s - 1 / 2)) / ((s - 1 / 2) ^ 2 + 9) ^ 3
-        Validation: proof term checked by the kernel against this proposition
+        [CAS] Proposition: ∀ (s : ℝ),
+              1 / 2 < s →
+                MeasureTheory.IntegrableOn (fun t ↦ Real.exp (-(s * t)) * (t ^ 2 * Real.exp (t / 2) * Real.cos (3 * t)))
+                    (Set.Ioi 0) MeasureTheory.volume ∧
+                  ∫ (t : ℝ) in Set.Ioi 0, Real.exp (-(s * t)) * (t ^ 2 * Real.exp (t / 2) * Real.cos (3 * t)) =
+                    (2 * (s - 1 / 2) ^ 3 - 54 * (s - 1 / 2)) / ((s - 1 / 2) ^ 2 + 9) ^ 3
+        [CAS] Validation: proof term checked by the kernel against this proposition
     [CAS.explanation.plannerMetadata] Planner metadata (not proof)
 -/
 #guard_msgs in
@@ -154,13 +155,13 @@ Output (Laplace transform): 4*(s + 3)/((s + 3)^2 + 1)^2 - 5/s
   [CAS.explanation] Proof evidence
     [CAS.explanation.checkedEvidence] Checked proof steps
       [CAS.explanation.checkedStep] Laplace transform
-        Proposition: ∀ (s : ℝ),
-          0 < s →
-            MeasureTheory.IntegrableOn (fun t ↦ Real.exp (-(s * t)) * (2 * t * Real.exp (-3 * t) * Real.sin t - 5))
-                (Set.Ioi 0) MeasureTheory.volume ∧
-              ∫ (t : ℝ) in Set.Ioi 0, Real.exp (-(s * t)) * (2 * t * Real.exp (-3 * t) * Real.sin t - 5) =
-                4 * (s + 3) / ((s + 3) ^ 2 + 1) ^ 2 - 5 / s
-        Validation: proof term checked by the kernel against this proposition
+        [CAS] Proposition: ∀ (s : ℝ),
+              0 < s →
+                MeasureTheory.IntegrableOn (fun t ↦ Real.exp (-(s * t)) * (2 * t * Real.exp (-3 * t) * Real.sin t - 5))
+                    (Set.Ioi 0) MeasureTheory.volume ∧
+                  ∫ (t : ℝ) in Set.Ioi 0, Real.exp (-(s * t)) * (2 * t * Real.exp (-3 * t) * Real.sin t - 5) =
+                    4 * (s + 3) / ((s + 3) ^ 2 + 1) ^ 2 - 5 / s
+        [CAS] Validation: proof term checked by the kernel against this proposition
     [CAS.explanation.plannerMetadata] Planner metadata (not proof)
 -/
 #guard_msgs in
@@ -177,17 +178,18 @@ Output (Laplace transform): (s - 2)/((s - 2)^2 + 9) - 1/((s - 2)^2 + 9)
   [CAS.explanation] Proof evidence
     [CAS.explanation.checkedEvidence] Checked proof steps
       [CAS.explanation.checkedStep] Laplace transform
-        Proposition: ∀ (s : ℝ),
-          2 < s →
-            MeasureTheory.IntegrableOn
-                (fun t ↦
-                  Real.exp (-(s * t)) * (Real.exp (2 * t) * Real.cos (3 * t) - Real.exp (2 * t) * Real.sin (3 * t) / 3))
-                (Set.Ioi 0) MeasureTheory.volume ∧
-              ∫ (t : ℝ) in Set.Ioi 0,
-                  Real.exp (-(s * t)) *
-                    (Real.exp (2 * t) * Real.cos (3 * t) - Real.exp (2 * t) * Real.sin (3 * t) / 3) =
-                (s - 2) / ((s - 2) ^ 2 + 9) - 1 / ((s - 2) ^ 2 + 9)
-        Validation: proof term checked by the kernel against this proposition
+        [CAS] Proposition: ∀ (s : ℝ),
+              2 < s →
+                MeasureTheory.IntegrableOn
+                    (fun t ↦
+                      Real.exp (-(s * t)) *
+                        (Real.exp (2 * t) * Real.cos (3 * t) - Real.exp (2 * t) * Real.sin (3 * t) / 3))
+                    (Set.Ioi 0) MeasureTheory.volume ∧
+                  ∫ (t : ℝ) in Set.Ioi 0,
+                      Real.exp (-(s * t)) *
+                        (Real.exp (2 * t) * Real.cos (3 * t) - Real.exp (2 * t) * Real.sin (3 * t) / 3) =
+                    (s - 2) / ((s - 2) ^ 2 + 9) - 1 / ((s - 2) ^ 2 + 9)
+        [CAS] Validation: proof term checked by the kernel against this proposition
     [CAS.explanation.plannerMetadata] Planner metadata (not proof)
 -/
 #guard_msgs in
@@ -204,13 +206,13 @@ Output (Laplace transform): (6*s^4 - 144*s^2 + 96)/(s^2 + 4)^4
   [CAS.explanation] Proof evidence
     [CAS.explanation.checkedEvidence] Checked proof steps
       [CAS.explanation.checkedStep] Laplace transform
-        Proposition: ∀ (s : ℝ),
-          0 < s →
-            MeasureTheory.IntegrableOn (fun t ↦ Real.exp (-(s * t)) * (t ^ 3 * Real.cos (2 * t))) (Set.Ioi 0)
-                MeasureTheory.volume ∧
-              ∫ (t : ℝ) in Set.Ioi 0, Real.exp (-(s * t)) * (t ^ 3 * Real.cos (2 * t)) =
-                (6 * s ^ 4 - 144 * s ^ 2 + 96) / (s ^ 2 + 4) ^ 4
-        Validation: proof term checked by the kernel against this proposition
+        [CAS] Proposition: ∀ (s : ℝ),
+              0 < s →
+                MeasureTheory.IntegrableOn (fun t ↦ Real.exp (-(s * t)) * (t ^ 3 * Real.cos (2 * t))) (Set.Ioi 0)
+                    MeasureTheory.volume ∧
+                  ∫ (t : ℝ) in Set.Ioi 0, Real.exp (-(s * t)) * (t ^ 3 * Real.cos (2 * t)) =
+                    (6 * s ^ 4 - 144 * s ^ 2 + 96) / (s ^ 2 + 4) ^ 4
+        [CAS] Validation: proof term checked by the kernel against this proposition
     [CAS.explanation.plannerMetadata] Planner metadata (not proof)
 -/
 #guard_msgs in
@@ -227,13 +229,13 @@ Output (Laplace transform): -(2/((s + 3/2)^2 + 4))
   [CAS.explanation] Proof evidence
     [CAS.explanation.checkedEvidence] Checked proof steps
       [CAS.explanation.checkedStep] Laplace transform
-        Proposition: ∀ (s : ℝ),
-          -(3 / 2) < s →
-            MeasureTheory.IntegrableOn (fun t ↦ Real.exp (-(s * t)) * (Real.exp (-(3 / 2) * t) * Real.sin (-2 * t)))
-                (Set.Ioi 0) MeasureTheory.volume ∧
-              ∫ (t : ℝ) in Set.Ioi 0, Real.exp (-(s * t)) * (Real.exp (-(3 / 2) * t) * Real.sin (-2 * t)) =
-                -(2 / ((s + 3 / 2) ^ 2 + 4))
-        Validation: proof term checked by the kernel against this proposition
+        [CAS] Proposition: ∀ (s : ℝ),
+              -(3 / 2) < s →
+                MeasureTheory.IntegrableOn (fun t ↦ Real.exp (-(s * t)) * (Real.exp (-(3 / 2) * t) * Real.sin (-2 * t)))
+                    (Set.Ioi 0) MeasureTheory.volume ∧
+                  ∫ (t : ℝ) in Set.Ioi 0, Real.exp (-(s * t)) * (Real.exp (-(3 / 2) * t) * Real.sin (-2 * t)) =
+                    -(2 / ((s + 3 / 2) ^ 2 + 4))
+        [CAS] Validation: proof term checked by the kernel against this proposition
     [CAS.explanation.plannerMetadata] Planner metadata (not proof)
 -/
 #guard_msgs in
@@ -250,12 +252,12 @@ Output (Laplace transform): 40320/(p + 1)^9
   [CAS.explanation] Proof evidence
     [CAS.explanation.checkedEvidence] Checked proof steps
       [CAS.explanation.checkedStep] Laplace transform
-        Proposition: ∀ (p : ℝ),
-          -1 < p →
-            MeasureTheory.IntegrableOn (fun x ↦ Real.exp (-(p * x)) * (x ^ 8 * Real.exp (-x))) (Set.Ioi 0)
-                MeasureTheory.volume ∧
-              ∫ (x : ℝ) in Set.Ioi 0, Real.exp (-(p * x)) * (x ^ 8 * Real.exp (-x)) = 40320 / (p + 1) ^ 9
-        Validation: proof term checked by the kernel against this proposition
+        [CAS] Proposition: ∀ (p : ℝ),
+              -1 < p →
+                MeasureTheory.IntegrableOn (fun x ↦ Real.exp (-(p * x)) * (x ^ 8 * Real.exp (-x))) (Set.Ioi 0)
+                    MeasureTheory.volume ∧
+                  ∫ (x : ℝ) in Set.Ioi 0, Real.exp (-(p * x)) * (x ^ 8 * Real.exp (-x)) = 40320 / (p + 1) ^ 9
+        [CAS] Validation: proof term checked by the kernel against this proposition
     [CAS.explanation.plannerMetadata] Planner metadata (not proof)
 -/
 #guard_msgs in
@@ -272,12 +274,12 @@ Output (Laplace transform): s/(s^2 - 9)
   [CAS.explanation] Proof evidence
     [CAS.explanation.checkedEvidence] Checked proof steps
       [CAS.explanation.checkedStep] Laplace transform
-        Proposition: ∀ (s : ℝ),
-          3 < s →
-            MeasureTheory.IntegrableOn (fun t ↦ Real.exp (-(s * t)) * Real.cosh (3 * t)) (Set.Ioi 0)
-                MeasureTheory.volume ∧
-              ∫ (t : ℝ) in Set.Ioi 0, Real.exp (-(s * t)) * Real.cosh (3 * t) = s / (s ^ 2 - 9)
-        Validation: proof term checked by the kernel against this proposition
+        [CAS] Proposition: ∀ (s : ℝ),
+              3 < s →
+                MeasureTheory.IntegrableOn (fun t ↦ Real.exp (-(s * t)) * Real.cosh (3 * t)) (Set.Ioi 0)
+                    MeasureTheory.volume ∧
+                  ∫ (t : ℝ) in Set.Ioi 0, Real.exp (-(s * t)) * Real.cosh (3 * t) = s / (s ^ 2 - 9)
+        [CAS] Validation: proof term checked by the kernel against this proposition
     [CAS.explanation.plannerMetadata] Planner metadata (not proof)
 -/
 #guard_msgs in
@@ -294,12 +296,12 @@ Output (Laplace transform): 1/((s - 2)^2 - 1)
   [CAS.explanation] Proof evidence
     [CAS.explanation.checkedEvidence] Checked proof steps
       [CAS.explanation.checkedStep] Laplace transform
-        Proposition: ∀ (s : ℝ),
-          3 < s →
-            MeasureTheory.IntegrableOn (fun t ↦ Real.exp (-(s * t)) * (Real.exp (2 * t) * Real.sinh t)) (Set.Ioi 0)
-                MeasureTheory.volume ∧
-              ∫ (t : ℝ) in Set.Ioi 0, Real.exp (-(s * t)) * (Real.exp (2 * t) * Real.sinh t) = 1 / ((s - 2) ^ 2 - 1)
-        Validation: proof term checked by the kernel against this proposition
+        [CAS] Proposition: ∀ (s : ℝ),
+              3 < s →
+                MeasureTheory.IntegrableOn (fun t ↦ Real.exp (-(s * t)) * (Real.exp (2 * t) * Real.sinh t)) (Set.Ioi 0)
+                    MeasureTheory.volume ∧
+                  ∫ (t : ℝ) in Set.Ioi 0, Real.exp (-(s * t)) * (Real.exp (2 * t) * Real.sinh t) = 1 / ((s - 2) ^ 2 - 1)
+        [CAS] Validation: proof term checked by the kernel against this proposition
     [CAS.explanation.plannerMetadata] Planner metadata (not proof)
 -/
 #guard_msgs in
@@ -316,12 +318,12 @@ Output (Laplace transform): -(4*s/(s^2 - 4)^2)
   [CAS.explanation] Proof evidence
     [CAS.explanation.checkedEvidence] Checked proof steps
       [CAS.explanation.checkedStep] Laplace transform
-        Proposition: ∀ (s : ℝ),
-          2 < s →
-            MeasureTheory.IntegrableOn (fun t ↦ Real.exp (-(s * t)) * (t * Real.sinh (-2 * t))) (Set.Ioi 0)
-                MeasureTheory.volume ∧
-              ∫ (t : ℝ) in Set.Ioi 0, Real.exp (-(s * t)) * (t * Real.sinh (-2 * t)) = -(4 * s / (s ^ 2 - 4) ^ 2)
-        Validation: proof term checked by the kernel against this proposition
+        [CAS] Proposition: ∀ (s : ℝ),
+              2 < s →
+                MeasureTheory.IntegrableOn (fun t ↦ Real.exp (-(s * t)) * (t * Real.sinh (-2 * t))) (Set.Ioi 0)
+                    MeasureTheory.volume ∧
+                  ∫ (t : ℝ) in Set.Ioi 0, Real.exp (-(s * t)) * (t * Real.sinh (-2 * t)) = -(4 * s / (s ^ 2 - 4) ^ 2)
+        [CAS] Validation: proof term checked by the kernel against this proposition
     [CAS.explanation.plannerMetadata] Planner metadata (not proof)
 -/
 #guard_msgs in
@@ -338,15 +340,15 @@ Output (Laplace transform): (2*(s + 1)^3 + 3/2*(s + 1))/((s + 1)^2 - 1/4)^3 - 3/
   [CAS.explanation] Proof evidence
     [CAS.explanation.checkedEvidence] Checked proof steps
       [CAS.explanation.checkedStep] Laplace transform
-        Proposition: ∀ (s : ℝ),
-          1 < s →
-            MeasureTheory.IntegrableOn
-                (fun t ↦ Real.exp (-(s * t)) * (t ^ 2 * Real.exp (-t) * Real.cosh (t / 2) - 3 * Real.sinh t))
-                (Set.Ioi 0) MeasureTheory.volume ∧
-              ∫ (t : ℝ) in Set.Ioi 0,
-                  Real.exp (-(s * t)) * (t ^ 2 * Real.exp (-t) * Real.cosh (t / 2) - 3 * Real.sinh t) =
-                (2 * (s + 1) ^ 3 + 3 / 2 * (s + 1)) / ((s + 1) ^ 2 - 1 / 4) ^ 3 - 3 / (s ^ 2 - 1)
-        Validation: proof term checked by the kernel against this proposition
+        [CAS] Proposition: ∀ (s : ℝ),
+              1 < s →
+                MeasureTheory.IntegrableOn
+                    (fun t ↦ Real.exp (-(s * t)) * (t ^ 2 * Real.exp (-t) * Real.cosh (t / 2) - 3 * Real.sinh t))
+                    (Set.Ioi 0) MeasureTheory.volume ∧
+                  ∫ (t : ℝ) in Set.Ioi 0,
+                      Real.exp (-(s * t)) * (t ^ 2 * Real.exp (-t) * Real.cosh (t / 2) - 3 * Real.sinh t) =
+                    (2 * (s + 1) ^ 3 + 3 / 2 * (s + 1)) / ((s + 1) ^ 2 - 1 / 4) ^ 3 - 3 / (s ^ 2 - 1)
+        [CAS] Validation: proof term checked by the kernel against this proposition
     [CAS.explanation.plannerMetadata] Planner metadata (not proof)
 -/
 #guard_msgs in
@@ -364,13 +366,14 @@ Output (Laplace transform): 3/(s^2 - 9)
   [CAS.explanation] Proof evidence
     [CAS.explanation.checkedEvidence] Checked proof steps
       [CAS.explanation.checkedStep] Laplace transform
-        Proposition: ∀ (s : ℝ),
-          3 < s →
-            MeasureTheory.IntegrableOn (fun t ↦ Real.exp (-(s * t)) * ((Real.exp (3 * t) - Real.exp (-(3 * t))) / 2))
-                (Set.Ioi 0) MeasureTheory.volume ∧
-              ∫ (t : ℝ) in Set.Ioi 0, Real.exp (-(s * t)) * ((Real.exp (3 * t) - Real.exp (-(3 * t))) / 2) =
-                3 / (s ^ 2 - 9)
-        Validation: proof term checked by the kernel against this proposition
+        [CAS] Proposition: ∀ (s : ℝ),
+              3 < s →
+                MeasureTheory.IntegrableOn
+                    (fun t ↦ Real.exp (-(s * t)) * ((Real.exp (3 * t) - Real.exp (-(3 * t))) / 2)) (Set.Ioi 0)
+                    MeasureTheory.volume ∧
+                  ∫ (t : ℝ) in Set.Ioi 0, Real.exp (-(s * t)) * ((Real.exp (3 * t) - Real.exp (-(3 * t))) / 2) =
+                    3 / (s ^ 2 - 9)
+        [CAS] Validation: proof term checked by the kernel against this proposition
     [CAS.explanation.plannerMetadata] Planner metadata (not proof)
 -/
 #guard_msgs in
@@ -388,12 +391,12 @@ Output (Laplace transform): s/(s^2 + 1)
   [CAS.explanation] Proof evidence
     [CAS.explanation.checkedEvidence] Checked proof steps
       [CAS.explanation.checkedStep] Laplace transform
-        Proposition: ∀ (s : ℝ),
-          0 < s →
-            MeasureTheory.IntegrableOn (fun t ↦ Real.exp (-(s * t)) * (0 * Real.exp (5 * t) + Real.cos t)) (Set.Ioi 0)
-                MeasureTheory.volume ∧
-              ∫ (t : ℝ) in Set.Ioi 0, Real.exp (-(s * t)) * (0 * Real.exp (5 * t) + Real.cos t) = s / (s ^ 2 + 1)
-        Validation: proof term checked by the kernel against this proposition
+        [CAS] Proposition: ∀ (s : ℝ),
+              0 < s →
+                MeasureTheory.IntegrableOn (fun t ↦ Real.exp (-(s * t)) * (0 * Real.exp (5 * t) + Real.cos t))
+                    (Set.Ioi 0) MeasureTheory.volume ∧
+                  ∫ (t : ℝ) in Set.Ioi 0, Real.exp (-(s * t)) * (0 * Real.exp (5 * t) + Real.cos t) = s / (s ^ 2 + 1)
+        [CAS] Validation: proof term checked by the kernel against this proposition
     [CAS.explanation.plannerMetadata] Planner metadata (not proof)
 -/
 #guard_msgs in
@@ -410,12 +413,12 @@ Output (Laplace transform): 1/s
   [CAS.explanation] Proof evidence
     [CAS.explanation.checkedEvidence] Checked proof steps
       [CAS.explanation.checkedStep] Laplace transform
-        Proposition: ∀ (s : ℝ),
-          0 < s →
-            MeasureTheory.IntegrableOn (fun t ↦ Real.exp (-(s * t)) * Real.exp (t * 0)) (Set.Ioi 0)
-                MeasureTheory.volume ∧
-              ∫ (t : ℝ) in Set.Ioi 0, Real.exp (-(s * t)) * Real.exp (t * 0) = 1 / s
-        Validation: proof term checked by the kernel against this proposition
+        [CAS] Proposition: ∀ (s : ℝ),
+              0 < s →
+                MeasureTheory.IntegrableOn (fun t ↦ Real.exp (-(s * t)) * Real.exp (t * 0)) (Set.Ioi 0)
+                    MeasureTheory.volume ∧
+                  ∫ (t : ℝ) in Set.Ioi 0, Real.exp (-(s * t)) * Real.exp (t * 0) = 1 / s
+        [CAS] Validation: proof term checked by the kernel against this proposition
     [CAS.explanation.plannerMetadata] Planner metadata (not proof)
 -/
 #guard_msgs in
@@ -432,12 +435,12 @@ Output (Laplace transform): s/(s^2 + 1)
   [CAS.explanation] Proof evidence
     [CAS.explanation.checkedEvidence] Checked proof steps
       [CAS.explanation.checkedStep] Laplace transform
-        Proposition: ∀ (s : ℝ),
-          0 < s →
-            MeasureTheory.IntegrableOn (fun t ↦ Real.exp (-(s * t)) * (Real.exp ((1 - 1) * t) * Real.cos t)) (Set.Ioi 0)
-                MeasureTheory.volume ∧
-              ∫ (t : ℝ) in Set.Ioi 0, Real.exp (-(s * t)) * (Real.exp ((1 - 1) * t) * Real.cos t) = s / (s ^ 2 + 1)
-        Validation: proof term checked by the kernel against this proposition
+        [CAS] Proposition: ∀ (s : ℝ),
+              0 < s →
+                MeasureTheory.IntegrableOn (fun t ↦ Real.exp (-(s * t)) * (Real.exp ((1 - 1) * t) * Real.cos t))
+                    (Set.Ioi 0) MeasureTheory.volume ∧
+                  ∫ (t : ℝ) in Set.Ioi 0, Real.exp (-(s * t)) * (Real.exp ((1 - 1) * t) * Real.cos t) = s / (s ^ 2 + 1)
+        [CAS] Validation: proof term checked by the kernel against this proposition
     [CAS.explanation.plannerMetadata] Planner metadata (not proof)
 -/
 #guard_msgs in

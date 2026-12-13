@@ -48,8 +48,8 @@ Conditions: x ≠ 0; y ≠ 0
   [CAS.explanation] Proof evidence
     [CAS.explanation.checkedEvidence] Checked proof steps
       [CAS.explanation.checkedStep] Identity with the common-denominator form
-        Proposition: ∀ (x y : ℝ), x ≠ 0 → y ≠ 0 → 1 / x + 1 / y = (x + y) / (x * y)
-        Validation: proof term checked by the kernel against this proposition
+        [CAS] Proposition: ∀ (x y : ℝ), x ≠ 0 → y ≠ 0 → 1 / x + 1 / y = (x + y) / (x * y)
+        [CAS] Validation: proof term checked by the kernel against this proposition
     [CAS.explanation.plannerMetadata] Planner metadata (not proof)
 -/
 #guard_msgs in
@@ -164,8 +164,9 @@ Conditions: (x - 1)*(x + 1) ≠ 0
   [CAS.explanation] Proof evidence
     [CAS.explanation.checkedEvidence] Checked proof steps
       [CAS.explanation.checkedStep] Identity with the partial fraction decomposition
-        Proposition: ∀ (x : ℝ), (x - 1) * (x + 1) ≠ 0 → 1 / ((x - 1) * (x + 1)) = 1 / (2 * (x - 1)) - 1 / (2 * (x + 1))
-        Validation: proof term checked by the kernel against this proposition
+        [CAS] Proposition: ∀ (x : ℝ),
+              (x - 1) * (x + 1) ≠ 0 → 1 / ((x - 1) * (x + 1)) = 1 / (2 * (x - 1)) - 1 / (2 * (x + 1))
+        [CAS] Validation: proof term checked by the kernel against this proposition
     [CAS.explanation.plannerMetadata] Planner metadata (not proof)
 -/
 #guard_msgs in
@@ -249,8 +250,8 @@ Output (polynomial in x): a^2*x^2 + (2*a + b)*x + 1
   [CAS.explanation] Proof evidence
     [CAS.explanation.checkedEvidence] Checked proof steps
       [CAS.explanation.checkedStep] Identity with the collected form
-        Proposition: ∀ (x a b : ℝ), (1 + a * x) ^ 2 + b * x = a ^ 2 * x ^ 2 + (2 * a + b) * x + 1
-        Validation: proof term checked by the kernel against this proposition
+        [CAS] Proposition: ∀ (x a b : ℝ), (1 + a * x) ^ 2 + b * x = a ^ 2 * x ^ 2 + (2 * a + b) * x + 1
+        [CAS] Validation: proof term checked by the kernel against this proposition
     [CAS.explanation.plannerMetadata] Planner metadata (not proof)
 -/
 #guard_msgs in
@@ -266,8 +267,8 @@ Output (coefficient of x^2): 3*y
   [CAS.explanation] Proof evidence
     [CAS.explanation.checkedEvidence] Checked proof steps
       [CAS.explanation.checkedStep] Statement about the polynomial
-        Proposition: ∀ (y : ℝ), ((Polynomial.X + Polynomial.C y) ^ 3).coeff 2 = 3 * y
-        Validation: proof term checked by the kernel against this proposition
+        [CAS] Proposition: ∀ (y : ℝ), ((Polynomial.X + Polynomial.C y) ^ 3).coeff 2 = 3 * y
+        [CAS] Validation: proof term checked by the kernel against this proposition
     [CAS.explanation.plannerMetadata] Planner metadata (not proof)
 -/
 #guard_msgs in
@@ -329,8 +330,8 @@ Conditions: a ≠ 0
   [CAS.explanation] Proof evidence
     [CAS.explanation.checkedEvidence] Checked proof steps
       [CAS.explanation.checkedStep] Statement about the polynomial
-        Proposition: ∀ (a : ℝ), a ≠ 0 → (Polynomial.C a * Polynomial.X ^ 2 + Polynomial.X + 1).natDegree = 2
-        Validation: proof term checked by the kernel against this proposition
+        [CAS] Proposition: ∀ (a : ℝ), a ≠ 0 → (Polynomial.C a * Polynomial.X ^ 2 + Polynomial.X + 1).natDegree = 2
+        [CAS] Validation: proof term checked by the kernel against this proposition
     [CAS.explanation.plannerMetadata] Planner metadata (not proof)
 -/
 #guard_msgs in
@@ -354,8 +355,8 @@ Output (monic gcd): x - 1
   [CAS.explanation] Proof evidence
     [CAS.explanation.checkedEvidence] Checked proof steps
       [CAS.explanation.checkedStep] Statement in ℚ[X]
-        Proposition: gcd (Polynomial.X ^ 2 - 1) (Polynomial.X ^ 2 - 2 * Polynomial.X + 1) = Polynomial.X - 1
-        Validation: proof term checked by the kernel against this proposition
+        [CAS] Proposition: gcd (Polynomial.X ^ 2 - 1) (Polynomial.X ^ 2 - 2 * Polynomial.X + 1) = Polynomial.X - 1
+        [CAS] Validation: proof term checked by the kernel against this proposition
     [CAS.explanation.plannerMetadata] Planner metadata (not proof)
 -/
 #guard_msgs in
@@ -393,9 +394,9 @@ Output (monic lcm): x^3 - x^2 - x + 1
   [CAS.explanation] Proof evidence
     [CAS.explanation.checkedEvidence] Checked proof steps
       [CAS.explanation.checkedStep] Statement in ℚ[X]
-        Proposition: lcm (Polynomial.X ^ 2 - 1) (Polynomial.X ^ 2 - 2 * Polynomial.X + 1) =
-          Polynomial.X ^ 3 - Polynomial.X ^ 2 - Polynomial.X + 1
-        Validation: proof term checked by the kernel against this proposition
+        [CAS] Proposition: lcm (Polynomial.X ^ 2 - 1) (Polynomial.X ^ 2 - 2 * Polynomial.X + 1) =
+              Polynomial.X ^ 3 - Polynomial.X ^ 2 - Polynomial.X + 1
+        [CAS] Validation: proof term checked by the kernel against this proposition
     [CAS.explanation.plannerMetadata] Planner metadata (not proof)
 -/
 #guard_msgs in
@@ -412,10 +413,10 @@ Output ([quotient, remainder]): [1/2*x^2 + 1/4*x + 1/8, 9/8]
   [CAS.explanation] Proof evidence
     [CAS.explanation.checkedEvidence] Checked proof steps
       [CAS.explanation.checkedStep] Statement in ℚ[X]
-        Proposition: (Polynomial.X ^ 3 + 1) / (2 * Polynomial.X - 1) =
-            Polynomial.C (1 / 2) * Polynomial.X ^ 2 + Polynomial.C (1 / 4) * Polynomial.X + Polynomial.C (1 / 8) ∧
-          (Polynomial.X ^ 3 + 1) % (2 * Polynomial.X - 1) = Polynomial.C (9 / 8)
-        Validation: proof term checked by the kernel against this proposition
+        [CAS] Proposition: (Polynomial.X ^ 3 + 1) / (2 * Polynomial.X - 1) =
+                Polynomial.C (1 / 2) * Polynomial.X ^ 2 + Polynomial.C (1 / 4) * Polynomial.X + Polynomial.C (1 / 8) ∧
+              (Polynomial.X ^ 3 + 1) % (2 * Polynomial.X - 1) = Polynomial.C (9 / 8)
+        [CAS] Validation: proof term checked by the kernel against this proposition
     [CAS.explanation.plannerMetadata] Planner metadata (not proof)
 -/
 #guard_msgs in
@@ -453,11 +454,11 @@ Output (polynomial of degree at most 2): x^2 + x + 1
   [CAS.explanation] Proof evidence
     [CAS.explanation.checkedEvidence] Checked proof steps
       [CAS.explanation.checkedStep] Values and degree in ℚ[X]
-        Proposition: Polynomial.eval 0 (Polynomial.X ^ 2 + Polynomial.X + 1) = 1 ∧
-          Polynomial.eval 1 (Polynomial.X ^ 2 + Polynomial.X + 1) = 3 ∧
-            Polynomial.eval 2 (Polynomial.X ^ 2 + Polynomial.X + 1) = 7 ∧
-              (Polynomial.X ^ 2 + Polynomial.X + 1).natDegree ≤ 2
-        Validation: proof term checked by the kernel against this proposition
+        [CAS] Proposition: Polynomial.eval 0 (Polynomial.X ^ 2 + Polynomial.X + 1) = 1 ∧
+              Polynomial.eval 1 (Polynomial.X ^ 2 + Polynomial.X + 1) = 3 ∧
+                Polynomial.eval 2 (Polynomial.X ^ 2 + Polynomial.X + 1) = 7 ∧
+                  (Polynomial.X ^ 2 + Polynomial.X + 1).natDegree ≤ 2
+        [CAS] Validation: proof term checked by the kernel against this proposition
     [CAS.explanation.plannerMetadata] Planner metadata (not proof)
 -/
 #guard_msgs in

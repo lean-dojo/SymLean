@@ -42,9 +42,10 @@ Output (Fourier transform 𝓕 f ξ = ∫ e ^ (-2 π i x ξ) f x dx (Mathlib)): 
   [CAS.explanation] Proof evidence
     [CAS.explanation.checkedEvidence] Checked proof steps
       [CAS.explanation.checkedStep] Fourier transform
-        Proposition: ∀ (ξ : ℝ),
-          FourierTransform.fourier (fun x ↦ ↑(Real.exp (-x ^ 2))) ξ = ↑(√Real.pi * Real.exp (-(Real.pi ^ 2 * ξ ^ 2)))
-        Validation: proof term checked by the kernel against this proposition
+        [CAS] Proposition: ∀ (ξ : ℝ),
+              FourierTransform.fourier (fun x ↦ ↑(Real.exp (-x ^ 2))) ξ =
+                ↑(√Real.pi * Real.exp (-(Real.pi ^ 2 * ξ ^ 2)))
+        [CAS] Validation: proof term checked by the kernel against this proposition
     [CAS.explanation.plannerMetadata] Planner metadata (not proof)
 -/
 #guard_msgs in
@@ -61,10 +62,10 @@ Output (Fourier transform 𝓕 f ξ = ∫ e ^ (-2 π i x ξ) f x dx (Mathlib)): 
   [CAS.explanation] Proof evidence
     [CAS.explanation.checkedEvidence] Checked proof steps
       [CAS.explanation.checkedStep] Fourier transform
-        Proposition: ∀ (ξ : ℝ),
-          FourierTransform.fourier (fun x ↦ ↑(Real.exp (-x ^ 2 / 2) / 2)) ξ =
-            ↑(1 / 2 * √(2 * Real.pi) * Real.exp (-(2 * (Real.pi ^ 2 * ξ ^ 2))))
-        Validation: proof term checked by the kernel against this proposition
+        [CAS] Proposition: ∀ (ξ : ℝ),
+              FourierTransform.fourier (fun x ↦ ↑(Real.exp (-x ^ 2 / 2) / 2)) ξ =
+                ↑(1 / 2 * √(2 * Real.pi) * Real.exp (-(2 * (Real.pi ^ 2 * ξ ^ 2))))
+        [CAS] Validation: proof term checked by the kernel against this proposition
     [CAS.explanation.plannerMetadata] Planner metadata (not proof)
 -/
 #guard_msgs in
@@ -81,10 +82,10 @@ Output (Fourier transform 𝓕 f ξ = ∫ e ^ (-2 π i x ξ) f x dx (Mathlib)): 
   [CAS.explanation] Proof evidence
     [CAS.explanation.checkedEvidence] Checked proof steps
       [CAS.explanation.checkedStep] Fourier transform
-        Proposition: ∀ (ξ : ℝ),
-          FourierTransform.fourier (fun x ↦ ↑(3 * Real.exp (-x ^ 2 + 2 * x))) ξ =
-            ↑(3 * √Real.pi * Real.exp (1 - Real.pi ^ 2 * ξ ^ 2)) * Complex.exp (-↑(2 * (Real.pi * ξ)) * Complex.I)
-        Validation: proof term checked by the kernel against this proposition
+        [CAS] Proposition: ∀ (ξ : ℝ),
+              FourierTransform.fourier (fun x ↦ ↑(3 * Real.exp (-x ^ 2 + 2 * x))) ξ =
+                ↑(3 * √Real.pi * Real.exp (1 - Real.pi ^ 2 * ξ ^ 2)) * Complex.exp (-↑(2 * (Real.pi * ξ)) * Complex.I)
+        [CAS] Validation: proof term checked by the kernel against this proposition
     [CAS.explanation.plannerMetadata] Planner metadata (not proof)
 -/
 #guard_msgs in
@@ -101,10 +102,10 @@ Output (Fourier transform 𝓕 f ξ = ∫ e ^ (-2 π i x ξ) f x dx (Mathlib)): 
   [CAS.explanation] Proof evidence
     [CAS.explanation.checkedEvidence] Checked proof steps
       [CAS.explanation.checkedStep] Fourier transform
-        Proposition: ∀ (ξ : ℝ),
-          FourierTransform.fourier (fun x ↦ ↑(Real.exp (-(x - 1) ^ 2))) ξ =
-            ↑(√Real.pi * Real.exp (-(Real.pi ^ 2 * ξ ^ 2))) * Complex.exp (-↑(2 * (Real.pi * ξ)) * Complex.I)
-        Validation: proof term checked by the kernel against this proposition
+        [CAS] Proposition: ∀ (ξ : ℝ),
+              FourierTransform.fourier (fun x ↦ ↑(Real.exp (-(x - 1) ^ 2))) ξ =
+                ↑(√Real.pi * Real.exp (-(Real.pi ^ 2 * ξ ^ 2))) * Complex.exp (-↑(2 * (Real.pi * ξ)) * Complex.I)
+        [CAS] Validation: proof term checked by the kernel against this proposition
     [CAS.explanation.plannerMetadata] Planner metadata (not proof)
 -/
 #guard_msgs in
@@ -121,10 +122,11 @@ Output (Fourier transform 𝓕 f ξ = ∫ e ^ (-2 π i x ξ) f x dx (Mathlib)): 
   [CAS.explanation] Proof evidence
     [CAS.explanation.checkedEvidence] Checked proof steps
       [CAS.explanation.checkedStep] Fourier transform
-        Proposition: ∀ (ξ : ℝ),
-          FourierTransform.fourier (fun x ↦ ↑(Real.exp (-x ^ 2 / 2 + x / 2))) ξ =
-            ↑(√(2 * Real.pi) * Real.exp (1 / 8 - 2 * (Real.pi ^ 2 * ξ ^ 2))) * Complex.exp (-↑(Real.pi * ξ) * Complex.I)
-        Validation: proof term checked by the kernel against this proposition
+        [CAS] Proposition: ∀ (ξ : ℝ),
+              FourierTransform.fourier (fun x ↦ ↑(Real.exp (-x ^ 2 / 2 + x / 2))) ξ =
+                ↑(√(2 * Real.pi) * Real.exp (1 / 8 - 2 * (Real.pi ^ 2 * ξ ^ 2))) *
+                  Complex.exp (-↑(Real.pi * ξ) * Complex.I)
+        [CAS] Validation: proof term checked by the kernel against this proposition
     [CAS.explanation.plannerMetadata] Planner metadata (not proof)
 -/
 #guard_msgs in
@@ -141,10 +143,11 @@ Output (Fourier transform 𝓕 f ξ = ∫ e ^ (-2 π i x ξ) f x dx (Mathlib)): 
   [CAS.explanation] Proof evidence
     [CAS.explanation.checkedEvidence] Checked proof steps
       [CAS.explanation.checkedStep] Fourier transform
-        Proposition: ∀ (ξ : ℝ),
-          FourierTransform.fourier (fun x ↦ ↑(Real.exp (-x ^ 2 / 2 - x / 2))) ξ =
-            ↑(√(2 * Real.pi) * Real.exp (1 / 8 - 2 * (Real.pi ^ 2 * ξ ^ 2))) * Complex.exp (↑(Real.pi * ξ) * Complex.I)
-        Validation: proof term checked by the kernel against this proposition
+        [CAS] Proposition: ∀ (ξ : ℝ),
+              FourierTransform.fourier (fun x ↦ ↑(Real.exp (-x ^ 2 / 2 - x / 2))) ξ =
+                ↑(√(2 * Real.pi) * Real.exp (1 / 8 - 2 * (Real.pi ^ 2 * ξ ^ 2))) *
+                  Complex.exp (↑(Real.pi * ξ) * Complex.I)
+        [CAS] Validation: proof term checked by the kernel against this proposition
     [CAS.explanation.plannerMetadata] Planner metadata (not proof)
 -/
 #guard_msgs in
@@ -161,11 +164,11 @@ Output (Fourier transform 𝓕 f ξ = ∫ e ^ (-2 π i x ξ) f x dx (Mathlib)): 
   [CAS.explanation] Proof evidence
     [CAS.explanation.checkedEvidence] Checked proof steps
       [CAS.explanation.checkedStep] Fourier transform
-        Proposition: ∀ (ξ : ℝ),
-          FourierTransform.fourier (fun x ↦ ↑(-2 * Real.exp (-(3 / 2) * x ^ 2 - x / 3 + 1))) ξ =
-            ↑(-2 * √(2 * Real.pi / 3) * Real.exp (55 / 54 - 2 / 3 * (Real.pi ^ 2 * ξ ^ 2))) *
-              Complex.exp (↑(2 / 9 * (Real.pi * ξ)) * Complex.I)
-        Validation: proof term checked by the kernel against this proposition
+        [CAS] Proposition: ∀ (ξ : ℝ),
+              FourierTransform.fourier (fun x ↦ ↑(-2 * Real.exp (-(3 / 2) * x ^ 2 - x / 3 + 1))) ξ =
+                ↑(-2 * √(2 * Real.pi / 3) * Real.exp (55 / 54 - 2 / 3 * (Real.pi ^ 2 * ξ ^ 2))) *
+                  Complex.exp (↑(2 / 9 * (Real.pi * ξ)) * Complex.I)
+        [CAS] Validation: proof term checked by the kernel against this proposition
     [CAS.explanation.plannerMetadata] Planner metadata (not proof)
 -/
 #guard_msgs in
@@ -182,10 +185,10 @@ Output (Fourier transform 𝓕 f ξ = ∫ e ^ (-2 π i x ξ) f x dx (Mathlib)): 
   [CAS.explanation] Proof evidence
     [CAS.explanation.checkedEvidence] Checked proof steps
       [CAS.explanation.checkedStep] Fourier transform
-        Proposition: ∀ (ξ : ℝ),
-          FourierTransform.fourier (fun x ↦ ↑(-Real.exp (-3 * x ^ 2))) ξ =
-            ↑(-(√(Real.pi / 3) * Real.exp (-(1 / 3 * (Real.pi ^ 2 * ξ ^ 2)))))
-        Validation: proof term checked by the kernel against this proposition
+        [CAS] Proposition: ∀ (ξ : ℝ),
+              FourierTransform.fourier (fun x ↦ ↑(-Real.exp (-3 * x ^ 2))) ξ =
+                ↑(-(√(Real.pi / 3) * Real.exp (-(1 / 3 * (Real.pi ^ 2 * ξ ^ 2)))))
+        [CAS] Validation: proof term checked by the kernel against this proposition
     [CAS.explanation.plannerMetadata] Planner metadata (not proof)
 -/
 #guard_msgs in
@@ -202,11 +205,11 @@ Output (Fourier transform 𝓕 f ξ = ∫ e ^ (-2 π i x ξ) f x dx (Mathlib)): 
   [CAS.explanation] Proof evidence
     [CAS.explanation.checkedEvidence] Checked proof steps
       [CAS.explanation.checkedStep] Fourier transform
-        Proposition: ∀ (ξ : ℝ),
-          FourierTransform.fourier (fun x ↦ ↑(-1 * Real.exp (-(5 / 7) * x ^ 2 + 2 * x - 1))) ξ =
-            ↑(-(√(7 * Real.pi / 5) * Real.exp (2 / 5 - 7 / 5 * (Real.pi ^ 2 * ξ ^ 2)))) *
-              Complex.exp (-↑(14 / 5 * (Real.pi * ξ)) * Complex.I)
-        Validation: proof term checked by the kernel against this proposition
+        [CAS] Proposition: ∀ (ξ : ℝ),
+              FourierTransform.fourier (fun x ↦ ↑(-1 * Real.exp (-(5 / 7) * x ^ 2 + 2 * x - 1))) ξ =
+                ↑(-(√(7 * Real.pi / 5) * Real.exp (2 / 5 - 7 / 5 * (Real.pi ^ 2 * ξ ^ 2)))) *
+                  Complex.exp (-↑(14 / 5 * (Real.pi * ξ)) * Complex.I)
+        [CAS] Validation: proof term checked by the kernel against this proposition
     [CAS.explanation.plannerMetadata] Planner metadata (not proof)
 -/
 #guard_msgs in

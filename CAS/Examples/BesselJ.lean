@@ -42,11 +42,12 @@ Output (decimal enclosure of width at most 10^-10, with 8 terms of the series): 
   [CAS.explanation] Proof evidence
     [CAS.explanation.checkedEvidence] Checked proof steps
       [CAS.explanation.checkedStep] Enclosure of BesselJ 0 1
-        Proposition: ∃ r,
-          Complex.besselJ ↑0 ↑1 = ↑r ∧
-            ↑(15303953731 / 20000000000) ≤ r ∧
-              r ≤ ↑(4782485541 / 6250000000) ∧ ↑(4782485541 / 6250000000) - ↑(15303953731 / 20000000000) ≤ 1 / 10 ^ 10
-        Validation: proof term checked by the kernel against this proposition
+        [CAS] Proposition: ∃ r,
+              Complex.besselJ ↑0 ↑1 = ↑r ∧
+                ↑(15303953731 / 20000000000) ≤ r ∧
+                  r ≤ ↑(4782485541 / 6250000000) ∧
+                    ↑(4782485541 / 6250000000) - ↑(15303953731 / 20000000000) ≤ 1 / 10 ^ 10
+        [CAS] Validation: proof term checked by the kernel against this proposition
     [CAS.explanation.plannerMetadata] Planner metadata (not proof)
 -/
 #guard_msgs in
@@ -63,12 +64,12 @@ Output (decimal enclosure of width at most 10^-10, with 22 terms of the series):
   [CAS.explanation] Proof evidence
     [CAS.explanation.checkedEvidence] Checked proof steps
       [CAS.explanation.checkedStep] Enclosure of BesselJ 2 10
-        Proposition: ∃ r,
-          Complex.besselJ ↑2 ↑10 = ↑r ∧
-            ↑(3182878921 / 12500000000) ≤ r ∧
-              r ≤ ↑(25463031369 / 100000000000) ∧
-                ↑(25463031369 / 100000000000) - ↑(3182878921 / 12500000000) ≤ 1 / 10 ^ 10
-        Validation: proof term checked by the kernel against this proposition
+        [CAS] Proposition: ∃ r,
+              Complex.besselJ ↑2 ↑10 = ↑r ∧
+                ↑(3182878921 / 12500000000) ≤ r ∧
+                  r ≤ ↑(25463031369 / 100000000000) ∧
+                    ↑(25463031369 / 100000000000) - ↑(3182878921 / 12500000000) ≤ 1 / 10 ^ 10
+        [CAS] Validation: proof term checked by the kernel against this proposition
     [CAS.explanation.plannerMetadata] Planner metadata (not proof)
 -/
 #guard_msgs in
@@ -85,10 +86,11 @@ Output (decimal enclosure of width at most 10^-5, with 3 terms of the series): [
   [CAS.explanation] Proof evidence
     [CAS.explanation.checkedEvidence] Checked proof steps
       [CAS.explanation.checkedStep] Enclosure of BesselJ -3 1/2
-        Proposition: ∃ r,
-          Complex.besselJ ↑(-3) ↑(1 / 2) = ↑r ∧
-            ↑(-(641 / 250000)) ≤ r ∧ r ≤ ↑(-(2563 / 1000000)) ∧ ↑(-(2563 / 1000000)) - ↑(-(641 / 250000)) ≤ 1 / 10 ^ 5
-        Validation: proof term checked by the kernel against this proposition
+        [CAS] Proposition: ∃ r,
+              Complex.besselJ ↑(-3) ↑(1 / 2) = ↑r ∧
+                ↑(-(641 / 250000)) ≤ r ∧
+                  r ≤ ↑(-(2563 / 1000000)) ∧ ↑(-(2563 / 1000000)) - ↑(-(641 / 250000)) ≤ 1 / 10 ^ 5
+        [CAS] Validation: proof term checked by the kernel against this proposition
     [CAS.explanation.plannerMetadata] Planner metadata (not proof)
 -/
 #guard_msgs in
@@ -105,10 +107,10 @@ Output (decimal enclosure of width at most 10^-5, with 3 terms of the series): [
   [CAS.explanation] Proof evidence
     [CAS.explanation.checkedEvidence] Checked proof steps
       [CAS.explanation.checkedStep] Enclosure of BesselJ -2 1/2
-        Proposition: ∃ r,
-          Complex.besselJ ↑(-2) ↑(1 / 2) = ↑r ∧
-            ↑(7651 / 250000) ≤ r ∧ r ≤ ↑(6121 / 200000) ∧ ↑(6121 / 200000) - ↑(7651 / 250000) ≤ 1 / 10 ^ 5
-        Validation: proof term checked by the kernel against this proposition
+        [CAS] Proposition: ∃ r,
+              Complex.besselJ ↑(-2) ↑(1 / 2) = ↑r ∧
+                ↑(7651 / 250000) ≤ r ∧ r ≤ ↑(6121 / 200000) ∧ ↑(6121 / 200000) - ↑(7651 / 250000) ≤ 1 / 10 ^ 5
+        [CAS] Validation: proof term checked by the kernel against this proposition
     [CAS.explanation.plannerMetadata] Planner metadata (not proof)
 -/
 #guard_msgs in
@@ -125,14 +127,14 @@ Output (decimal enclosure of width at most 10^-30, with 97 terms of the series):
   [CAS.explanation] Proof evidence
     [CAS.explanation.checkedEvidence] Checked proof steps
       [CAS.explanation.checkedStep] Enclosure of BesselJ 0 50
-        Proposition: ∃ r,
-          Complex.besselJ ↑0 ↑50 = ↑r ∧
-            ↑(279061638346259075023752392647 / 5000000000000000000000000000000) ≤ r ∧
-              r ≤ ↑(111624655338503630009500957059 / 2000000000000000000000000000000) ∧
-                ↑(111624655338503630009500957059 / 2000000000000000000000000000000) -
-                    ↑(279061638346259075023752392647 / 5000000000000000000000000000000) ≤
-                  1 / 10 ^ 30
-        Validation: proof term checked by the kernel against this proposition
+        [CAS] Proposition: ∃ r,
+              Complex.besselJ ↑0 ↑50 = ↑r ∧
+                ↑(279061638346259075023752392647 / 5000000000000000000000000000000) ≤ r ∧
+                  r ≤ ↑(111624655338503630009500957059 / 2000000000000000000000000000000) ∧
+                    ↑(111624655338503630009500957059 / 2000000000000000000000000000000) -
+                        ↑(279061638346259075023752392647 / 5000000000000000000000000000000) ≤
+                      1 / 10 ^ 30
+        [CAS] Validation: proof term checked by the kernel against this proposition
     [CAS.explanation.plannerMetadata] Planner metadata (not proof)
 -/
 #guard_msgs in
@@ -149,14 +151,14 @@ Output (decimal enclosure of width at most 10^-20, with 15 terms of the series):
   [CAS.explanation] Proof evidence
     [CAS.explanation.checkedEvidence] Checked proof steps
       [CAS.explanation.checkedStep] Enclosure of BesselJ 1 -7/3
-        Proposition: ∃ r,
-          Complex.besselJ ↑1 ↑(-(7 / 3)) = ↑r ∧
-            ↑(-(266850394918062909321 / 500000000000000000000)) ≤ r ∧
-              r ≤ ↑(-(533700789836125818641 / 1000000000000000000000)) ∧
-                ↑(-(533700789836125818641 / 1000000000000000000000)) -
-                    ↑(-(266850394918062909321 / 500000000000000000000)) ≤
-                  1 / 10 ^ 20
-        Validation: proof term checked by the kernel against this proposition
+        [CAS] Proposition: ∃ r,
+              Complex.besselJ ↑1 ↑(-(7 / 3)) = ↑r ∧
+                ↑(-(266850394918062909321 / 500000000000000000000)) ≤ r ∧
+                  r ≤ ↑(-(533700789836125818641 / 1000000000000000000000)) ∧
+                    ↑(-(533700789836125818641 / 1000000000000000000000)) -
+                        ↑(-(266850394918062909321 / 500000000000000000000)) ≤
+                      1 / 10 ^ 20
+        [CAS] Validation: proof term checked by the kernel against this proposition
     [CAS.explanation.plannerMetadata] Planner metadata (not proof)
 -/
 #guard_msgs in
@@ -173,8 +175,8 @@ Output (exact value): 1
   [CAS.explanation] Proof evidence
     [CAS.explanation.checkedEvidence] Checked proof steps
       [CAS.explanation.checkedStep] Enclosure of BesselJ 0 0
-        Proposition: ∃ r, Complex.besselJ ↑0 ↑0 = ↑r ∧ ↑1 ≤ r ∧ r ≤ ↑1 ∧ ↑1 - ↑1 ≤ 1 / 10 ^ 5
-        Validation: proof term checked by the kernel against this proposition
+        [CAS] Proposition: ∃ r, Complex.besselJ ↑0 ↑0 = ↑r ∧ ↑1 ≤ r ∧ r ≤ ↑1 ∧ ↑1 - ↑1 ≤ 1 / 10 ^ 5
+        [CAS] Validation: proof term checked by the kernel against this proposition
     [CAS.explanation.plannerMetadata] Planner metadata (not proof)
 -/
 #guard_msgs in
@@ -190,8 +192,8 @@ Output (exact value): 0
   [CAS.explanation] Proof evidence
     [CAS.explanation.checkedEvidence] Checked proof steps
       [CAS.explanation.checkedStep] Enclosure of BesselJ -3 0
-        Proposition: ∃ r, Complex.besselJ ↑(-3) ↑0 = ↑r ∧ ↑0 ≤ r ∧ r ≤ ↑0 ∧ ↑0 - ↑0 ≤ 1 / 10 ^ 5
-        Validation: proof term checked by the kernel against this proposition
+        [CAS] Proposition: ∃ r, Complex.besselJ ↑(-3) ↑0 = ↑r ∧ ↑0 ≤ r ∧ r ≤ ↑0 ∧ ↑0 - ↑0 ≤ 1 / 10 ^ 5
+        [CAS] Validation: proof term checked by the kernel against this proposition
     [CAS.explanation.plannerMetadata] Planner metadata (not proof)
 -/
 #guard_msgs in
@@ -245,10 +247,10 @@ Output (exact rational value and its first 5 significant digits, truncated): -1 
   [CAS.explanation] Proof evidence
     [CAS.explanation.checkedEvidence] Checked proof steps
       [CAS.explanation.checkedStep] Exact value and digits of ChebyshevT 3
-        Proposition: Polynomial.eval (1 / 2) (Polynomial.Chebyshev.T ℝ 3) = -1 ∧
-          -(10000 + 1) / 10 ^ 4 < Polynomial.eval (1 / 2) (Polynomial.Chebyshev.T ℝ 3) ∧
-            Polynomial.eval (1 / 2) (Polynomial.Chebyshev.T ℝ 3) ≤ -10000 / 10 ^ 4
-        Validation: proof term checked by the kernel against this proposition
+        [CAS] Proposition: Polynomial.eval (1 / 2) (Polynomial.Chebyshev.T ℝ 3) = -1 ∧
+              -(10000 + 1) / 10 ^ 4 < Polynomial.eval (1 / 2) (Polynomial.Chebyshev.T ℝ 3) ∧
+                Polynomial.eval (1 / 2) (Polynomial.Chebyshev.T ℝ 3) ≤ -10000 / 10 ^ 4
+        [CAS] Validation: proof term checked by the kernel against this proposition
     [CAS.explanation.plannerMetadata] Planner metadata (not proof)
 -/
 #guard_msgs in
@@ -265,11 +267,11 @@ Output (exact rational value and its first 5 significant digits, truncated): -7/
   [CAS.explanation] Proof evidence
     [CAS.explanation.checkedEvidence] Checked proof steps
       [CAS.explanation.checkedStep] Exact value and digits of the Legendre polynomial
-        Proposition: Polynomial.eval (1 / 2) (CAS.Analysis.SpecialFunctions.legendre 3) = -(7 / 16) ∧
-          -(43750 + 1) / 10 ^ 5 < Polynomial.eval (1 / 2) (CAS.Analysis.SpecialFunctions.legendre 3) ∧
-            Polynomial.eval (1 / 2) (CAS.Analysis.SpecialFunctions.legendre 3) ≤ -43750 / 10 ^ 5
-        Validation: proof term checked by the kernel against this proposition
-        Theorem: CAS.Analysis.SpecialFunctions.legendre_eval_ratCast
+        [CAS] Proposition: Polynomial.eval (1 / 2) (CAS.Analysis.SpecialFunctions.legendre 3) = -(7 / 16) ∧
+              -(43750 + 1) / 10 ^ 5 < Polynomial.eval (1 / 2) (CAS.Analysis.SpecialFunctions.legendre 3) ∧
+                Polynomial.eval (1 / 2) (CAS.Analysis.SpecialFunctions.legendre 3) ≤ -43750 / 10 ^ 5
+        [CAS] Validation: proof term checked by the kernel against this proposition
+        [CAS] Theorem: CAS.Analysis.SpecialFunctions.legendre_eval_ratCast
     [CAS.explanation.plannerMetadata] Planner metadata (not proof)
 -/
 #guard_msgs in
@@ -283,14 +285,14 @@ Output (first 5 significant digits, truncated): 3.1415
 
 [CAS.Command.details] More details
   [CAS.Command.computation] Certified numerical evaluation
-    Working precision: 56 bits, 29 series terms, 51 logarithm terms
-    Guarantee: every printed digit is a digit of the real value, truncated toward zero
+    [CAS] Working precision: 56 bits, 29 series terms, 51 logarithm terms
+    [CAS] Guarantee: every printed digit is a digit of the real value, truncated toward zero
   [CAS.explanation] Proof evidence
     [CAS.explanation.checkedEvidence] Checked proof steps
       [CAS.explanation.checkedStep] Certified decimal digits
-        Proposition: 31415 / 10 ^ 4 ≤ Real.pi ∧ Real.pi < (31415 + 1) / 10 ^ 4
-        Validation: proof term checked by the kernel against this proposition
-        Theorem: CAS.Continuum.DigitsEval.eval_sound
+        [CAS] Proposition: 31415 / 10 ^ 4 ≤ Real.pi ∧ Real.pi < (31415 + 1) / 10 ^ 4
+        [CAS] Validation: proof term checked by the kernel against this proposition
+        [CAS] Theorem: CAS.Continuum.DigitsEval.eval_sound
     [CAS.explanation.plannerMetadata] Planner metadata (not proof)
 -/
 #guard_msgs in

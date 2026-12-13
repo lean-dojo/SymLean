@@ -65,12 +65,12 @@ Output (Boolean): True
 
 [CAS.Command.details] More details
   [CAS.Command.computation] Certificate
-    A = L D Lᵀ over ℚ with pivots D = [2, 3/2], all positive
+    [CAS] A = L D Lᵀ over ℚ with pivots D = [2, 3/2], all positive
   [CAS.explanation] Proof evidence
     [CAS.explanation.checkedEvidence] Checked proof steps
       [CAS.explanation.checkedStep] The matrix is positive definite
-        Proposition: !![2, 1; 1, 2].PosDef
-        Validation: proof term checked by the kernel against this proposition
+        [CAS] Proposition: !![2, 1; 1, 2].PosDef
+        [CAS] Validation: proof term checked by the kernel against this proposition
     [CAS.explanation.plannerMetadata] Planner metadata (not proof)
 -/
 #guard_msgs in
@@ -139,12 +139,12 @@ Output (Boolean): True
 
 [CAS.Command.details] More details
   [CAS.Command.computation] Certificate
-    A = L D Lᵀ over ℚ with pivots D = [1/1000000000000000, 1/1000000000000000], all positive
+    [CAS] A = L D Lᵀ over ℚ with pivots D = [1/1000000000000000, 1/1000000000000000], all positive
   [CAS.explanation] Proof evidence
     [CAS.explanation.checkedEvidence] Checked proof steps
       [CAS.explanation.checkedStep] The matrix is positive definite
-        Proposition: !![1 / 1000000000000000, 0; 0, 1 / 1000000000000000].PosDef
-        Validation: proof term checked by the kernel against this proposition
+        [CAS] Proposition: !![1 / 1000000000000000, 0; 0, 1 / 1000000000000000].PosDef
+        [CAS] Validation: proof term checked by the kernel against this proposition
     [CAS.explanation.plannerMetadata] Planner metadata (not proof)
 -/
 #guard_msgs in
@@ -167,7 +167,7 @@ Output (Boolean): True
 
 [CAS.Command.details] More details
   [CAS.Command.computation] Certificate
-    A = L D Lᵀ over ℚ with pivots D = [1, 1/12, 1/180, 1/2800, 1/44100, 1/698544, 1/11099088,
+    [CAS] A = L D Lᵀ over ℚ with pivots D = [1, 1/12, 1/180, 1/2800, 1/44100, 1/698544, 1/11099088,
 1/176679360, 1/2815827300, 1/44914183600], all positive
 -/
 #guard_msgs (info, substring := true) in
@@ -190,17 +190,17 @@ Output (Rayleigh bounds): 1.000000 ≤ λ_min, λ_max ≤ 3.000000
 
 [CAS.Command.details] More details
   [CAS.Command.computation] Certificate
-    A - cI = L D Lᵀ and μI - A = L' D' L'ᵀ over ℚ, with nonnegative pivots
-    x, y over ℚ with xᵀAx < (c + 10^-6) |x|² and yᵀAy > (μ - 10^-6) |y|²
+    [CAS] A - cI = L D Lᵀ and μI - A = L' D' L'ᵀ over ℚ, with nonnegative pivots
+    [CAS] x, y over ℚ with xᵀAx < (c + 10^-6) |x|² and yᵀAy > (μ - 10^-6) |y|²
   [CAS.explanation] Proof evidence
     [CAS.explanation.checkedEvidence] Checked proof steps
       [CAS.explanation.checkedStep] Rayleigh bounds, sharp to 10^-6
-        Proposition: (∀ (x : Fin 2 → ℝ),
-            1.000000 * ∑ i, x i ^ 2 ≤ ∑ i, ∑ j, !![2, 1; 1, 2] i j * x i * x j ∧
-              ∑ i, ∑ j, !![2, 1; 1, 2] i j * x i * x j ≤ 3.000000 * ∑ i, x i ^ 2) ∧
-          (∃ x, ∑ i, ∑ j, !![2, 1; 1, 2] i j * x i * x j < 1.000001 * ∑ i, x i ^ 2) ∧
-            ∃ x, 2.999999 * ∑ i, x i ^ 2 < ∑ i, ∑ j, !![2, 1; 1, 2] i j * x i * x j
-        Validation: proof term checked by the kernel against this proposition
+        [CAS] Proposition: (∀ (x : Fin 2 → ℝ),
+                1.000000 * ∑ i, x i ^ 2 ≤ ∑ i, ∑ j, !![2, 1; 1, 2] i j * x i * x j ∧
+                  ∑ i, ∑ j, !![2, 1; 1, 2] i j * x i * x j ≤ 3.000000 * ∑ i, x i ^ 2) ∧
+              (∃ x, ∑ i, ∑ j, !![2, 1; 1, 2] i j * x i * x j < 1.000001 * ∑ i, x i ^ 2) ∧
+                ∃ x, 2.999999 * ∑ i, x i ^ 2 < ∑ i, ∑ j, !![2, 1; 1, 2] i j * x i * x j
+        [CAS] Validation: proof term checked by the kernel against this proposition
     [CAS.explanation.plannerMetadata] Planner metadata (not proof)
 -/
 #guard_msgs in

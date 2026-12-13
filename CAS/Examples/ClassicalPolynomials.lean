@@ -47,10 +47,11 @@ Output (polynomial with exact rational coefficients): -1/6*x^3 + 3/2*x^2 - 3*x +
   [CAS.explanation] Proof evidence
     [CAS.explanation.checkedEvidence] Checked proof steps
       [CAS.explanation.checkedStep] Monomial expansion of LaguerreL 3 0
-        Proposition: ∀ (K : Type) [inst : Field K] [CharZero K] (x : K),
-          Polynomial.eval x (CAS.Analysis.SpecialFunctions.laguerre 3 0) = -(1 / 6 * x ^ 3) + 3 / 2 * x ^ 2 - 3 * x + 1
-        Validation: proof term checked by the kernel against this proposition
-        Theorem: CAS.Analysis.SpecialFunctions.laguerre_eval_of_ratCast
+        [CAS] Proposition: ∀ (K : Type) [inst : Field K] [CharZero K] (x : K),
+              Polynomial.eval x (CAS.Analysis.SpecialFunctions.laguerre 3 0) =
+                -(1 / 6 * x ^ 3) + 3 / 2 * x ^ 2 - 3 * x + 1
+        [CAS] Validation: proof term checked by the kernel against this proposition
+        [CAS] Theorem: CAS.Analysis.SpecialFunctions.laguerre_eval_of_ratCast
     [CAS.explanation.plannerMetadata] Planner metadata (not proof)
 -/
 #guard_msgs in
@@ -67,10 +68,10 @@ Output (polynomial with exact rational coefficients): 1/2*x^2 - 5/2*x + 15/8
   [CAS.explanation] Proof evidence
     [CAS.explanation.checkedEvidence] Checked proof steps
       [CAS.explanation.checkedStep] Monomial expansion of LaguerreL 2 (1/2)
-        Proposition: ∀ (K : Type) [inst : Field K] [CharZero K] (x : K),
-          Polynomial.eval x (CAS.Analysis.SpecialFunctions.laguerre 2 (1 / 2)) = 1 / 2 * x ^ 2 - 5 / 2 * x + 15 / 8
-        Validation: proof term checked by the kernel against this proposition
-        Theorem: CAS.Analysis.SpecialFunctions.laguerre_eval_of_ratCast
+        [CAS] Proposition: ∀ (K : Type) [inst : Field K] [CharZero K] (x : K),
+              Polynomial.eval x (CAS.Analysis.SpecialFunctions.laguerre 2 (1 / 2)) = 1 / 2 * x ^ 2 - 5 / 2 * x + 15 / 8
+        [CAS] Validation: proof term checked by the kernel against this proposition
+        [CAS] Theorem: CAS.Analysis.SpecialFunctions.laguerre_eval_of_ratCast
     [CAS.explanation.plannerMetadata] Planner metadata (not proof)
 -/
 #guard_msgs in
@@ -108,10 +109,10 @@ Output (polynomial with exact rational coefficients): 5/2*x^2 + x - 1/2
   [CAS.explanation] Proof evidence
     [CAS.explanation.checkedEvidence] Checked proof steps
       [CAS.explanation.checkedStep] Monomial expansion of JacobiP 2 1 0
-        Proposition: ∀ (K : Type) [inst : Field K] [CharZero K] (x : K),
-          Polynomial.eval x (CAS.Analysis.SpecialFunctions.jacobi 2 1 0) = 5 / 2 * x ^ 2 + x - 1 / 2
-        Validation: proof term checked by the kernel against this proposition
-        Theorem: CAS.Analysis.SpecialFunctions.jacobi_eval_of_ratCast
+        [CAS] Proposition: ∀ (K : Type) [inst : Field K] [CharZero K] (x : K),
+              Polynomial.eval x (CAS.Analysis.SpecialFunctions.jacobi 2 1 0) = 5 / 2 * x ^ 2 + x - 1 / 2
+        [CAS] Validation: proof term checked by the kernel against this proposition
+        [CAS] Theorem: CAS.Analysis.SpecialFunctions.jacobi_eval_of_ratCast
     [CAS.explanation.plannerMetadata] Planner metadata (not proof)
 -/
 #guard_msgs in

@@ -54,8 +54,8 @@ Output (modular power): 612059118
   [CAS.explanation] Proof evidence
     [CAS.explanation.checkedEvidence] Checked proof steps
       [CAS.explanation.checkedStep] modular power
-        Proposition: 2 ^ 123456789123456789123456789 % 1000000007 = 612059118
-        Validation: proof term checked by the kernel against this proposition
+        [CAS] Proposition: 2 ^ 123456789123456789123456789 % 1000000007 = 612059118
+        [CAS] Validation: proof term checked by the kernel against this proposition
     [CAS.explanation.plannerMetadata] Planner metadata (not proof)
 -/
 #guard_msgs in
@@ -82,8 +82,8 @@ Output (modular inverse): 4
   [CAS.explanation] Proof evidence
     [CAS.explanation.checkedEvidence] Checked proof steps
       [CAS.explanation.checkedStep] modular inverse
-        Proposition: 3 * 4 = 1 ∧ 3⁻¹ = 4
-        Validation: proof term checked by the kernel against this proposition
+        [CAS] Proposition: 3 * 4 = 1 ∧ 3⁻¹ = 4
+        [CAS] Validation: proof term checked by the kernel against this proposition
     [CAS.explanation.plannerMetadata] Planner metadata (not proof)
 -/
 #guard_msgs in
@@ -122,8 +122,8 @@ Output (all solutions): 23 mod 105
   [CAS.explanation] Proof evidence
     [CAS.explanation.checkedEvidence] Checked proof steps
       [CAS.explanation.checkedStep] all solutions
-        Proposition: 23 < 105 ∧ ∀ (y : ℕ), (∀ p ∈ [(3, 2), (5, 3), (7, 2)], y ≡ p.2 [MOD p.1]) ↔ y ≡ 23 [MOD 105]
-        Validation: proof term checked by the kernel against this proposition
+        [CAS] Proposition: 23 < 105 ∧ ∀ (y : ℕ), (∀ p ∈ [(3, 2), (5, 3), (7, 2)], y ≡ p.2 [MOD p.1]) ↔ y ≡ 23 [MOD 105]
+        [CAS] Validation: proof term checked by the kernel against this proposition
     [CAS.explanation.plannerMetadata] Planner metadata (not proof)
 -/
 #guard_msgs in
@@ -150,8 +150,8 @@ Output (Jacobi symbol): -1
   [CAS.explanation] Proof evidence
     [CAS.explanation.checkedEvidence] Checked proof steps
       [CAS.explanation.checkedStep] Jacobi symbol
-        Proposition: jacobiSym 1001 9907 = -1
-        Validation: proof term checked by the kernel against this proposition
+        [CAS] Proposition: jacobiSym 1001 9907 = -1
+        [CAS] Validation: proof term checked by the kernel against this proposition
     [CAS.explanation.plannerMetadata] Planner metadata (not proof)
 -/
 #guard_msgs in
@@ -185,8 +185,8 @@ Output (all solutions): 10 mod 12
   [CAS.explanation] Proof evidence
     [CAS.explanation.checkedEvidence] Checked proof steps
       [CAS.explanation.checkedStep] all solutions
-        Proposition: 10 < 12 ∧ ∀ (y : ℕ), (∀ p ∈ [(4, 2), (6, 4)], y ≡ p.2 [MOD p.1]) ↔ y ≡ 10 [MOD 12]
-        Validation: proof term checked by the kernel against this proposition
+        [CAS] Proposition: 10 < 12 ∧ ∀ (y : ℕ), (∀ p ∈ [(4, 2), (6, 4)], y ≡ p.2 [MOD p.1]) ↔ y ≡ 10 [MOD 12]
+        [CAS] Validation: proof term checked by the kernel against this proposition
     [CAS.explanation.plannerMetadata] Planner metadata (not proof)
 -/
 #guard_msgs in
@@ -202,8 +202,8 @@ Output (no solution): none: x ≡ 1 mod 4 and x ≡ 2 mod 6 disagree modulo 2
   [CAS.explanation] Proof evidence
     [CAS.explanation.checkedEvidence] Checked proof steps
       [CAS.explanation.checkedStep] no solution
-        Proposition: ¬∃ y, ∀ p ∈ [(4, 1), (6, 2)], y ≡ p.2 [MOD p.1]
-        Validation: proof term checked by the kernel against this proposition
+        [CAS] Proposition: ¬∃ y, ∀ p ∈ [(4, 1), (6, 2)], y ≡ p.2 [MOD p.1]
+        [CAS] Validation: proof term checked by the kernel against this proposition
     [CAS.explanation.plannerMetadata] Planner metadata (not proof)
 -/
 #guard_msgs in
@@ -303,8 +303,8 @@ Output (digits, most significant first (Mathlib's Nat.digits lists them in rever
   [CAS.explanation] Proof evidence
     [CAS.explanation.checkedEvidence] Checked proof steps
       [CAS.explanation.checkedStep] digits, most significant first (Mathlib's Nat.digits lists them in reverse)
-        Proposition: Nat.digits 2 1234 = [0, 1, 0, 0, 1, 0, 1, 1, 0, 0, 1]
-        Validation: proof term checked by the kernel against this proposition
+        [CAS] Proposition: Nat.digits 2 1234 = [0, 1, 0, 0, 1, 0, 1, 1, 0, 0, 1]
+        [CAS] Validation: proof term checked by the kernel against this proposition
     [CAS.explanation.plannerMetadata] Planner metadata (not proof)
 -/
 #guard_msgs in
@@ -327,8 +327,8 @@ Output (continued fraction): [4; 2, 6, 7]
   [CAS.explanation] Proof evidence
     [CAS.explanation.checkedEvidence] Checked proof steps
       [CAS.explanation.checkedStep] Value of the continued fraction
-        Proposition: 415 / 93 = 4 + 1 / (2 + 1 / (6 + 1 / 7)) ∧ (∀ a ∈ [2, 6, 7], 1 ≤ a) ∧ 2 ≤ 7
-        Validation: proof term checked by the kernel against this proposition
+        [CAS] Proposition: 415 / 93 = 4 + 1 / (2 + 1 / (6 + 1 / 7)) ∧ (∀ a ∈ [2, 6, 7], 1 ≤ a) ∧ 2 ≤ 7
+        [CAS] Validation: proof term checked by the kernel against this proposition
     [CAS.explanation.plannerMetadata] Planner metadata (not proof)
 -/
 #guard_msgs in

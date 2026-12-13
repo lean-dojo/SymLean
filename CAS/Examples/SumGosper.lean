@@ -46,8 +46,8 @@ Output (closed form (Gosper)): n/(n + 1)
   [CAS.explanation] Proof evidence
     [CAS.explanation.checkedEvidence] Checked proof steps
       [CAS.explanation.checkedStep] Closed form for every upper bound, from Gosper's algorithm
-        Proposition: ∀ (n : ℕ), ∑ k ∈ Finset.Icc 1 n, 1 / (↑k * (↑k + 1)) = ↑n / (↑n + 1)
-        Validation: proof term checked by the kernel against this proposition
+        [CAS] Proposition: ∀ (n : ℕ), ∑ k ∈ Finset.Icc 1 n, 1 / (↑k * (↑k + 1)) = ↑n / (↑n + 1)
+        [CAS] Validation: proof term checked by the kernel against this proposition
     [CAS.explanation.plannerMetadata] Planner metadata (not proof)
 -/
 #guard_msgs in

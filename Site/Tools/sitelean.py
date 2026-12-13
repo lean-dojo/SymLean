@@ -341,13 +341,31 @@ _TAG_RE = re.compile(r"^\[([A-Za-z0-9_.]+)\]\s?(.*)$")
 
 
 def _parse_tree(lines: list[str]) -> list[Node]:
+    """The trace nodes of `lines`. A line `[CAS] text` is a line of the node above it, kept in its
+    body like an unlabelled line, with its continuation lines four columns further in than those of
+    an unlabelled line (`CAS.Command.InfoView.leafChildren`)."""
     roots: list[Node] = []
     stack: list[tuple[int, Node]] = []
+    line_ind: int | None = None  # the column of the last `[CAS]` line, for its continuation lines
     for line in lines:
         if not line.strip():
             continue
         ind = _indent(line)
         m = _TAG_RE.match(line.strip())
+        if m and m.group(1) == "CAS":
+            while stack and stack[-1][0] >= ind:
+                stack.pop()
+            if stack:
+                stack[-1][1].body.append(m.group(2))
+                line_ind = ind
+            else:
+                roots.append(Node("", m.group(2)))
+                line_ind = None
+            continue
+        if not m and line_ind is not None and ind > line_ind and stack:
+            stack[-1][1].body.append(line[line_ind + 4:] if ind >= line_ind + 4 else line.strip())
+            continue
+        line_ind = None
         if m:
             node = Node(m.group(1), m.group(2))
             while stack and stack[-1][0] >= ind:

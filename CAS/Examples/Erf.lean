@@ -43,10 +43,10 @@ Output (decimal enclosure of width at most 10^-10, with 10 terms of the series):
   [CAS.explanation] Proof evidence
     [CAS.explanation.checkedEvidence] Checked proof steps
       [CAS.explanation.checkedStep] Enclosure of erf 1/2
-        Proposition: 0.52049987781 ≤ CAS.erf (1 / 2) ∧
-          CAS.erf (1 / 2) ≤ 0.52049987782 ∧ 0.52049987782 - 0.52049987781 ≤ 1 / 10 ^ 10
-        Validation: proof term checked by the kernel against this proposition
-        Theorem: CAS.erfCheck_sound
+        [CAS] Proposition: 0.52049987781 ≤ CAS.erf (1 / 2) ∧
+              CAS.erf (1 / 2) ≤ 0.52049987782 ∧ 0.52049987782 - 0.52049987781 ≤ 1 / 10 ^ 10
+        [CAS] Validation: proof term checked by the kernel against this proposition
+        [CAS] Theorem: CAS.erfCheck_sound
     [CAS.explanation.plannerMetadata] Planner metadata (not proof)
 -/
 #guard_msgs in
@@ -63,11 +63,11 @@ Output (decimal enclosure of width at most 10^-30, with 30 terms of the series):
   [CAS.explanation] Proof evidence
     [CAS.explanation.checkedEvidence] Checked proof steps
       [CAS.explanation.checkedStep] Enclosure of erf 1
-        Proposition: 0.8427007929497148693412206350826 ≤ CAS.erf 1 ∧
-          CAS.erf 1 ≤ 0.8427007929497148693412206350827 ∧
-            0.8427007929497148693412206350827 - 0.8427007929497148693412206350826 ≤ 1 / 10 ^ 30
-        Validation: proof term checked by the kernel against this proposition
-        Theorem: CAS.erfCheck_sound
+        [CAS] Proposition: 0.8427007929497148693412206350826 ≤ CAS.erf 1 ∧
+              CAS.erf 1 ≤ 0.8427007929497148693412206350827 ∧
+                0.8427007929497148693412206350827 - 0.8427007929497148693412206350826 ≤ 1 / 10 ^ 30
+        [CAS] Validation: proof term checked by the kernel against this proposition
+        [CAS] Theorem: CAS.erfCheck_sound
     [CAS.explanation.plannerMetadata] Planner metadata (not proof)
 -/
 #guard_msgs in
@@ -84,10 +84,10 @@ Output (decimal enclosure of width at most 10^-20, with 57 terms of the series):
   [CAS.explanation] Proof evidence
     [CAS.explanation.checkedEvidence] Checked proof steps
       [CAS.explanation.checkedStep] Enclosure of erf -3
-        Proposition: -0.999977909503001414559 ≤ CAS.erf (-3) ∧
-          CAS.erf (-3) ≤ -0.999977909503001414558 ∧ -0.999977909503001414558 + 0.999977909503001414559 ≤ 1 / 10 ^ 20
-        Validation: proof term checked by the kernel against this proposition
-        Theorem: CAS.erfCheck_sound
+        [CAS] Proposition: -0.999977909503001414559 ≤ CAS.erf (-3) ∧
+              CAS.erf (-3) ≤ -0.999977909503001414558 ∧ -0.999977909503001414558 + 0.999977909503001414559 ≤ 1 / 10 ^ 20
+        [CAS] Validation: proof term checked by the kernel against this proposition
+        [CAS] Theorem: CAS.erfCheck_sound
     [CAS.explanation.plannerMetadata] Planner metadata (not proof)
 -/
 #guard_msgs in
@@ -104,10 +104,10 @@ Output (decimal enclosure of width at most 10^-10, with 294 terms of the series)
   [CAS.explanation] Proof evidence
     [CAS.explanation.checkedEvidence] Checked proof steps
       [CAS.explanation.checkedStep] Enclosure of erf 10
-        Proposition: 0.99999999999 ≤ CAS.erf 10 ∧
-          CAS.erf 10 ≤ 1.00000000001 ∧ 1.00000000001 - 0.99999999999 ≤ 1 / 10 ^ 10
-        Validation: proof term checked by the kernel against this proposition
-        Theorem: CAS.erfCheck_sound
+        [CAS] Proposition: 0.99999999999 ≤ CAS.erf 10 ∧
+              CAS.erf 10 ≤ 1.00000000001 ∧ 1.00000000001 - 0.99999999999 ≤ 1 / 10 ^ 10
+        [CAS] Validation: proof term checked by the kernel against this proposition
+        [CAS] Theorem: CAS.erfCheck_sound
     [CAS.explanation.plannerMetadata] Planner metadata (not proof)
 -/
 #guard_msgs in
@@ -123,9 +123,9 @@ Output (exact value): 0
   [CAS.explanation] Proof evidence
     [CAS.explanation.checkedEvidence] Checked proof steps
       [CAS.explanation.checkedStep] Enclosure of erf 0
-        Proposition: 0 ≤ CAS.erf 0 ∧ CAS.erf 0 ≤ 0 ∧ 0 - 0 ≤ 1 / 10 ^ 5
-        Validation: proof term checked by the kernel against this proposition
-        Theorem: CAS.erfCheck_sound
+        [CAS] Proposition: 0 ≤ CAS.erf 0 ∧ CAS.erf 0 ≤ 0 ∧ 0 - 0 ≤ 1 / 10 ^ 5
+        [CAS] Validation: proof term checked by the kernel against this proposition
+        [CAS] Theorem: CAS.erfCheck_sound
     [CAS.explanation.plannerMetadata] Planner metadata (not proof)
 -/
 #guard_msgs in
@@ -168,14 +168,14 @@ Output (scalar ℝ; antiderivative (with the interval integrals)): 1/2*sqrt(pi)*
   [CAS.explanation] Proof evidence
     [CAS.explanation.checkedEvidence] Checked proof steps
       [CAS.explanation.checkedStep] Integral of the input
-        Proposition: ∀ (a b : ℝ),
-          ∫ (x : ℝ) in a..b, Real.exp (-x ^ 2) = 1 / 2 * √Real.pi * CAS.erf b - 1 / 2 * √Real.pi * CAS.erf a
-        Validation: proof term checked by the kernel against this proposition
-        Theorem: CAS.integral_gaussian_eq
+        [CAS] Proposition: ∀ (a b : ℝ),
+              ∫ (x : ℝ) in a..b, Real.exp (-x ^ 2) = 1 / 2 * √Real.pi * CAS.erf b - 1 / 2 * √Real.pi * CAS.erf a
+        [CAS] Validation: proof term checked by the kernel against this proposition
+        [CAS] Theorem: CAS.integral_gaussian_eq
       [CAS.explanation.checkedStep] Derivative of the primitive
-        Proposition: ∀ (x : ℝ), HasDerivAt (fun x ↦ 1 / 2 * √Real.pi * CAS.erf x) (Real.exp (-x ^ 2)) x
-        Validation: proof term checked by the kernel against this proposition
-        Theorem: CAS.hasDerivAt_gaussianPrimitive
+        [CAS] Proposition: ∀ (x : ℝ), HasDerivAt (fun x ↦ 1 / 2 * √Real.pi * CAS.erf x) (Real.exp (-x ^ 2)) x
+        [CAS] Validation: proof term checked by the kernel against this proposition
+        [CAS] Theorem: CAS.hasDerivAt_gaussianPrimitive
     [CAS.explanation.plannerMetadata] Planner metadata (not proof)
 -/
 #guard_msgs in
@@ -192,13 +192,14 @@ Output (scalar ℝ; antiderivative (with the interval integrals)): sqrt(pi)*erf(
   [CAS.explanation] Proof evidence
     [CAS.explanation.checkedEvidence] Checked proof steps
       [CAS.explanation.checkedStep] Integral of the input
-        Proposition: ∀ (a b : ℝ), ∫ (x : ℝ) in a..b, 2 * Real.exp (-x ^ 2) = √Real.pi * CAS.erf b - √Real.pi * CAS.erf a
-        Validation: proof term checked by the kernel against this proposition
-        Theorem: CAS.integral_gaussian_eq
+        [CAS] Proposition: ∀ (a b : ℝ),
+              ∫ (x : ℝ) in a..b, 2 * Real.exp (-x ^ 2) = √Real.pi * CAS.erf b - √Real.pi * CAS.erf a
+        [CAS] Validation: proof term checked by the kernel against this proposition
+        [CAS] Theorem: CAS.integral_gaussian_eq
       [CAS.explanation.checkedStep] Derivative of the primitive
-        Proposition: ∀ (x : ℝ), HasDerivAt (fun x ↦ √Real.pi * CAS.erf x) (2 * Real.exp (-x ^ 2)) x
-        Validation: proof term checked by the kernel against this proposition
-        Theorem: CAS.hasDerivAt_gaussianPrimitive
+        [CAS] Proposition: ∀ (x : ℝ), HasDerivAt (fun x ↦ √Real.pi * CAS.erf x) (2 * Real.exp (-x ^ 2)) x
+        [CAS] Validation: proof term checked by the kernel against this proposition
+        [CAS] Theorem: CAS.hasDerivAt_gaussianPrimitive
     [CAS.explanation.plannerMetadata] Planner metadata (not proof)
 -/
 #guard_msgs in
@@ -215,17 +216,17 @@ Output (scalar ℝ; antiderivative (with the interval integrals)): 1/2*sqrt(pi)/
   [CAS.explanation] Proof evidence
     [CAS.explanation.checkedEvidence] Checked proof steps
       [CAS.explanation.checkedStep] Integral of the input
-        Proposition: ∀ (a b : ℝ),
-          ∫ (x : ℝ) in a..b, Real.exp (-x ^ 2 / 2) =
-            1 / 2 * (√Real.pi / √(1 / 2)) * CAS.erf (√(1 / 2) * b) -
-              1 / 2 * (√Real.pi / √(1 / 2)) * CAS.erf (√(1 / 2) * a)
-        Validation: proof term checked by the kernel against this proposition
-        Theorem: CAS.integral_gaussian_eq
+        [CAS] Proposition: ∀ (a b : ℝ),
+              ∫ (x : ℝ) in a..b, Real.exp (-x ^ 2 / 2) =
+                1 / 2 * (√Real.pi / √(1 / 2)) * CAS.erf (√(1 / 2) * b) -
+                  1 / 2 * (√Real.pi / √(1 / 2)) * CAS.erf (√(1 / 2) * a)
+        [CAS] Validation: proof term checked by the kernel against this proposition
+        [CAS] Theorem: CAS.integral_gaussian_eq
       [CAS.explanation.checkedStep] Derivative of the primitive
-        Proposition: ∀ (x : ℝ),
-          HasDerivAt (fun x ↦ 1 / 2 * (√Real.pi / √(1 / 2)) * CAS.erf (√(1 / 2) * x)) (Real.exp (-x ^ 2 / 2)) x
-        Validation: proof term checked by the kernel against this proposition
-        Theorem: CAS.hasDerivAt_gaussianPrimitive
+        [CAS] Proposition: ∀ (x : ℝ),
+              HasDerivAt (fun x ↦ 1 / 2 * (√Real.pi / √(1 / 2)) * CAS.erf (√(1 / 2) * x)) (Real.exp (-x ^ 2 / 2)) x
+        [CAS] Validation: proof term checked by the kernel against this proposition
+        [CAS] Theorem: CAS.hasDerivAt_gaussianPrimitive
     [CAS.explanation.plannerMetadata] Planner metadata (not proof)
 -/
 #guard_msgs in
@@ -242,15 +243,16 @@ Output (scalar ℝ; antiderivative (with the interval integrals)): 1/2*sqrt(pi)/
   [CAS.explanation] Proof evidence
     [CAS.explanation.checkedEvidence] Checked proof steps
       [CAS.explanation.checkedStep] Integral of the input
-        Proposition: ∀ (a b : ℝ),
-          ∫ (x : ℝ) in a..b, Real.exp (-4 * x ^ 2) =
-            1 / 2 * (√Real.pi / 2) * CAS.erf (2 * b) - 1 / 2 * (√Real.pi / 2) * CAS.erf (2 * a)
-        Validation: proof term checked by the kernel against this proposition
-        Theorem: CAS.integral_gaussian_eq
+        [CAS] Proposition: ∀ (a b : ℝ),
+              ∫ (x : ℝ) in a..b, Real.exp (-4 * x ^ 2) =
+                1 / 2 * (√Real.pi / 2) * CAS.erf (2 * b) - 1 / 2 * (√Real.pi / 2) * CAS.erf (2 * a)
+        [CAS] Validation: proof term checked by the kernel against this proposition
+        [CAS] Theorem: CAS.integral_gaussian_eq
       [CAS.explanation.checkedStep] Derivative of the primitive
-        Proposition: ∀ (x : ℝ), HasDerivAt (fun x ↦ 1 / 2 * (√Real.pi / 2) * CAS.erf (2 * x)) (Real.exp (-4 * x ^ 2)) x
-        Validation: proof term checked by the kernel against this proposition
-        Theorem: CAS.hasDerivAt_gaussianPrimitive
+        [CAS] Proposition: ∀ (x : ℝ),
+              HasDerivAt (fun x ↦ 1 / 2 * (√Real.pi / 2) * CAS.erf (2 * x)) (Real.exp (-4 * x ^ 2)) x
+        [CAS] Validation: proof term checked by the kernel against this proposition
+        [CAS] Theorem: CAS.hasDerivAt_gaussianPrimitive
     [CAS.explanation.plannerMetadata] Planner metadata (not proof)
 -/
 #guard_msgs in
@@ -267,18 +269,18 @@ Output (scalar ℝ; antiderivative (with the interval integrals)): 3/2*sqrt(pi)*
   [CAS.explanation] Proof evidence
     [CAS.explanation.checkedEvidence] Checked proof steps
       [CAS.explanation.checkedStep] Integral of the input
-        Proposition: ∀ (a b : ℝ),
-          ∫ (x : ℝ) in a..b, 3 * Real.exp (-2 * x ^ 2 + x + 1) =
-            3 / 2 * (√Real.pi * Real.exp (9 / 8) / √2) * CAS.erf (√2 * (b - 1 / 4)) -
-              3 / 2 * (√Real.pi * Real.exp (9 / 8) / √2) * CAS.erf (√2 * (a - 1 / 4))
-        Validation: proof term checked by the kernel against this proposition
-        Theorem: CAS.integral_gaussian_eq
+        [CAS] Proposition: ∀ (a b : ℝ),
+              ∫ (x : ℝ) in a..b, 3 * Real.exp (-2 * x ^ 2 + x + 1) =
+                3 / 2 * (√Real.pi * Real.exp (9 / 8) / √2) * CAS.erf (√2 * (b - 1 / 4)) -
+                  3 / 2 * (√Real.pi * Real.exp (9 / 8) / √2) * CAS.erf (√2 * (a - 1 / 4))
+        [CAS] Validation: proof term checked by the kernel against this proposition
+        [CAS] Theorem: CAS.integral_gaussian_eq
       [CAS.explanation.checkedStep] Derivative of the primitive
-        Proposition: ∀ (x : ℝ),
-          HasDerivAt (fun x ↦ 3 / 2 * (√Real.pi * Real.exp (9 / 8) / √2) * CAS.erf (√2 * (x - 1 / 4)))
-            (3 * Real.exp (-2 * x ^ 2 + x + 1)) x
-        Validation: proof term checked by the kernel against this proposition
-        Theorem: CAS.hasDerivAt_gaussianPrimitive
+        [CAS] Proposition: ∀ (x : ℝ),
+              HasDerivAt (fun x ↦ 3 / 2 * (√Real.pi * Real.exp (9 / 8) / √2) * CAS.erf (√2 * (x - 1 / 4)))
+                (3 * Real.exp (-2 * x ^ 2 + x + 1)) x
+        [CAS] Validation: proof term checked by the kernel against this proposition
+        [CAS] Theorem: CAS.hasDerivAt_gaussianPrimitive
     [CAS.explanation.plannerMetadata] Planner metadata (not proof)
 -/
 #guard_msgs in
@@ -295,15 +297,16 @@ Output (scalar ℝ; antiderivative (with the interval integrals)): 1/2*sqrt(pi)*
   [CAS.explanation] Proof evidence
     [CAS.explanation.checkedEvidence] Checked proof steps
       [CAS.explanation.checkedStep] Integral of the input
-        Proposition: ∀ (a b : ℝ),
-          ∫ (t : ℝ) in a..b, Real.exp (-(t - 1) ^ 2) =
-            1 / 2 * √Real.pi * CAS.erf (b - 1) - 1 / 2 * √Real.pi * CAS.erf (a - 1)
-        Validation: proof term checked by the kernel against this proposition
-        Theorem: CAS.integral_gaussian_eq
+        [CAS] Proposition: ∀ (a b : ℝ),
+              ∫ (t : ℝ) in a..b, Real.exp (-(t - 1) ^ 2) =
+                1 / 2 * √Real.pi * CAS.erf (b - 1) - 1 / 2 * √Real.pi * CAS.erf (a - 1)
+        [CAS] Validation: proof term checked by the kernel against this proposition
+        [CAS] Theorem: CAS.integral_gaussian_eq
       [CAS.explanation.checkedStep] Derivative of the primitive
-        Proposition: ∀ (t : ℝ), HasDerivAt (fun t ↦ 1 / 2 * √Real.pi * CAS.erf (t - 1)) (Real.exp (-(t - 1) ^ 2)) t
-        Validation: proof term checked by the kernel against this proposition
-        Theorem: CAS.hasDerivAt_gaussianPrimitive
+        [CAS] Proposition: ∀ (t : ℝ),
+              HasDerivAt (fun t ↦ 1 / 2 * √Real.pi * CAS.erf (t - 1)) (Real.exp (-(t - 1) ^ 2)) t
+        [CAS] Validation: proof term checked by the kernel against this proposition
+        [CAS] Theorem: CAS.hasDerivAt_gaussianPrimitive
     [CAS.explanation.plannerMetadata] Planner metadata (not proof)
 -/
 #guard_msgs in
@@ -320,9 +323,9 @@ Output (scalar ℝ; derivative): 2/sqrt(pi)*exp(-x^2)
   [CAS.explanation] Proof evidence
     [CAS.explanation.checkedEvidence] Checked proof steps
       [CAS.explanation.checkedStep] Derivative of the input
-        Proposition: ∀ (x : ℝ), HasDerivAt (fun x ↦ CAS.erf x) (2 / √Real.pi * Real.exp (-x ^ 2)) x
-        Validation: proof term checked by the kernel against this proposition
-        Theorem: CAS.hasDerivAt_erf
+        [CAS] Proposition: ∀ (x : ℝ), HasDerivAt (fun x ↦ CAS.erf x) (2 / √Real.pi * Real.exp (-x ^ 2)) x
+        [CAS] Validation: proof term checked by the kernel against this proposition
+        [CAS] Theorem: CAS.hasDerivAt_erf
     [CAS.explanation.plannerMetadata] Planner metadata (not proof)
 -/
 #guard_msgs in
@@ -339,11 +342,11 @@ Output (scalar ℝ; derivative): 12/sqrt(pi)*exp(-(3*x + 1)^2) - exp(-(x/2)^2)/s
   [CAS.explanation] Proof evidence
     [CAS.explanation.checkedEvidence] Checked proof steps
       [CAS.explanation.checkedStep] Derivative of the input
-        Proposition: ∀ (x : ℝ),
-          HasDerivAt (fun x ↦ 2 * CAS.erf (3 * x + 1) - CAS.erf (x / 2))
-            (12 / √Real.pi * Real.exp (-(3 * x + 1) ^ 2) - Real.exp (-(x / 2) ^ 2) / √Real.pi) x
-        Validation: proof term checked by the kernel against this proposition
-        Theorem: CAS.hasDerivAt_erf
+        [CAS] Proposition: ∀ (x : ℝ),
+              HasDerivAt (fun x ↦ 2 * CAS.erf (3 * x + 1) - CAS.erf (x / 2))
+                (12 / √Real.pi * Real.exp (-(3 * x + 1) ^ 2) - Real.exp (-(x / 2) ^ 2) / √Real.pi) x
+        [CAS] Validation: proof term checked by the kernel against this proposition
+        [CAS] Theorem: CAS.hasDerivAt_erf
     [CAS.explanation.plannerMetadata] Planner metadata (not proof)
 -/
 #guard_msgs in
@@ -361,7 +364,7 @@ Output (scalar ℝ; derivative): pi*2/sqrt(pi)*exp(-(2*x)^2)*2*1 - 1/2*2/sqrt(pi
   [CAS.explanation] Proof evidence
     [CAS.explanation.checkedEvidence] Checked proof steps
       [CAS.explanation.checkedStep] Derivative of the input
-        Proposition: ∀ (k x : ℝ),
+        [CAS] Proposition: ∀ (k x : ℝ),
           HasDerivAt (fun x ↦ Real.pi * CAS.erf (2 * x) - CAS.erf (k * x) / 2)
             (Real.pi * (2 / √Real.pi * Real.exp (-(2 * x) ^ 2) * (2 * 1)) -
               1 / 2 * (2 / √Real.pi * Real.exp (-(k * x) ^ 2) * (k * 1)))
@@ -380,10 +383,10 @@ Output (scalar ℝ; derivative): -(2/3/sqrt(pi)*exp(-(1 - y)^2))
   [CAS.explanation] Proof evidence
     [CAS.explanation.checkedEvidence] Checked proof steps
       [CAS.explanation.checkedStep] Derivative of the input
-        Proposition: ∀ (y : ℝ),
-          HasDerivAt (fun y ↦ CAS.erf (1 - y) / 3) (-(2 / 3 / √Real.pi * Real.exp (-(1 - y) ^ 2))) y
-        Validation: proof term checked by the kernel against this proposition
-        Theorem: CAS.hasDerivAt_erf
+        [CAS] Proposition: ∀ (y : ℝ),
+              HasDerivAt (fun y ↦ CAS.erf (1 - y) / 3) (-(2 / 3 / √Real.pi * Real.exp (-(1 - y) ^ 2))) y
+        [CAS] Validation: proof term checked by the kernel against this proposition
+        [CAS] Theorem: CAS.hasDerivAt_erf
     [CAS.explanation.plannerMetadata] Planner metadata (not proof)
 -/
 #guard_msgs in
@@ -400,11 +403,11 @@ Output (scalar ℝ; derivative): 1*2/sqrt(pi)*exp(-(e*x)^2)*e*1
   [CAS.explanation] Proof evidence
     [CAS.explanation.checkedEvidence] Checked proof steps
       [CAS.explanation.checkedStep] Derivative of the input
-        Proposition: ∀ (x : ℝ),
-          HasDerivAt (fun x ↦ CAS.erf (Real.exp 1 * x))
-            (1 * (2 / √Real.pi * Real.exp (-(Real.exp 1 * x) ^ 2) * (Real.exp 1 * 1))) x
-        Validation: proof term checked by the kernel against this proposition
-        Theorem: CAS.hasDerivAt_erf
+        [CAS] Proposition: ∀ (x : ℝ),
+              HasDerivAt (fun x ↦ CAS.erf (Real.exp 1 * x))
+                (1 * (2 / √Real.pi * Real.exp (-(Real.exp 1 * x) ^ 2) * (Real.exp 1 * 1))) x
+        [CAS] Validation: proof term checked by the kernel against this proposition
+        [CAS] Theorem: CAS.hasDerivAt_erf
     [CAS.explanation.plannerMetadata] Planner metadata (not proof)
 -/
 #guard_msgs in
@@ -421,10 +424,10 @@ Output (scalar ℝ; derivative): 1/2*2/sqrt(pi)*exp(-(sqrt(2)*x)^2)*sqrt(2)*1
   [CAS.explanation] Proof evidence
     [CAS.explanation.checkedEvidence] Checked proof steps
       [CAS.explanation.checkedStep] Derivative of the input
-        Proposition: ∀ (x : ℝ),
-          HasDerivAt (fun x ↦ CAS.erf (√2 * x) / 2) (1 / 2 * (2 / √Real.pi * Real.exp (-(√2 * x) ^ 2) * (√2 * 1))) x
-        Validation: proof term checked by the kernel against this proposition
-        Theorem: CAS.hasDerivAt_erf
+        [CAS] Proposition: ∀ (x : ℝ),
+              HasDerivAt (fun x ↦ CAS.erf (√2 * x) / 2) (1 / 2 * (2 / √Real.pi * Real.exp (-(√2 * x) ^ 2) * (√2 * 1))) x
+        [CAS] Validation: proof term checked by the kernel against this proposition
+        [CAS] Theorem: CAS.hasDerivAt_erf
     [CAS.explanation.plannerMetadata] Planner metadata (not proof)
 -/
 #guard_msgs in
@@ -439,14 +442,14 @@ Output (first 5 significant digits, truncated): 3.1415
 
 [CAS.Command.details] More details
   [CAS.Command.computation] Certified numerical evaluation
-    Working precision: 56 bits, 29 series terms, 51 logarithm terms
-    Guarantee: every printed digit is a digit of the real value, truncated toward zero
+    [CAS] Working precision: 56 bits, 29 series terms, 51 logarithm terms
+    [CAS] Guarantee: every printed digit is a digit of the real value, truncated toward zero
   [CAS.explanation] Proof evidence
     [CAS.explanation.checkedEvidence] Checked proof steps
       [CAS.explanation.checkedStep] Certified decimal digits
-        Proposition: 31415 / 10 ^ 4 ≤ Real.pi ∧ Real.pi < (31415 + 1) / 10 ^ 4
-        Validation: proof term checked by the kernel against this proposition
-        Theorem: CAS.Continuum.DigitsEval.eval_sound
+        [CAS] Proposition: 31415 / 10 ^ 4 ≤ Real.pi ∧ Real.pi < (31415 + 1) / 10 ^ 4
+        [CAS] Validation: proof term checked by the kernel against this proposition
+        [CAS] Theorem: CAS.Continuum.DigitsEval.eval_sound
     [CAS.explanation.plannerMetadata] Planner metadata (not proof)
 -/
 #guard_msgs in

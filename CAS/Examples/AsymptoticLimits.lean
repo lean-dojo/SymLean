@@ -54,12 +54,12 @@ Output (limit from the dominant term): 0
 
 [CAS.Command.details] More details
   [CAS.Command.computation] Asymptotic equivalent
-    f ~ c x^2 e^(-1 x) (log x)^0
+    [CAS] f ~ c x^2 e^(-1 x) (log x)^0
   [CAS.explanation] Proof evidence
     [CAS.explanation.checkedEvidence] Checked proof steps
       [CAS.explanation.checkedStep] Limit by asymptotic comparison
-        Proposition: Filter.Tendsto (fun x ↦ x ^ 2 * Real.exp (-x)) Filter.atTop (nhds 0)
-        Validation: proof term checked by the kernel against this proposition
+        [CAS] Proposition: Filter.Tendsto (fun x ↦ x ^ 2 * Real.exp (-x)) Filter.atTop (nhds 0)
+        [CAS] Validation: proof term checked by the kernel against this proposition
     [CAS.explanation.plannerMetadata] Planner metadata (not proof)
 -/
 #guard_msgs in

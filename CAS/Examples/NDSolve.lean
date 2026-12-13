@@ -45,16 +45,16 @@ Output (certified enclosures of width at most 10^-6; the solution exists and is 
   [CAS.explanation] Proof evidence
     [CAS.explanation.checkedEvidence] Checked proof steps
       [CAS.explanation.checkedStep] Existence, uniqueness and enclosures
-        Proposition: (∃ y, y 0 = 1 ∧ IsIntegralCurveOn y (fun t y ↦ y) (Set.Icc 0 1)) ∧
-          (∀ (y z : ℝ → ℝ),
-              y 0 = 1 →
-                IsIntegralCurveOn y (fun t y ↦ y) (Set.Icc 0 1) →
-                  z 0 = 1 → IsIntegralCurveOn z (fun t y ↦ y) (Set.Icc 0 1) → Set.EqOn y z (Set.Icc 0 1)) ∧
-            ∀ (y : ℝ → ℝ),
-              y 0 = 1 →
-                IsIntegralCurveOn y (fun t y ↦ y) (Set.Icc 0 1) →
-                  2.7182818 ≤ y 1 ∧ y 1 ≤ 2.7182819 ∧ 2.7182819 - 2.7182818 ≤ 1 / 10 ^ 6
-        Validation: proof term checked by the kernel against this proposition
+        [CAS] Proposition: (∃ y, y 0 = 1 ∧ IsIntegralCurveOn y (fun t y ↦ y) (Set.Icc 0 1)) ∧
+              (∀ (y z : ℝ → ℝ),
+                  y 0 = 1 →
+                    IsIntegralCurveOn y (fun t y ↦ y) (Set.Icc 0 1) →
+                      z 0 = 1 → IsIntegralCurveOn z (fun t y ↦ y) (Set.Icc 0 1) → Set.EqOn y z (Set.Icc 0 1)) ∧
+                ∀ (y : ℝ → ℝ),
+                  y 0 = 1 →
+                    IsIntegralCurveOn y (fun t y ↦ y) (Set.Icc 0 1) →
+                      2.7182818 ≤ y 1 ∧ y 1 ≤ 2.7182819 ∧ 2.7182819 - 2.7182818 ≤ 1 / 10 ^ 6
+        [CAS] Validation: proof term checked by the kernel against this proposition
     [CAS.explanation.plannerMetadata] Planner metadata (not proof)
 -/
 #guard_msgs in
@@ -71,17 +71,18 @@ Output (certified enclosures of width at most 10^-6; the solution exists and is 
   [CAS.explanation] Proof evidence
     [CAS.explanation.checkedEvidence] Checked proof steps
       [CAS.explanation.checkedStep] Existence, uniqueness and enclosures
-        Proposition: (∃ y, y 0 = 1 / 2 ∧ IsIntegralCurveOn y (fun t y ↦ y ^ 2 + t) (Set.Icc 0 1)) ∧
-          (∀ (y z : ℝ → ℝ),
-              y 0 = 1 / 2 →
-                IsIntegralCurveOn y (fun t y ↦ y ^ 2 + t) (Set.Icc 0 1) →
-                  z 0 = 1 / 2 → IsIntegralCurveOn z (fun t y ↦ y ^ 2 + t) (Set.Icc 0 1) → Set.EqOn y z (Set.Icc 0 1)) ∧
-            ∀ (y : ℝ → ℝ),
-              y 0 = 1 / 2 →
-                IsIntegralCurveOn y (fun t y ↦ y ^ 2 + t) (Set.Icc 0 1) →
-                  (0.8242620 ≤ y (1 / 2) ∧ y (1 / 2) ≤ 0.8242621 ∧ 0.8242621 - 0.8242620 ≤ 1 / 10 ^ 6) ∧
-                    2.1278712 ≤ y 1 ∧ y 1 ≤ 2.1278713 ∧ 2.1278713 - 2.1278712 ≤ 1 / 10 ^ 6
-        Validation: proof term checked by the kernel against this proposition
+        [CAS] Proposition: (∃ y, y 0 = 1 / 2 ∧ IsIntegralCurveOn y (fun t y ↦ y ^ 2 + t) (Set.Icc 0 1)) ∧
+              (∀ (y z : ℝ → ℝ),
+                  y 0 = 1 / 2 →
+                    IsIntegralCurveOn y (fun t y ↦ y ^ 2 + t) (Set.Icc 0 1) →
+                      z 0 = 1 / 2 →
+                        IsIntegralCurveOn z (fun t y ↦ y ^ 2 + t) (Set.Icc 0 1) → Set.EqOn y z (Set.Icc 0 1)) ∧
+                ∀ (y : ℝ → ℝ),
+                  y 0 = 1 / 2 →
+                    IsIntegralCurveOn y (fun t y ↦ y ^ 2 + t) (Set.Icc 0 1) →
+                      (0.8242620 ≤ y (1 / 2) ∧ y (1 / 2) ≤ 0.8242621 ∧ 0.8242621 - 0.8242620 ≤ 1 / 10 ^ 6) ∧
+                        2.1278712 ≤ y 1 ∧ y 1 ≤ 2.1278713 ∧ 2.1278713 - 2.1278712 ≤ 1 / 10 ^ 6
+        [CAS] Validation: proof term checked by the kernel against this proposition
     [CAS.explanation.plannerMetadata] Planner metadata (not proof)
 -/
 #guard_msgs in
@@ -98,18 +99,18 @@ Output (certified enclosures of width at most 10^-10; the solution exists and is
   [CAS.explanation] Proof evidence
     [CAS.explanation.checkedEvidence] Checked proof steps
       [CAS.explanation.checkedStep] Existence, uniqueness and enclosures
-        Proposition: (∃ y, y 0 = 0 ∧ IsIntegralCurveOn y (fun t y ↦ 1 - y ^ 2) (Set.Icc 0 3)) ∧
-          (∀ (y z : ℝ → ℝ),
-              y 0 = 0 →
-                IsIntegralCurveOn y (fun t y ↦ 1 - y ^ 2) (Set.Icc 0 3) →
-                  z 0 = 0 → IsIntegralCurveOn z (fun t y ↦ 1 - y ^ 2) (Set.Icc 0 3) → Set.EqOn y z (Set.Icc 0 3)) ∧
-            ∀ (y : ℝ → ℝ),
-              y 0 = 0 →
-                IsIntegralCurveOn y (fun t y ↦ 1 - y ^ 2) (Set.Icc 0 3) →
-                  (0.76159415595 ≤ y 1 ∧ y 1 ≤ 0.76159415596 ∧ 0.76159415596 - 0.76159415595 ≤ 1 / 10 ^ 10) ∧
-                    (0.96402758007 ≤ y 2 ∧ y 2 ≤ 0.96402758008 ∧ 0.96402758008 - 0.96402758007 ≤ 1 / 10 ^ 10) ∧
-                      0.99505475368 ≤ y 3 ∧ y 3 ≤ 0.99505475369 ∧ 0.99505475369 - 0.99505475368 ≤ 1 / 10 ^ 10
-        Validation: proof term checked by the kernel against this proposition
+        [CAS] Proposition: (∃ y, y 0 = 0 ∧ IsIntegralCurveOn y (fun t y ↦ 1 - y ^ 2) (Set.Icc 0 3)) ∧
+              (∀ (y z : ℝ → ℝ),
+                  y 0 = 0 →
+                    IsIntegralCurveOn y (fun t y ↦ 1 - y ^ 2) (Set.Icc 0 3) →
+                      z 0 = 0 → IsIntegralCurveOn z (fun t y ↦ 1 - y ^ 2) (Set.Icc 0 3) → Set.EqOn y z (Set.Icc 0 3)) ∧
+                ∀ (y : ℝ → ℝ),
+                  y 0 = 0 →
+                    IsIntegralCurveOn y (fun t y ↦ 1 - y ^ 2) (Set.Icc 0 3) →
+                      (0.76159415595 ≤ y 1 ∧ y 1 ≤ 0.76159415596 ∧ 0.76159415596 - 0.76159415595 ≤ 1 / 10 ^ 10) ∧
+                        (0.96402758007 ≤ y 2 ∧ y 2 ≤ 0.96402758008 ∧ 0.96402758008 - 0.96402758007 ≤ 1 / 10 ^ 10) ∧
+                          0.99505475368 ≤ y 3 ∧ y 3 ≤ 0.99505475369 ∧ 0.99505475369 - 0.99505475368 ≤ 1 / 10 ^ 10
+        [CAS] Validation: proof term checked by the kernel against this proposition
     [CAS.explanation.plannerMetadata] Planner metadata (not proof)
 -/
 #guard_msgs in
@@ -126,19 +127,20 @@ Output (certified enclosures of width at most 10^-6; the solution exists and is 
   [CAS.explanation] Proof evidence
     [CAS.explanation.checkedEvidence] Checked proof steps
       [CAS.explanation.checkedStep] Existence, uniqueness and enclosures
-        Proposition: (∃ x, x (-1) = 2 ∧ IsIntegralCurveOn x (fun s x ↦ s * x - x ^ 2) (Set.Icc (-1) 1)) ∧
-          (∀ (x z : ℝ → ℝ),
-              x (-1) = 2 →
-                IsIntegralCurveOn x (fun s x ↦ s * x - x ^ 2) (Set.Icc (-1) 1) →
-                  z (-1) = 2 →
-                    IsIntegralCurveOn z (fun s x ↦ s * x - x ^ 2) (Set.Icc (-1) 1) → Set.EqOn x z (Set.Icc (-1) 1)) ∧
-            ∀ (x : ℝ → ℝ),
-              x (-1) = 2 →
-                IsIntegralCurveOn x (fun s x ↦ s * x - x ^ 2) (Set.Icc (-1) 1) →
-                  (2.0000000 ≤ x (-1) ∧ x (-1) ≤ 2.0000000 ∧ 2.0000000 - 2.0000000 ≤ 1 / 10 ^ 6) ∧
-                    (0.4952166 ≤ x 0 ∧ x 0 ≤ 0.4952167 ∧ 0.4952167 - 0.4952166 ≤ 1 / 10 ^ 6) ∧
-                      0.5129370 ≤ x 1 ∧ x 1 ≤ 0.5129371 ∧ 0.5129371 - 0.5129370 ≤ 1 / 10 ^ 6
-        Validation: proof term checked by the kernel against this proposition
+        [CAS] Proposition: (∃ x, x (-1) = 2 ∧ IsIntegralCurveOn x (fun s x ↦ s * x - x ^ 2) (Set.Icc (-1) 1)) ∧
+              (∀ (x z : ℝ → ℝ),
+                  x (-1) = 2 →
+                    IsIntegralCurveOn x (fun s x ↦ s * x - x ^ 2) (Set.Icc (-1) 1) →
+                      z (-1) = 2 →
+                        IsIntegralCurveOn z (fun s x ↦ s * x - x ^ 2) (Set.Icc (-1) 1) →
+                          Set.EqOn x z (Set.Icc (-1) 1)) ∧
+                ∀ (x : ℝ → ℝ),
+                  x (-1) = 2 →
+                    IsIntegralCurveOn x (fun s x ↦ s * x - x ^ 2) (Set.Icc (-1) 1) →
+                      (2.0000000 ≤ x (-1) ∧ x (-1) ≤ 2.0000000 ∧ 2.0000000 - 2.0000000 ≤ 1 / 10 ^ 6) ∧
+                        (0.4952166 ≤ x 0 ∧ x 0 ≤ 0.4952167 ∧ 0.4952167 - 0.4952166 ≤ 1 / 10 ^ 6) ∧
+                          0.5129370 ≤ x 1 ∧ x 1 ≤ 0.5129371 ∧ 0.5129371 - 0.5129370 ≤ 1 / 10 ^ 6
+        [CAS] Validation: proof term checked by the kernel against this proposition
     [CAS.explanation.plannerMetadata] Planner metadata (not proof)
 -/
 #guard_msgs in
@@ -155,16 +157,16 @@ Output (certified enclosures of width at most 10^-6; the solution exists and is 
   [CAS.explanation] Proof evidence
     [CAS.explanation.checkedEvidence] Checked proof steps
       [CAS.explanation.checkedStep] Existence, uniqueness and enclosures
-        Proposition: (∃ y, y 0 = 0 ∧ IsIntegralCurveOn y (fun t y ↦ t) (Set.Icc 0 1)) ∧
-          (∀ (y z : ℝ → ℝ),
-              y 0 = 0 →
-                IsIntegralCurveOn y (fun t y ↦ t) (Set.Icc 0 1) →
-                  z 0 = 0 → IsIntegralCurveOn z (fun t y ↦ t) (Set.Icc 0 1) → Set.EqOn y z (Set.Icc 0 1)) ∧
-            ∀ (y : ℝ → ℝ),
-              y 0 = 0 →
-                IsIntegralCurveOn y (fun t y ↦ t) (Set.Icc 0 1) →
-                  0.5000000 ≤ y 1 ∧ y 1 ≤ 0.5000000 ∧ 0.5000000 - 0.5000000 ≤ 1 / 10 ^ 6
-        Validation: proof term checked by the kernel against this proposition
+        [CAS] Proposition: (∃ y, y 0 = 0 ∧ IsIntegralCurveOn y (fun t y ↦ t) (Set.Icc 0 1)) ∧
+              (∀ (y z : ℝ → ℝ),
+                  y 0 = 0 →
+                    IsIntegralCurveOn y (fun t y ↦ t) (Set.Icc 0 1) →
+                      z 0 = 0 → IsIntegralCurveOn z (fun t y ↦ t) (Set.Icc 0 1) → Set.EqOn y z (Set.Icc 0 1)) ∧
+                ∀ (y : ℝ → ℝ),
+                  y 0 = 0 →
+                    IsIntegralCurveOn y (fun t y ↦ t) (Set.Icc 0 1) →
+                      0.5000000 ≤ y 1 ∧ y 1 ≤ 0.5000000 ∧ 0.5000000 - 0.5000000 ≤ 1 / 10 ^ 6
+        [CAS] Validation: proof term checked by the kernel against this proposition
     [CAS.explanation.plannerMetadata] Planner metadata (not proof)
 -/
 #guard_msgs in
@@ -181,20 +183,20 @@ Output (certified enclosures of width at most 10^-8; the solution exists and is 
   [CAS.explanation] Proof evidence
     [CAS.explanation.checkedEvidence] Checked proof steps
       [CAS.explanation.checkedStep] Existence, uniqueness and enclosures
-        Proposition: (∃ y,
-            y (-(1 / 2)) = -(3 / 7) ∧ IsIntegralCurveOn y (fun t y ↦ t ^ 2 - y / 3) (Set.Icc (-(1 / 2)) (3 / 4))) ∧
-          (∀ (y z : ℝ → ℝ),
-              y (-(1 / 2)) = -(3 / 7) →
-                IsIntegralCurveOn y (fun t y ↦ t ^ 2 - y / 3) (Set.Icc (-(1 / 2)) (3 / 4)) →
-                  z (-(1 / 2)) = -(3 / 7) →
-                    IsIntegralCurveOn z (fun t y ↦ t ^ 2 - y / 3) (Set.Icc (-(1 / 2)) (3 / 4)) →
-                      Set.EqOn y z (Set.Icc (-(1 / 2)) (3 / 4))) ∧
-            ∀ (y : ℝ → ℝ),
-              y (-(1 / 2)) = -(3 / 7) →
-                IsIntegralCurveOn y (fun t y ↦ t ^ 2 - y / 3) (Set.Icc (-(1 / 2)) (3 / 4)) →
-                  (-0.325987844 ≤ y 0 ∧ y 0 ≤ -0.325987843 ∧ -0.325987843 + 0.325987844 ≤ 1 / 10 ^ 8) ∧
-                    -0.121621874 ≤ y (3 / 4) ∧ y (3 / 4) ≤ -0.121621873 ∧ -0.121621873 + 0.121621874 ≤ 1 / 10 ^ 8
-        Validation: proof term checked by the kernel against this proposition
+        [CAS] Proposition: (∃ y,
+                y (-(1 / 2)) = -(3 / 7) ∧ IsIntegralCurveOn y (fun t y ↦ t ^ 2 - y / 3) (Set.Icc (-(1 / 2)) (3 / 4))) ∧
+              (∀ (y z : ℝ → ℝ),
+                  y (-(1 / 2)) = -(3 / 7) →
+                    IsIntegralCurveOn y (fun t y ↦ t ^ 2 - y / 3) (Set.Icc (-(1 / 2)) (3 / 4)) →
+                      z (-(1 / 2)) = -(3 / 7) →
+                        IsIntegralCurveOn z (fun t y ↦ t ^ 2 - y / 3) (Set.Icc (-(1 / 2)) (3 / 4)) →
+                          Set.EqOn y z (Set.Icc (-(1 / 2)) (3 / 4))) ∧
+                ∀ (y : ℝ → ℝ),
+                  y (-(1 / 2)) = -(3 / 7) →
+                    IsIntegralCurveOn y (fun t y ↦ t ^ 2 - y / 3) (Set.Icc (-(1 / 2)) (3 / 4)) →
+                      (-0.325987844 ≤ y 0 ∧ y 0 ≤ -0.325987843 ∧ -0.325987843 + 0.325987844 ≤ 1 / 10 ^ 8) ∧
+                        -0.121621874 ≤ y (3 / 4) ∧ y (3 / 4) ≤ -0.121621873 ∧ -0.121621873 + 0.121621874 ≤ 1 / 10 ^ 8
+        [CAS] Validation: proof term checked by the kernel against this proposition
     [CAS.explanation.plannerMetadata] Planner metadata (not proof)
 -/
 #guard_msgs in
@@ -212,16 +214,16 @@ Output (certified enclosures of width at most 10^-12; the solution exists and is
   [CAS.explanation] Proof evidence
     [CAS.explanation.checkedEvidence] Checked proof steps
       [CAS.explanation.checkedStep] Existence, uniqueness and enclosures
-        Proposition: (∃ y, y 0 = 1 ∧ IsIntegralCurveOn y (fun t y ↦ -10 * y) (Set.Icc 0 1)) ∧
-          (∀ (y z : ℝ → ℝ),
-              y 0 = 1 →
-                IsIntegralCurveOn y (fun t y ↦ -10 * y) (Set.Icc 0 1) →
-                  z 0 = 1 → IsIntegralCurveOn z (fun t y ↦ -10 * y) (Set.Icc 0 1) → Set.EqOn y z (Set.Icc 0 1)) ∧
-            ∀ (y : ℝ → ℝ),
-              y 0 = 1 →
-                IsIntegralCurveOn y (fun t y ↦ -10 * y) (Set.Icc 0 1) →
-                  453999297e-13 ≤ y 1 ∧ y 1 ≤ 453999298e-13 ∧ 453999298e-13 - 453999297e-13 ≤ 1 / 10 ^ 12
-        Validation: proof term checked by the kernel against this proposition
+        [CAS] Proposition: (∃ y, y 0 = 1 ∧ IsIntegralCurveOn y (fun t y ↦ -10 * y) (Set.Icc 0 1)) ∧
+              (∀ (y z : ℝ → ℝ),
+                  y 0 = 1 →
+                    IsIntegralCurveOn y (fun t y ↦ -10 * y) (Set.Icc 0 1) →
+                      z 0 = 1 → IsIntegralCurveOn z (fun t y ↦ -10 * y) (Set.Icc 0 1) → Set.EqOn y z (Set.Icc 0 1)) ∧
+                ∀ (y : ℝ → ℝ),
+                  y 0 = 1 →
+                    IsIntegralCurveOn y (fun t y ↦ -10 * y) (Set.Icc 0 1) →
+                      453999297e-13 ≤ y 1 ∧ y 1 ≤ 453999298e-13 ∧ 453999298e-13 - 453999297e-13 ≤ 1 / 10 ^ 12
+        [CAS] Validation: proof term checked by the kernel against this proposition
     [CAS.explanation.plannerMetadata] Planner metadata (not proof)
 -/
 #guard_msgs in
@@ -238,17 +240,17 @@ Output (certified enclosures of width at most 10^-8; the solution exists and is 
   [CAS.explanation] Proof evidence
     [CAS.explanation.checkedEvidence] Checked proof steps
       [CAS.explanation.checkedStep] Existence, uniqueness and enclosures
-        Proposition: (∃ y, y 0 = 1 / 10 ∧ IsIntegralCurveOn y (fun t y ↦ y * (1 - y)) (Set.Icc 0 10)) ∧
-          (∀ (y z : ℝ → ℝ),
-              y 0 = 1 / 10 →
-                IsIntegralCurveOn y (fun t y ↦ y * (1 - y)) (Set.Icc 0 10) →
-                  z 0 = 1 / 10 →
-                    IsIntegralCurveOn z (fun t y ↦ y * (1 - y)) (Set.Icc 0 10) → Set.EqOn y z (Set.Icc 0 10)) ∧
-            ∀ (y : ℝ → ℝ),
-              y 0 = 1 / 10 →
-                IsIntegralCurveOn y (fun t y ↦ y * (1 - y)) (Set.Icc 0 10) →
-                  0.999591567 ≤ y 10 ∧ y 10 ≤ 0.999591568 ∧ 0.999591568 - 0.999591567 ≤ 1 / 10 ^ 8
-        Validation: proof term checked by the kernel against this proposition
+        [CAS] Proposition: (∃ y, y 0 = 1 / 10 ∧ IsIntegralCurveOn y (fun t y ↦ y * (1 - y)) (Set.Icc 0 10)) ∧
+              (∀ (y z : ℝ → ℝ),
+                  y 0 = 1 / 10 →
+                    IsIntegralCurveOn y (fun t y ↦ y * (1 - y)) (Set.Icc 0 10) →
+                      z 0 = 1 / 10 →
+                        IsIntegralCurveOn z (fun t y ↦ y * (1 - y)) (Set.Icc 0 10) → Set.EqOn y z (Set.Icc 0 10)) ∧
+                ∀ (y : ℝ → ℝ),
+                  y 0 = 1 / 10 →
+                    IsIntegralCurveOn y (fun t y ↦ y * (1 - y)) (Set.Icc 0 10) →
+                      0.999591567 ≤ y 10 ∧ y 10 ≤ 0.999591568 ∧ 0.999591568 - 0.999591567 ≤ 1 / 10 ^ 8
+        [CAS] Validation: proof term checked by the kernel against this proposition
     [CAS.explanation.plannerMetadata] Planner metadata (not proof)
 -/
 #guard_msgs in

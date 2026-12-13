@@ -36,12 +36,12 @@ Output (exact minimum on the interval): min = -1 at x = 1
 
 [CAS.Command.details] More details
   [CAS.Command.computation] Candidates
-    Endpoints and real roots of the derivative in the interval (not proof): 3
+    [CAS] Endpoints and real roots of the derivative in the interval (not proof): 3
   [CAS.explanation] Proof evidence
     [CAS.explanation.checkedEvidence] Checked proof steps
       [CAS.explanation.checkedStep] Bound on the interval attained at the point
-        Proposition: (∀ x ∈ Set.Icc 0 2, -1 ≤ x ^ 2 - 2 * x) ∧ 1 ∈ Set.Icc 0 2 ∧ (fun x ↦ x ^ 2 - 2 * x) 1 = -1
-        Validation: proof term checked by the kernel against this proposition
+        [CAS] Proposition: (∀ x ∈ Set.Icc 0 2, -1 ≤ x ^ 2 - 2 * x) ∧ 1 ∈ Set.Icc 0 2 ∧ (fun x ↦ x ^ 2 - 2 * x) 1 = -1
+        [CAS] Validation: proof term checked by the kernel against this proposition
     [CAS.explanation.plannerMetadata] Planner metadata (not proof)
 -/
 #guard_msgs in
@@ -56,12 +56,12 @@ Output (exact maximum on the interval): max = 0 at x = 0
 
 [CAS.Command.details] More details
   [CAS.Command.computation] Candidates
-    Endpoints and real roots of the derivative in the interval (not proof): 3
+    [CAS] Endpoints and real roots of the derivative in the interval (not proof): 3
   [CAS.explanation] Proof evidence
     [CAS.explanation.checkedEvidence] Checked proof steps
       [CAS.explanation.checkedStep] Bound on the interval attained at the point
-        Proposition: (∀ x ∈ Set.Icc 0 2, x ^ 2 - 2 * x ≤ 0) ∧ 0 ∈ Set.Icc 0 2 ∧ (fun x ↦ x ^ 2 - 2 * x) 0 = 0
-        Validation: proof term checked by the kernel against this proposition
+        [CAS] Proposition: (∀ x ∈ Set.Icc 0 2, x ^ 2 - 2 * x ≤ 0) ∧ 0 ∈ Set.Icc 0 2 ∧ (fun x ↦ x ^ 2 - 2 * x) 0 = 0
+        [CAS] Validation: proof term checked by the kernel against this proposition
     [CAS.explanation.plannerMetadata] Planner metadata (not proof)
 -/
 #guard_msgs in
@@ -76,12 +76,13 @@ Output (exact minimum on the interval): min = -2 at x = 1
 
 [CAS.Command.details] More details
   [CAS.Command.computation] Candidates
-    Endpoints and real roots of the derivative in the interval (not proof): 4
+    [CAS] Endpoints and real roots of the derivative in the interval (not proof): 4
   [CAS.explanation] Proof evidence
     [CAS.explanation.checkedEvidence] Checked proof steps
       [CAS.explanation.checkedStep] Bound on the interval attained at the point
-        Proposition: (∀ x ∈ Set.Icc (-1) 2, -2 ≤ x ^ 3 - 3 * x) ∧ 1 ∈ Set.Icc (-1) 2 ∧ (fun x ↦ x ^ 3 - 3 * x) 1 = -2
-        Validation: proof term checked by the kernel against this proposition
+        [CAS] Proposition: (∀ x ∈ Set.Icc (-1) 2, -2 ≤ x ^ 3 - 3 * x) ∧
+              1 ∈ Set.Icc (-1) 2 ∧ (fun x ↦ x ^ 3 - 3 * x) 1 = -2
+        [CAS] Validation: proof term checked by the kernel against this proposition
     [CAS.explanation.plannerMetadata] Planner metadata (not proof)
 -/
 #guard_msgs in
@@ -96,12 +97,13 @@ Output (exact maximum on the interval): max = 18 at x = 3
 
 [CAS.Command.details] More details
   [CAS.Command.computation] Candidates
-    Endpoints and real roots of the derivative in the interval (not proof): 4
+    [CAS] Endpoints and real roots of the derivative in the interval (not proof): 4
   [CAS.explanation] Proof evidence
     [CAS.explanation.checkedEvidence] Checked proof steps
       [CAS.explanation.checkedStep] Bound on the interval attained at the point
-        Proposition: (∀ x ∈ Set.Icc (-3) 3, x ^ 3 - 3 * x ≤ 18) ∧ 3 ∈ Set.Icc (-3) 3 ∧ (fun x ↦ x ^ 3 - 3 * x) 3 = 18
-        Validation: proof term checked by the kernel against this proposition
+        [CAS] Proposition: (∀ x ∈ Set.Icc (-3) 3, x ^ 3 - 3 * x ≤ 18) ∧
+              3 ∈ Set.Icc (-3) 3 ∧ (fun x ↦ x ^ 3 - 3 * x) 3 = 18
+        [CAS] Validation: proof term checked by the kernel against this proposition
     [CAS.explanation.plannerMetadata] Planner metadata (not proof)
 -/
 #guard_msgs in
@@ -115,13 +117,13 @@ Output (exact minimum on the interval): min = -4 at x = 1
 
 [CAS.Command.details] More details
   [CAS.Command.computation] Candidates
-    Endpoints and real roots of the derivative in the interval (not proof): 3
+    [CAS] Endpoints and real roots of the derivative in the interval (not proof): 3
   [CAS.explanation] Proof evidence
     [CAS.explanation.checkedEvidence] Checked proof steps
       [CAS.explanation.checkedStep] Bound on the interval attained at the point
-        Proposition: (∀ x ∈ Set.Icc (1 / 2) (3 / 2), -4 ≤ x ^ 5 - 5 * x) ∧
-          1 ∈ Set.Icc (1 / 2) (3 / 2) ∧ (fun x ↦ x ^ 5 - 5 * x) 1 = -4
-        Validation: proof term checked by the kernel against this proposition
+        [CAS] Proposition: (∀ x ∈ Set.Icc (1 / 2) (3 / 2), -4 ≤ x ^ 5 - 5 * x) ∧
+              1 ∈ Set.Icc (1 / 2) (3 / 2) ∧ (fun x ↦ x ^ 5 - 5 * x) 1 = -4
+        [CAS] Validation: proof term checked by the kernel against this proposition
     [CAS.explanation.plannerMetadata] Planner metadata (not proof)
 -/
 #guard_msgs in
@@ -136,12 +138,12 @@ Output (exact maximum on the interval): max = 1 at x = 0
 
 [CAS.Command.details] More details
   [CAS.Command.computation] Candidates
-    Endpoints and real roots of the derivative in the interval (not proof): 3
+    [CAS] Endpoints and real roots of the derivative in the interval (not proof): 3
   [CAS.explanation] Proof evidence
     [CAS.explanation.checkedEvidence] Checked proof steps
       [CAS.explanation.checkedStep] Bound on the interval attained at the point
-        Proposition: (∀ x ∈ Set.Icc (-1) 1, 1 - x ^ 2 ≤ 1) ∧ 0 ∈ Set.Icc (-1) 1 ∧ (fun x ↦ 1 - x ^ 2) 0 = 1
-        Validation: proof term checked by the kernel against this proposition
+        [CAS] Proposition: (∀ x ∈ Set.Icc (-1) 1, 1 - x ^ 2 ≤ 1) ∧ 0 ∈ Set.Icc (-1) 1 ∧ (fun x ↦ 1 - x ^ 2) 0 = 1
+        [CAS] Validation: proof term checked by the kernel against this proposition
     [CAS.explanation.plannerMetadata] Planner metadata (not proof)
 -/
 #guard_msgs in
@@ -155,12 +157,12 @@ Output (exact minimum on the interval): min = 1 at x = 1
 
 [CAS.Command.details] More details
   [CAS.Command.computation] Candidates
-    Endpoints and real roots of the derivative in the interval (not proof): 2
+    [CAS] Endpoints and real roots of the derivative in the interval (not proof): 2
   [CAS.explanation] Proof evidence
     [CAS.explanation.checkedEvidence] Checked proof steps
       [CAS.explanation.checkedStep] Bound on the interval attained at the point
-        Proposition: (∀ x ∈ Set.Icc 1 2, 1 ≤ x) ∧ 1 ∈ Set.Icc 1 2 ∧ (fun x ↦ x) 1 = 1
-        Validation: proof term checked by the kernel against this proposition
+        [CAS] Proposition: (∀ x ∈ Set.Icc 1 2, 1 ≤ x) ∧ 1 ∈ Set.Icc 1 2 ∧ (fun x ↦ x) 1 = 1
+        [CAS] Validation: proof term checked by the kernel against this proposition
     [CAS.explanation.plannerMetadata] Planner metadata (not proof)
 -/
 #guard_msgs in
@@ -174,12 +176,12 @@ Output (exact minimum on the interval): min = 5 at x = 0
 
 [CAS.Command.details] More details
   [CAS.Command.computation] Candidates
-    Endpoints and real roots of the derivative in the interval (not proof): 2
+    [CAS] Endpoints and real roots of the derivative in the interval (not proof): 2
   [CAS.explanation] Proof evidence
     [CAS.explanation.checkedEvidence] Checked proof steps
       [CAS.explanation.checkedStep] Bound on the interval attained at the point
-        Proposition: (∀ x ∈ Set.Icc 0 1, 5 ≤ 5) ∧ 0 ∈ Set.Icc 0 1 ∧ (fun x ↦ 5) 0 = 5
-        Validation: proof term checked by the kernel against this proposition
+        [CAS] Proposition: (∀ x ∈ Set.Icc 0 1, 5 ≤ 5) ∧ 0 ∈ Set.Icc 0 1 ∧ (fun x ↦ 5) 0 = 5
+        [CAS] Validation: proof term checked by the kernel against this proposition
     [CAS.explanation.plannerMetadata] Planner metadata (not proof)
 -/
 #guard_msgs in
@@ -195,13 +197,13 @@ Output (certified enclosure of the minimum on the interval): min ∈ [-0.473, -0
 
 [CAS.Command.details] More details
   [CAS.Command.computation] Candidates
-    Endpoints and real roots of the derivative in the interval (not proof): 3
+    [CAS] Endpoints and real roots of the derivative in the interval (not proof): 3
   [CAS.explanation] Proof evidence
     [CAS.explanation.checkedEvidence] Checked proof steps
       [CAS.explanation.checkedStep] Bound on the interval and a witness value
-        Proposition: (∀ x ∈ Set.Icc 0 1, -473 / 10 ^ 3 ≤ x ^ 4 - x) ∧
-          62996 / 10 ^ 5 ∈ Set.Icc 0 1 ∧ (fun x ↦ x ^ 4 - x) (62996 / 10 ^ 5) ≤ -472 / 10 ^ 3
-        Validation: proof term checked by the kernel against this proposition
+        [CAS] Proposition: (∀ x ∈ Set.Icc 0 1, -473 / 10 ^ 3 ≤ x ^ 4 - x) ∧
+              62996 / 10 ^ 5 ∈ Set.Icc 0 1 ∧ (fun x ↦ x ^ 4 - x) (62996 / 10 ^ 5) ≤ -472 / 10 ^ 3
+        [CAS] Validation: proof term checked by the kernel against this proposition
     [CAS.explanation.plannerMetadata] Planner metadata (not proof)
 -/
 #guard_msgs in
@@ -216,13 +218,13 @@ Output (certified enclosure of the minimum on the interval): min ∈ [-1.089, -1
 
 [CAS.Command.details] More details
   [CAS.Command.computation] Candidates
-    Endpoints and real roots of the derivative in the interval (not proof): 3
+    [CAS] Endpoints and real roots of the derivative in the interval (not proof): 3
   [CAS.explanation] Proof evidence
     [CAS.explanation.checkedEvidence] Checked proof steps
       [CAS.explanation.checkedStep] Bound on the interval and a witness value
-        Proposition: (∀ x ∈ Set.Icc 0 2, -1089 / 10 ^ 3 ≤ x ^ 3 - 2 * x) ∧
-          8165 / 10 ^ 4 ∈ Set.Icc 0 2 ∧ (fun x ↦ x ^ 3 - 2 * x) (8165 / 10 ^ 4) ≤ -1088 / 10 ^ 3
-        Validation: proof term checked by the kernel against this proposition
+        [CAS] Proposition: (∀ x ∈ Set.Icc 0 2, -1089 / 10 ^ 3 ≤ x ^ 3 - 2 * x) ∧
+              8165 / 10 ^ 4 ∈ Set.Icc 0 2 ∧ (fun x ↦ x ^ 3 - 2 * x) (8165 / 10 ^ 4) ≤ -1088 / 10 ^ 3
+        [CAS] Validation: proof term checked by the kernel against this proposition
     [CAS.explanation.plannerMetadata] Planner metadata (not proof)
 -/
 #guard_msgs in
@@ -237,13 +239,13 @@ Output (certified enclosure of the maximum on the interval): max ∈ [0.3849, 0.
 
 [CAS.Command.details] More details
   [CAS.Command.computation] Candidates
-    Endpoints and real roots of the derivative in the interval (not proof): 3
+    [CAS] Endpoints and real roots of the derivative in the interval (not proof): 3
   [CAS.explanation] Proof evidence
     [CAS.explanation.checkedEvidence] Checked proof steps
       [CAS.explanation.checkedStep] Bound on the interval and a witness value
-        Proposition: (∀ x ∈ Set.Icc 0 1, x - x ^ 3 ≤ 3850 / 10 ^ 4) ∧
-          57735 / 10 ^ 5 ∈ Set.Icc 0 1 ∧ 3849 / 10 ^ 4 ≤ (fun x ↦ x - x ^ 3) (57735 / 10 ^ 5)
-        Validation: proof term checked by the kernel against this proposition
+        [CAS] Proposition: (∀ x ∈ Set.Icc 0 1, x - x ^ 3 ≤ 3850 / 10 ^ 4) ∧
+              57735 / 10 ^ 5 ∈ Set.Icc 0 1 ∧ 3849 / 10 ^ 4 ≤ (fun x ↦ x - x ^ 3) (57735 / 10 ^ 5)
+        [CAS] Validation: proof term checked by the kernel against this proposition
     [CAS.explanation.plannerMetadata] Planner metadata (not proof)
 -/
 #guard_msgs in
@@ -258,13 +260,13 @@ Output (certified enclosure of the maximum on the interval): max ∈ [0.384, 0.3
 
 [CAS.Command.details] More details
   [CAS.Command.computation] Candidates
-    Endpoints and real roots of the derivative in the interval (not proof): 3
+    [CAS] Endpoints and real roots of the derivative in the interval (not proof): 3
   [CAS.explanation] Proof evidence
     [CAS.explanation.checkedEvidence] Checked proof steps
       [CAS.explanation.checkedStep] Bound on the interval and a witness value
-        Proposition: (∀ x ∈ Set.Icc 0 1, x * (1 - x) * (x + 1) ≤ 385 / 10 ^ 3) ∧
-          57735 / 10 ^ 5 ∈ Set.Icc 0 1 ∧ 384 / 10 ^ 3 ≤ (fun x ↦ x * (1 - x) * (x + 1)) (57735 / 10 ^ 5)
-        Validation: proof term checked by the kernel against this proposition
+        [CAS] Proposition: (∀ x ∈ Set.Icc 0 1, x * (1 - x) * (x + 1) ≤ 385 / 10 ^ 3) ∧
+              57735 / 10 ^ 5 ∈ Set.Icc 0 1 ∧ 384 / 10 ^ 3 ≤ (fun x ↦ x * (1 - x) * (x + 1)) (57735 / 10 ^ 5)
+        [CAS] Validation: proof term checked by the kernel against this proposition
     [CAS.explanation.plannerMetadata] Planner metadata (not proof)
 -/
 #guard_msgs in
@@ -279,13 +281,13 @@ Output (certified enclosure of the minimum on the interval): min ∈ [-3.514, -3
 
 [CAS.Command.details] More details
   [CAS.Command.computation] Candidates
-    Endpoints and real roots of the derivative in the interval (not proof): 5
+    [CAS] Endpoints and real roots of the derivative in the interval (not proof): 5
   [CAS.explanation] Proof evidence
     [CAS.explanation.checkedEvidence] Checked proof steps
       [CAS.explanation.checkedStep] Bound on the interval and a witness value
-        Proposition: (∀ x ∈ Set.Icc (-2) 2, -3514 / 10 ^ 3 ≤ x ^ 4 - 3 * x ^ 2 + x) ∧
-          -130084 / 10 ^ 5 ∈ Set.Icc (-2) 2 ∧ (fun x ↦ x ^ 4 - 3 * x ^ 2 + x) (-130084 / 10 ^ 5) ≤ -3513 / 10 ^ 3
-        Validation: proof term checked by the kernel against this proposition
+        [CAS] Proposition: (∀ x ∈ Set.Icc (-2) 2, -3514 / 10 ^ 3 ≤ x ^ 4 - 3 * x ^ 2 + x) ∧
+              -130084 / 10 ^ 5 ∈ Set.Icc (-2) 2 ∧ (fun x ↦ x ^ 4 - 3 * x ^ 2 + x) (-130084 / 10 ^ 5) ≤ -3513 / 10 ^ 3
+        [CAS] Validation: proof term checked by the kernel against this proposition
     [CAS.explanation.plannerMetadata] Planner metadata (not proof)
 -/
 #guard_msgs in

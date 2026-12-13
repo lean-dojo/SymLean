@@ -42,17 +42,18 @@ Output (Laurent series with a pole of order 1): 1/x + 1/6*x + 7/360*x^3 + o(x^3)
 
 [CAS.Command.details] More details
   [CAS.Command.computation] Series division
-    the denominator vanishes to order 1; numerator coefficients [1,
-     0,
-     0,
-     0,
-     0], denominator coefficients [0, 1, 0, -1/6, 0, 1/120]
+    [CAS] the denominator vanishes to order 1; numerator coefficients [1,
+         0,
+         0,
+         0,
+         0], denominator coefficients [0, 1, 0, -1/6, 0, 1/120]
   [CAS.explanation] Proof evidence
     [CAS.explanation.checkedEvidence] Checked proof steps
       [CAS.explanation.checkedStep] Laurent expansion with a little-o remainder
-        Proposition: (fun x ↦ 1 / Real.sin x - (x⁻¹ + 1 / 6 * x + 7 / 360 * x ^ 3)) =o[nhdsWithin 0
-{0}ᶜ] fun x ↦ x ^ 3
-        Validation: proof term checked by the kernel against this proposition
+        [CAS] Proposition: (fun x ↦ 1 / Real.sin x - (x⁻¹ + 1 / 6 * x + 7 / 360 * x ^ 3)) =o[nhdsWithin 0
+{0}ᶜ] fun x ↦
+              x ^ 3
+        [CAS] Validation: proof term checked by the kernel against this proposition
     [CAS.explanation.plannerMetadata] Planner metadata (not proof)
 -/
 #guard_msgs in

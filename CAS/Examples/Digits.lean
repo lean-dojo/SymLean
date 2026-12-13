@@ -80,15 +80,15 @@ Output (first 50 significant digits, truncated): 3.14159265358979323846264338327
 
 [CAS.Command.details] More details
   [CAS.Command.computation] Certified numerical evaluation
-    Working precision: 206 bits, 74 series terms, 150 logarithm terms
-    Guarantee: every printed digit is a digit of the real value, truncated toward zero
+    [CAS] Working precision: 206 bits, 74 series terms, 150 logarithm terms
+    [CAS] Guarantee: every printed digit is a digit of the real value, truncated toward zero
   [CAS.explanation] Proof evidence
     [CAS.explanation.checkedEvidence] Checked proof steps
       [CAS.explanation.checkedStep] Certified decimal digits
-        Proposition: 31415926535897932384626433832795028841971693993751 / 10 ^ 49 ≤ Real.pi ∧
-          Real.pi < (31415926535897932384626433832795028841971693993751 + 1) / 10 ^ 49
-        Validation: proof term checked by the kernel against this proposition
-        Theorem: CAS.Continuum.DigitsEval.eval_sound
+        [CAS] Proposition: 31415926535897932384626433832795028841971693993751 / 10 ^ 49 ≤ Real.pi ∧
+              Real.pi < (31415926535897932384626433832795028841971693993751 + 1) / 10 ^ 49
+        [CAS] Validation: proof term checked by the kernel against this proposition
+        [CAS] Theorem: CAS.Continuum.DigitsEval.eval_sound
     [CAS.explanation.plannerMetadata] Planner metadata (not proof)
 -/
 #guard_msgs in

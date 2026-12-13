@@ -37,8 +37,8 @@ Output (closed form): n*(n + 1)*(2*n + 1)/6
   [CAS.explanation] Proof evidence
     [CAS.explanation.checkedEvidence] Checked proof steps
       [CAS.explanation.checkedStep] Closed form for every upper bound
-        Proposition: ∀ (n : ℕ), ∑ k ∈ Finset.Icc 1 n, ↑k ^ 2 = ↑n * (↑n + 1) * (2 * ↑n + 1) / 6
-        Validation: proof term checked by the kernel against this proposition
+        [CAS] Proposition: ∀ (n : ℕ), ∑ k ∈ Finset.Icc 1 n, ↑k ^ 2 = ↑n * (↑n + 1) * (2 * ↑n + 1) / 6
+        [CAS] Validation: proof term checked by the kernel against this proposition
     [CAS.explanation.plannerMetadata] Planner metadata (not proof)
 -/
 #guard_msgs in

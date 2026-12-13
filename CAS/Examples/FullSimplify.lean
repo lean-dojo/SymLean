@@ -40,15 +40,15 @@ Output (scalar ℝ): (x + 1)^5
 
 [CAS.Command.details] More details
   [CAS.Command.computation] Ranked candidates (proposals, not proof)
-    factored polynomial: (x + 1)^5  [leafCount 5, conditions 0]
-    input: x^5 + 5*x^4 + 10*x^3 + 10*x^2 + 5*x + 1  [leafCount 27, conditions 0]
-    exact passes: x^5 + 5*(x^4 + 2*(x^3 + x^2 + 1/2*(x + 1/5)))  [leafCount 29, conditions 0]
+    [CAS] factored polynomial: (x + 1)^5  [leafCount 5, conditions 0]
+    [CAS] input: x^5 + 5*x^4 + 10*x^3 + 10*x^2 + 5*x + 1  [leafCount 27, conditions 0]
+    [CAS] exact passes: x^5 + 5*(x^4 + 2*(x^3 + x^2 + 1/2*(x + 1/5)))  [leafCount 29, conditions 0]
   [CAS.explanation] Proof evidence
     [CAS.explanation.checkedEvidence] Checked proof steps
       [CAS.explanation.checkedStep] Identity with the factored polynomial
-        Proposition: ∀ (x : ℝ), x ^ 5 + 5 * x ^ 4 + 10 * x ^ 3 + 10 * x ^ 2 + 5 * x + 1 = (x + 1) ^
+        [CAS] Proposition: ∀ (x : ℝ), x ^ 5 + 5 * x ^ 4 + 10 * x ^ 3 + 10 * x ^ 2 + 5 * x + 1 = (x + 1) ^
 5
-        Validation: proof term checked by the kernel against this proposition
+        [CAS] Validation: proof term checked by the kernel against this proposition
     [CAS.explanation.plannerMetadata] Planner metadata (not proof)
 -/
 #guard_msgs in
@@ -153,14 +153,14 @@ Output (scalar ℝ): (x + 1)^2
 
 [CAS.Command.details] More details
   [CAS.Command.computation] Ranked candidates (proposals, not proof)
-    factored polynomial: (x + 1)^2  [depth 3, conditions 0]
-    input: x^2 + 2*x + 1  [depth 4, conditions 0]
-    exact passes: x^2 + 2*(x + 1/2)  [depth 4, conditions 0]
+    [CAS] factored polynomial: (x + 1)^2  [depth 3, conditions 0]
+    [CAS] input: x^2 + 2*x + 1  [depth 4, conditions 0]
+    [CAS] exact passes: x^2 + 2*(x + 1/2)  [depth 4, conditions 0]
   [CAS.explanation] Proof evidence
     [CAS.explanation.checkedEvidence] Checked proof steps
       [CAS.explanation.checkedStep] Identity with the factored polynomial
-        Proposition: ∀ (x : ℝ), x ^ 2 + 2 * x + 1 = (x + 1) ^ 2
-        Validation: proof term checked by the kernel against this proposition
+        [CAS] Proposition: ∀ (x : ℝ), x ^ 2 + 2 * x + 1 = (x + 1) ^ 2
+        [CAS] Validation: proof term checked by the kernel against this proposition
     [CAS.explanation.plannerMetadata] Planner metadata (not proof)
 -/
 #guard_msgs in

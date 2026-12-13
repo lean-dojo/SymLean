@@ -34,8 +34,8 @@ Output (sum of the series): 2
   [CAS.explanation] Proof evidence
     [CAS.explanation.checkedEvidence] Checked proof steps
       [CAS.explanation.checkedStep] Sum of the series
-        Proposition: HasSum (fun k ↦ (1 / 2) ^ k) 2
-        Validation: proof term checked by the kernel against this proposition
+        [CAS] Proposition: HasSum (fun k ↦ (1 / 2) ^ k) 2
+        [CAS] Validation: proof term checked by the kernel against this proposition
     [CAS.explanation.plannerMetadata] Planner metadata (not proof)
 -/
 #guard_msgs in

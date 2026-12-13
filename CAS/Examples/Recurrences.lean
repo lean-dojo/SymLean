@@ -47,8 +47,8 @@ Output (closed form): (n + 1)
   [CAS.explanation] Proof evidence
     [CAS.explanation.checkedEvidence] Checked proof steps
       [CAS.explanation.checkedStep] Closed form for every upper bound
-        Proposition: ∀ (n : ℕ), ∏ k ∈ Finset.Icc 1 n, (↑k + 1) / ↑k = ↑n + 1
-        Validation: proof term checked by the kernel against this proposition
+        [CAS] Proposition: ∀ (n : ℕ), ∏ k ∈ Finset.Icc 1 n, (↑k + 1) / ↑k = ↑n + 1
+        [CAS] Validation: proof term checked by the kernel against this proposition
     [CAS.explanation.plannerMetadata] Planner metadata (not proof)
 -/
 #guard_msgs in
@@ -64,9 +64,9 @@ Output (closed form): (n + 1)/(2*n) for n ≥ 1
   [CAS.explanation] Proof evidence
     [CAS.explanation.checkedEvidence] Checked proof steps
       [CAS.explanation.checkedStep] Closed form for every upper bound n ≥ 1
-        Proposition: ∀ (n : ℕ), 1 ≤ n → ∏ k ∈ Finset.Icc 2 n, (↑k - 1) * (↑k + 1) / ↑k ^ 2 = (↑n +
+        [CAS] Proposition: ∀ (n : ℕ), 1 ≤ n → ∏ k ∈ Finset.Icc 2 n, (↑k - 1) * (↑k + 1) / ↑k ^ 2 = (↑n +
 1) / (2 * ↑n)
-        Validation: proof term checked by the kernel against this proposition
+        [CAS] Validation: proof term checked by the kernel against this proposition
     [CAS.explanation.plannerMetadata] Planner metadata (not proof)
 -/
 #guard_msgs in
@@ -168,10 +168,10 @@ sqrt(5))/2)^n)/sqrt(5)
   [CAS.explanation] Proof evidence
     [CAS.explanation.checkedEvidence] Checked proof steps
       [CAS.explanation.checkedStep] A sequence has the recurrence and the initial values exactly when it is the closed form
-        Proposition: ∀ (a : ℕ → ℝ),
-          (∀ (n : ℕ), a (n + 2) = a (n + 1) + a n) ∧ a 0 = 0 ∧ a 1 = 1 ↔
-            ∀ (n : ℕ), a n = (((1 + √5) / 2) ^ n - ((1 - √5) / 2) ^ n) / √5
-        Validation: proof term checked by the kernel against this proposition
+        [CAS] Proposition: ∀ (a : ℕ → ℝ),
+              (∀ (n : ℕ), a (n + 2) = a (n + 1) + a n) ∧ a 0 = 0 ∧ a 1 = 1 ↔
+                ∀ (n : ℕ), a n = (((1 + √5) / 2) ^ n - ((1 - √5) / 2) ^ n) / √5
+        [CAS] Validation: proof term checked by the kernel against this proposition
     [CAS.explanation.plannerMetadata] Planner metadata (not proof)
 -/
 #guard_msgs in
@@ -187,10 +187,10 @@ Output (general solution): a n = c₁*((1 + sqrt(5))/2)^n + c₂*((1 - sqrt(5))/
   [CAS.explanation] Proof evidence
     [CAS.explanation.checkedEvidence] Checked proof steps
       [CAS.explanation.checkedStep] Closed form of every solution
-        Proposition: ∀ (a : ℕ → ℝ),
-          (∀ (n : ℕ), a (n + 2) = a (n + 1) + a n) ↔
-            ∃ c₁ c₂, ∀ (n : ℕ), a n = c₁ * ((1 + √5) / 2) ^ n + c₂ * ((1 - √5) / 2) ^ n
-        Validation: proof term checked by the kernel against this proposition
+        [CAS] Proposition: ∀ (a : ℕ → ℝ),
+              (∀ (n : ℕ), a (n + 2) = a (n + 1) + a n) ↔
+                ∃ c₁ c₂, ∀ (n : ℕ), a n = c₁ * ((1 + √5) / 2) ^ n + c₂ * ((1 - √5) / 2) ^ n
+        [CAS] Validation: proof term checked by the kernel against this proposition
     [CAS.explanation.plannerMetadata] Planner metadata (not proof)
 -/
 #guard_msgs in

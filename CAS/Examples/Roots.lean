@@ -71,20 +71,21 @@ Output (the only real solution, by 20 decimals, truncated): 2.094551481542326591
 
 [CAS.Command.details] More details
   [CAS.Command.computation] Certified isolation
-    Square-free polynomial of degree 3, Cauchy bound 8, 6 cells
-    Guarantee: the listed solutions are distinct, each rational is a solution, each decimal interval
+    [CAS] Square-free polynomial of degree 3, Cauchy bound 8, 6 cells
+    [CAS] Guarantee: the listed solutions are distinct, each rational is a solution, each decimal interval
 contains exactly one solution, and there are no other real solutions
   [CAS.explanation] Proof evidence
     [CAS.explanation.checkedEvidence] Checked proof steps
       [CAS.explanation.checkedStep] Complete list of real solutions
-        Proposition: (∃! x,
-            x ∈ Set.Ioo (209455148154232659148 / 10 ^ 20) (209455148154232659149 / 10 ^ 20) ∧ x ^ 3
+        [CAS] Proposition: (∃! x,
+                x ∈ Set.Ioo (209455148154232659148 / 10 ^ 20) (209455148154232659149 / 10 ^ 20) ∧
+                  x ^ 3
 - 2 * x - 5 = 0) ∧
-          ∀ (x : ℝ),
-            x ^ 3 - 2 * x - 5 = 0 → x ∈ Set.Ioo (209455148154232659148 / 10 ^ 20)
+              ∀ (x : ℝ),
+                x ^ 3 - 2 * x - 5 = 0 → x ∈ Set.Ioo (209455148154232659148 / 10 ^ 20)
 (209455148154232659149 / 10 ^ 20)
-        Validation: proof term checked by the kernel against this proposition
-        Theorem: CAS.Polynomial.RealRoot.of_exprRootCheck
+        [CAS] Validation: proof term checked by the kernel against this proposition
+        [CAS] Theorem: CAS.Polynomial.RealRoot.of_exprRootCheck
     [CAS.explanation.plannerMetadata] Planner metadata (not proof)
 -/
 #guard_msgs in
@@ -144,7 +145,7 @@ Output (all 4 real solutions): 1, 2, 3, 4
 
 [CAS.Command.details] More details
   [CAS.Command.computation] Certified isolation
-    4 rational roots split off; the remaining factor is constant
+    [CAS] 4 rational roots split off; the remaining factor is constant
 -/
 #guard_msgs (info, substring := true) in
 #cas [roots x] ((x-1)*(x-2)*(x-3)*(x-4) = 0)
@@ -157,7 +158,7 @@ Output (all 2 real solutions): -1/1000000000000000, 1/1000000000000000
 
 [CAS.Command.details] More details
   [CAS.Command.computation] Certified isolation
-    2 rational roots split off; the remaining factor is constant
+    [CAS] 2 rational roots split off; the remaining factor is constant
 -/
 #guard_msgs (info, substring := true) in
 #cas [roots x] (x^2 = 1/10^30)

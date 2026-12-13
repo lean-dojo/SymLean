@@ -63,15 +63,15 @@ Output (complete list of real solutions): {x = -1, y = -2}, {x = -2, y = -1}, {x
 
 [CAS.Command.details] More details
   [CAS.Command.computation] Gröbner basis
-    lexicographic basis in shape position with respect to y; eliminant of degree 4, 4 real roots, 4
+    [CAS] lexicographic basis in shape position with respect to y; eliminant of degree 4, 4 real roots, 4
 polynomials in the derivation
   [CAS.explanation] Proof evidence
     [CAS.explanation.checkedEvidence] Checked proof steps
       [CAS.explanation.checkedStep] Complete list of real solutions
-        Proposition: ∀ (x y : ℝ),
-          x ^ 2 + y ^ 2 = 5 ∧ x * y = 2 ↔ x = -1 ∧ y = -2 ∨ x = -2 ∧ y = -1 ∨ x = 2 ∧ y = 1 ∨ x = 1
+        [CAS] Proposition: ∀ (x y : ℝ),
+              x ^ 2 + y ^ 2 = 5 ∧ x * y = 2 ↔ x = -1 ∧ y = -2 ∨ x = -2 ∧ y = -1 ∨ x = 2 ∧ y = 1 ∨ x = 1
 ∧ y = 2
-        Validation: proof term checked by the kernel against this proposition
+        [CAS] Validation: proof term checked by the kernel against this proposition
     [CAS.explanation.plannerMetadata] Planner metadata (not proof)
 -/
 #guard_msgs in

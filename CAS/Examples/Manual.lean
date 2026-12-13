@@ -623,215 +623,217 @@ Output (scalar ℝ; antiderivative): -(1/2/(sin(2*x)/cos(2*x)))
 Conditions: sin(2*x) ≠ 0; cos(2*x) ≠ 0
 
 [CAS.Command.details] More details
-  Variables: x
+  [CAS] Variables: x
   [CAS.Command.computation] Checked antiderivative computation
     [CAS.Command.computation] 1. Differentiate the proposed primitive
-      Raw derivative: (0*sin(2*x)/cos(2*x) + 1/2*(cos(2*x)*(0*x + 2*1)*cos(2*x) - sin(2*x)*-sin(2*x)*(0*x + 2*1))/cos(2*x)^2)/(sin(2*x)/cos(2*x))^2
+      [CAS] Raw derivative: (0*sin(2*x)/cos(2*x) + 1/2*(cos(2*x)*(0*x + 2*1)*cos(2*x) - sin(2*x)*-sin(2*x)*(0*x + 2*1))/cos(2*x)^2)/(sin(2*x)/cos(2*x))^2
     [CAS.Command.computation] 2. Form the derivative residual
-      Raw residual: (0*sin(2*x)/cos(2*x) + 1/2*(cos(2*x)*(0*x + 2*1)*cos(2*x) - sin(2*x)*-sin(2*x)*(0*x + 2*1))/cos(2*x)^2)/(sin(2*x)/cos(2*x))^2 - 1/sin(2*x)^2
-      Definition: IntegrationCheck.residual
+      [CAS] Raw residual: (0*sin(2*x)/cos(2*x) + 1/2*(cos(2*x)*(0*x + 2*1)*cos(2*x) - sin(2*x)*-sin(2*x)*(0*x + 2*1))/cos(2*x)^2)/(sin(2*x)/cos(2*x))^2 - 1/sin(2*x)^2
+      [CAS] Definition: IntegrationCheck.residual
     [CAS.Command.computation] 3. Check the residual normal form
-      Checked residual normal form: 0
-      Certificate condition: checked residual normal form = 0
+      [CAS] Checked residual normal form: 0
+      [CAS] Certificate condition: checked residual normal form = 0
     [CAS.Command.computation] 4. Record analytic domain requirements
-      Certificate nonzero requirements (compacted): sin(2*x)/cos(2*x), cos(2*x), sin(2*x)
-      Certificate positivity requirements (compacted): (none)
+      [CAS] Certificate nonzero requirements (compacted): sin(2*x)/cos(2*x), cos(2*x), sin(2*x)
+      [CAS] Certificate positivity requirements (compacted): (none)
   [CAS.explanation] Proof evidence
     [CAS.explanation.checkedEvidence] Checked proof steps
       [CAS.explanation.checkedStep] Integral of the input
-        Proposition: ∀ (a b : ℝ),
-          (∀ x ∈ Set.uIcc a b, Real.sin (2 * x) / Real.cos (2 * x) ≠ 0 ∧ Real.cos (2 * x) ≠ 0 ∧ Real.sin (2 * x) ≠ 0) →
-            ∫ (x : ℝ) in a..b, 1 / Real.sin (2 * x) ^ 2 =
-              -(1 / 2) / (Real.sin (2 * b) / Real.cos (2 * b)) + 1 / 2 / (Real.sin (2 * a) / Real.cos (2 * a))
-        Validation: proof term checked by the kernel against this proposition
-        Theorem: IntegrationCheck.AntiderivativeCert.intervalIntegral_eq_sub_of_line
+        [CAS] Proposition: ∀ (a b : ℝ),
+              (∀ x ∈ Set.uIcc a b,
+                  Real.sin (2 * x) / Real.cos (2 * x) ≠ 0 ∧ Real.cos (2 * x) ≠ 0 ∧ Real.sin (2 * x) ≠ 0) →
+                ∫ (x : ℝ) in a..b, 1 / Real.sin (2 * x) ^ 2 =
+                  -(1 / 2) / (Real.sin (2 * b) / Real.cos (2 * b)) + 1 / 2 / (Real.sin (2 * a) / Real.cos (2 * a))
+        [CAS] Validation: proof term checked by the kernel against this proposition
+        [CAS] Theorem: IntegrationCheck.AntiderivativeCert.intervalIntegral_eq_sub_of_line
       [CAS.explanation.checkedStep] Primitive derivative in x: indexed rules compute Expr.diff
-        Proposition: (Verified.Expr.DiffDerivation.build 0
-              ((Verified.Expr.rat (-1) 2).div
-                (((Verified.Expr.nat 2).mul 𝕏[0]).sin.div ((Verified.Expr.nat 2).mul 𝕏[0]).cos))).rawDerivative =
-          Verified.Expr.diff 0
-            ((Verified.Expr.rat (-1) 2).div
-              (((Verified.Expr.nat 2).mul 𝕏[0]).sin.div ((Verified.Expr.nat 2).mul 𝕏[0]).cos))
-        Validation: proof term checked by the kernel against this proposition
-        Theorem: Verified.Expr.DiffDerivation.rawDerivative_eq_diff
+        [CAS] Proposition: (Verified.Expr.DiffDerivation.build 0
+                  ((Verified.Expr.rat (-1) 2).div
+                    (((Verified.Expr.nat 2).mul 𝕏[0]).sin.div ((Verified.Expr.nat 2).mul 𝕏[0]).cos))).rawDerivative =
+              Verified.Expr.diff 0
+                ((Verified.Expr.rat (-1) 2).div
+                  (((Verified.Expr.nat 2).mul 𝕏[0]).sin.div ((Verified.Expr.nat 2).mul 𝕏[0]).cos))
+        [CAS] Validation: proof term checked by the kernel against this proposition
+        [CAS] Theorem: Verified.Expr.DiffDerivation.rawDerivative_eq_diff
       [CAS.explanation.checkedStep] Primitive derivative in x: normalization preserves evaluation
-        Proposition: ∀ (ρ : Fin 1 → ℝ),
-          Verified.Expr.eval ρ
-              (Verified.Expr.DiffDerivation.build 0
-                  ((Verified.Expr.rat (-1) 2).div
-                    (((Verified.Expr.nat 2).mul 𝕏[0]).sin.div
-                      ((Verified.Expr.nat 2).mul 𝕏[0]).cos))).simplifiedDerivative =
-            Verified.Expr.eval ρ
-              (Verified.Expr.DiffDerivation.build 0
-                  ((Verified.Expr.rat (-1) 2).div
-                    (((Verified.Expr.nat 2).mul 𝕏[0]).sin.div ((Verified.Expr.nat 2).mul 𝕏[0]).cos))).rawDerivative
-        Validation: proof term checked by the kernel against this proposition
-        Theorem: Verified.Expr.DiffDerivation.eval_simplifiedDerivative_eq_rawDerivative
-      [CAS.explanation.checkedStep] Primitive derivative in x: side-conditioned display normalization
-        Proposition: ∀ (ρ : Fin 1 → ℝ),
-          Verified.Expr.Alg.SideHolds ρ
-              (Command.displayDerivativeRoute
-                  (Verified.Expr.DiffDerivation.build 0
-                    ((Verified.Expr.rat (-1) 2).div
-                      (((Verified.Expr.nat 2).mul 𝕏[0]).sin.div ((Verified.Expr.nat 2).mul 𝕏[0]).cos)))).nonzero →
-            Verified.Expr.eval ρ
-                (Command.displayDerivativeRoute
-                    (Verified.Expr.DiffDerivation.build 0
-                      ((Verified.Expr.rat (-1) 2).div
-                        (((Verified.Expr.nat 2).mul 𝕏[0]).sin.div ((Verified.Expr.nat 2).mul 𝕏[0]).cos)))).rhs =
+        [CAS] Proposition: ∀ (ρ : Fin 1 → ℝ),
               Verified.Expr.eval ρ
-                (Verified.Expr.DiffDerivation.build 0
-                    ((Verified.Expr.rat (-1) 2).div
-                      (((Verified.Expr.nat 2).mul 𝕏[0]).sin.div
-                        ((Verified.Expr.nat 2).mul 𝕏[0]).cos))).simplifiedDerivative
-        Validation: proof term checked by the kernel against this proposition
-        Theorem: Command.displayDerivativeRoute_sound
-      [CAS.explanation.checkedStep] Primitive derivative in x: analytic semantics of the displayed result
-        Proposition: ∀ (x : ℝ^1),
-          Verified.Expr.ValidAt x.ofLp
-              ((Verified.Expr.rat (-1) 2).div
-                (((Verified.Expr.nat 2).mul 𝕏[0]).sin.div ((Verified.Expr.nat 2).mul 𝕏[0]).cos)) →
-            Verified.Expr.Alg.SideHolds x.ofLp
-                (Command.displayDerivativeRoute
-                    (Verified.Expr.DiffDerivation.build 0
+                  (Verified.Expr.DiffDerivation.build 0
                       ((Verified.Expr.rat (-1) 2).div
-                        (((Verified.Expr.nat 2).mul 𝕏[0]).sin.div ((Verified.Expr.nat 2).mul 𝕏[0]).cos)))).nonzero →
-              (fderiv ℝ
-                    (fun y ↦
-                      Verified.Expr.eval y.ofLp
-                        ((Verified.Expr.rat (-1) 2).div
-                          (((Verified.Expr.nat 2).mul 𝕏[0]).sin.div ((Verified.Expr.nat 2).mul 𝕏[0]).cos)))
-                    x)
-                  (EuclideanSpace.single 0 1) =
-                Verified.Expr.eval x.ofLp
+                        (((Verified.Expr.nat 2).mul 𝕏[0]).sin.div
+                          ((Verified.Expr.nat 2).mul 𝕏[0]).cos))).simplifiedDerivative =
+                Verified.Expr.eval ρ
+                  (Verified.Expr.DiffDerivation.build 0
+                      ((Verified.Expr.rat (-1) 2).div
+                        (((Verified.Expr.nat 2).mul 𝕏[0]).sin.div ((Verified.Expr.nat 2).mul 𝕏[0]).cos))).rawDerivative
+        [CAS] Validation: proof term checked by the kernel against this proposition
+        [CAS] Theorem: Verified.Expr.DiffDerivation.eval_simplifiedDerivative_eq_rawDerivative
+      [CAS.explanation.checkedStep] Primitive derivative in x: side-conditioned display normalization
+        [CAS] Proposition: ∀ (ρ : Fin 1 → ℝ),
+              Verified.Expr.Alg.SideHolds ρ
                   (Command.displayDerivativeRoute
                       (Verified.Expr.DiffDerivation.build 0
                         ((Verified.Expr.rat (-1) 2).div
-                          (((Verified.Expr.nat 2).mul 𝕏[0]).sin.div ((Verified.Expr.nat 2).mul 𝕏[0]).cos)))).rhs
-        Validation: proof term checked by the kernel against this proposition
-        Theorem: Command.fderiv_apply_single_eq_eval_displayDerivative
+                          (((Verified.Expr.nat 2).mul 𝕏[0]).sin.div ((Verified.Expr.nat 2).mul 𝕏[0]).cos)))).nonzero →
+                Verified.Expr.eval ρ
+                    (Command.displayDerivativeRoute
+                        (Verified.Expr.DiffDerivation.build 0
+                          ((Verified.Expr.rat (-1) 2).div
+                            (((Verified.Expr.nat 2).mul 𝕏[0]).sin.div ((Verified.Expr.nat 2).mul 𝕏[0]).cos)))).rhs =
+                  Verified.Expr.eval ρ
+                    (Verified.Expr.DiffDerivation.build 0
+                        ((Verified.Expr.rat (-1) 2).div
+                          (((Verified.Expr.nat 2).mul 𝕏[0]).sin.div
+                            ((Verified.Expr.nat 2).mul 𝕏[0]).cos))).simplifiedDerivative
+        [CAS] Validation: proof term checked by the kernel against this proposition
+        [CAS] Theorem: Command.displayDerivativeRoute_sound
+      [CAS.explanation.checkedStep] Primitive derivative in x: analytic semantics of the displayed result
+        [CAS] Proposition: ∀ (x : ℝ^1),
+              Verified.Expr.ValidAt x.ofLp
+                  ((Verified.Expr.rat (-1) 2).div
+                    (((Verified.Expr.nat 2).mul 𝕏[0]).sin.div ((Verified.Expr.nat 2).mul 𝕏[0]).cos)) →
+                Verified.Expr.Alg.SideHolds x.ofLp
+                    (Command.displayDerivativeRoute
+                        (Verified.Expr.DiffDerivation.build 0
+                          ((Verified.Expr.rat (-1) 2).div
+                            (((Verified.Expr.nat 2).mul 𝕏[0]).sin.div ((Verified.Expr.nat 2).mul 𝕏[0]).cos)))).nonzero →
+                  (fderiv ℝ
+                        (fun y ↦
+                          Verified.Expr.eval y.ofLp
+                            ((Verified.Expr.rat (-1) 2).div
+                              (((Verified.Expr.nat 2).mul 𝕏[0]).sin.div ((Verified.Expr.nat 2).mul 𝕏[0]).cos)))
+                        x)
+                      (EuclideanSpace.single 0 1) =
+                    Verified.Expr.eval x.ofLp
+                      (Command.displayDerivativeRoute
+                          (Verified.Expr.DiffDerivation.build 0
+                            ((Verified.Expr.rat (-1) 2).div
+                              (((Verified.Expr.nat 2).mul 𝕏[0]).sin.div ((Verified.Expr.nat 2).mul 𝕏[0]).cos)))).rhs
+        [CAS] Validation: proof term checked by the kernel against this proposition
+        [CAS] Theorem: Command.fderiv_apply_single_eq_eval_displayDerivative
       [CAS.explanation.checkedStep] Residual route reaches zero
-        Proposition: (IntegrationCheck.route 0 ((Verified.Expr.nat 1).div (((Verified.Expr.nat 2).mul 𝕏[0]).sin.pow 2))
-              {
-                  candidate :=
-                    (Verified.Expr.rat (-1) 2).div
-                      (((Verified.Expr.nat 2).mul 𝕏[0]).sin.div ((Verified.Expr.nat 2).mul 𝕏[0]).cos),
-                  routeZero := ⋯ }.candidate).rhs =
-          0
-        Validation: proof term checked by the kernel against this proposition
-        Theorem: IntegrationCheck.AntiderivativeCert.routeZero
+        [CAS] Proposition: (IntegrationCheck.route 0
+                  ((Verified.Expr.nat 1).div (((Verified.Expr.nat 2).mul 𝕏[0]).sin.pow 2))
+                  {
+                      candidate :=
+                        (Verified.Expr.rat (-1) 2).div
+                          (((Verified.Expr.nat 2).mul 𝕏[0]).sin.div ((Verified.Expr.nat 2).mul 𝕏[0]).cos),
+                      routeZero := ⋯ }.candidate).rhs =
+              0
+        [CAS] Validation: proof term checked by the kernel against this proposition
+        [CAS] Theorem: IntegrationCheck.AntiderivativeCert.routeZero
       [CAS.explanation.checkedStep] Symbolic antiderivative identity under the displayed requirements
-        Proposition: ∀ (x : ℝ^1),
-          {
-                    candidate :=
-                      (Verified.Expr.rat (-1) 2).div
-                        (((Verified.Expr.nat 2).mul 𝕏[0]).sin.div ((Verified.Expr.nat 2).mul 𝕏[0]).cos),
-                    routeZero := ⋯ }.requirements.Holds
-              x.ofLp →
-            Verified.Expr.eval x.ofLp
-                (Verified.Expr.diff 0
-                  {
-                      candidate :=
-                        (Verified.Expr.rat (-1) 2).div
-                          (((Verified.Expr.nat 2).mul 𝕏[0]).sin.div ((Verified.Expr.nat 2).mul 𝕏[0]).cos),
-                      routeZero := ⋯ }.candidate) =
-              Verified.Expr.eval x.ofLp ((Verified.Expr.nat 1).div (((Verified.Expr.nat 2).mul 𝕏[0]).sin.pow 2))
-        Validation: proof term checked by the kernel against this proposition
-        Theorem: IntegrationCheck.AntiderivativeCert.eval_diff_eq
-      [CAS.explanation.checkedStep] Coordinate-line derivative theorem
-        Proposition: ∀ (x : ℝ^1) (t : ℝ),
-          {
-                    candidate :=
-                      (Verified.Expr.rat (-1) 2).div
-                        (((Verified.Expr.nat 2).mul 𝕏[0]).sin.div ((Verified.Expr.nat 2).mul 𝕏[0]).cos),
-                    routeZero := ⋯ }.requirements.Holds
-              (x.ofLp + t • (EuclideanSpace.single 0 1).ofLp) →
-            HasDerivAt
-              (fun s ↦
-                Verified.Expr.eval (x + s • EuclideanSpace.single 0 1).ofLp
-                  {
-                      candidate :=
-                        (Verified.Expr.rat (-1) 2).div
-                          (((Verified.Expr.nat 2).mul 𝕏[0]).sin.div ((Verified.Expr.nat 2).mul 𝕏[0]).cos),
-                      routeZero := ⋯ }.candidate)
-              (Verified.Expr.eval (x + t • EuclideanSpace.single 0 1).ofLp
-                ((Verified.Expr.nat 1).div (((Verified.Expr.nat 2).mul 𝕏[0]).sin.pow 2)))
-              t
-        Validation: proof term checked by the kernel against this proposition
-        Theorem: IntegrationCheck.AntiderivativeCert.hasDerivAt_eval_add_smul_single
-      [CAS.explanation.checkedStep] Coordinate-line fundamental theorem of calculus
-        Proposition: ∀ (x : ℝ^1) (a b : ℝ),
-          (∀ t ∈ Set.uIcc a b,
+        [CAS] Proposition: ∀ (x : ℝ^1),
               {
-                      candidate :=
-                        (Verified.Expr.rat (-1) 2).div
-                          (((Verified.Expr.nat 2).mul 𝕏[0]).sin.div ((Verified.Expr.nat 2).mul 𝕏[0]).cos),
-                      routeZero := ⋯ }.requirements.Holds
-                (x.ofLp + t • (EuclideanSpace.single 0 1).ofLp)) →
-            ∫ (t : ℝ) in a..b,
-                Verified.Expr.eval (x + t • EuclideanSpace.single 0 1).ofLp
-                  ((Verified.Expr.nat 1).div (((Verified.Expr.nat 2).mul 𝕏[0]).sin.pow 2)) =
-              Verified.Expr.eval (x + b • EuclideanSpace.single 0 1).ofLp
+                        candidate :=
+                          (Verified.Expr.rat (-1) 2).div
+                            (((Verified.Expr.nat 2).mul 𝕏[0]).sin.div ((Verified.Expr.nat 2).mul 𝕏[0]).cos),
+                        routeZero := ⋯ }.requirements.Holds
+                  x.ofLp →
+                Verified.Expr.eval x.ofLp
+                    (Verified.Expr.diff 0
+                      {
+                          candidate :=
+                            (Verified.Expr.rat (-1) 2).div
+                              (((Verified.Expr.nat 2).mul 𝕏[0]).sin.div ((Verified.Expr.nat 2).mul 𝕏[0]).cos),
+                          routeZero := ⋯ }.candidate) =
+                  Verified.Expr.eval x.ofLp ((Verified.Expr.nat 1).div (((Verified.Expr.nat 2).mul 𝕏[0]).sin.pow 2))
+        [CAS] Validation: proof term checked by the kernel against this proposition
+        [CAS] Theorem: IntegrationCheck.AntiderivativeCert.eval_diff_eq
+      [CAS.explanation.checkedStep] Coordinate-line derivative theorem
+        [CAS] Proposition: ∀ (x : ℝ^1) (t : ℝ),
+              {
+                        candidate :=
+                          (Verified.Expr.rat (-1) 2).div
+                            (((Verified.Expr.nat 2).mul 𝕏[0]).sin.div ((Verified.Expr.nat 2).mul 𝕏[0]).cos),
+                        routeZero := ⋯ }.requirements.Holds
+                  (x.ofLp + t • (EuclideanSpace.single 0 1).ofLp) →
+                HasDerivAt
+                  (fun s ↦
+                    Verified.Expr.eval (x + s • EuclideanSpace.single 0 1).ofLp
+                      {
+                          candidate :=
+                            (Verified.Expr.rat (-1) 2).div
+                              (((Verified.Expr.nat 2).mul 𝕏[0]).sin.div ((Verified.Expr.nat 2).mul 𝕏[0]).cos),
+                          routeZero := ⋯ }.candidate)
+                  (Verified.Expr.eval (x + t • EuclideanSpace.single 0 1).ofLp
+                    ((Verified.Expr.nat 1).div (((Verified.Expr.nat 2).mul 𝕏[0]).sin.pow 2)))
+                  t
+        [CAS] Validation: proof term checked by the kernel against this proposition
+        [CAS] Theorem: IntegrationCheck.AntiderivativeCert.hasDerivAt_eval_add_smul_single
+      [CAS.explanation.checkedStep] Coordinate-line fundamental theorem of calculus
+        [CAS] Proposition: ∀ (x : ℝ^1) (a b : ℝ),
+              (∀ t ∈ Set.uIcc a b,
                   {
-                      candidate :=
-                        (Verified.Expr.rat (-1) 2).div
-                          (((Verified.Expr.nat 2).mul 𝕏[0]).sin.div ((Verified.Expr.nat 2).mul 𝕏[0]).cos),
-                      routeZero := ⋯ }.candidate -
-                Verified.Expr.eval (x + a • EuclideanSpace.single 0 1).ofLp
-                  {
-                      candidate :=
-                        (Verified.Expr.rat (-1) 2).div
-                          (((Verified.Expr.nat 2).mul 𝕏[0]).sin.div ((Verified.Expr.nat 2).mul 𝕏[0]).cos),
-                      routeZero := ⋯ }.candidate
-        Validation: proof term checked by the kernel against this proposition
-        Theorem: IntegrationCheck.AntiderivativeCert.intervalIntegral_eq_sub_eval_add_smul_single
+                          candidate :=
+                            (Verified.Expr.rat (-1) 2).div
+                              (((Verified.Expr.nat 2).mul 𝕏[0]).sin.div ((Verified.Expr.nat 2).mul 𝕏[0]).cos),
+                          routeZero := ⋯ }.requirements.Holds
+                    (x.ofLp + t • (EuclideanSpace.single 0 1).ofLp)) →
+                ∫ (t : ℝ) in a..b,
+                    Verified.Expr.eval (x + t • EuclideanSpace.single 0 1).ofLp
+                      ((Verified.Expr.nat 1).div (((Verified.Expr.nat 2).mul 𝕏[0]).sin.pow 2)) =
+                  Verified.Expr.eval (x + b • EuclideanSpace.single 0 1).ofLp
+                      {
+                          candidate :=
+                            (Verified.Expr.rat (-1) 2).div
+                              (((Verified.Expr.nat 2).mul 𝕏[0]).sin.div ((Verified.Expr.nat 2).mul 𝕏[0]).cos),
+                          routeZero := ⋯ }.candidate -
+                    Verified.Expr.eval (x + a • EuclideanSpace.single 0 1).ofLp
+                      {
+                          candidate :=
+                            (Verified.Expr.rat (-1) 2).div
+                              (((Verified.Expr.nat 2).mul 𝕏[0]).sin.div ((Verified.Expr.nat 2).mul 𝕏[0]).cos),
+                          routeZero := ⋯ }.candidate
+        [CAS] Validation: proof term checked by the kernel against this proposition
+        [CAS] Theorem: IntegrationCheck.AntiderivativeCert.intervalIntegral_eq_sub_eval_add_smul_single
     [CAS.explanation.plannerMetadata] Planner metadata (not proof)
       [CAS.explanation.plannerStep] direct: ordered-sparse-polynomial: attempted
-        checked
+        [CAS] checked
       [CAS.explanation.plannerStep] direct: pythagorean: attempted
-        checked
+        [CAS] checked
       [CAS.explanation.plannerStep] direct: algebra: attempted
-        checked
+        [CAS] checked
       [CAS.explanation.plannerStep] direct: pythagorean: attempted
-        checked
+        [CAS] checked
       [CAS.explanation.plannerStep] direct: algebra: attempted
-        checked
+        [CAS] checked
       [CAS.explanation.plannerStep] pre-normalization: deep-factor-cancel: attempted
-        side-conditioned
+        [CAS] side-conditioned
       [CAS.explanation.plannerStep] pre-normalization: inverse-elementary: attempted
-        side-conditioned
+        [CAS] side-conditioned
       [CAS.explanation.plannerStep] pre-normalization: real-power: attempted
-        side-conditioned
+        [CAS] side-conditioned
       [CAS.explanation.plannerStep] base normalization: structural: attempted
-        checked
+        [CAS] checked
       [CAS.explanation.plannerStep] base normalization: trig: attempted
-        checked
+        [CAS] checked
       [CAS.explanation.plannerStep] base normalization: algebra: attempted
-        checked
+        [CAS] checked
       [CAS.explanation.plannerStep] base normalization: factor-common: attempted
-        checked
+        [CAS] checked
       [CAS.explanation.plannerStep] post-normalization: inverse-elementary: attempted
-        side-conditioned
+        [CAS] side-conditioned
       [CAS.explanation.plannerStep] post-normalization: real-power: attempted
-        side-conditioned
+        [CAS] side-conditioned
       [CAS.explanation.plannerStep] post-normalization: fraction-normal-form: attempted
-        side-conditioned
+        [CAS] side-conditioned
       [CAS.explanation.plannerStep] post-normalization: rational-side: attempted
-        side-conditioned
+        [CAS] side-conditioned
       [CAS.explanation.plannerStep] post-normalization: sqrt-square: attempted
-        side-conditioned
+        [CAS] side-conditioned
       [CAS.explanation.plannerStep] post-normalization: sqrt-numeral: attempted
-        side-conditioned
+        [CAS] side-conditioned
       [CAS.explanation.plannerStep] post-normalization: pythagorean: attempted
-        side-conditioned
+        [CAS] side-conditioned
       [CAS.explanation.plannerStep] post-normalization: sqrt-product-collect: attempted
-        side-conditioned
+        [CAS] side-conditioned
       [CAS.explanation.plannerStep] post-normalization: common-add-factor: attempted
-        side-conditioned
+        [CAS] side-conditioned
       [CAS.explanation.plannerStep] post-normalization: deep-factor-cancel: attempted
-        side-conditioned
+        [CAS] side-conditioned
       [CAS.explanation.plannerStep] post-normalization: unit-ratio: attempted
-        side-conditioned
+        [CAS] side-conditioned
 -/
 #guard_msgs in
 #cas [integrate x] (1 / sin (2 * x) ^ 2)

@@ -75,16 +75,17 @@ Output (Taylor polynomial with exact coefficients): 1 + x + 1/2*x^2 + 1/6*x^3 + 
 
 [CAS.Command.details] More details
   [CAS.Command.computation] Checked coefficients
-    Coefficients of (x - 0)^0, …, ^6: [1, 1, 1/2, 1/6, 1/24, 1/120, 1/720]
+    [CAS] Coefficients of (x - 0)^0, …, ^6: [1, 1, 1/2, 1/6, 1/24, 1/120, 1/720]
   [CAS.explanation] Proof evidence
     [CAS.explanation.checkedEvidence] Checked proof steps
       [CAS.explanation.checkedStep] Taylor expansion with a little-o remainder
-        Proposition: (fun x ↦
-            Real.exp x -
-              (1 + x + 1 / 2 * x ^ 2 + 1 / 6 * x ^ 3 + 1 / 24 * x ^ 4 + 1 / 120 * x ^ 5 + 1 / 720 *
+        [CAS] Proposition: (fun x ↦
+                Real.exp x -
+                  (1 + x + 1 / 2 * x ^ 2 + 1 / 6 * x ^ 3 + 1 / 24 * x ^ 4 + 1 / 120 * x ^ 5 +
+                    1 / 720 *
 x ^ 6)) =o[nhds 0]
-          fun x ↦ x ^ 6
-        Validation: proof term checked by the kernel against this proposition
+              fun x ↦ x ^ 6
+        [CAS] Validation: proof term checked by the kernel against this proposition
     [CAS.explanation.plannerMetadata] Planner metadata (not proof)
 -/
 #guard_msgs in

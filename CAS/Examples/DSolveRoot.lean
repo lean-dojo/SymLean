@@ -81,24 +81,24 @@ c₃*exp(re(z₂)*x)*cos(im(z₂)*x) + c₄*exp(re(z₂)*x)*sin(im(z₂)*x)
     [CAS.explanation.checkedEvidence] Checked proof steps
       [CAS.explanation.checkedStep] The roots of the characteristic factor without closed form,
 by certified enclosures, and the general solution
-        Proposition: let z₁ := CAS.AlgRoot.complex [1, 0, 0, 0, 1] (-0.70710678) 0.70710678
+        [CAS] Proposition: let z₁ := CAS.AlgRoot.complex [1, 0, 0, 0, 1] (-0.70710678) 0.70710678
 2e-8;
-        let z₂ := CAS.AlgRoot.complex [1, 0, 0, 0, 1] 0.70710678 0.70710678 2e-8;
-        (z₁.re ∈ Set.Icc (-0.70710680) (-0.70710676) ∧ z₁.im ∈ Set.Icc 0.70710676 0.70710680 ∧ z₁ ^
+            let z₂ := CAS.AlgRoot.complex [1, 0, 0, 0, 1] 0.70710678 0.70710678 2e-8;
+            (z₁.re ∈ Set.Icc (-0.70710680) (-0.70710676) ∧ z₁.im ∈ Set.Icc 0.70710676 0.70710680 ∧ z₁ ^
 4 + 1 = 0) ∧
-          (z₂.re ∈ Set.Icc 0.70710676 0.70710680 ∧ z₂.im ∈ Set.Icc 0.70710676 0.70710680 ∧ z₂ ^ 4 +
+              (z₂.re ∈ Set.Icc 0.70710676 0.70710680 ∧ z₂.im ∈ Set.Icc 0.70710676 0.70710680 ∧ z₂ ^ 4 +
 1 = 0) ∧
-            ∀ (y : ℝ → ℝ),
-              (∀ k < 4, Differentiable ℝ (iteratedDeriv k y)) →
-                ((∀ (x : ℝ), iteratedDeriv 4 y x + y x = 0) ↔
-                  ∃ c₁ c₂ c₃ c₄,
-                    ∀ (x : ℝ),
-                      y x =
-                        c₁ * (Real.exp (z₁.re * x) * Real.cos (z₁.im * x)) +
-                              c₂ * (Real.exp (z₁.re * x) * Real.sin (z₁.im * x)) +
-                            c₃ * (Real.exp (z₂.re * x) * Real.cos (z₂.im * x)) +
-                          c₄ * (Real.exp (z₂.re * x) * Real.sin (z₂.im * x)))
-        Validation: proof term checked by the kernel against this proposition
+                ∀ (y : ℝ → ℝ),
+                  (∀ k < 4, Differentiable ℝ (iteratedDeriv k y)) →
+                    ((∀ (x : ℝ), iteratedDeriv 4 y x + y x = 0) ↔
+                      ∃ c₁ c₂ c₃ c₄,
+                        ∀ (x : ℝ),
+                          y x =
+                            c₁ * (Real.exp (z₁.re * x) * Real.cos (z₁.im * x)) +
+                                  c₂ * (Real.exp (z₁.re * x) * Real.sin (z₁.im * x)) +
+                                c₃ * (Real.exp (z₂.re * x) * Real.cos (z₂.im * x)) +
+                              c₄ * (Real.exp (z₂.re * x) * Real.sin (z₂.im * x)))
+        [CAS] Validation: proof term checked by the kernel against this proposition
     [CAS.explanation.plannerMetadata] Planner metadata (not proof)
 -/
 #guard_msgs in

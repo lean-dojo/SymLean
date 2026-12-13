@@ -49,8 +49,8 @@ Output (polynomial with integer coefficients): 1
   [CAS.explanation] Proof evidence
     [CAS.explanation.checkedEvidence] Checked proof steps
       [CAS.explanation.checkedStep] Monomial expansion of ChebyshevT 0
-        Proposition: ∀ (R : Type) [inst : CommRing R], Polynomial.Chebyshev.T R 0 = 1
-        Validation: proof term checked by the kernel against this proposition
+        [CAS] Proposition: ∀ (R : Type) [inst : CommRing R], Polynomial.Chebyshev.T R 0 = 1
+        [CAS] Validation: proof term checked by the kernel against this proposition
     [CAS.explanation.plannerMetadata] Planner metadata (not proof)
 -/
 #guard_msgs in
@@ -66,8 +66,8 @@ Output (polynomial with integer coefficients): x
   [CAS.explanation] Proof evidence
     [CAS.explanation.checkedEvidence] Checked proof steps
       [CAS.explanation.checkedStep] Monomial expansion of ChebyshevT 1
-        Proposition: ∀ (R : Type) [inst : CommRing R], Polynomial.Chebyshev.T R 1 = Polynomial.X
-        Validation: proof term checked by the kernel against this proposition
+        [CAS] Proposition: ∀ (R : Type) [inst : CommRing R], Polynomial.Chebyshev.T R 1 = Polynomial.X
+        [CAS] Validation: proof term checked by the kernel against this proposition
     [CAS.explanation.plannerMetadata] Planner metadata (not proof)
 -/
 #guard_msgs in
@@ -84,9 +84,9 @@ Output (polynomial with integer coefficients): 16*x^5 - 20*x^3 + 5*x
   [CAS.explanation] Proof evidence
     [CAS.explanation.checkedEvidence] Checked proof steps
       [CAS.explanation.checkedStep] Monomial expansion of ChebyshevT 5
-        Proposition: ∀ (R : Type) [inst : CommRing R],
-          Polynomial.Chebyshev.T R 5 = 16 * Polynomial.X ^ 5 - 20 * Polynomial.X ^ 3 + 5 * Polynomial.X
-        Validation: proof term checked by the kernel against this proposition
+        [CAS] Proposition: ∀ (R : Type) [inst : CommRing R],
+              Polynomial.Chebyshev.T R 5 = 16 * Polynomial.X ^ 5 - 20 * Polynomial.X ^ 3 + 5 * Polynomial.X
+        [CAS] Validation: proof term checked by the kernel against this proposition
     [CAS.explanation.plannerMetadata] Planner metadata (not proof)
 -/
 #guard_msgs in
@@ -102,9 +102,9 @@ Output (polynomial with integer coefficients): 16*x^4 - 12*x^2 + 1
   [CAS.explanation] Proof evidence
     [CAS.explanation.checkedEvidence] Checked proof steps
       [CAS.explanation.checkedStep] Monomial expansion of ChebyshevU 4
-        Proposition: ∀ (R : Type) [inst : CommRing R],
-          Polynomial.Chebyshev.U R 4 = 16 * Polynomial.X ^ 4 - 12 * Polynomial.X ^ 2 + 1
-        Validation: proof term checked by the kernel against this proposition
+        [CAS] Proposition: ∀ (R : Type) [inst : CommRing R],
+              Polynomial.Chebyshev.U R 4 = 16 * Polynomial.X ^ 4 - 12 * Polynomial.X ^ 2 + 1
+        [CAS] Validation: proof term checked by the kernel against this proposition
     [CAS.explanation.plannerMetadata] Planner metadata (not proof)
 -/
 #guard_msgs in
@@ -121,8 +121,8 @@ Output (polynomial with integer coefficients): x^4 - 6*x^2 + 3
   [CAS.explanation] Proof evidence
     [CAS.explanation.checkedEvidence] Checked proof steps
       [CAS.explanation.checkedStep] Monomial expansion of HermiteHe 4
-        Proposition: Polynomial.hermite 4 = Polynomial.X ^ 4 - 6 * Polynomial.X ^ 2 + 3
-        Validation: proof term checked by the kernel against this proposition
+        [CAS] Proposition: Polynomial.hermite 4 = Polynomial.X ^ 4 - 6 * Polynomial.X ^ 2 + 3
+        [CAS] Validation: proof term checked by the kernel against this proposition
     [CAS.explanation.plannerMetadata] Planner metadata (not proof)
 -/
 #guard_msgs in
@@ -138,8 +138,8 @@ Output (polynomial with integer coefficients): 1
   [CAS.explanation] Proof evidence
     [CAS.explanation.checkedEvidence] Checked proof steps
       [CAS.explanation.checkedStep] Monomial expansion of HermiteH 0
-        Proposition: ∀ (x : ℝ), √2 ^ 0 * (Polynomial.aeval (√2 * x)) (Polynomial.hermite 0) = 1
-        Validation: proof term checked by the kernel against this proposition
+        [CAS] Proposition: ∀ (x : ℝ), √2 ^ 0 * (Polynomial.aeval (√2 * x)) (Polynomial.hermite 0) = 1
+        [CAS] Validation: proof term checked by the kernel against this proposition
     [CAS.explanation.plannerMetadata] Planner metadata (not proof)
 -/
 #guard_msgs in
@@ -155,8 +155,8 @@ Output (polynomial with integer coefficients): 2*x
   [CAS.explanation] Proof evidence
     [CAS.explanation.checkedEvidence] Checked proof steps
       [CAS.explanation.checkedStep] Monomial expansion of HermiteH 1
-        Proposition: ∀ (x : ℝ), √2 ^ 1 * (Polynomial.aeval (√2 * x)) (Polynomial.hermite 1) = 2 * x
-        Validation: proof term checked by the kernel against this proposition
+        [CAS] Proposition: ∀ (x : ℝ), √2 ^ 1 * (Polynomial.aeval (√2 * x)) (Polynomial.hermite 1) = 2 * x
+        [CAS] Validation: proof term checked by the kernel against this proposition
     [CAS.explanation.plannerMetadata] Planner metadata (not proof)
 -/
 #guard_msgs in
@@ -172,9 +172,9 @@ Output (polynomial with integer coefficients): 16*x^4 - 48*x^2 + 12
   [CAS.explanation] Proof evidence
     [CAS.explanation.checkedEvidence] Checked proof steps
       [CAS.explanation.checkedStep] Monomial expansion of HermiteH 4
-        Proposition: ∀ (x : ℝ),
-          √2 ^ 4 * (Polynomial.aeval (√2 * x)) (Polynomial.hermite 4) = 16 * x ^ 4 - 48 * x ^ 2 + 12
-        Validation: proof term checked by the kernel against this proposition
+        [CAS] Proposition: ∀ (x : ℝ),
+              √2 ^ 4 * (Polynomial.aeval (√2 * x)) (Polynomial.hermite 4) = 16 * x ^ 4 - 48 * x ^ 2 + 12
+        [CAS] Validation: proof term checked by the kernel against this proposition
     [CAS.explanation.plannerMetadata] Planner metadata (not proof)
 -/
 #guard_msgs in
@@ -191,9 +191,9 @@ Output (polynomial with integer coefficients): 32*x^5 - 160*x^3 + 120*x
   [CAS.explanation] Proof evidence
     [CAS.explanation.checkedEvidence] Checked proof steps
       [CAS.explanation.checkedStep] Monomial expansion of HermiteH 5
-        Proposition: ∀ (x : ℝ),
-          √2 ^ 5 * (Polynomial.aeval (√2 * x)) (Polynomial.hermite 5) = 32 * x ^ 5 - 160 * x ^ 3 + 120 * x
-        Validation: proof term checked by the kernel against this proposition
+        [CAS] Proposition: ∀ (x : ℝ),
+              √2 ^ 5 * (Polynomial.aeval (√2 * x)) (Polynomial.hermite 5) = 32 * x ^ 5 - 160 * x ^ 3 + 120 * x
+        [CAS] Validation: proof term checked by the kernel against this proposition
     [CAS.explanation.plannerMetadata] Planner metadata (not proof)
 -/
 #guard_msgs in
@@ -210,8 +210,8 @@ Output (polynomial with exact rational coefficients): 1
   [CAS.explanation] Proof evidence
     [CAS.explanation.checkedEvidence] Checked proof steps
       [CAS.explanation.checkedStep] Monomial expansion of BernoulliB 0
-        Proposition: ∀ (x : ℝ), (Polynomial.aeval x) (Polynomial.bernoulli 0) = 1
-        Validation: proof term checked by the kernel against this proposition
+        [CAS] Proposition: ∀ (x : ℝ), (Polynomial.aeval x) (Polynomial.bernoulli 0) = 1
+        [CAS] Validation: proof term checked by the kernel against this proposition
     [CAS.explanation.plannerMetadata] Planner metadata (not proof)
 -/
 #guard_msgs in
@@ -227,8 +227,8 @@ Output (polynomial with exact rational coefficients): x - 1/2
   [CAS.explanation] Proof evidence
     [CAS.explanation.checkedEvidence] Checked proof steps
       [CAS.explanation.checkedStep] Monomial expansion of BernoulliB 1
-        Proposition: ∀ (x : ℝ), (Polynomial.aeval x) (Polynomial.bernoulli 1) = x - 1 / 2
-        Validation: proof term checked by the kernel against this proposition
+        [CAS] Proposition: ∀ (x : ℝ), (Polynomial.aeval x) (Polynomial.bernoulli 1) = x - 1 / 2
+        [CAS] Validation: proof term checked by the kernel against this proposition
     [CAS.explanation.plannerMetadata] Planner metadata (not proof)
 -/
 #guard_msgs in
@@ -245,8 +245,8 @@ Output (polynomial with exact rational coefficients): x^4 - 2*x^3 + x^2 - 1/30
   [CAS.explanation] Proof evidence
     [CAS.explanation.checkedEvidence] Checked proof steps
       [CAS.explanation.checkedStep] Monomial expansion of BernoulliB 4
-        Proposition: ∀ (x : ℝ), (Polynomial.aeval x) (Polynomial.bernoulli 4) = x ^ 4 - 2 * x ^ 3 + x ^ 2 - 1 / 30
-        Validation: proof term checked by the kernel against this proposition
+        [CAS] Proposition: ∀ (x : ℝ), (Polynomial.aeval x) (Polynomial.bernoulli 4) = x ^ 4 - 2 * x ^ 3 + x ^ 2 - 1 / 30
+        [CAS] Validation: proof term checked by the kernel against this proposition
     [CAS.explanation.plannerMetadata] Planner metadata (not proof)
 -/
 #guard_msgs in
@@ -297,8 +297,8 @@ Output (exact rational value): 1/2
   [CAS.explanation] Proof evidence
     [CAS.explanation.checkedEvidence] Checked proof steps
       [CAS.explanation.checkedStep] Exact value of ChebyshevT 5
-        Proposition: Polynomial.eval (1 / 2) (Polynomial.Chebyshev.T ℝ 5) = 1 / 2
-        Validation: proof term checked by the kernel against this proposition
+        [CAS] Proposition: Polynomial.eval (1 / 2) (Polynomial.Chebyshev.T ℝ 5) = 1 / 2
+        [CAS] Validation: proof term checked by the kernel against this proposition
     [CAS.explanation.plannerMetadata] Planner metadata (not proof)
 -/
 #guard_msgs in
@@ -314,10 +314,10 @@ Output (exact rational value and its first 10 significant digits, truncated): 24
   [CAS.explanation] Proof evidence
     [CAS.explanation.checkedEvidence] Checked proof steps
       [CAS.explanation.checkedStep] Exact value and digits of ChebyshevT 5
-        Proposition: Polynomial.eval (1 / 3) (Polynomial.Chebyshev.T ℝ 5) = 241 / 243 ∧
-          9917695473 / 10 ^ 10 ≤ Polynomial.eval (1 / 3) (Polynomial.Chebyshev.T ℝ 5) ∧
-            Polynomial.eval (1 / 3) (Polynomial.Chebyshev.T ℝ 5) < (9917695473 + 1) / 10 ^ 10
-        Validation: proof term checked by the kernel against this proposition
+        [CAS] Proposition: Polynomial.eval (1 / 3) (Polynomial.Chebyshev.T ℝ 5) = 241 / 243 ∧
+              9917695473 / 10 ^ 10 ≤ Polynomial.eval (1 / 3) (Polynomial.Chebyshev.T ℝ 5) ∧
+                Polynomial.eval (1 / 3) (Polynomial.Chebyshev.T ℝ 5) < (9917695473 + 1) / 10 ^ 10
+        [CAS] Validation: proof term checked by the kernel against this proposition
     [CAS.explanation.plannerMetadata] Planner metadata (not proof)
 -/
 #guard_msgs in
@@ -333,10 +333,10 @@ Output (exact rational value and its first 10 significant digits, truncated): 1 
   [CAS.explanation] Proof evidence
     [CAS.explanation.checkedEvidence] Checked proof steps
       [CAS.explanation.checkedStep] Exact value and digits of ChebyshevU 3
-        Proposition: Polynomial.eval (-(1 / 2)) (Polynomial.Chebyshev.U ℝ 3) = 1 ∧
-          1000000000 / 10 ^ 9 ≤ Polynomial.eval (-(1 / 2)) (Polynomial.Chebyshev.U ℝ 3) ∧
-            Polynomial.eval (-(1 / 2)) (Polynomial.Chebyshev.U ℝ 3) < (1000000000 + 1) / 10 ^ 9
-        Validation: proof term checked by the kernel against this proposition
+        [CAS] Proposition: Polynomial.eval (-(1 / 2)) (Polynomial.Chebyshev.U ℝ 3) = 1 ∧
+              1000000000 / 10 ^ 9 ≤ Polynomial.eval (-(1 / 2)) (Polynomial.Chebyshev.U ℝ 3) ∧
+                Polynomial.eval (-(1 / 2)) (Polynomial.Chebyshev.U ℝ 3) < (1000000000 + 1) / 10 ^ 9
+        [CAS] Validation: proof term checked by the kernel against this proposition
     [CAS.explanation.plannerMetadata] Planner metadata (not proof)
 -/
 #guard_msgs in
@@ -353,10 +353,10 @@ Output (exact rational value and its first 10 significant digits, truncated): -5
   [CAS.explanation] Proof evidence
     [CAS.explanation.checkedEvidence] Checked proof steps
       [CAS.explanation.checkedStep] Exact value and digits of HermiteH 3
-        Proposition: √2 ^ 3 * (Polynomial.aeval (√2 * (1 / 2))) (Polynomial.hermite 3) = -5 ∧
-          -(5000000000 + 1) / 10 ^ 9 < √2 ^ 3 * (Polynomial.aeval (√2 * (1 / 2))) (Polynomial.hermite 3) ∧
-            √2 ^ 3 * (Polynomial.aeval (√2 * (1 / 2))) (Polynomial.hermite 3) ≤ -5000000000 / 10 ^ 9
-        Validation: proof term checked by the kernel against this proposition
+        [CAS] Proposition: √2 ^ 3 * (Polynomial.aeval (√2 * (1 / 2))) (Polynomial.hermite 3) = -5 ∧
+              -(5000000000 + 1) / 10 ^ 9 < √2 ^ 3 * (Polynomial.aeval (√2 * (1 / 2))) (Polynomial.hermite 3) ∧
+                √2 ^ 3 * (Polynomial.aeval (√2 * (1 / 2))) (Polynomial.hermite 3) ≤ -5000000000 / 10 ^ 9
+        [CAS] Validation: proof term checked by the kernel against this proposition
     [CAS.explanation.plannerMetadata] Planner metadata (not proof)
 -/
 #guard_msgs in
@@ -372,10 +372,10 @@ Output (exact rational value and its first 10 significant digits, truncated): 2 
   [CAS.explanation] Proof evidence
     [CAS.explanation.checkedEvidence] Checked proof steps
       [CAS.explanation.checkedStep] Exact value and digits of HermiteHe 3
-        Proposition: (Polynomial.aeval 2) (Polynomial.hermite 3) = 2 ∧
-          2000000000 / 10 ^ 9 ≤ (Polynomial.aeval 2) (Polynomial.hermite 3) ∧
-            (Polynomial.aeval 2) (Polynomial.hermite 3) < (2000000000 + 1) / 10 ^ 9
-        Validation: proof term checked by the kernel against this proposition
+        [CAS] Proposition: (Polynomial.aeval 2) (Polynomial.hermite 3) = 2 ∧
+              2000000000 / 10 ^ 9 ≤ (Polynomial.aeval 2) (Polynomial.hermite 3) ∧
+                (Polynomial.aeval 2) (Polynomial.hermite 3) < (2000000000 + 1) / 10 ^ 9
+        [CAS] Validation: proof term checked by the kernel against this proposition
     [CAS.explanation.plannerMetadata] Planner metadata (not proof)
 -/
 #guard_msgs in
@@ -391,10 +391,10 @@ Output (exact rational value and its first 10 significant digits, truncated): -1
   [CAS.explanation] Proof evidence
     [CAS.explanation.checkedEvidence] Checked proof steps
       [CAS.explanation.checkedStep] Exact value and digits of BernoulliB 2
-        Proposition: (Polynomial.aeval (1 / 2)) (Polynomial.bernoulli 2) = -(1 / 12) ∧
-          -(8333333333 + 1) / 10 ^ 11 < (Polynomial.aeval (1 / 2)) (Polynomial.bernoulli 2) ∧
-            (Polynomial.aeval (1 / 2)) (Polynomial.bernoulli 2) ≤ -8333333333 / 10 ^ 11
-        Validation: proof term checked by the kernel against this proposition
+        [CAS] Proposition: (Polynomial.aeval (1 / 2)) (Polynomial.bernoulli 2) = -(1 / 12) ∧
+              -(8333333333 + 1) / 10 ^ 11 < (Polynomial.aeval (1 / 2)) (Polynomial.bernoulli 2) ∧
+                (Polynomial.aeval (1 / 2)) (Polynomial.bernoulli 2) ≤ -8333333333 / 10 ^ 11
+        [CAS] Validation: proof term checked by the kernel against this proposition
     [CAS.explanation.plannerMetadata] Planner metadata (not proof)
 -/
 #guard_msgs in
@@ -410,10 +410,10 @@ Output (exact rational value and its first 2 significant digits, truncated): -82
   [CAS.explanation] Proof evidence
     [CAS.explanation.checkedEvidence] Checked proof steps
       [CAS.explanation.checkedStep] Exact value and digits of HermiteH 6
-        Proposition: √2 ^ 6 * (Polynomial.aeval (√2 * 2)) (Polynomial.hermite 6) = -824 ∧
-          -(82 + 1) * 10 ^ 1 < √2 ^ 6 * (Polynomial.aeval (√2 * 2)) (Polynomial.hermite 6) ∧
-            √2 ^ 6 * (Polynomial.aeval (√2 * 2)) (Polynomial.hermite 6) ≤ -82 * 10 ^ 1
-        Validation: proof term checked by the kernel against this proposition
+        [CAS] Proposition: √2 ^ 6 * (Polynomial.aeval (√2 * 2)) (Polynomial.hermite 6) = -824 ∧
+              -(82 + 1) * 10 ^ 1 < √2 ^ 6 * (Polynomial.aeval (√2 * 2)) (Polynomial.hermite 6) ∧
+                √2 ^ 6 * (Polynomial.aeval (√2 * 2)) (Polynomial.hermite 6) ≤ -82 * 10 ^ 1
+        [CAS] Validation: proof term checked by the kernel against this proposition
     [CAS.explanation.plannerMetadata] Planner metadata (not proof)
 -/
 #guard_msgs in
@@ -429,8 +429,8 @@ Output (exact rational value): 0
   [CAS.explanation] Proof evidence
     [CAS.explanation.checkedEvidence] Checked proof steps
       [CAS.explanation.checkedStep] Exact value of HermiteHe 3
-        Proposition: (Polynomial.aeval 0) (Polynomial.hermite 3) = 0
-        Validation: proof term checked by the kernel against this proposition
+        [CAS] Proposition: (Polynomial.aeval 0) (Polynomial.hermite 3) = 0
+        [CAS] Validation: proof term checked by the kernel against this proposition
     [CAS.explanation.plannerMetadata] Planner metadata (not proof)
 -/
 #guard_msgs in
@@ -446,8 +446,8 @@ Output (exact rational value): 0
   [CAS.explanation] Proof evidence
     [CAS.explanation.checkedEvidence] Checked proof steps
       [CAS.explanation.checkedStep] Exact value of ChebyshevT 3
-        Proposition: Polynomial.eval 0 (Polynomial.Chebyshev.T ℝ 3) = 0
-        Validation: proof term checked by the kernel against this proposition
+        [CAS] Proposition: Polynomial.eval 0 (Polynomial.Chebyshev.T ℝ 3) = 0
+        [CAS] Validation: proof term checked by the kernel against this proposition
     [CAS.explanation.plannerMetadata] Planner metadata (not proof)
 -/
 #guard_msgs in
@@ -463,8 +463,8 @@ Output (exact rational value): 0
   [CAS.explanation] Proof evidence
     [CAS.explanation.checkedEvidence] Checked proof steps
       [CAS.explanation.checkedStep] Exact value of BernoulliB 1
-        Proposition: (Polynomial.aeval (1 / 2)) (Polynomial.bernoulli 1) = 0
-        Validation: proof term checked by the kernel against this proposition
+        [CAS] Proposition: (Polynomial.aeval (1 / 2)) (Polynomial.bernoulli 1) = 0
+        [CAS] Validation: proof term checked by the kernel against this proposition
     [CAS.explanation.plannerMetadata] Planner metadata (not proof)
 -/
 #guard_msgs in
@@ -482,11 +482,11 @@ Output (exact rational value and its first 10 significant digits, truncated): -1
   [CAS.explanation] Proof evidence
     [CAS.explanation.checkedEvidence] Checked proof steps
       [CAS.explanation.checkedStep] Exact value and digits of the Legendre polynomial
-        Proposition: Polynomial.eval (1 / 2) (CAS.Analysis.SpecialFunctions.legendre 2) = -(1 / 8) ∧
-          -(1250000000 + 1) / 10 ^ 10 < Polynomial.eval (1 / 2) (CAS.Analysis.SpecialFunctions.legendre 2) ∧
-            Polynomial.eval (1 / 2) (CAS.Analysis.SpecialFunctions.legendre 2) ≤ -1250000000 / 10 ^ 10
-        Validation: proof term checked by the kernel against this proposition
-        Theorem: CAS.Analysis.SpecialFunctions.legendre_eval_ratCast
+        [CAS] Proposition: Polynomial.eval (1 / 2) (CAS.Analysis.SpecialFunctions.legendre 2) = -(1 / 8) ∧
+              -(1250000000 + 1) / 10 ^ 10 < Polynomial.eval (1 / 2) (CAS.Analysis.SpecialFunctions.legendre 2) ∧
+                Polynomial.eval (1 / 2) (CAS.Analysis.SpecialFunctions.legendre 2) ≤ -1250000000 / 10 ^ 10
+        [CAS] Validation: proof term checked by the kernel against this proposition
+        [CAS] Theorem: CAS.Analysis.SpecialFunctions.legendre_eval_ratCast
     [CAS.explanation.plannerMetadata] Planner metadata (not proof)
 -/
 #guard_msgs in
@@ -500,14 +500,14 @@ Output (first 5 significant digits, truncated): 3.1415
 
 [CAS.Command.details] More details
   [CAS.Command.computation] Certified numerical evaluation
-    Working precision: 56 bits, 29 series terms, 51 logarithm terms
-    Guarantee: every printed digit is a digit of the real value, truncated toward zero
+    [CAS] Working precision: 56 bits, 29 series terms, 51 logarithm terms
+    [CAS] Guarantee: every printed digit is a digit of the real value, truncated toward zero
   [CAS.explanation] Proof evidence
     [CAS.explanation.checkedEvidence] Checked proof steps
       [CAS.explanation.checkedStep] Certified decimal digits
-        Proposition: 31415 / 10 ^ 4 ≤ Real.pi ∧ Real.pi < (31415 + 1) / 10 ^ 4
-        Validation: proof term checked by the kernel against this proposition
-        Theorem: CAS.Continuum.DigitsEval.eval_sound
+        [CAS] Proposition: 31415 / 10 ^ 4 ≤ Real.pi ∧ Real.pi < (31415 + 1) / 10 ^ 4
+        [CAS] Validation: proof term checked by the kernel against this proposition
+        [CAS] Theorem: CAS.Continuum.DigitsEval.eval_sound
     [CAS.explanation.plannerMetadata] Planner metadata (not proof)
 -/
 #guard_msgs in
