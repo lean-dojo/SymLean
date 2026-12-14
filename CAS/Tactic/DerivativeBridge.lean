@@ -35,6 +35,8 @@ without assigning anything.
 * `closeMatchingGoals` identifies the computed derivative with the stated one.
 * `certifyZeroDifference` certifies with the kernel that the checked side-conditioned
   normalizer reduces a difference to zero; the checked identity route of bare `cas` shares it.
+* `evalZeroProof` proves that the evaluation of the literal `0` is `0`, which turns the
+  certified `e.eval ρ = (nat 0).eval ρ` into `e.eval ρ = 0`.
 * The companion `CAS/Tactic/DerivativeBridge/NestedScalar.lean` defines
   `eliminateInnerDerivatives`, which rewrites nested scalar derivatives inner-first.
 
@@ -59,7 +61,8 @@ script. When goals remain, we certify the identity with the side-conditioned nor
 (`exp (log a)`), rational, and real-power passes see algebra such as `(√u)² = u` and
 `a ^ (b - 1) = a ^ b / a` that `ring` cannot. The kernel evaluates the run and `decideByKernel`
 certifies it, so no metaprogram-level reduction of the normalizer is trusted. We try the empty
-side list first; otherwise the run is read back and certified against its essential conditions.
+side list first, or the essential conditions of the side list of a compiled run that the caller
+supplies; otherwise the run is read back and certified against its essential conditions.
 The equality is `CAS.Verified.Expr.eval_eq_of_sideConditionPipeline_run_essential`, and
 `closeValidity` proves its conditions. A residual goes to the multivariate canonical form of
 `CAS/ClosedForm/Canonical.lean` (`certifyCanonicalZeroDifference`), and a folded Laplacian sum
@@ -73,6 +76,16 @@ namespace CAS.Tactic.DerivativeBridge
 
 open Lean Elab Tactic Meta
 open AnalyticIdentities KernelReadBack
+
+/-- A proof of `Verified.Expr.eval ρ (Verified.Expr.nat 0) = 0` over the index type `index` and
+the environment `ρ`: `Nat.cast_zero`, since the evaluation of the literal unfolds to
+`((0 : ℕ) : ℝ)`. -/
+def evalZeroProof (index environment : Lean.Expr) : MetaM Lean.Expr := do
+  let zero ← mkAppOptM ``Verified.Expr.nat #[some index, some (toExpr (0 : Nat))]
+  let evaluation ← mkAppM ``Verified.Expr.eval #[environment, zero]
+  let zeroReal ← mkAppOptM ``OfNat.ofNat #[some (mkConst ``Real), some (mkRawNatLit 0), none]
+  mkExpectedTypeHint (← mkAppOptM ``Nat.cast_zero #[mkConst ``Real, none])
+    (← mkEq evaluation zeroReal)
 
 /-- The name of the derivative route of `cas` in diagnostics. -/
 def operation : String := "cas"
@@ -646,8 +659,9 @@ environment with the ordinary real term it reflects: definitional unfolding, or 
 of the evaluator and coordinate vectors together with the checked lowerings of `tan`, the
 hyperbolic functions, `abs`, of natural powers as real powers of the cast exponent with the
 cast pushed through the exponent's arithmetic (`Real.rpow_natCast`, `Nat.cast_add`,
-`Nat.cast_mul`, `Nat.cast_pow`, `Nat.cast_sub` under an `omega`-discharged bound), and of
-integer powers with symbolic exponents (`Real.rpow_intCast`). -/
+`Nat.cast_mul`, `Nat.cast_pow`, `Nat.cast_sub` under an `omega`-discharged bound), of integer
+powers with symbolic exponents (`Real.rpow_intCast`), and of integer powers with literal
+exponents, which the reifier writes `a ^ n` or `1 / a ^ n` (`zpow_neg`, `zpow_ofNat`). -/
 def loweringBridgeSyntax : MetaM (TSyntax `tactic) :=
   -- `Fin.reduceFinMk` and `reduceFinAppend` evaluate the atom vector and the embedding at the
   -- literal indices produced by `fin_cases`; they are needed when a frozen parameter is a
@@ -667,7 +681,7 @@ def loweringBridgeSyntax : MetaM (TSyntax `tactic) :=
             Nat.cast_zero, Nat.cast_one, Nat.cast_add, Nat.cast_mul, Nat.cast_pow,
             Nat.cast_sub, one_div, Real.tan_eq_sin_div_cos, Real.sinh_eq,
             Real.cosh_eq, Real.tanh_eq, Real.sqrt_sq_eq_abs, ← Real.rpow_natCast,
-            Real.rpow_intCast]))
+            Real.rpow_intCast, zpow_neg, zpow_ofNat]))
 
 /--
 Certify with the kernel that the multivariate canonical form of `lhs - rhs` is zero.
@@ -709,9 +723,11 @@ Certify with the kernel that the side-conditioned pipeline reduces `lhs - rhs` t
 `atomEnvironment : Fin m → ℝ` assigns the atoms. The statement certified by `decide +kernel` is
 that the run of the pipeline on the difference has the normal form `0` and the essential side
 list `side` (`CAS.Verified.Expr.essentialSide`: the recorded conditions the structural sign
-checker does not prove). The empty list is tried first, which one kernel evaluation certifies
-for unconditional identities and for residuals whose denominators are structurally nonzero;
-only when that fails are the normal form and side list read back from one serialized kernel
+checker does not prove). The first candidate is the empty list or, when the caller passes `side?`,
+the essential conditions of the side list of its compiled run of the same pipeline on the same
+difference; one kernel evaluation certifies the candidate when it is the run's, as the empty list
+is for unconditional identities and for residuals whose denominators are structurally nonzero.
+Only when that fails are the normal form and side list read back from one serialized kernel
 evaluation (`readBackRun`) and the run certified against the essential list read back. The
 result is the equality `lhs.eval atomEnvironment = rhs.eval atomEnvironment` of
 `CAS.Verified.Expr.eval_eq_of_sideConditionPipeline_run_essential`, applied to a fresh goal for
@@ -720,7 +736,8 @@ normal form is not zero, the multivariate canonical form is tried on the differe
 (`certifyCanonicalZeroDifference`); the failure names both residuals.
 -/
 def certifyZeroDifference
-    (operation : String) (atomIndex atomEnvironment lhs rhs : Expr) : MetaM (Expr × MVarId) := do
+    (operation : String) (atomIndex atomEnvironment lhs rhs : Expr)
+    (side? : Option (List (Verified.Expr Nat)) := none) : MetaM (Expr × MVarId) := do
   let pipeline ← mkAppOptM ``Verified.Expr.sideConditionPipeline #[some atomIndex, none]
   let difference ← mkAppM ``Verified.Expr.sub #[lhs, rhs]
   let run ← mkAppM ``Verified.Expr.SidePipeline.run #[pipeline, difference]
@@ -735,9 +752,12 @@ def certifyZeroDifference
       some <$> decideByKernel operation statement
     catch _ =>
       pure none
+  let candidate ← match side? with
+    | some side => quoteNatList atomIndex (essentialConditions side)
+    | none => pure nil
   let certified ←
-    match ← certify nil with
-    | some proof => pure (some (nil, proof))
+    match ← certify candidate with
+    | some proof => pure (some (candidate, proof))
     | none =>
         let (normalForm, sideList) ← readBackRun atomIndex run
         if normalForm == .nat 0 then

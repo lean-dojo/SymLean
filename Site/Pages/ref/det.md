@@ -4,7 +4,7 @@ kind = "mode"
 title = "det"
 summary = "The determinant of a square matrix with rational entries, with a theorem about Mathlib’s `Matrix.det`."
 forms = ["CAS.Command.casDetCommand"]
-see_also = ["inverse", "characteristicPolynomial", "matrixRank", "cas"]
+see_also = ["inverse", "characteristicPolynomial", "matrixRank", "cas", "hex"]
 tutorials = ["first-hour", "proving"]
 +++
 
@@ -19,6 +19,7 @@ tutorials = ["first-hour", "proving"]
 
 - ‹A› is a square matrix literal `!![a, b; c, d]` or a list of rows `[[a, b], [c, d]]`. The entries are closed rational expressions such as `-3/2`, `0.25` or `1/10^15`.
 - The theorem is `A.det = d` for ‹A› as a matrix over $\mathbb{Q}$. Mathlib’s simplification procedure `norm_det` computes the determinant of the literal together with a proof, and Lean’s kernel checks that proof.
+- With the optional [Hex library](guide:hex) and `import CASHex.LinearAlgebra`, the same determinant comes from Hex’s fraction-free Bareiss elimination, and the kernel evaluates its certificate.
 - The tactic [[cas]] proves goals `Matrix.det A = d` for matrix literals, also over $\mathbb{Z}$ and $\mathbb{R}$, and proves a determinant with variables as a polynomial identity. A wrong value is refused, and the message shows the value it found.
 - There are no options.
 

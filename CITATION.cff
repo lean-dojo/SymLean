@@ -4,8 +4,9 @@ title: "SymLean: A Verified Computer Algebra System in Lean"
 abstract: >-
   SymLean is a computer algebra system for Lean 4 and Mathlib. It simplifies expressions, factors
   polynomials, finds roots, differentiates, integrates, takes limits and series, solves linear
-  differential equations and proves numerical bounds, and every answer it gives is a theorem that
-  Lean's kernel checks, with the conditions under which it holds as hypotheses.
+  differential equations, proves numerical bounds and decides the signs and correct roundings of
+  closed constants, and every answer it gives is a theorem that Lean's kernel checks, with the
+  conditions under which it holds as hypotheses.
 authors:
   - family-names: "George"
     given-names: "Robert Joseph"

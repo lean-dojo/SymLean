@@ -54,7 +54,8 @@ yet, please send it over!
   that exists: an integration method, a summation algorithm, a way to solve a family of equations.
   The search can be as heuristic as you like, as long as it ends in a proof of the stated theorem or
   in a refusal. `@[cas_route name]` registers a route of `cas` or a backend of the `#cas` mode
-  `name`, and `@[cas_deriv]` teaches `cas` the derivative of a function of your own (see
+  `name`, under `factor`, `relation` or `annihilator` a provider whose proposals the callers check,
+  and `@[cas_deriv]` teaches `cas` the derivative of a function of your own (see
   [Extending the tactics](https://lean-dojo.github.io/SymLean/docs/guide/library.html#extending)).
 - **Design a certificate.** Evidence that is much easier to check than to find: cofactors, a sum of
   squares, an enclosure, the tables of a mesh. Certificates conclude ordinary propositions such as
@@ -107,6 +108,11 @@ bash tests/kinds/run.sh
 bash tests/lake/run.sh
 ```
 
+`tests/constants` holds no test. `measure.py` measures the kernel time, the wall time and the
+memory of `#cas [sign]` and `#cas [round]` on showcase inputs, and with `--hex` of Cardano's
+identity through Hex, and `measure.tsv` keeps the rows of one run. The tests are the examples of
+`CAS/Examples/Constant/` and `CASHex/Examples/Constant.lean`.
+
 Then check the axioms and the duplicates:
 
 ```bash
@@ -119,6 +125,10 @@ For a change to `CASOracle`, `bash tests/oracle/run.sh` builds it with
 It needs the external programs and `pytest`, set up as on the
 [oracle page](https://lean-dojo.github.io/SymLean/docs/ref/oracle.html), and `lake -R build`
 switches back afterwards.
+
+For a change to `CASHex`, `lake -R -Khex=on build CASHex` fetches and builds Hex and compiles the
+examples of `CASHex/Examples.lean` and `CASHex/Examples/`, and `bash scripts/audit.sh CAS CASHex`
+checks the axioms. `lake -R build` switches back afterwards.
 
 For a change to the documentation, run `bash Site/Tools/build.sh`. It compiles the unquoted Lean
 cells against the library, checks quoted cells verbatim against their source files, and checks the
@@ -134,14 +144,15 @@ each test covers.
 | --- | --- |
 | `CAS/` | The library `CAS`: the checked expression language, the procedures and their theorems, the certificates, the tactics, the `#cas` commands, and the compiled examples of `CAS/Examples/` |
 | `CASOracle/` | The optional library that asks other computer algebra systems through DSLean |
+| `CASHex/` | The optional library that calls Hex's verified algorithms, built with `-Khex=on` |
 | `oracle/` | The Python and Singular programs that the oracles run, with their tests |
-| `tests/` | The tests outside the library build |
+| `tests/` | The tests outside the library build, and in `tests/constants` a measurement of `sign` and `round` |
 | `scripts/` | The axiom audit, the duplicate gate, and `CertStubs.lean`, which writes the modules of a large certificate from a manifest |
 | `Site/` | The documentation: its pages in `Site/Pages/` and their build in `Site/Tools/` |
 | `docs/` | The generated website, so edit `Site/Pages/` instead |
 
 `CAS.lean` is the module behind `import CAS`, and `lakefile.lean` sets up the certificate profiles,
-the optional oracle library and the facet `SymLean.embeddedInputs`. The modules of `CAS/` fall into
+the optional oracle and Hex libraries and the facet `SymLean.embeddedInputs`. The modules of `CAS/` fall into
 layers, from the expression language `CAS.Verified.Expr` up to the tactics and commands, and the
 [library guide](https://lean-dojo.github.io/SymLean/docs/guide/library.html#layers) describes each
 one.

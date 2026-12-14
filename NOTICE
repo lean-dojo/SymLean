@@ -26,6 +26,13 @@ versions need), with five changes:
 5. The gappa tactic elaborates the proof it generates with info trees turned off
    (DSLean/Gappa.lean).
 
+Hex
+
+The optional library CASHex, in CASHex/, uses Hex, "hex: Verified computational algebra in Lean
+4", by the Lean FRO and the Hex contributors (https://github.com/leanprover/hex), licensed under
+the Apache License, Version 2.0. CASHex uses its packages as Lake packages at the release tag
+v0.14.0, which Lake fetches only with -Khex=on, and no file of Hex is copied into SymLean.
+
 Fonts
 
 The website (Site/Static/fonts/, copied to docs/static/fonts/) uses JuliaMono, Copyright (c)

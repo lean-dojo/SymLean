@@ -85,7 +85,9 @@ Much of a computer algebra system is search, and search is where bugs live. So S
 - **Cancellation and factoring.** `cancel` finds the common factor by a gcd search, then proves the identity with the cancelled form by `field_simp` and `ring1`, from the hypotheses that the divisors as written are nonzero. Those hypotheses are the conditions of the report. A factorization is a proposal too, and `ring` proves that the product equals the input.
 - **Equations.** A [[groebner|Gröbner basis]] is computed by search and replayed by `linear_combination`, and the real roots of its eliminant, a polynomial in one variable, are isolated by a certificate that the kernel evaluates.
 - **Roots and limits.** The isolating intervals are found in compiled code, and the kernel checks their obligations. The theorem reaches the goal through a proved identity with the goal’s own function, so a misread function fails instead of proving another statement.
+- **Constants.** The sign search of [[sign]] proposes a precision and an interval, and the zero search proposes relations, multipliers and cofactors, some of them from registered providers. The search checks each proposal before it uses it, and the kernel decides the check of the final certificate. A proposal that fails the check is dropped: the search goes on with the next provider, and refuses when none is left.
 - **Oracles.** The [[oracles|oracles]] run external programs whose answers SymLean proves or refuses.
+- **Hex.** With the optional [Hex library](guide:hex), Hex’s searches propose factors, certificates and memberships, which the kernel checks. Its route of `cas` accepts no proof with an axiom beyond the three standard ones that the goal doesn’t already use.
 
 In this example the common factor $x - 1$ is cancelled, and $x - 1 \ne 0$ appears as a hypothesis of the theorem:
 
@@ -97,7 +99,7 @@ In this example the common factor $x - 1$ is cancelled, and $x - 1 \ne 0$ appear
 
 A failed call restores the goal and says what it lacked: a hypothesis, a regularity proof, more precision, a supported expression. Missing side conditions are never added as assumptions, and the statement is never changed.
 
-A refusal proves nothing about the goal either way. An integration search that finds no candidate doesn’t show that no antiderivative exists, and a certificate that doesn’t reduce to `true` is reported in those words, not as a false statement.
+A refusal proves nothing about the goal either way. An integration search that finds no candidate doesn’t show that no antiderivative exists, and a certificate that doesn’t reduce to `true` is reported in those words, not as a false statement. Two routes of `cas` go further when the goal is false: the algebra route when it computes another value than the stated one, and the route for closed constants when the certified sign contradicts the goal and every local is a local definition. Then `cas` says that the goal is false and shows the statement it proved. That is a message, not a theorem, and for two constants [[sign|`#cas [sign]`]] of their difference states it as one.
 
 Lean’s total functions still apply: $0/0 = 0$, $\log 0 = 0$, and $\exp(\log x) = x$ needs $0 < x$. For a nonzero $x$ of unknown sign the identity is $\exp(\log x) = \lvert x \rvert$, and the tactics prove the statement you wrote, under these meanings:
 
@@ -105,6 +107,8 @@ Lean’s total functions still apply: $0/0 = 0$, $\log 0 = 0$, and $\exp(\log x)
 example (x : ℝ) (hx : x ≠ 0) : Real.exp (Real.log x) = |x| := by
   cas
 ```
+
+[[sign]] uses the same values for the degenerate nodes of a constant, so it proves $\log(\sqrt2\sqrt2 - 2) + 1 = 1$ by `Real.log_zero`.
 
 A residual bound gives an error estimate only when combined with a suitable stability theorem. SymLean certifies the bound on the residual, and the stability theorem has to come from the surrounding proof. A result never says more than its statement.
 

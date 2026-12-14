@@ -4,7 +4,7 @@ kind = "mode"
 title = "product"
 summary = "A finite product in closed form, telescoped or in factorials, with a theorem for every upper bound."
 forms = ["CAS.Command.casProductCommand"]
-see_also = ["sum", "rsolve", "factorial", "factor", "gamma"]
+see_also = ["sum", "rsolve", "factorial", "factor", "gamma", "hex"]
 tutorials = ["proving"]
 +++
 
@@ -21,6 +21,7 @@ The factors it takes are a constant times powers of linear factors $k + s$ with 
 
 - For the printed closed form `P`, the theorem is `∀ n : ℕ, ∏ k ∈ Finset.Icc a n, e = P`, and `∀ n : ℕ, a - 1 ≤ n → ∏ k ∈ Finset.Icc a n, e = P` when $a \ge 2$. The product over an empty range is 1.
 - ‹e› is a rational function of ‹k›. Its linear factors must be written in the input, so `(k - 1) * (k + 1) / k ^ 2` has a closed form and `1 - 1 / k ^ 2` is refused.
+- With the optional [Hex library](guide:hex) and `import CASHex.Factor`, the numerator and the denominator are factored completely over $\mathbb{Q}$.
 - A factor that vanishes in the range is refused, and so are a rational shift such as `2*k - 1` and an irreducible factor of degree 2 or more: the factor must be a constant times powers of linear factors $k + s$ with an integer $s$.
 - The upper bound must be a variable. There are no options.
 - In a proof, [[cas]] proves the closed form for every $n$.

@@ -785,6 +785,8 @@ private def quotePrecision (precision : Precision) : MetaM Lean.Expr :=
     Lean.toExpr precision.logTerms, Lean.toExpr precision.depth,
     Lean.toExpr precision.digits]
 
+deriving instance ToExpr for DigitsEval.Precision
+
 /-- Quote one checked rational interval as a closed kernel term. -/
 def quoteRationalInterval
     (interval : RationalInterval) : MetaM Lean.Expr := do

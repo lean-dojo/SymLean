@@ -4,7 +4,7 @@ kind = "mode"
 title = "eigenvalues"
 summary = "The exact eigenvalues of a square matrix with rational entries, with their multiplicities and a theorem that there are no others."
 forms = ["CAS.Command.casEigenvaluesCommand"]
-see_also = ["characteristicPolynomial", "eigenvectors", "eigenvalueBounds", "roots"]
+see_also = ["characteristicPolynomial", "eigenvectors", "eigenvalueBounds", "roots", "hex"]
 tutorials = ["proving"]
 +++
 
@@ -23,6 +23,7 @@ tutorials = ["proving"]
 - A root of a factor $R$ of degree 3 or more is named in the theorem by `let r₁ := CAS.AlgRoot.real R lo hi`, with `r₁ ∈ Set.Ioo lo hi` and $R(r_1) = 0$, or by `CAS.AlgRoot.complex R u v ρ`, with intervals for its real and imaginary parts. The report prints the intervals.
 - The kernel checks that the factors multiply to the characteristic polynomial (`CAS.Analysis.Matrix.eigenCheck`).
 - A factor of higher degree comes from the squarefree decomposition of the characteristic polynomial and need not be irreducible, and each of its roots gets its own interval.
+- With the optional [Hex library](guide:hex) and `import CASHex.Factor`, the factors are irreducible: the theorem adds `Irreducible R` for each factor $R$ whose irreducibility Hex certifies, and the report lists the others.
 - There is no limit on the size of ‹A›. The search for the eigenvalues runs before the proof, and the proof runs with `maxHeartbeats`, Lean’s limit on the work of a command, raised to at least one million. So a large matrix can take long, and its proof can still run out of heartbeats.
 - There are no options.
 - With `CASOracle.Numeric` imported, `#cas [eigenvalues, oracle := sympy] ‹A›` asks an external system for the real eigenvalues as decimals. `sage`, `pari` and `flint` work the same way. Lean proves that an eigenvalue lies within $10^{-d}$ of each decimal with $d$ places, and does not check that the list is complete. See [[oracle]].

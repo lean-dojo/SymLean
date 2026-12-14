@@ -4,7 +4,7 @@ kind = "mode"
 title = "factor"
 summary = "Factors a polynomial with rational coefficients, with a theorem that the product equals the input."
 forms = ["CAS.Command.casFactorCommand"]
-see_also = ["expand", "roots", "polynomialGCD", "apart", "together", "oracle"]
+see_also = ["expand", "roots", "polynomialGCD", "apart", "together", "oracle", "hex"]
 guide = "algebra"
 tutorials = ["first-hour"]
 +++
@@ -21,6 +21,7 @@ tutorials = ["first-hour"]
 - The theorem is $\forall x_1, \dots, x_n,\; p = q$ about Mathlib’s real numbers, where $q$ is the printed product, proved by `ring`.
 - The input is a polynomial with rational coefficients in one or more variables.
 - The factors come from the rational roots with their multiplicities, from perfect powers, and from homogeneous polynomials in two variables. A remaining factor of degree two or more is printed whole, and it is not claimed to be irreducible.
+- With the optional [Hex library](guide:hex) and `import CASHex.Factor`, the report says “factors irreducible over ℚ” when Hex certifies each factor.
 - With `CASOracle.Factor` imported, `#cas [factor, oracle := sympy] ‹p›` asks an external system for the factors. `sage`, `flint`, `maxima` and `singular` work the same way, and `pari` in one variable. The identity is checked in Lean, and irreducibility is not. See [[oracle]].
 - The tactic [[cas]] proves the same identities.
 

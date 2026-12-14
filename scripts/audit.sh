@@ -1,7 +1,7 @@
 #!/bin/bash
 # Copyright (c) 2026 SymLean Team. All rights reserved.
 # Released under Apache 2.0 license as described in the file LICENSE.
-# Check the axioms of CAS after `lake build`. Pass CASOracle to check the optional oracle library.
+# Check the axioms of CAS after `lake build`. Pass CASOracle or CASHex to check an optional library.
 # The report lists compiler hooks and unsafe definitions as well.
 # Use --inventory to print the same report without enforcing the axiom check.
 #
@@ -16,8 +16,8 @@ check=true
 for arg in "$@"; do
   case "$arg" in
     --inventory) check=false ;;
-    CAS|CASOracle) libraries+=("$arg") ;;
-    *) printf 'Usage: %s [--inventory] [CAS|CASOracle ...]\n' "$0" >&2; exit 2 ;;
+    CAS|CASOracle|CASHex) libraries+=("$arg") ;;
+    *) printf 'Usage: %s [--inventory] [CAS|CASOracle|CASHex ...]\n' "$0" >&2; exit 2 ;;
   esac
 done
 if (( ${#libraries[@]} == 0 )); then libraries=(CAS); fi
@@ -26,9 +26,10 @@ roots=()
 for library in "${libraries[@]}"; do roots+=("\`$library"); done
 # With -R, Lake reads the lakefile again with these options alone, so the check reads the kernel
 # profile whatever the last build selected. CASOracle needs DSLean, which Lake loads only with
-# -Koracle=on.
+# -Koracle=on, and CASHex needs Hex, which it loads only with -Khex=on.
 lake_options=(-R)
 if [[ " ${libraries[*]} " == *" CASOracle "* ]]; then lake_options+=(-Koracle=on); fi
+if [[ " ${libraries[*]} " == *" CASHex "* ]]; then lake_options+=(-Khex=on); fi
 (
   printf 'import Lean.Meta.Constructions.CtorIdx\n'
   for library in "${libraries[@]}"; do

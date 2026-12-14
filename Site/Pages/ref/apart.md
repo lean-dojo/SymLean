@@ -4,7 +4,7 @@ kind = "mode"
 title = "apart"
 summary = "Writes a rational function of one variable as a polynomial plus partial fractions, with the conditions of the identity."
 forms = ["CAS.Command.casApartCommand"]
-see_also = ["together", "factor", "integrate", "denominator"]
+see_also = ["together", "factor", "integrate", "denominator", "hex"]
 guide = "algebra"
 tutorials = ["first-hour"]
 +++
@@ -26,6 +26,7 @@ The thing to watch is the poles themselves. The theorem holds where the divisors
 - The theorem does not state that the factors are irreducible.
 - The input is a rational function of one variable with rational coefficients. `#cas [apart x] ‹e›` names the variable.
 - The factors are those written in the input, refined by gcds: `1/((x - 1)*(x + 1))` splits, and a factor written as `x^2 - 1` stays whole. When a factor of degree two or more remains, the label reads “partial fractions over the written factors, refined by gcds”.
+- With the optional [Hex library](guide:hex) and `import CASHex.Factor`, the denominator is factored completely over $\mathbb{Q}$.
 - When the denominator is one nonlinear factor with exponent $1$, only the polynomial part is split off, and a proper fraction with such a denominator is refused.
 - The tactic [[cas]] proves these identities, with the conditions as hypotheses.
 

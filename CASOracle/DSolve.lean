@@ -26,6 +26,9 @@ The oracles with a `dsolve` task are `sympy`, `sage` and `giac`.
 
 ## Implementation notes
 
+The constants are named `c1`, `c2`, … in the theorem and the report, skipping every identifier
+of the input and the variable, so that a variable named `c1` keeps its meaning.
+
 We compute the derivatives `F⁽ᵏ⁾` ourselves and state them with `HasDerivAt`, which makes the
 family classically differentiable where it solves the equation: Mathlib's `deriv` is `0` where a
 function is not differentiable, so an equation about `deriv` alone would say less. The
@@ -178,7 +181,18 @@ def elabDSolve : CommandElab := fun stx ↦ do
       | none => false)
     | throwErrorAt input "dsolve: the conditions of the family proposed by {oracle.name} fail \
         at every test point, so a theorem under them could be vacuous; refused"
-  let constantIdents := (List.range m).toArray.map fun i ↦ mkIdent (Name.mkSimple s!"c{i + 1}")
+  -- The constants are `c1`, `c2`, … with every name that the input or `x` uses skipped, so that
+  -- none captures the variable or shadows an identifier of the equation.
+  let mut taken : NameSet := ({} : NameSet).insert x.getId
+  for part in input.raw.topDown do
+    if part.isIdent then taken := taken.insert part.getId
+  let mut constantNames : Array Name := #[]
+  let mut index := 1
+  while constantNames.size < m do
+    let name := Name.mkSimple s!"c{index}"
+    unless taken.contains name do constantNames := constantNames.push name
+    index := index + 1
+  let constantIdents := constantNames.map mkIdent
   let familyVar (i : Fin (m + 1)) : Term :=
     if i.val = 0 then x else constantIdents.getD (i.val - 1) x
   let dTerms ← derivatives.mapM fun derivative ↦ liftMacroM <| toTerm familyVar derivative
@@ -229,7 +243,8 @@ def elabDSolve : CommandElab := fun stx ↦ do
           could not be proved at a test point; refused"
     admissible := admissible.push conjunct
   let pointText := ", ".intercalate <| (List.finRange (m + 1)).map fun i ↦
-    s!"{if i.val = 0 then x.getId.toString else s!"c{i.val}"} = {point i}"
+    s!"{(if i.val = 0 then x.getId else constantNames.getD (i.val - 1) x.getId).toString} = \
+      {point i}"
   withAuditedEvidence "dsolve" do
     let some (proposition, proof) ← liftTermElabM <| firstProved "dsolve" statement proofs
       | throwErrorAt input "dsolve: the family proposed by {oracle.name}, \

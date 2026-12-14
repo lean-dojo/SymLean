@@ -66,7 +66,7 @@ open Lean Elab Lean.Elab.Tactic Meta
 open CAS.Command.Algebra (Dense qPolyTerm polynomialIdentityTactic natTerm)
 open CAS.Command.LinearAlgebra (QMatrix)
 open CAS.Command.NumberTheory (raw)
-open CAS.Tactic.CommandShapes (isAlgebraSide)
+open CAS.Tactic.CommandShapes (isAlgebraSide refute)
 
 /-! ## Reading the goal -/
 
@@ -155,11 +155,6 @@ partial def intLiteral? (e : Expr) : MetaM (Option Int) := do
   | _ => return none
 
 /-! ## Closing -/
-
-/-- Refuse a goal of the algebra fragment whose stated value differs from the computed one; bare
-`cas` reports this error and tries no other route (`CAS.Tactic.CommandShapes.refutedTag`). -/
-def refute {α : Type} (message : MessageData) : TacticM α := do
-  throw (.error (← getRef) (.tagged CAS.Tactic.CommandShapes.refutedTag message))
 
 /-- Run `tactic` on the main goal, which it must close. -/
 def closeWith (description : String) (tactic : TSyntax `tactic) : TacticM Unit := do

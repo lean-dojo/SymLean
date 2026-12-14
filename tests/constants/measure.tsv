@@ -1,0 +1,24 @@
+# Rows of tests/constants/measure.py, measured on 14 December 2026 with Lean v4.36.0 on the tree of the commit that
+# adds this file: three runs of each case, one process at a time, under a 16 GB memory cap, at nice 19 with
+# LEAN_NUM_THREADS=4 on 12 cores (taskset), on an x86-64 Linux server that was about 80% busy with other jobs, so the
+# times are upper bounds more than typical values. These lines are written by hand, the rows by the script. Columns:
+# row of the showcase, input, answer, kernel time in milliseconds (median, smallest, largest), the medians of the wall
+# time of the process in seconds and of its largest resident set in MiB, the largest precision in bits that the
+# report names, and the atoms, facts and cofactor terms of a zero certificate. The reports of zero certificates name
+# no precision, so rows 5 to 8 and 10 have no bits.
+base	import CAS	proved	0.0347	0.0295	0.0368	4.4	4642	-	-	-	-
+1	[sign] (exp (pi * sqrt 163) - (640320^3 + 744))	negative	112	95.4	126	4.2	4659	118	-	-	-
+2	[sign] (pi - log (640320^3 + 744) / sqrt 163)	negative	139	128	184	4.3	4658	118	-	-	-
+3	[sign] (exp pi - pi - 20)	negative	61.7	41.5	85.9	4.2	4654	59	-	-	-
+4	[sign] (exp pi - pi ^ E)	positive	128	126	188	4.0	4661	59	-	-	-
+5	[sign] (sqrt (5 + 2 * sqrt 6) - (sqrt 2 + sqrt 3))	zero	647	613	852	4.7	4716	-	4	5	7
+6	[sign] ((2^(1/3 : ℝ) - 1)^(1/3 : ℝ) - ((1/9)^(1/3 : ℝ) - (2/9)^(1/3 : ℝ) + (4/9)^(1/3 : ℝ)))	zero	3130	2520	3270	8.6	4942	-	5	7	46
+7	[sign] (log (1 + sqrt 2) + log (sqrt 2 - 1))	zero	296	287	318	4.7	4675	-	3	2	2
+8	[sign] (exp (sqrt 3) ^ 2 - exp (sqrt 12))	zero	319	284	400	5.2	4686	-	4	3	3
+9	[round binary64] (exp (pi * sqrt 163))	0x438D25C31625A017	91.5	81.2	130	4.3	4658	118	-	-	-
+10	[round binary64] (exp (log (1 + 2^(-53))))	0x3FF0000000000000	533	404	604	4.8	4700	-	2	1	1
+# Rows hex and cardano, measured the same way after `lake -R -Khex=on build CASHex`, with
+# `lake -R -Khex=on env python3 tests/constants/measure.py WORK OUT.tsv --hex --runs=3`, which loads the shared
+# libraries of Hex that CASHex/Annihilator.lean needs. Without CASHex, Cardano's identity is refused.
+hex	import CASHex.Annihilator	proved	0.0419	0.0329	0.0457	4.3	4865	-	-	-	-
+cardano	[sign] ((sqrt 5 + 2) ^ (1/3 : ℝ) - (sqrt 5 - 2) ^ (1/3 : ℝ) - 1)	zero	1630	1610	2160	7.3	5060	-	3	4	57

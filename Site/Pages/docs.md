@@ -2,8 +2,8 @@
 id = "docs"
 kind = "docs"
 title = "Documentation"
-summary = "Every mode and function of `#cas`, every tactic and option of `cas` and `cega`, with examples checked by Lean. Oracle examples come from the oracle tests."
-guides = ["why", "algebra", "polynomials", "calculus", "series-limits", "equations", "sums", "special-functions", "number-theory", "linear-algebra", "differential-equations", "numerics", "certificates", "tactics", "oracles", "library"]
+summary = "Every mode and function of `#cas`, every tactic and option of `cas` and `cega`, with examples checked by Lean. Oracle and Hex examples are quoted from the files that their own builds check."
+guides = ["why", "algebra", "polynomials", "calculus", "series-limits", "equations", "sums", "special-functions", "number-theory", "linear-algebra", "differential-equations", "numerics", "certificates", "tactics", "oracles", "hex", "library"]
 tutorials = ["first-hour", "proving", "trust"]
 +++
 

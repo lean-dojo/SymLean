@@ -649,6 +649,20 @@ example : Real.sqrt 2 ≤ 1.41421356237309504880168872421 := by
   cega [use_floats]
 
 /--
+info: cega proved this goal in binary128 floating point: binary64 did not prove it (`cega.floatEscalation`).
+---
+info: Try this:
+  [apply] cega (arith := binary128)
+
+Lean checked the suggested replacement against the original goal. Selected route: CEGA route: checked box enclosure of an ordinary inequality, arithmetic: binary128 floating point.
+-/
+#guard_msgs in
+/-- After escalation, `cega?` names the format that proved the goal, in its report as in its
+suggestion, not the binary64 of the call. -/
+example : Real.sqrt 2 ≤ 1.41421356237309504880168872421 := by
+  cega? [use_floats]
+
+/--
 trace: [cega.refute] FloatLib check in binary128, stated bound ≤ 141421356237309504880168872421/100000000000000000000000000000: refuted on 1 box, checked by the kernel
 -/
 #guard_msgs (ordering := sorted) in
@@ -880,7 +894,7 @@ example : (∫ x in (0 : ℝ)..1, Real.exp (-x ^ 2)) ≤ 3 / 4 := by
   cega [use_floats]
 
 /--
-error: the format `FloatFormat.finite 8 23` is not an IEEE format (`FloatFormat.isIEEE` is false for it). The float arithmetic of `cega` takes IEEE formats only; `FloatFormat.ieee 8 23` has the same widths
+error: the format `FloatFormat.finite 8 23` is not an IEEE format (`FloatFormat.isIEEE` is false for it). The float arithmetic of `cega` and the rounding of `#cas [round]` take IEEE formats only; `FloatFormat.ieee 8 23` has the same widths
 -/
 #guard_msgs in
 /-- A format without infinities is not an IEEE format. -/

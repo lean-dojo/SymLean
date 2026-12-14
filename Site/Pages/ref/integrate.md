@@ -4,7 +4,7 @@ kind = "mode"
 title = "integrate"
 summary = "An antiderivative or a definite integral, checked by differentiation, with a theorem about Mathlib’s interval integral."
 forms = ["CAS.Command.casIntegralCommand", "CAS.Command.casUnivariateIntegralCommand", "CAS.Command.casDefiniteIntegralCommand"]
-see_also = ["derive", "nintegrate", "cas-integrate-primitive", "apart", "laplace", "cas"]
+see_also = ["derive", "nintegrate", "cas-integrate-primitive", "apart", "laplace", "cas", "hex"]
 tutorials = ["first-hour", "proving"]
 +++
 
@@ -27,6 +27,7 @@ The theorem is the fundamental theorem of calculus for Mathlib’s interval inte
 - ‹e› uses the functions of [[derive]]. The search covers polynomials and a table of elementary antiderivatives, substitution, rational functions, integration by parts, polynomials times exponentials, sines and cosines, and rational functions of $\sin x$ and $\cos x$. Gaussians $c\, e^{-\alpha x^2 + \beta x + \gamma}$ with rational coefficients and $\alpha > 0$ are tried first and give the error function [[erf]], which the theorem writes as SymLean’s `CAS.erf`.
 - The search is bounded. When no candidate passes the derivative check, the command stops with an error and proves nothing.
 - A rational function is refused when its denominator keeps a factor of degree three or more after the powers of $x$ are split off.
+- With the optional [Hex library](guide:hex) and `import CASHex.Factor`, the denominator is factored over $\mathbb{Q}$ instead.
 - The definite form gives $F(b) - F(a)$ for the antiderivative that the search finds, without the Gaussian step. At an endpoint `∞` or `-∞` it uses the limit of $F$, and the theorem says that the integrand is integrable over `Set.Ioi a` (the half-line $x > a$), `Set.Iic b` (the half-line $x \le b$) or the whole line and that its integral there is the value. With an infinite endpoint the integrand may contain no parameter.
 - `set_option cas.suggest true` adds the theorem as an `example` you can paste in place of the command. `set_option cas.verbose true` adds the tree of differentiation rules that checked the antiderivative.
 - The tactic [[cas]] proves `HasDerivAt` goals, definite integrals `∫ x in a..b, e = v`, improper integrals, and improper integrals with their integrability, `IntegrableOn (fun x ↦ e) D ∧ ∫ x in D, e = v`. When you already have a primitive, [[cas-integrate-primitive]] checks it.

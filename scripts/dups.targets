@@ -3,7 +3,7 @@
 # tables that Lean and SymLean keep, and scripts/downstream.names (the built downstream projects).
 # Declarations that the optional libraries call, which the gate does not import: `CASOracle`
 # applies the first by its quoted name for `#cas [eigenvalues, oracle := o]`
-# (`CASOracle/Numeric.lean`), the Hex route of `eulerPhi`, removed for Lean 4.36, called the second,
+# (`CASOracle/Numeric.lean`), the Hex route of `eulerPhi` (`CASHex/NumberTheory.lean`) the second,
 # `CASOracle/Ideal.lean` calls the third for an ideal equality from an oracle's basis, and
 # `CASOracle/Numeric.lean` calls the fourth for the estimate of an integral.
 CAS.Analysis.Matrix.exists_mem_spectrum_of_signChange

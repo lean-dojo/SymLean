@@ -35,6 +35,8 @@ divisor with the least common multiple of the two leading monomials.
 
 * `CAS.Polynomial.Sparse.toMvPolynomial_eq_sum_of_combinationHolds`: a checked identity holds in
   `MvPolynomial (Fin n) ℚ`.
+* `CAS.Polynomial.Sparse.mvPolyVal_eq_zero_of_combinationHolds`: a checked combination vanishes
+  wherever its divisors do.
 * `CAS.Polynomial.Sparse.isGroebner_of_groebnerCertified`: a certified list is a Gröbner basis of
   the ideal it spans.
 * `CAS.Polynomial.Sparse.toMvPolynomial_ofTerms`: the polynomial of a quoted list of terms.
@@ -224,6 +226,16 @@ theorem toMvPolynomial_eq_sum_of_combinationHolds {h : MvPoly n} {qs gs : List (
   have h0 := toMvPolynomial_eq_zero_of_isZero hc
   rw [toMvPolynomial_mvSub, sub_eq_zero, toMvPolynomial_mvCombination] at h0
   exact h0
+
+/-- A checked combination `h = ∑ qₗ gₗ` vanishes at every point where all the `gₗ` vanish. -/
+theorem mvPolyVal_eq_zero_of_combinationHolds {h : MvPoly n} {qs gs : List (MvPoly n)}
+    (hc : combinationHolds h qs gs = true) (x : EuclideanSpace ℝ (Fin n))
+    (hg : ∀ g ∈ gs, mvPolyVal x g = 0) : mvPolyVal x h = 0 := by
+  obtain ⟨v, rfl⟩ : ∃ v, x = WithLp.toLp 2 v := ⟨WithLp.ofLp x, rfl⟩
+  rw [← eval_map_toMvPolynomial, toMvPolynomial_eq_sum_of_combinationHolds hc, map_sum, map_sum]
+  refine Finset.sum_eq_zero fun l hl ↦ ?_
+  rw [map_mul, map_mul, eval_map_toMvPolynomial v (gs.getD l []),
+    List.getD_eq_getElem _ _ (Finset.mem_range.mp hl), hg _ (List.getElem_mem _), mul_zero]
 
 /-! ## Lexicographic comparison -/
 

@@ -34,6 +34,7 @@ Option | Default | What it sets
 `cas.maxDerivativeSteps` | `512` | The most goals that a proof by the derivative rules may have. The goals of a failed attempt are not counted.
 `cas.grindHeartbeats` | `20000` | The heartbeats, in thousands, of the `grind` and `norm_num` fallbacks of bare `cas`. `0` turns them off.
 `cas.maxReadBackWork` | `100000` | The most read-back steps for checked data over variable types other than `Fin`.
+`cas.constant.maxBits` | `2048` | The largest working precision, in bits, of the searches of [[sign]] and [[round]], of the exact values of [[N]] and of bare `cas` on closed order relations, identities and roundings. An exponential or a power whose logarithm may exceed 16 times it in absolute value is refused.
 :::
 
 ### Options of `cega`
@@ -56,6 +57,7 @@ Option | Default | What it sets
 ::: table
 Option | Default | What it sets
 `cas.oracle.timeout` | `120000` | With `CASOracle`: the deadline of one oracle run, in milliseconds.
+`cas.hexHeartbeats` | `20000` | With `CASHex`: the heartbeats, in thousands, of the Hex route of `cas`, for Hex’s search and its kernel checks. `0` turns the route off. The annihilator provider of the zero search has bounds of its own ([Hex](guide:hex)).
 :::
 
 ### Trace classes

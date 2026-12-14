@@ -4,7 +4,7 @@ kind = "mode"
 title = "eigenvectors"
 summary = "A basis of each eigenspace of a square matrix with rational entries, with a theorem for every eigenvalue, irrational ones included."
 forms = ["CAS.Command.casEigenvectorsCommand"]
-see_also = ["eigenvalues", "nullSpace", "characteristicPolynomial", "dot"]
+see_also = ["eigenvalues", "nullSpace", "characteristicPolynomial", "dot", "hex"]
 tutorials = ["proving"]
 +++
 
@@ -23,6 +23,7 @@ For a rational eigenvalue $\lambda$ there isn’t much to say: `eigenvectors` co
 - For $K = \mathbb{R}$ the theorem also says `(q.map (algebraMap ℚ ℝ)).Splits`, so that the real roots are all the roots of $q$. The certificate is the discriminant of a quadratic, or intervals around the roots that do not overlap, and the kernel checks it (`CAS.Analysis.Matrix.EigFactor.splits_of_realCheck`).
 - The theorem ends with the factorization of `A.charpoly` in `ℚ[X]` into the factors $X - \lambda$ and $q$, with their multiplicities.
 - A factor $q$ of degree 3 or more comes from the squarefree decomposition and need not be irreducible. The vectors come from Gauss-Jordan elimination of $A - X I$ over $\mathbb{Q}[X]/(q)$, which may then split $q$, and each part gets its own statement.
+- With the optional [Hex library](guide:hex) and `import CASHex.Factor`, the theorem adds `Irreducible q` for each $q$ whose irreducibility Hex certifies, and the report lists the others.
 - There is no limit on the size of ‹A›. The search runs before the proof, and the proof runs with `maxHeartbeats`, Lean’s limit on the work of a command, raised to at least one million. So a large matrix can take long, and its proof can still run out of heartbeats.
 - There are no options.
 

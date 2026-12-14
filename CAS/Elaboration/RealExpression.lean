@@ -610,4 +610,19 @@ def Reification.toVerifiedExpr?
       pure <| if h : index < result.dimension then some ⟨index, h⟩ else none)
     getNatValue?
 
+/-- The real term `x` with local definitions unfolded, its reification quoted as a kernel term of
+type `Verified.Expr (Fin 0)`, and the reification as a value, when `x` has no free variable or
+metavariable and every subterm reifies with the configuration of `cas`. -/
+def closed? (x : Lean.Expr) : MetaM (Option (Lean.Expr × Lean.Expr × Verified.Expr (Fin 0))) := do
+  let x ← zetaReduce (← instantiateMVars x)
+  if x.hasFVar || x.hasMVar then return none
+  let reification? ← try some <$> reify { operation := "cas", rationalLiterals := true } x
+    catch _ => pure none
+  let some reification := reification? | return none
+  let some expression ← reification.toVerifiedExpr? | return none
+  if h : reification.dimension = 0 then
+    let expression : Verified.Expr (Fin 0) := cast (by rw [h]) expression
+    return some (x, ← reification.quote, expression)
+  return none
+
 end CAS.Elaboration.RealExpression

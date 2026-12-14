@@ -4,7 +4,7 @@ kind = "mode"
 title = "N"
 summary = "The first digits of a closed real expression, with a theorem that every printed digit is right."
 forms = ["CAS.Command.casDigitsCommand"]
-see_also = ["enclose", "nintegrate", "findRoot", "cega", "options"]
+see_also = ["enclose", "nintegrate", "findRoot", "cega", "sign", "round", "options"]
 guide = "numerics"
 tutorials = ["first-hour", "trust"]
 +++
@@ -19,7 +19,7 @@ tutorials = ["first-hour", "trust"]
 ## Details and Options
 
 - For a positive value whose printed digits form the integer $m$, the theorem is $m / 10^k \le e < (m+1)/10^k$. For a negative value it is $-(m+1)/10^k < e \le -m/10^k$. A value with more than ‹d› digits before the decimal point has $m \cdot 10^k$ in place of $m / 10^k$.
-- The digits are read from an interval that encloses the value. For a value with a short decimal expansion, such as $\cos(\pi/3) = \tfrac{1}{2}$, the interval can fail to decide them. When four doublings of the working precision do not settle them, the report proves a decimal enclosure $lo/10^k \le e \le hi/10^k$ instead.
+- The digits are read from an interval that encloses the value. For a value with a short decimal expansion, such as $\cos(\pi/3) = \tfrac{1}{2}$, the interval can fail to decide them. When four doublings of the working precision do not settle them, `N` asks the zero search and the answer search of [[sign]], without its identity path, whether ‹e› is $0$, when the first interval holds it, or the decimal of ‹d› significant digits nearest the midpoint of the first interval, and if so prints that exact value with its theorem, such as $\sqrt2\sqrt8 = 4$. Otherwise, and when the search fails, the report proves a decimal enclosure $lo/10^k \le e \le hi/10^k$ instead; the zero search does not reach $\cos(\pi/3)$.
 - ‹e› has no variables. It may use rational arithmetic, integer powers, `sqrt`, `exp`, `log`, `sin`, `cos`, `tan`, `atan`, `asin`, `acos` (also written `arctan`, `arcsin`, `arccos`), the hyperbolic functions, real powers with a positive base, and the constants `pi` (or `π`) and `E`.
 - `BesselJ n q`, `erf q` and the orthogonal polynomials at a rational point $q$ have routes of their own. For `BesselJ` and `erf` the report gives a decimal enclosure of width at most $10^{-d}$, and ‹d› is at most 30.
 - ‹d› lies between 1 and the option `cas.maxDigits`, which is 2000 unless you set it.
@@ -109,6 +109,14 @@ An orthogonal polynomial at a rational point has an exact value, and you get it 
 
 ```lean
 #cas [N 10] (ChebyshevT 5 (1/3))
+```
+
+---
+
+A constant that is a short decimal, which no interval settles, gets its exact value from the zero search:
+
+```lean
+#cas [N 10] (sqrt 2 * sqrt 8)
 ```
 
 ### Applications

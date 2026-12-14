@@ -777,6 +777,11 @@ def querySyntax (method : EnclosureMethod) (atoms : Array Expr)
       #[mkNullNode ((← arithmeticItems) ++ (← precisionItems precision (some method)))]⟩
   `(tactic| cega $cfg:optConfig [enclose $bindings:cegaIntervalBinding,*] $term)
 
+/-- The replay `call` as one line of text, for a refusal that quotes it mid-sentence: interpolated
+as syntax, the formatter breaks a call that a long line of text follows. -/
+private def callText (call : TSyntax `tactic) : CoreM String :=
+  return (← PrettyPrinter.ppTactic call).pretty 1000000
+
 /-! ## Transport -/
 
 /-- Prove a closed arithmetic comparison such as `bound ≤ c` between the certified rational
@@ -1437,8 +1442,9 @@ private def rejectionCause {n : Nat} (operation : String) (recognized : Recogniz
     (display? : Option (BoxQueryDisplay ℚ)) : TermElabM MessageData := do
   match display? with
   | none =>
+      let queryText ← callText query
       let which : MessageData := match method with
-        | .plain => m!"the query `{query}`"
+        | .plain => m!"the query `{queryText}`"
         | .subdivided => m!"the subdivided query"
       return m!"{operation} box route: {which} found no certificate: \
         {← queryFailureMessage method precision box.toList expression}"
@@ -1470,7 +1476,7 @@ private def rejectionMessage? (operation : String) (target : Expr) (recognized :
   let mut message ← rejectionCause operation recognized target .plain query
     reflected.expression box precision display?
   if let some display := display? then
-    message := m!"{message}\nThe query run was `{query}`; its certified \
+    message := m!"{message}\nThe query run was `{← callText query}`; its certified \
       {describeDisplay display} may be too weak for the stated bound. \
       {← refinementAdvice box.isEmpty precision}"
   if subdivided then
@@ -1478,8 +1484,8 @@ private def rejectionMessage? (operation : String) (target : Expr) (recognized :
     let replay ← subdividedQuery
     let cause ← rejectionCause operation recognized target .subdivided replay
       reflected.expression box precision display?
-    message := m!"{message}\nSubdivision to depth {precision.depth} (`{replay}`) did not prove \
-      it either:{indentD cause}"
+    message := m!"{message}\nSubdivision to depth {precision.depth} (`{← callText replay}`) did \
+      not prove it either:{indentD cause}"
   return some message
 
 /-! ## FloatLib's check
@@ -1951,13 +1957,13 @@ private def closeRecognizedMainGoal (operation : String) (target : Expr)
   let saved ← saveState
   let attempt : TacticM Unit := do
     let some result ← runBoxQuery mode .plain precision box.toList reflected.expression
-      | refuse operation m!"the query `{query}` found no certificate: \
+      | refuse operation m!"the query `{← callText query}` found no certificate: \
           {← queryFailureMessage .plain precision box.toList reflected.expression}"
     try
       closeRecognizedGoal operation recognized result reflected.atoms box
         reflected.bounds precision
     catch error =>
-      throwError "{error.toMessageData}\nThe query run was `{query}`; its certified \
+      throwError "{error.toMessageData}\nThe query run was `{← callText query}`; its certified \
         {describeDisplay result.display} may be too weak for the stated bound. \
         {← refinementAdvice box.isEmpty precision}"
   let first : Except Exception Unit ←
@@ -1980,7 +1986,7 @@ private def closeRecognizedMainGoal (operation : String) (target : Expr)
   catch error =>
     saved.restore
     throwError "{firstError.toMessageData}\nSubdivision to depth {precision.depth} \
-      (`{subdividedQuery}`) did not prove it either:{indentD error.toMessageData}"
+      (`{← callText subdividedQuery}`) did not prove it either:{indentD error.toMessageData}"
 
 /-! ## Conjunctions -/
 

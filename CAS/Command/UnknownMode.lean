@@ -146,7 +146,10 @@ def elabUnknownMode : CommandElab := fun stx ↦ do
   let functions := FunctionTable.named word.getId.toString (pref := true)
   unless functions.isEmpty do
     let commands := functions.flatMap FunctionTable.commands
-    if commands.isEmpty then throwErrorAt word m!"no available `#cas` command matches `{word}`"
+    if commands.isEmpty then
+      throwErrorAt word m!"no available `#cas` command matches `{word}`\
+        {if FunctionTable.hexFunctions.contains word.getId.toString then
+          "; the optional library `CASHex` (built with `-Khex=on`) provides it" else ""}"
     throwErrorAt word m!"`{word}` is no mode of `#cas`; write {FunctionTable.orList commands}"
   let nearest := nearestWords word.getId.toString (modeWords (← getEnv))
   let names := listText (nearest.map fun name ↦ s!"`{name}`")

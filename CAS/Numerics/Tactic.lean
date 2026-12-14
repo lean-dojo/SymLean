@@ -45,7 +45,10 @@ checker definitions and size theorems are checked in the kernel the same way.
 
 A false or stuck batch fails the tactic with its number and index range (`batchFailure`), so
 `first` can try an alternative. A failed batch is not a counterexample: the kernel may also have
-reached its recursion limit. The kernel form runs under
+reached its recursion limit, and the check of one batch is not always shallower than that of the
+whole family: `cega [batch := 1]` reaches the limit on some families that `decide +kernel` and
+bare `cega` prove in one kernel theorem, such as a table compared with a source read from a
+vector literal of large numerators. The kernel form runs under
 `CAS.Tactic.ProofCarrier.withKernelOnlyAxioms`, so the proof may use no axiom beyond `propext`,
 `Classical.choice` and `Quot.sound` that the goal and its context do not already use. The native
 form proves `∀ b, BatchAll p (b * size) size` in one evaluation, sharing imported tables across
@@ -234,7 +237,10 @@ private partial def checkBatchRange (n predicate : Expr)
 
 /-- The report of a kernel batch leaf that failed: batch `batch` (from 0) of `count`, the indices
 it covers, and the goal as the user wrote it, instead of the internal checker. A failed leaf is
-not a counterexample: the kernel may also have run out of recursion depth or been stuck. -/
+not a counterexample: the kernel may also have run out of recursion depth or been stuck. At the
+recursion limit the report names the setting that raises it, and smaller batches when `size` is
+above one; for batches of one index it names the whole check instead, which can stay within the
+limit where a single index does not. -/
 private def batchFailure (tactic : String) (original : Expr) (size count : Nat)
     (total? : Option Nat) (batch : Nat) (error : Exception) : MetaM Exception := do
   unless CAS.Tactic.KernelReadBack.isKernelCertificateFailure error do
@@ -246,9 +252,13 @@ private def batchFailure (tactic : String) (original : Expr) (size count : Nat)
   let cause ← if error.toMessageData.hasTag
       (· == CAS.Tactic.KernelReadBack.deepRecursionTag) then do
       let depth := maxRecDepth.get (← getOptions)
+      let alternative : MessageData := if size == 1 then
+          m!"A batch of one index is the smallest: `decide +kernel` checks the whole family in \
+            one kernel theorem, which can stay within the limit where one index does not."
+        else m!"Smaller batches may also stay within it."
       pure m!"The kernel reached its recursion limit (maxRecDepth {depth}) on this batch. To \
-        raise the limit, write `set_option maxRecDepth {4 * depth} in` before the tactic; or use \
-        smaller batches."
+        raise the limit, write `set_option maxRecDepth {4 * depth} in` before the tactic. \
+        {alternative}"
     else
       pure m!"The kernel did not reduce the check of this batch to `true`: the statement may be \
         false for an index in this range, or its decision procedure may not reduce in the kernel."

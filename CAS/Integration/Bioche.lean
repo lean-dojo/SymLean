@@ -83,8 +83,8 @@ and `cos phase` alone. -/
 def abstractTrig? {n : Nat} (i : Fin n) (phase expr : Verified.Expr (Fin n)) :
     Option (Verified.Expr (Fin (n + 2))) := do
   let lifted := liftVars phase
-  let abstracted := Verified.Expr.abstractSubterm (.cos lifted) (cosIndex n)
-    (Verified.Expr.abstractSubterm (.sin lifted) (sinIndex n) (liftVars expr))
+  let abstracted := Verified.Expr.replaceSubterm (.cos lifted) (.var (cosIndex n))
+    (Verified.Expr.replaceSubterm (.sin lifted) (.var (sinIndex n)) (liftVars expr))
   guard (Verified.Expr.containsVar i.castSucc.castSucc abstracted = false)
   return abstracted
 
@@ -277,7 +277,7 @@ def restore {n : Nat} (i : Fin n) (primitive tImage : Verified.Expr (Fin n))
   let lifted : Verified.Expr (Fin (n + 1)) := primitive.mapVars fun j ↦ .var j.castSucc
   let marked :=
     match atanImage? with
-    | some _ => Verified.Expr.abstractSubterm (.atan (.var i.castSucc)) (Fin.last n) lifted
+    | some _ => Verified.Expr.replaceSubterm (.atan (.var i.castSucc)) (.var (Fin.last n)) lifted
     | none => lifted
   marked.mapVars fun j ↦
     if h : j.val < n then

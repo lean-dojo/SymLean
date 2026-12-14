@@ -29,9 +29,10 @@ Nothing computed here is trusted. The solve command turns the derivations into
 Gröbner property with a certificate of their own. So we run the classical algorithm in meta code
 on lists of terms with rational coefficients: the S-polynomial of a pair of basis elements is
 divided by the current basis, and a nonzero remainder joins the basis, monic. The pair whose
-leading monomials have the least common multiple of smallest total degree goes first, and we
-skip a pair whose leading monomials are coprime (criterion S2 of Buchberger's 1970 article); we
-use no other criterion. A nonzero constant, among the inputs or as a remainder, ends the run: the
+leading monomials have the least common multiple of smallest total degree goes first. A pair
+whose leading monomials are coprime is never created (criterion S2 of Buchberger's 1970 article),
+so the pair budget `maxPairs` counts the S-polynomials that are divided; we use no other
+criterion. A nonzero constant, among the inputs or as a remainder, ends the run: the
 ideal is the whole ring. Otherwise a minimal basis and interreduction give the reduced basis. The
 derivations are our bookkeeping for the proofs, so that the commands can replay each step in the
 kernel. A run that exceeds its budgets (`maxNodes`, `maxPairs` and the fuel of `reduce`) fails
@@ -218,11 +219,13 @@ structure Result where
 
 /-- Buchberger's algorithm on the inputs, with the coprime-leading-monomial criterion and first
 the pair whose leading monomials have the least common multiple of smallest total degree (ties go
-to the pair created first), followed by interreduction.
+to the pair created first), followed by interreduction. Each of the `maxPairs` rounds divides one
+S-polynomial.
 
-The degree of a pair's least common multiple depends only on the leading monomials of its two
-nodes, which never change once created, so it is computed once, when the pair is created, and
-kept with the pair; each selection is then one scan of the pending pairs. -/
+The criterion and the degree of a pair's least common multiple depend only on the leading
+monomials of its two nodes, which never change once created, so both are computed once, when the
+pair would be created: a coprime pair is dropped there, and the degree is kept with the other
+pairs, so that each selection is one scan of the pending pairs. -/
 def groebner (inputs : List Poly) (maxNodes : Nat := 400) (maxPairs : Nat := 4000) :
     Except String Result := do
   let mut nodes : Array Node := #[]
@@ -232,13 +235,15 @@ def groebner (inputs : List Poly) (maxNodes : Nat := 400) (maxPairs : Nat := 400
     if !f.isEmpty then basis := basis ++ [nodes.size - 1]
   let polyOf (nodes : Array Node) (k : Nat) : Poly := (nodes.getD k default).poly
   -- A pending pair `(i, j)` with the degree of the least common multiple of its leading
-  -- monomials.
-  let pairOf (nodes : Array Node) (i j : Nat) : Nat × Nat × Nat :=
-    (i, j, degree (monoLcm (lead (polyOf nodes i)).1 (lead (polyOf nodes j)).1))
+  -- monomials; none when they are coprime, since that S-polynomial reduces to zero.
+  let pairOf (nodes : Array Node) (i j : Nat) : Option (Nat × Nat × Nat) :=
+    let mi := (lead (polyOf nodes i)).1
+    let mj := (lead (polyOf nodes j)).1
+    if coprime mi mj then none else some (i, j, degree (monoLcm mi mj))
   let mut pairs : List (Nat × Nat × Nat) := []
   for i in basis do
     for j in basis do
-      if i < j then pairs := pairs ++ [pairOf nodes i j]
+      if i < j then pairs := pairs ++ (pairOf nodes i j).toList
   let mut unit := basis.find? fun k ↦ match polyOf nodes k with
     | [(m, _)] => degree m == 0
     | _ => false
@@ -254,7 +259,6 @@ def groebner (inputs : List Poly) (maxNodes : Nat := 400) (maxPairs : Nat := 400
       let gj := polyOf nodes j
       let (mi, ci) := lead gi
       let (mj, cj) := lead gj
-      if coprime mi mj then continue
       let common := monoLcm mi mj
       let ai := monoDiv common mi
       let aj := monoDiv common mj
@@ -268,7 +272,7 @@ def groebner (inputs : List Poly) (maxNodes : Nat := 400) (maxPairs : Nat := 400
       nodes := nodes.push { poly := scale (1 / lc) r, combo, input := false }
       let new := nodes.size - 1
       if nodes.size > maxNodes then throw "the Gröbner basis exceeded its budget"
-      pairs := pairs ++ basis.map (pairOf nodes · new)
+      pairs := pairs ++ basis.filterMap (pairOf nodes · new)
       basis := basis ++ [new]
       if degree (lead r).1 == 0 then unit := some new
   if let some k := unit then return { nodes, basis := [k] }

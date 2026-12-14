@@ -61,7 +61,7 @@ public meta section
 namespace CAS.Tactic.Identity
 
 open Lean Elab Tactic Meta
-open DerivativeBridge KernelReadBack
+open DerivativeBridge
 
 /--
 Close the main goal, an ordinary equality `lhs = rhs` between real terms, with the checked
@@ -82,22 +82,6 @@ private def evaluationArguments? (term : Expr) : Option (Expr × Expr) :=
     some (term.getAppArgs[1]!, term.getAppArgs[2]!)
   else
     none
-
-/-- Prove `Verified.Expr.eval ρ (Verified.Expr.nat 0) = 0`. -/
-private def evaluationOfZero (operation : String) (environment index : Expr) : MetaM Expr := do
-  let zero ← mkAppOptM ``Verified.Expr.nat #[some index, some (toExpr (0 : Nat))]
-  let evaluation ← mkAppM ``Verified.Expr.eval #[environment, zero]
-  let zeroReal ← mkAppOptM ``OfNat.ofNat #[some (mkConst ``Real), some (mkRawNatLit 0), none]
-  let goal ← mkFreshExprSyntheticOpaqueMVar (← mkEq evaluation zeroReal)
-  let remaining ←
-    try
-      withSuppressedMessagesMeta <| runTacticOnGoal goal.mvarId!
-        (← `(tactic| simp only [Verified.Expr.eval, Nat.cast_zero]))
-    catch _ =>
-      throwError "{operation} internal error: the evaluation of the literal zero did not reduce"
-  unless remaining.isEmpty do
-    throwError "{operation} internal error: the evaluation of the literal zero did not reduce"
-  instantiateMVars goal
 
 /--
 Close the main goal, a reflected equality `Verified.Expr.eval ρ a = Verified.Expr.eval ρ b`,
@@ -142,11 +126,12 @@ def closeReflectedEquality (operation : String) (evidence? : Option (TSyntax `te
     certifyZeroDifference operation index environment reflectedLhs reflectedRhs
   closeValidity operation sideGoal evidence?
   let claim ← instantiateMVars claim
+  let evalZero := CAS.Tactic.DerivativeBridge.evalZeroProof index environment
   let proof ←
     match zeroSide with
     | none => pure claim
-    | some false => mkEqTrans claim (← evaluationOfZero operation environment index)
-    | some true => mkEqTrans (← mkEqSymm (← evaluationOfZero operation environment index)) claim
+    | some false => mkEqTrans claim (← evalZero)
+    | some true => mkEqTrans (← mkEqSymm (← evalZero)) claim
   let proof ← instantiateMVars proof
   if proof.hasMVar ∨ proof.hasSorry then
     throwError "{operation} produced incomplete identity evidence"

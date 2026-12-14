@@ -160,6 +160,16 @@ Output (first 30 significant digits, truncated): 1.25992104989487316476721060727
 #guard_msgs (info, substring := true) in
 #cas [N 30] (2 ^ (1 / 3 : ℝ))
 
+-- Enclosed as `exp (log π * exp 1)`, as the sign search does, not by FloatLib's rational `π ^ e`.
+/--
+info: #cas [N 30]
+Domain: closed real expression
+Input (scalar ℝ): (pi ^ E)
+Output (first 30 significant digits, truncated): 22.4591577183610454734271522045
+-/
+#guard_msgs (info, substring := true) in
+#cas [N 30] (pi ^ E)
+
 set_option linter.style.longLine false in
 /--
 info: #cas [N 300]

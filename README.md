@@ -117,7 +117,8 @@ Every mode has a page with examples in the
   See the [algebra guide](https://lean-dojo.github.io/SymLean/docs/guide/algebra.html).
 - **Expanding and factoring.** `expand`, `factor`, `collect` and `trigExpand` prove identities for
   all real values. `factor` finds rational roots and perfect powers, and doesn't claim that what's
-  left is irreducible. See [`factor`](https://lean-dojo.github.io/SymLean/docs/ref/factor.html).
+  left is irreducible. With the optional `CASHex` library, Hex factors it completely over the
+  rationals. See [`factor`](https://lean-dojo.github.io/SymLean/docs/ref/factor.html).
 - **Polynomials.** Coefficients, degrees, division with remainder, gcds with their Bézout cofactors
   and interpolation, all about Mathlib's `ℚ[X]`.
   See the [polynomials guide](https://lean-dojo.github.io/SymLean/docs/guide/polynomials.html).
@@ -147,7 +148,7 @@ Every mode has a page with examples in the
   See the [guide](https://lean-dojo.github.io/SymLean/docs/guide/calculus.html).
 - **Integrals.** `integrate` finds an antiderivative, checks it by differentiation and proves the
   definite integral, also over infinite intervals. It doesn't factor a general denominator, so
-  `1 / (x ^ 3 - 1)` is refused.
+  `1 / (x ^ 3 - 1)` is refused, unless the optional `CASHex` library factors it with Hex.
   See [`integrate`](https://lean-dojo.github.io/SymLean/docs/ref/integrate.html).
 - **Series and limits.** Taylor and Laurent series with a little-o remainder, and limits at a point,
   from either side, or at $\pm\infty$, as Mathlib's `Tendsto`. See the
@@ -164,8 +165,8 @@ Every mode has a page with examples in the
   See [`rsolve`](https://lean-dojo.github.io/SymLean/docs/ref/rsolve.html).
 - **Number theory.** Divisors, totients, modular powers and inverses, the Chinese remainder theorem,
   Jacobi symbols, digits, continued fractions, binomials and Fibonacci numbers, each about Mathlib's
-  definitions. `#cas` doesn't factor integers or test primality. See the
-  [guide](https://lean-dojo.github.io/SymLean/docs/guide/number-theory.html).
+  definitions. `#cas` factors integers and tests primality only with the optional `CASHex` library.
+  See the [guide](https://lean-dojo.github.io/SymLean/docs/guide/number-theory.html).
 
 ### Differential equations and special functions
 
@@ -186,6 +187,14 @@ Every mode has a page with examples in the
   each one is right, `enclose` bounds an expression on a box, and `nintegrate` gives an integral to
   6 places with a proved error.
   See the [numerics guide](https://lean-dojo.github.io/SymLean/docs/guide/numerics.html).
+- **Signs and roundings of constants.** `sign` proves the sign of a closed constant built from
+  rationals, $\pi$, $e$, roots, `exp`, `log` and real powers, such as
+  $e^{\pi\sqrt{163}} < 640320^3 + 744$, and proves a zero from an algebraic certificate, such as
+  $\sqrt{5 + 2\sqrt6} = \sqrt2 + \sqrt3$. A value it can't separate from $0$ or prove $0$ is
+  refused, with the bound it hit. `round` gives the correctly rounded float of a closed constant in
+  any IEEE binary format of FloatLib and its six directions, with a theorem about FloatLib's
+  `Model.roundReal`. See [`sign`](https://lean-dojo.github.io/SymLean/docs/ref/sign.html) and
+  [`round`](https://lean-dojo.github.io/SymLean/docs/ref/round.html).
 - **The `cega` tactic.** In a proof, `cega` proves numerical bounds with a certificate that the
   kernel checks, such as `Real.exp 1 ≤ 2.72` or `∫ x in (0 : ℝ)..1, Real.exp (-x ^ 2) ≤ 3 / 4`. It
   computes with exact rationals, or with IEEE floats through FloatLib if you ask.
@@ -197,15 +206,23 @@ Every mode has a page with examples in the
 ### In a proof
 
 - **`cas`.** State the goal in Mathlib's terms and write `cas`: identities, derivatives, integrals,
-  limits, sums, determinants, root counts and bounds. A condition it needs comes from your
-  hypotheses, and a missing one is reported, never added. `cas?` and `cega?` tell you the call to
-  keep. See the [tactics guide](https://lean-dojo.github.io/SymLean/docs/guide/tactics.html).
+  limits, sums, determinants, root counts and bounds, and orders, equalities and roundings of closed
+  constants. A condition it needs comes from your hypotheses, and a missing one is reported, never
+  added. `cas?` and `cega?` tell you the call to keep. See the
+  [tactics guide](https://lean-dojo.github.io/SymLean/docs/guide/tactics.html).
 
 ### Other systems and your own extensions
 
 - **Other computer algebra systems.** With the optional `CASOracle`, SymPy, SageMath, Maxima, Giac,
   Singular, PARI/GP, FLINT and Gappa propose answers, and SymLean proves each one or refuses it.
   See the [oracle page](https://lean-dojo.github.io/SymLean/docs/ref/oracle.html).
+- **Hex.** With the optional `CASHex` library (`lake -R -Khex=on build CASHex`), Hex's verified
+  algorithms factor over the rationals, and their certificates prove irreducibility, determinants
+  and primality in the kernel. `factorInteger`, `primeQ` and `moebiusMu` come from it, and so does
+  `eulerPhi` beyond $n \le 100000$. Its annihilator provider factors the relations of the zero
+  search over Hex's towers of number fields, which proves Cardano's
+  $\sqrt[3]{\sqrt5 + 2} - \sqrt[3]{\sqrt5 - 2} = 1$; without `CASHex` that input is refused. See
+  the [Hex guide](https://lean-dojo.github.io/SymLean/docs/guide/hex.html).
 - **Your own functions.** `@[cas_deriv]` teaches `cas` a derivative and `@[cas_route]` adds a
   route. A registry only chooses which theorem to apply, so it adds no assumption. See the
   [library guide](https://lean-dojo.github.io/SymLean/docs/guide/library.html#extending).
@@ -290,12 +307,13 @@ guide](https://lean-dojo.github.io/SymLean/docs/guide/library.html#checking) lis
 
 Letting an untrusted search propose and the prover check is an old idea: Harrison and Théry combined
 HOL with Maple this way ([J. Automated Reasoning 21,
-1998](https://doi.org/10.1023/A:1006023127567)). The closest project in Lean is [Hex](https://github.com/leanprover/hex), the Lean FRO's really nice
-library of verified computational algebra, which proves factorization, determinants and primality in
-Lean. On Lean 4.35, SymLean called Hex for Berlekamp–Zassenhaus factoring, Bareiss determinants and
-primality certificates. That route comes back as soon as Hex is released for Lean 4.36, and we're in
-touch with its developers. We build on earlier work in HOL Light, Isabelle, Rocq (formerly Coq) and
-Lean, and [Why SymLean](https://lean-dojo.github.io/SymLean/docs/guide/why.html#precedent) cites it.
+1998](https://doi.org/10.1023/A:1006023127567)). The closest project in Lean is
+[Hex](https://github.com/leanprover/hex), the Lean FRO's really nice library of verified
+computational algebra, which proves factorization, determinants and primality in Lean. With the
+option `-Khex=on`, the optional `CASHex` library calls Hex for Berlekamp–Zassenhaus factoring,
+Bareiss determinants, primality certificates and factoring over number fields, and we're in touch
+with its developers. We build on earlier work in HOL Light, Isabelle, Rocq (formerly Coq) and Lean,
+and [Why SymLean](https://lean-dojo.github.io/SymLean/docs/guide/why.html#precedent) cites it.
 
 ## Papers and algorithms we use
 
@@ -337,6 +355,20 @@ Here's what we use, and where it comes from :)
   Parrilo, [2003](https://doi.org/10.1007/s10107-003-0387-5); Peyrl and Parrilo, [2008](https://doi.org/10.1016/j.tcs.2008.09.025).
 - **Proof by reflection**, for the normalizers that the kernel runs: Boutin,
   [TACS 1997](https://doi.org/10.1007/BFb0014565).
+- **Zero tests for constants**, for the zero search of `sign`, `round` and `cas`: Richardson,
+  [J. Symb. Comput. 1997](https://doi.org/10.1006/jsco.1997.0157) and [Math. Comput. Sci.
+  2007](https://doi.org/10.1007/s11786-007-0002-x). The constants are Chow's exp-log numbers,
+  [Amer. Math. Monthly 1999](https://doi.org/10.1080/00029890.1999.12005066)
+  ([arXiv math/9805045](https://arxiv.org/abs/math/9805045)). Van der Hoeven's witness conjectures
+  ([Orsay preprint 2001-62](https://www.texmacs.org/joris/witness/witness-abs.html)) would bound
+  the precision that a numerical zero test needs, and the search assumes none. Johansson's Calcium
+  computes with such constants in C, [ISSAC 2021](https://doi.org/10.1145/3452143.3465513).
+- **Ziv's loop**, for the correctly rounded floats of `round`: Ziv, [ACM TOMS
+  1991](https://doi.org/10.1145/114697.116813), with the exact and midpoint cases of Lauter and
+  Lefèvre, [IEEE Trans. Comput. 2009](https://doi.org/10.1109/TC.2008.202).
+- **Factoring over number fields**, for the annihilator provider of `CASHex`: the number-field
+  towers of [Hex v0.14.0](https://github.com/leanprover/hex/tree/v0.14.0), which factor by Trager's
+  method, [SYMSAC 1976](https://doi.org/10.1145/800205.806338).
 
 ## Credits
 
@@ -348,7 +380,9 @@ Anandkumar. Many thanks to taterowney and the DSLean contributors for
 [DSLean](https://github.com/taterowney/DSLean), which is under
 [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/). The optional `CASOracle` requires our
 port of DSLean to Lean 4.36, [Robertboy18/DSLean](https://github.com/Robertboy18/DSLean) at tag
-`v4.36.0`, and [NOTICE](NOTICE) lists its changes.
+`v4.36.0`, and [NOTICE](NOTICE) lists its changes. The optional `CASHex` uses
+[Hex](https://github.com/leanprover/hex) by the Lean FRO and the Hex contributors, release v0.14.0,
+which is under the Apache License 2.0.
 
 ## License
 

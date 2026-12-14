@@ -27,6 +27,7 @@ public meta import CAS.Tactic.Fallback
 public import CAS.Tactic.ElementaryRewrites
 public meta import CAS.Tactic.ElementaryRewrites
 public meta import CAS.Tactic.CommandShapes
+public meta import CAS.Constant.Search.Cost
 
 /-!
 # Exact computer algebra tactics for theorem proofs
@@ -201,7 +202,11 @@ built-in stages, with their priorities:
   `a ^ (s / 2) * a ^ ((t - s) / 2) = a ^ (t / 2)` under `0 < a` and exponential recombinations
   such as `exp a * exp b = exp (a + b)` are proved. The route takes equalities only; the domain
   hint printed when the arithmetic script fails is heuristic guidance read off the goal's syntax
-  (`Classify.analyticSideConditionHint?`).
+  (`Classify.analyticSideConditionHint?`). The route skips an equation between closed terms whose
+  difference the identity path of the searches for closed constants does not take
+  (`Constant.Search.identityTakes`, `CAS/Constant/Search/Cost.lean`), since its kernel run of the
+  normalizer is a whnf that heartbeats do not interrupt; the route `constantIdentity` of
+  `CAS.Tactic.Constant` answers or refuses such a goal.
 * `box` (900): an order goal, or a goal outside the relation language, on real variables
   bounded by rational literal hypotheses (`x * (1 - x) ≤ 1 / 4` under `0 ≤ x` and `x ≤ 1`, also
   `c ≤ f x`, `|f x| ≤ c`, `a ≤ f x ∧ f x ≤ b`, `f x ∈ Set.Icc a b`, `f x ≤ g x`, and their
@@ -1095,9 +1100,31 @@ private def polynomialEquationsStage (search : IO.Ref Search) :
       search.modify ({ · with equationError? := some error })
       return none
 
+/-- Whether `target` is an equation over `ℝ` between closed terms, with local definitions unfolded,
+whose difference reifies into a closed checked expression without a rational value that the
+identity path of the searches for closed constants does not take
+(`Constant.Search.identityTakes`). The reification is the one of `constantIdentity`. -/
+private def beyondIdentityBound (target : Lean.Expr) : MetaM Bool := do
+  let some (type, lhs, rhs) := (← instantiateMVars target).consumeMData.eq? | return false
+  unless type.consumeMData.isConstOf ``Real do return false
+  let some (_, _, expression) ←
+    Elaboration.RealExpression.closed? (← mkAppM ``HSub.hSub #[lhs, rhs]) | return false
+  return (Verified.Expr.evalRat? Fin.elim0 expression).isNone &&
+    !CAS.Constant.Search.identityTakes expression
+
+/-- An ordinary real equality goes to the checked normalizer over atoms, except an equation between
+closed terms beyond the bounds of the identity path (`beyondIdentityBound`), whose kernel run
+heartbeats would not interrupt; the routes of closed constants answer or refuse it. -/
 private def checkedIdentityStage (search : IO.Ref Search) : TacticM (Option SelectedRoute) := do
   let state ← search.get
   unless state.kind == .equality do return none
+  let beyond ← withMainContext do
+    try beyondIdentityBound (← getMainTarget) catch _ => pure false
+  if beyond then
+    search.modify ({ · with identityError? := some (.error .missing m!"not run: the difference \
+      of this closed equation is beyond the bounds of the identity path \
+      (Search.identityTakes), whose kernel run heartbeats do not interrupt") })
+    return none
   match ← attemptCheckedIdentityRoute state.side? state.defs? with
   | .ok route => return some route
   | .error error =>
@@ -1187,7 +1214,8 @@ private def builtinStages (recurse : TacticM SelectedRoute) : Array Stage := #[
   { name := `normNum, priority := 600, run := normNumStage },
   { name := `grind, priority := 500, run := grindStage }]
 
-/-- A route registered with `@[cas_route]` as a stage of its own. -/
+/-- A route registered with `@[cas_route]` as a stage of its own. Its failure is reported after
+the later stages ran, except a refutation (`CommandShapes.refute`), which ends the search. -/
 private def registeredStage (entry : Tactic.RouteRegistry.Registration) : Stage where
   name := entry.route
   priority := entry.priority
@@ -1197,6 +1225,7 @@ private def registeredStage (entry : Tactic.RouteRegistry.Registration) : Stage 
     match ← attemptRoute s!"CAS {entry.route} route" (closer (← search.get).side?) with
     | .ok closed => return some (.registered entry.route closed.value)
     | .error error =>
+        if CommandShapes.isRefutation error then throw error
         search.modify fun state ↦
           { state with registeredErrors := state.registeredErrors.push (entry.route, error) }
         return none

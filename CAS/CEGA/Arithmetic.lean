@@ -257,7 +257,7 @@ private def formatScope : Name := `FloatLib.Floats.Formats.BinaryInterchange
 `FloatFormat`. These names are read before any other, so that `binary64` is FloatLib's binary64
 wherever `cega` runs: inside a theorem `bound.binary64`, where Lean reads `binary64` as that
 theorem, and next to a local variable or a declaration of the same name. -/
-private def catalogFormat? (stx : Syntax) : CoreM (Option Expr) := do
+def catalogFormat? (stx : Syntax) : CoreM (Option Expr) := do
   unless stx.isIdent do
     return none
   let name := stx.getId.eraseMacroScopes
@@ -266,6 +266,20 @@ private def catalogFormat? (stx : Syntax) : CoreM (Option Expr) := do
       if info.type.isConstOf ``FloatFormat ∧ info.levelParams.isEmpty then
         return some (Lean.mkConst candidate)
   return none
+
+/-- The exponent width, the fraction width and whether the closed term `format` of type
+`FloatFormat` is an IEEE format, as the kernel evaluates them; `none` when a width does not reduce
+to a numeral. -/
+def formatWidths? (format : Expr) : MetaM (Option (Nat × Nat × Bool)) := do
+  let natural (field : Name) : MetaM (Option Nat) := do
+    let reduced ← Tactic.KernelReadBack.kernelWhnf (mkApp (Lean.mkConst field) format)
+      "the format of the arithmetic"
+    return reduced.rawNatLit? <|> reduced.nat?
+  let some expWidth ← natural ``FloatFormat.expWidth | return none
+  let some fracWidth ← natural ``FloatFormat.fracWidth | return none
+  let isIEEE ← Tactic.KernelReadBack.kernelWhnf (mkApp (Lean.mkConst ``FloatFormat.isIEEE) format)
+    "the format of the arithmetic"
+  return some (expWidth, fracWidth, isIEEE.isConstOf ``Bool.true)
 
 /-- The float arithmetic of the format `stx`: a name of FloatLib's catalog (`catalogFormat?`),
 or else a term of type `FloatFormat` elaborated with the names of FloatLib's formats in scope,
@@ -296,20 +310,12 @@ def elabFormat (stx : Syntax) (name : String) : TermElabM Arithmetic := do
   if format.hasFVar ∨ format.hasMVar ∨ format.hasSorry then
     throwErrorAt stx "the format `{name}` of the arithmetic is not a closed term of type \
       `FloatFormat`"
-  let natural (field : Name) : MetaM Nat := do
-    let reduced ← Tactic.KernelReadBack.kernelWhnf (mkApp (Lean.mkConst field) format)
-      "the format of the arithmetic"
-    let some value := reduced.rawNatLit? <|> reduced.nat?
-      | throwErrorAt stx "the widths of the format `{name}` did not reduce to numerals"
-    return value
-  let expWidth ← natural ``FloatFormat.expWidth
-  let fracWidth ← natural ``FloatFormat.fracWidth
-  let isIEEE ← Tactic.KernelReadBack.kernelWhnf (mkApp (Lean.mkConst ``FloatFormat.isIEEE) format)
-    "the format of the arithmetic"
-  unless isIEEE.isConstOf ``Bool.true do
+  let some (expWidth, fracWidth, isIEEE) ← formatWidths? format
+    | throwErrorAt stx "the widths of the format `{name}` did not reduce to numerals"
+  unless isIEEE do
     throwErrorAt stx "the format `{name}` is not an IEEE format (`FloatFormat.isIEEE` is false \
-      for it). The float arithmetic of `cega` takes IEEE formats only; \
-      `FloatFormat.ieee {expWidth} {fracWidth}` has the same widths"
+      for it). The float arithmetic of `cega` and the rounding of `#cas [round]` take IEEE \
+      formats only; `FloatFormat.ieee {expWidth} {fracWidth}` has the same widths"
   return .float name expWidth fracWidth
 
 /-- The arithmetic that `text` names: `exact`, `binary(p := N, emax := M)`, or the text of a

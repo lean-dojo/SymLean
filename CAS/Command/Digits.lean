@@ -8,7 +8,10 @@ module
 
 public import CAS.CEGA.Elaboration
 public import CAS.Command.Common
+public import CAS.Constant.Sign
 public meta import CAS.CEGA.Elaboration
+public meta import CAS.Constant.Sign
+public meta import CAS.Tactic.RouteRegistry
 
 /-!
 # Certified decimal digits: `#cas [N d]`
@@ -27,16 +30,25 @@ and `E`.
 
 The search runs outside the kernel. We evaluate the expression with the interval evaluator
 `DigitsEval.eval` of `CAS/Continuum/IntervalEval/Digits.lean` at the precision
-`precisionFor d r` of round `r = 0, …, 4`, which doubles the bits, the series terms and the
-logarithm terms from one round to the next, and stop at the first enclosure from which
-`resolve?` reads all `d` digits. `certify` applies `DigitsEval.of_lowerCheck_decimal` (or
-`of_upperCheck_decimal`, `of_lowerCheck_scaled`, `of_upperCheck_scaled`) at that precision, and
-`CAS.CEGA.Elaboration.decideClosedCertificate` has the kernel decide its check without native
-code. The comparison of the enclosure with the two decimal bounds is sound at every precision,
-so the precision only decides whether the check succeeds. When four doublings do not resolve
-the digits (for instance when the value is a decimal with fewer than `d` digits, such as
-`cos (pi / 3)`), we certify the decimal enclosure with `d` places of the first round instead
-(`enclosureOutcome`, `DigitsEval.of_enclosureCheck_decimal`).
+`(DigitsEval.precisionFor d).doubled r` of round `r = 0, …, 4`, which doubles the bits, the
+series terms and the logarithm terms from one round to the next, and stop at the first enclosure
+from which `resolve?` reads all `d` digits (`DigitsEval.firstRound?`). An expression with a real
+power or `e` whose bases are certified positive at the precision is evaluated as
+`CAS.Constant.expLog` writes it, `a ^ b` as `exp (log a * b)` and `e` as `exp 1`, as the sign
+search does (`enclosed`): FloatLib's own enclosures of these compute with exact rationals and cost
+about ten times more per doubling of the precision. `certify` applies
+`DigitsEval.of_lowerCheck_decimal` (or `of_upperCheck_decimal`, `of_lowerCheck_scaled`,
+`of_upperCheck_scaled`) at that precision, and `CAS.CEGA.Elaboration.decideClosedCertificate` has
+the kernel decide its check without native code; for an expression written by `expLog`, the
+kernel also decides that the bases are positive (`CAS.Constant.basesPositive`), and
+`CAS.Constant.eval_expLog` carries the bounds back to the expression. The comparison of the
+enclosure with the two decimal bounds is sound at every precision, so the precision only decides
+whether the check succeeds. When four doublings do not resolve the digits (for instance when the
+value is a decimal with fewer than `d` digits, such as `cos (pi / 3)`), the backends registered
+for the mode `N` run (`Tactic.RouteRegistry.runCommandBackends`), and when none answers we
+certify the decimal enclosure with `d` places of the first round instead (`enclosureOutcome`,
+`DigitsEval.of_enclosureCheck_decimal`). SymLean's backend (`CAS.Command.Round.exactDigits`)
+prints the exact value of a decimal that the zero search proves equal to `e`.
 -/
 
 public meta section
@@ -88,11 +100,6 @@ def parseClosed (command : String) (stx : Syntax) : CommandElabM (Verified.Expr 
       (fun _ ↦ none) (fun exponent ↦ some exponent) named with
   | some expression => return expression
   | none => throwErrorAt stx "{command} could not lower this expression to the checked language"
-
-/-- The working precision of round `round` for `digits` digits. -/
-def precisionFor (digits round : Nat) : DigitsEval.Precision :=
-  { bits := (digits * 3322 / 1000 + 40) * 2 ^ round, terms := (digits + 24) * 2 ^ round,
-    logTerms := (digits * 22 / 10 + 40) * 2 ^ round }
 
 /-- The decimal exponent `E` with `10 ^ E ≤ q < 10 ^ (E + 1)`, for positive `q`. -/
 def decimalExponent (q : ℚ) : Int := Id.run do
@@ -247,12 +254,42 @@ def evaluateNumerals (proof : Lean.Expr) : MetaM Lean.Expr := do
   | none => mkExpectedTypeHint proof restored
   | some equality => mkExpectedTypeHint (← mkEqMP equality proof) restored
 
-/-- The proof of the reported statement, checked by the kernel. -/
+/-- The recursion depth per series term of the kernel checks of `N`, `#cas [sign]` and `cas`.
+FloatLib's binary-grid exponential sums its series by a right-nested recursion whose depth grows
+with the series degree, so the kernel check needs `maxRecDepth` raised to about 4 per series term.
+Lean's default of 512 stops it at a degree of 400; degree 480 checks at a depth of 1024, 960 at
+2048 and 1920 at 4096, and 960 fails at 1024. This stays until FloatLib evaluates the series by
+rectangular splitting; the test of `withSeriesRecDepth` is in `CAS/Examples/Constant/Sign.lean`. -/
+def seriesRecDepth : ℕ := 4
+
+/-- `x` with `maxRecDepth` raised to `seriesRecDepth * p.terms` when it is lower. It is a limit of
+elaboration, so the checks that it lets through are as sound as the others. -/
+def withSeriesRecDepth {α : Type} (p : DigitsEval.Precision) (x : MetaM α) : MetaM α :=
+  withOptions (fun o ↦ maxRecDepth.set o (max (maxRecDepth.get o) (seriesRecDepth * p.terms))) x
+
+/-- The expression that `#cas [N d]` encloses at precision `p`, and whether it is
+`Constant.expLog expression`: it is when `expression` has a real power or `e` and the bases of its
+real powers are certified positive at `p` (`Constant.basesPositive`), and then
+`Constant.eval_expLog` gives it the value of `expression`. -/
+def enclosed (p : DigitsEval.Precision) (expression : Verified.Expr (Fin 0)) :
+    Verified.Expr (Fin 0) × Bool :=
+  let rewritten := CAS.Constant.expLog expression
+  if rewritten != expression && CAS.Constant.basesPositive p expression then (rewritten, true)
+  else (expression, false)
+
+/-- The proof of the reported statement, checked by the kernel, with the recursion depth of
+`withSeriesRecDepth`. For an expression that `enclosed` writes with `Constant.expLog`, the check is
+on `expLog expression`, and `Constant.eval_expLog`, whose premise the kernel decides too, rewrites
+the bounds to the value of `expression`. -/
 def certify (precision : DigitsEval.Precision) (expression : Verified.Expr (Fin 0))
     (outcome : Outcome) : MetaM Lean.Expr := do
-  let precisionTerm := mkApp3 (mkConst ``DigitsEval.Precision.mk)
-    (toExpr precision.bits) (toExpr precision.terms) (toExpr precision.logTerms)
+  let precisionTerm := toExpr precision
   let expressionTerm ← quoteVerifiedExpr expression
+  let viaExpLog := (enclosed precision expression).2
+  let enclosedTerm ← if viaExpLog then
+      mkAppOptM ``CAS.Constant.expLog #[some (mkApp (mkConst ``Fin) (mkNatLit 0)),
+        some expressionTerm]
+    else pure expressionTerm
   let rho ← Term.TermElabM.run' do
     Term.elabTerm (← `((Fin.elim0 : Fin 0 → ℝ))) none
   let (theoremName, args) := match outcome with
@@ -263,34 +300,45 @@ def certify (precision : DigitsEval.Precision) (expression : Verified.Expr (Fin 
     | .enclosure lo hi k =>
         (``DigitsEval.of_enclosureCheck_decimal, #[toExpr lo, toExpr hi, toExpr k])
   let partialProof ←
-    mkAppOptM theoremName (#[some precisionTerm, some expressionTerm] ++ args.map some)
+    mkAppOptM theoremName (#[some precisionTerm, some enclosedTerm] ++ args.map some)
   let .forallE _ checkType _ _ ← whnfR (← inferType partialProof)
     | throwError "N: unexpected certificate theorem shape"
-  let check ← CAS.CEGA.Elaboration.decideClosedCertificate checkType false
-  cleanProof (mkApp2 partialProof check rho)
+  let check ← withSeriesRecDepth precision <|
+    CAS.CEGA.Elaboration.decideClosedCertificate checkType false
+  let bounds := mkApp2 partialProof check rho
+  unless viaExpLog do return ← cleanProof bounds
+  let positiveType ← mkEq (mkApp2 (mkConst ``CAS.Constant.basesPositive) precisionTerm
+    expressionTerm) (mkConst ``Bool.true)
+  let positive ← withSeriesRecDepth precision <|
+    CAS.CEGA.Elaboration.decideClosedCertificate positiveType false
+  -- `equality` proves `(expLog e).eval Fin.elim0 = e.eval Fin.elim0`.
+  let equality ← mkAppOptM ``CAS.Constant.eval_expLog
+    #[some precisionTerm, some expressionTerm, some positive]
+  let some (_, rewritten, value) := (← inferType equality).eq?
+    | throwError "N: unexpected shape of CAS.Constant.eval_expLog"
+  let body ← kabstract (← instantiateMVars (← inferType bounds)) rewritten
+  let transported ← mkEqNDRec (mkLambda `x .default (mkConst ``Real) body) bounds equality
+  cleanProof (← mkExpectedTypeHint transported (body.instantiate1 value))
 
-/-- Run `#cas [N d] e`. -/
+/-- Run `#cas [N d] e`, with the backends registered for the mode `N` when no round resolves the
+digits. -/
 def logDigits (ref : Syntax) (digits : Nat) (input : Syntax) : CommandElabM Unit := do
   checkDigitCount ref "N" digits
   let expression ← parseClosed "N" input
-  let mut found : Option (DigitsEval.Precision × Outcome) := none
-  let mut first : Option (DigitsEval.Precision × RationalInterval) := none
-  for round in [0:5] do
-    if found.isSome then break
-    let precision := precisionFor digits round
-    match DigitsEval.eval precision DigitsEval.closedEnv expression with
-    | none =>
-        throwErrorAt input "N could not enclose this expression: a logarithm or square root \
+  let base := DigitsEval.precisionFor digits
+  let enclose (round : Nat) : CommandElabM RationalInterval := do
+    let p := base.doubled round
+    let some I := DigitsEval.eval p DigitsEval.closedEnv (enclosed p expression).1
+      | throwErrorAt input "N could not enclose this expression: a logarithm or square root \
           of a value not certified positive, a quotient by an interval containing zero, or a \
           real power with a base not certified positive"
-    | some I =>
-        if first.isNone then first := some (precision, I)
-        if let some outcome := resolve? digits I then
-          found := some (precision, outcome)
-  let (precision, outcome) ← match found, first with
-    | some result, _ => pure result
-    | none, some (precision, I) => pure (precision, enclosureOutcome digits I)
-    | none, none => throwErrorAt input "N could not enclose this expression"
+    return I
+  let (precision, outcome) ←
+    match ← DigitsEval.firstRound? 5 fun round ↦ return resolve? digits (← enclose round) with
+    | some (round, outcome) => pure (base.doubled round, outcome)
+    | none =>
+      if ← Tactic.RouteRegistry.runCommandBackends `N (← getRef) then return
+      pure (base, enclosureOutcome digits (← enclose 0))
   let report ← liftTermElabM do
     let proof ← certify precision expression outcome
     let step := match outcome with
@@ -334,7 +382,10 @@ For a positive value whose printed digits form the integer `m`, the report prove
 more than `d` digits before the point has `m * 10 ^ k` in place of `m / 10 ^ k`. When four
 doublings of the working precision do not resolve the digits, as for `cos (pi / 3)`, whose value
 `1 / 2` has a short decimal expansion, the report proves a decimal enclosure
-`lo / 10 ^ k ≤ e ∧ e ≤ hi / 10 ^ k` instead.
+`lo / 10 ^ k ≤ e ∧ e ≤ hi / 10 ^ k` instead, unless the zero search proves that `e` is the
+decimal `q` of `d` significant digits nearest the enclosure; then the report prints `q` exactly
+and proves `e = q` (`CAS.Constant.ZeroCert.eval_eq_zero`, or `CAS.Constant.Answer.eval_eq_zero`
+after rewrites of degenerate nodes), as in `√2 * √8 = 4`.
 
 ## Conditions and limits
 `e` is closed and uses the calculator grammar of `#cas`: rational arithmetic, natural and integer
@@ -365,6 +416,14 @@ Output (first 10 significant digits, truncated): 5.859874482
 ```
 ```output
 Output (certified decimal enclosure): [0.49999999999999999999, 0.50000000000000000001]
+```
+```lean
+#cas [N 10] (sqrt 2 * sqrt 8)
+```
+```output
+Output (exact value): 4
+Theorem: √2 * √8 = 4
+Certificate: 2 atoms, 2 facts, a multiplier of 2 terms, 2 cofactor terms
 ```
 
 ## In a proof

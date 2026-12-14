@@ -477,8 +477,8 @@ theorem mulConst_encloses {S : IntervalBalls} {I : RationalInterval} (hS : S.Enc
     (q : ℚ) : (constMul q S).Encloses P (I.mul (RationalInterval.const q)) := by
   rw [mul_const_eq]; exact constMul_encloses hS q
 
-/-- Binary powering `npowBinRec k x` of a rational `x` is `x ^ k`. -/
-theorem npowBinRec_eq_pow (k : ℕ) (x : ℚ) : npowBinRec k x = x ^ k := by
+/-- Binary powering `npowBinRec k x` is `x ^ k`, in every monoid. -/
+theorem npowBinRec_eq_pow {M : Type*} [Monoid M] (k : ℕ) (x : M) : npowBinRec k x = x ^ k := by
   induction k with
   | zero => rw [npowBinRec_zero, pow_zero]
   | succ k ih => rw [npowBinRec_succ, ih, pow_succ]

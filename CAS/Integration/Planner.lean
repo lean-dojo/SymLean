@@ -423,7 +423,7 @@ def substitutionBody? {n : Nat} (i : Fin n)
   guard (derivative != 0)
   let lift := Verified.Expr.mapVars (fun j : Fin n ↦ .var j.castSucc)
   let liftedPhase := lift phase
-  let abstract := Verified.Expr.abstractSubterm liftedPhase (Fin.last n)
+  let abstract := Verified.Expr.replaceSubterm liftedPhase (.var (Fin.last n))
   let quotient := lift (Verified.Expr.mkDiv expr derivative)
   let body := abstract (normalizeForSearch (abstract quotient))
   guard (Verified.Expr.containsVar i.castSucc body = false)

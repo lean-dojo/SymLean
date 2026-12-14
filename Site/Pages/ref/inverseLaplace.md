@@ -4,7 +4,7 @@ kind = "mode"
 title = "inverseLaplace"
 summary = "A function whose Laplace transform is a given proper rational function, with a theorem about the integral."
 forms = ["CAS.Command.casInverseLaplaceCommand"]
-see_also = ["laplace", "apart", "dsolve", "factor"]
+see_also = ["laplace", "apart", "dsolve", "factor", "hex"]
 tutorials = ["proving"]
 +++
 
@@ -24,6 +24,7 @@ The function comes from the partial fractions of ‹F›, with one group of term
 - ‹F› is a proper rational function of ‹s› with rational coefficients and no parameters. The denominator of ‹F› in lowest terms and every written divisor have degree at most 8, and `f` has at most 16 terms.
 - The terms of `f` are `c * t ^ n * exp (a * t) * g t` with `g` one of `1`, `cos (b * t)`, `sin (b * t)`, `cosh (b * t)` and `sinh (b * t)`, where `b` may be a square root, and terms over the roots of factors without a closed form.
 - The denominator is factored as [[apart]] factors it. A repeated factor whose roots are known only by enclosures is refused, and so is an input inside a section with `variable`s.
+- With the optional [Hex library](guide:hex) and `import CASHex.Factor`, the denominator is factored completely over $\mathbb{Q}$.
 - There are no options. A proof can take the printed theorem as a hypothesis and specialize it, as under Applications.
 
 ## Examples
@@ -110,7 +111,7 @@ A cubic without rational roots. Its roots are known by enclosures that the kerne
 
 ---
 
-$s^4 + 4$ stays whole, and its two pairs of complex roots are enclosed:
+Without Hex, $s^4 + 4$ stays whole, and its two pairs of complex roots are enclosed:
 
 ```lean
 #cas [inverseLaplace s t] (1 / (s ^ 4 + 4))

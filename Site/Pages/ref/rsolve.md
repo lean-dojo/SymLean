@@ -4,7 +4,7 @@ kind = "mode"
 title = "rsolve"
 summary = "The general solution of a linear recurrence with constant coefficients, or the sequence with given initial values, with a theorem."
 forms = ["CAS.Command.casRSolveCommand"]
-see_also = ["dsolve", "sum", "product", "fibonacci", "roots"]
+see_also = ["dsolve", "sum", "product", "fibonacci", "roots", "hex"]
 tutorials = ["proving"]
 +++
 
@@ -24,6 +24,7 @@ The closed form comes from the roots of the characteristic polynomial. Rational 
 - Without initial values, for a recurrence of order $d$ and the printed general solution `y`, the theorem is `∀ a : ℕ → ℝ, (∀ n, eq) ↔ ∃ c₁ … c_d, ∀ n, a n = y n`. With initial values it is `∀ a : ℕ → ℝ, (∀ n, eq) ∧ initial values ↔ ∀ n, a n = Y n` for the printed sequence `Y`.
 - The recurrence is linear in ‹a› with constant rational coefficients. The sequence enters as `a n` and as shifts `a (n + k)` with a numeral `k`, and the coefficient of `a n` is not zero. The right side may contain terms `c * n ^ j * r ^ n`.
 - An enclosed real root is named `r₁`, `r₂`, …, and a pair of complex roots `z₁`, `conj z₁` gives the real terms `re(z₁^n)` and `im(z₁^n)`. The theorem states their enclosures first.
+- With the optional [Hex library](guide:hex) and `import CASHex.Factor`, the characteristic polynomial is split over $\mathbb{Q}$ before anything is enclosed.
 - A recurrence of order $d$ takes $d$ initial values at consecutive indices, such as `a 0 = 0, a 1 = 1` or `a 1 = 1, a 2 = 1`.
 - There are no options. In a proof, [[cas]] proves `a t = Y` and `∀ n, a n = Y n` for a sequence `a : ℕ → ℝ` whose recurrence `∀ n, eq` and $d$ initial values at consecutive indices are hypotheses, by this theorem, when no root of the characteristic polynomial needs an enclosure. The right side may be any form of the closed form that `ring` or `cas` identifies with the printed one.
 
@@ -111,7 +112,7 @@ A cubic with one real root and a pair of complex roots, known by enclosures and 
 
 ---
 
-The quartic $r^4 - 5r^2 + 6$ is not split, and its four real roots are enclosed:
+Without Hex, the quartic $r^4 - 5r^2 + 6$ is not split, and its four real roots are enclosed:
 
 ```lean
 #cas [rsolve a n] (a (n + 4) = 5 * a (n + 2) - 6 * a n)

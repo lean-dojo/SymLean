@@ -34,9 +34,9 @@ the route tries first, and after the box query the explicit `cega [enclose ...]`
 records the box the proof depends on; for `cega?` in a float arithmetic either call carries the
 format as the item `(arith := F)`. After the float_decide route of bare `cega?` the suggestion is
 `float_decide`, and after its interval route the `interval` call that ran; the report of `cega?`
-names the arithmetic of every route that computes enclosures; an integral whose primitive the
-planner found suggests the `cas [integrate primitive := F]` call that checks it, and every route
-registered with `@[cas_route]` returns the call it suggests.
+names the arithmetic in which every route that computes enclosures proved the goal; an integral
+whose primitive the planner found suggests the `cas [integrate primitive := F]` call that checks
+it, and every route registered with `@[cas_route]` returns the call it suggests.
 
 We offer such a call only after running it. `checkedSuggestion` runs the candidate on the
 original goal with error recovery disabled and keeps it only if it closes that goal, and no
@@ -163,9 +163,9 @@ private def arithmeticMetadata (arithmetic : Arithmetic) :
     status := .selected
   }]
 
-/-- The planner metadata of a route of bare `cega` that ran in the arithmetic `arithmetic` of the
-call: its label, and the arithmetic of a route that computes enclosures. The box routes compute
-in the arithmetic of the call; the quadrature, `interval` and the interval evaluation compute
+/-- The planner metadata of a route of bare `cega` that proved the goal in the arithmetic
+`arithmetic`: its label, and the arithmetic of a route that computes enclosures. The box routes
+compute in `arithmetic`; the quadrature, `interval` and the interval evaluation compute
 with exact numbers and run only in exact arithmetic; a projected carrier computes nothing, and
 `float_decide` evaluates the floats that the statement names. -/
 private def bareRouteMetadata (arithmetic : Arithmetic) (route : CEGA.BareRoute) :
@@ -471,17 +471,18 @@ checked on the original goal, with the report of the run below it. For bare `ceg
 `cega` with a choice of arithmetic (`arithmeticBareConfig?`), the suggestion is the call of the
 route that closed the goal (`cegaSuggestion`), with the item `(arith := F)` of a float
 arithmetic; for the other forms it is the call as written. The report of a route that computes
-enclosures names their arithmetic (`bareRouteMetadata`, `arithmeticMetadata`), and so does the
-report of a `fast` form in a float arithmetic (`fastFloatArithmetic?`). -/
+enclosures names the arithmetic that proved the goal (`bareRouteMetadata`, `arithmeticMetadata`):
+that of the call or, after `CEGA.escalate`, the wider format or exact arithmetic that `closeBare`
+returns, in which the suggestion was also built. The report of a `fast` form in a float
+arithmetic names its arithmetic too (`fastFloatArithmetic?`). -/
 @[tactic tacticCega?] def evalCega? : Tactic := fun stx ↦ reported do
   let original ← saveState
   let plain := plainCall ``CEGA.tacticCega "cega" stx
   match plain with
   | `(tactic| cega) =>
       -- Plain `cega` runs the routes of bare `cega?` first, so it closes the goal as they did.
-      let arithmetic ← CEGA.resolveArithmetic {}
-      let (report, route) ← runReportedQueryWithValue CEGA.closeBare
-        (bareRouteMetadata arithmetic)
+      let (report, route, _) ← runReportedQueryWithValue CEGA.closeBare
+        fun (route, arithmetic) ↦ bareRouteMetadata arithmetic route
       addSuggestion stx[0] original plain (← cegaSuggestion route) report
   | `(tactic| cega using $carrier:term) =>
       let report ← runReportedQuery
@@ -497,10 +498,10 @@ report of a `fast` form in a float arithmetic (`fastFloatArithmetic?`). -/
       addSuggestion stx[0] original plain plain report
   | _ =>
       if let some (config, depth?) ← arithmeticBareConfig? plain then
-        -- Bare `cega` in the arithmetic of the call: the route, the arithmetic and the replay.
-        let arithmetic ← CEGA.resolveArithmetic config
-        let (report, route) ← runReportedQueryWithValue (CEGA.closeBare config none depth?)
-          (bareRouteMetadata arithmetic)
+        -- Bare `cega` in the arithmetic of the call, or in the format that escalation reached:
+        -- the route, the arithmetic that proved the goal and the replay.
+        let (report, route, _) ← runReportedQueryWithValue (CEGA.closeBare config none depth?)
+          fun (route, arithmetic) ↦ bareRouteMetadata arithmetic route
         addSuggestion stx[0] original plain (← cegaSuggestion route) report
       else
         -- The call as written; a `fast` form in a float arithmetic names the arithmetic.

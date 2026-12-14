@@ -1146,15 +1146,17 @@ refuses with that reason, except that a real relation with a finite sum, a norm 
 has its aggregates expanded as `interval` expands them and goes to the box route
 (`closeByExpandedAggregates`). When the routes fail in a float format, they run again in the wider
 formats of `cega.floatEscalation` and then, with `cega.floatFallback`, in exact arithmetic
-(`escalate`).
+(`escalate`). Returns the route that closed the goal and the arithmetic in which it ran: that of
+the call, or the wider format or exact arithmetic of the attempt that proved the goal.
 -/
 def closeBare (config : BareConfig := {})
     (routeReport? : Option (IO.Ref MessageData) := none) (depth? : Option Nat := none)
-    (floatDecide : Bool := true) : TacticM BareRoute := do
+    (floatDecide : Bool := true) : TacticM (BareRoute × Arithmetic) := do
   let arithmetic ← resolveArithmetic config
-  escalate arithmetic routeReport? fun arithmetic ↦
-    withArithmetic arithmetic
+  escalate arithmetic routeReport? fun arithmetic ↦ do
+    let route ← withArithmetic arithmetic
       (closeBareRoutes (withResolvedArithmetic arithmetic config) depth? floatDecide routeReport?)
+    return (route, arithmetic)
 
 /-- Close a fully specified finite certificate without using local assumptions. -/
 private def closeFiniteCertificate (native : Bool) : TacticM Unit := withMainContext do

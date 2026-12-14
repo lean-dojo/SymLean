@@ -1196,17 +1196,6 @@ def ivpValues : List (CharRoot × ℕ) → ℕ → List ℚ
 noncomputable def comb (fs : List (ℝ → ℝ)) (cs : List ℚ) (x : ℝ) : ℝ :=
   (List.zipWith (fun f c ↦ (c : ℝ) * f x) fs cs).sum
 
-/-- If `R` relates `f a` and `g a` position by position for every `a ∈ l`, it relates
-`l.flatMap f` and `l.flatMap g` position by position. -/
-theorem forall₂_flatMap {α β γ : Type*} {R : α → β → Prop} (l : List γ) (f : γ → List α)
-    (g : γ → List β) (h : ∀ a ∈ l, List.Forall₂ R (f a) (g a)) :
-    List.Forall₂ R (l.flatMap f) (l.flatMap g) := by
-  induction l with
-  | nil => simp
-  | cons a l ih =>
-    simp only [List.flatMap_cons]
-    exact List.rel_append (h a (by simp)) (ih fun b hb ↦ h b (by simp [hb]))
-
 /-- When every factor of `rs` is `Valid`, the `k`-th derivative at `0` of each function of
 `ivpList rs` is the cast of the rational at the same position of `ivpValues rs k`. -/
 theorem forall₂_ivpValues (k : ℕ) : ∀ (rs : List (CharRoot × ℕ)), (∀ e ∈ rs, e.1.Valid) →
@@ -1214,9 +1203,10 @@ theorem forall₂_ivpValues (k : ℕ) : ∀ (rs : List (CharRoot × ℕ)), (∀ 
   | [], _ => by simp [ivpList, ivpValues]
   | (ρ, m) :: rest, hv => by
     simp only [ivpList, ivpValues]
-    exact List.rel_append
-      (forall₂_flatMap _ _ _ fun j _ ↦ ρ.forall₂_ivpVals (hv (ρ, m) (by simp)) j k)
-      (forall₂_ivpValues k rest fun e he ↦ hv e (by simp [he]))
+    refine List.rel_append ?_ (forall₂_ivpValues k rest fun e he ↦ hv e (by simp [he]))
+    refine List.rel_flatMap (R := Eq) (List.forall₂_same.2 fun _ _ ↦ rfl) ?_
+    rintro _ _ rfl
+    exact ρ.forall₂_ivpVals (hv (ρ, m) (by simp)) _ k
 
 /-- Every function in `ivpList rs` is smooth. -/
 theorem contDiff_ivpList : ∀ (rs : List (CharRoot × ℕ)), ∀ f ∈ ivpList rs, ContDiff ℝ ∞ f

@@ -7,6 +7,7 @@ Authors: SymLean Team
 module
 
 public import CAS.Numerics.PairChecks
+import FloatLib.Numerics.Kernel.Bits.Proof.Arithmetic
 import Mathlib.Tactic.Positivity.Finset
 
 /-!
@@ -320,15 +321,9 @@ def ceilGrid (P bits : ℕ) (a : GridBall) : GridBall :=
 
 /-! ### Natural-number operations -/
 
-/-- `Nat.div a b` is `a / b`. Kept because core has this rewrite for `Nat.add`, `Nat.sub` and
-`Nat.mul` (`Nat.add_eq`, `Nat.sub_eq`, `Nat.mul_eq`) and none for `Nat.div`, whose equation in
-core, `Nat.div_eq_ite`, is the recursion equation; the definitions here call `Nat.div` directly. -/
+/-- `Nat.div a b` is `a / b`. FloatLib states the same as `FloatLib.Numerics.Kernel.nat_div_eq`;
+BlowupZoo uses this name. -/
 theorem natDiv_eq_div (a b : ℕ) : Nat.div a b = a / b := rfl
-
-/-- `Nat.mod a b` is `a % b`. Kept because core has no such rewrite for `Nat.mod`, whose equation
-in core, `Nat.mod_eq_ite`, is the recursion equation; the definitions here call `Nat.mod`
-directly. -/
-theorem natMod_eq_mod (a b : ℕ) : Nat.mod a b = a % b := rfl
 
 /-! ### Rounding -/
 
@@ -658,10 +653,11 @@ theorem ofFrac_encloses (P : ℕ) (a b : ℕ) :
       exact_mod_cast (Nat.mod_lt _ hb).le
   constructor <;> intro h <;> simp only [ofFrac, Nat.blt_eq] at h
   · rw [cast_center]
-    simpa [ofFrac, natDiv_eq_div, natMod_eq_mod, Nat.shiftLeft_eq', Nat.shiftLeft_eq] using key h
+    simpa [ofFrac, natDiv_eq_div, FloatLib.Numerics.Kernel.nat_mod_eq, Nat.shiftLeft_eq',
+      Nat.shiftLeft_eq] using key h
   · rw [cast_center, ← abs_neg]
-    simpa [ofFrac, natDiv_eq_div, natMod_eq_mod, Nat.shiftLeft_eq', Nat.shiftLeft_eq,
-      neg_add_eq_sub] using key h
+    simpa [ofFrac, natDiv_eq_div, FloatLib.Numerics.Kernel.nat_mod_eq, Nat.shiftLeft_eq',
+      Nat.shiftLeft_eq, neg_add_eq_sub] using key h
 
 /-- `ofFrac P neg a b` encloses `signedFrac neg a b` at precision `P`, for all `neg`, `a` and
 `b`. -/

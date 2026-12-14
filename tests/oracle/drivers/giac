@@ -6,8 +6,8 @@
 SymLean runs it as `giac` with the script on standard input, and reads its records on standard
 error. Like Giac it echoes the session on standard output. By the request, its answers are wrong,
 outside the checked language, in variables the request does not have, left unevaluated, not the
-lists the task expects, or on the wrong stream; one family is right, so that the numbering of its
-constants can be pinned.
+lists the task expects, or on the wrong stream; one family is right, so that the numbering and
+the names of its constants can be pinned.
 """
 
 import sys

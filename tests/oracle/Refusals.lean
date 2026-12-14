@@ -20,9 +20,9 @@ can be pinned), never answers for `flint`, and prints garbage for `pari`; a Maxi
 are outside the checked language, use an undeclared variable, or are too large to read; a Gappa
 that leaves a child holding its output open; a Giac whose answers are wrong, outside the checked
 language, not the lists a task expects, too long, or on the wrong stream (one family is right,
-so that the numbering of its constants can be pinned); and a Singular whose answers are wrong,
-are not polynomials, come in the wrong order, or are the messages of a run that stopped with an
-error. `SYMLEAN_SAGE_PATH` names a program that does not exist. Every deliberately invalid
+so that the numbering and the names of its constants can be pinned); and a Singular whose answers
+are wrong, are not polynomials, come in the wrong order, or are the messages of a run that stopped
+with an error. `SYMLEAN_SAGE_PATH` names a program that does not exist. Every deliberately invalid
 response must be refused with its reason. The last sections
 check the axiom audit of the acceptance boundary, the acceptance of a right basis with a zero
 element, and that the proofs the tactics and the commands suggest replay without any oracle, also
@@ -372,6 +372,12 @@ Error: Bad Argument Value
 /-- Output (a family of solutions (checked); that it is the general solution is not): y(x) = c1*sin(x) -/
 #guard_msgs (info, substring := true) in
 #cas [dsolve y x, oracle := giac] (y'' + y = 0)
+
+-- The same family in a variable named `c1`: its constant is named `c2`, so that it does not
+-- capture the variable, and the family is accepted.
+/-- Output (a family of solutions (checked); that it is the general solution is not): y(c1) = c2*sin(c1) -/
+#guard_msgs (info, substring := true) in
+#cas [dsolve y c1, oracle := giac] (y'' + y = 0)
 
 /-- error: oracle giac has no checkable answer: giac has no factor -/
 #guard_msgs (error, substring := true) in

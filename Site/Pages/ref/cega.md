@@ -320,7 +320,7 @@ example (x y : ℝ) (h0 : 0 ≤ x) (h1 : x ≤ 1 / 28) (h2 : 0 ≤ y) (h3 : y �
 
 ---
 
-A batch that fails names its indices. A failed batch is not a counterexample. Either the check did not reduce to `true`, as here, or the kernel reached its recursion limit, and then the message proposes a larger `maxRecDepth` or smaller batches:
+A batch that fails names its indices. A failed batch is not a counterexample. Either the check did not reduce to `true`, as here, or the kernel reached its recursion limit, and then the message proposes a larger `maxRecDepth` and smaller batches, or for batches of one index the whole check by `decide +kernel`:
 
 ```lean error
 example : ∀ i : Fin 2, i.val = 0 := by

@@ -14,7 +14,7 @@ public meta import Lean.Elab.Command
 /-!
 # Environment-scoped computer algebra routes
 
-Modules add routes to `cas`, backends to the `#cas` commands and a factorizer over `ℚ` by
+Modules add routes to `cas`, backends to the `#cas` commands and providers of untrusted searches by
 registering declarations with `@[cas_route name]` instead of overriding the elaborators of `CAS`
 or setting process state. A registration names a route, the compiled declaration that runs it, a
 priority (default `1000`) and, for a route of `cas`, an optional goal predicate that selects the
@@ -29,15 +29,26 @@ goals it is offered:
   The command tries its backends, highest priority first, before its own computation;
 * a declaration of type `FactorProvider`, registered under the name `factor`, factors polynomials
   over `ℚ` for the commands and the integration planner (`factorProvider?`). Without a provider,
-  they use only the factors they find themselves.
+  they use only the factors they find themselves;
+* a declaration of type `RelationProvider`, registered under the name `relation`, proposes integer
+  relations between logarithms for the zero search of closed constants
+  (`CAS.Constant.Search.zero`), which proves each one before it uses it (`relationProviders`);
+  `CAS.Constant.Search.enumerateRelations` is registered at low priority;
+* a declaration of type `AnnihilatorProvider`, registered under the name `annihilator`, proposes a
+  multiplier and cofactors that put a polynomial in the ideal of the facts of the zero search,
+  which checks them and names the declaration in its refusals and reports
+  (`annihilatorProviders`). The library registers none; with Hex
+  (`lake -R -Khex=on build CASHex`), `CASHex.Annihilator.towerAnnihilator` is one.
 
 ## Main definitions
 
-* `Closer`, `CommandBackend`, `FactorProvider`: the types of the three kinds of registered
-  declaration; `GoalPredicate`: the type of a goal predicate.
+* `Closer`, `CommandBackend`, `FactorProvider`, `RelationProvider`, `AnnihilatorProvider`: the
+  types of the five kinds of registered declaration; `GoalPredicate`: the type of a goal
+  predicate.
 * `Registration`, `registrations`: a registration, and the registrations of an environment.
-* `closer?`, `runCommandBackends`, `factorProvider?`: the dispatch to the routes of `cas`
-  registered under one name, to the backends of a command mode, and to the factorizer.
+* `closer?`, `runCommandBackends`, `factorProvider?`, `relationProviders`,
+  `annihilatorProviders`: the dispatch to the routes of `cas` registered under one name, to the
+  backends of a command mode, to the factorizer and to the providers of the zero search.
 * `extensionRoutes`: the routes of `cas` that run as stages of their own.
 
 ## Implementation notes
@@ -48,8 +59,8 @@ priority, in the order of the modules. The attribute checks the type of the decl
 is applied, and the compiled declaration is evaluated against that type (`evalConstCheck`) when
 it is called. The registry supplies dispatch only and proves nothing: the caller validates the
 proof assigned to the goal through `ProofCarrier.attemptClosingMainGoal`, a command backend
-reports only results it has checked, and the callers of a factorizer check every factorization
-they use.
+reports only results it has checked, and the callers of a factorizer or of a provider of the zero
+search check every factorization, relation and membership they use.
 -/
 
 public meta section
@@ -100,6 +111,20 @@ up: the monic irreducible factors with their exponents, `[]` for a constant. It 
 search; its callers check every factorization they use. -/
 abbrev FactorProvider := Array Rat → List (Array Rat × Nat)
 
+/-- A proposer of relations `∑ kᵢ log uᵢ = 0` between the logarithms of `n` positive numbers, given
+by enclosures `[lo, hi]` of the `log uᵢ`: integer vectors `k` of length `n`. It is an untrusted
+search; the zero search proves each relation it uses. -/
+abbrev RelationProvider := Array (Rat × Rat) → List (Array Int)
+
+/-- A proposer of memberships `h M = ∑ qₗ gₗ`, given the number of variables, a test of
+polynomials in them (`true` when enclosures of the values of the variables prove the polynomial
+nonzero at these values), the facts `gₗ` and the polynomial `h`, each as coefficients with exponent
+lists: the multiplier `M` and the cofactors `qₗ`, or the reason that it proposes none. It is an
+untrusted search; the zero search checks the combination and certifies the sign of `M` before it
+uses them. -/
+abbrev AnnihilatorProvider := Nat → (List (Rat × List Nat) → Bool) → List (List (Rat × List Nat)) →
+  List (Rat × List Nat) → Except String (List (Rat × List Nat) × List (List (Rat × List Nat)))
+
 /-- What a registered declaration provides. -/
 inductive Kind where
   /-- A route of `cas`, of type `Closer`. -/
@@ -108,7 +133,19 @@ inductive Kind where
   | commandBackend
   /-- A factorizer over `ℚ`, of type `FactorProvider`. -/
   | factorProvider
+  /-- A proposer of relations between logarithms, of type `RelationProvider`. -/
+  | relationProvider
+  /-- A proposer of memberships, of type `AnnihilatorProvider`. -/
+  | annihilatorProvider
   deriving Repr, BEq, Inhabited
+
+/-- The name under which a provider of the kind is registered, `none` for the kinds named after
+their route or command mode. -/
+def Kind.fixedName? : Kind → Option Name
+  | .factorProvider => some `factor
+  | .relationProvider => some `relation
+  | .annihilatorProvider => some `annihilator
+  | _ => none
 
 /-- A registration of `@[cas_route]`. -/
 structure Registration where
@@ -169,13 +206,13 @@ private unsafe def evalCommandBackendUnsafe (declaration : Name) : CoreM Command
 @[implemented_by evalCommandBackendUnsafe]
 private opaque evalCommandBackend (declaration : Name) : CoreM CommandBackend
 
-private unsafe def evalFactorProviderUnsafe (env : Environment) (opts : Options)
-    (declaration : Name) : Except String FactorProvider :=
-  Id.run (Environment.evalConstCheck FactorProvider env opts ``FactorProvider declaration).run
+private unsafe def evalProviderUnsafe (α : Type) (type : Name) (env : Environment)
+    (opts : Options) (declaration : Name) : Except String α :=
+  Id.run (Environment.evalConstCheck α env opts type declaration).run
 
-@[implemented_by evalFactorProviderUnsafe]
-private opaque evalFactorProvider (env : Environment) (opts : Options) (declaration : Name) :
-    Except String FactorProvider
+@[implemented_by evalProviderUnsafe]
+private opaque evalProvider (α : Type) (type : Name) (env : Environment) (opts : Options)
+    (declaration : Name) : Except String α
 
 /-- Whether the registration is offered the main goal: always without a goal predicate. -/
 def accepts (entry : Registration) : TacticM Bool := do
@@ -219,18 +256,41 @@ def runCommandBackends (route : Name) (stx : Syntax) : Command.CommandElabM Bool
     set saved
   return false
 
+/-- The compiled providers of a kind of type `type`, registered under its name, highest priority
+first, each with the name of its declaration. -/
+def providers {m : Type → Type} [Monad m] [MonadEnv m] [MonadOptions m] [MonadError m]
+    (α : Type) (type : Name) (kind : Kind) : m (List (Name × α)) := do
+  let env ← getEnv
+  let opts ← getOptions
+  let some route := kind.fixedName? | return []
+  (registrationsOf env route kind).toList.mapM fun entry ↦
+    match evalProvider α type env opts entry.declaration with
+    | .ok provider => return (entry.declaration, provider)
+    | .error message => throwError message
+
 /-- The factorizer over `ℚ` registered under `factor` with the highest priority, if any. -/
 def factorProvider? {m : Type → Type} [Monad m] [MonadEnv m] [MonadOptions m] [MonadError m] :
-    m (Option FactorProvider) := do
-  let env ← getEnv
-  let some entry := (registrationsOf env `factor .factorProvider)[0]? | return none
-  match evalFactorProvider env (← getOptions) entry.declaration with
-  | .ok provider => return some provider
-  | .error message => throwError message
+    m (Option FactorProvider) :=
+  return (← providers FactorProvider ``FactorProvider .factorProvider).head?.map (·.2)
+
+/-- The proposers of relations registered under `relation`, highest priority first. The zero
+search takes the proposals of all of them. -/
+def relationProviders {m : Type → Type} [Monad m] [MonadEnv m] [MonadOptions m] [MonadError m] :
+    m (List RelationProvider) :=
+  return (← providers RelationProvider ``RelationProvider .relationProvider).map (·.2)
+
+/-- The proposers of memberships registered under `annihilator`, highest priority first, each with
+the name of its declaration. The zero search uses the first proposal that checks and gives the
+name in its refusals and its report. -/
+def annihilatorProviders {m : Type → Type} [Monad m] [MonadEnv m] [MonadOptions m]
+    [MonadError m] : m (List (Name × AnnihilatorProvider)) :=
+  providers AnnihilatorProvider ``AnnihilatorProvider .annihilatorProvider
 
 /-- Register a route of `cas` (a declaration of type `RouteRegistry.Closer`), a backend of a
-`#cas` command mode (type `RouteRegistry.CommandBackend`) or, under the name `factor`, a
-factorizer over `ℚ` (type `RouteRegistry.FactorProvider`), with an optional priority (default
+`#cas` command mode (type `RouteRegistry.CommandBackend`), under the name `factor` a factorizer
+over `ℚ` (type `RouteRegistry.FactorProvider`), under `relation` a proposer of relations (type
+`RouteRegistry.RelationProvider`) or under `annihilator` a proposer of memberships (type
+`RouteRegistry.AnnihilatorProvider`), with an optional priority (default
 `1000`; higher runs earlier) and, for a route of `cas`, an optional goal predicate (a declaration
 of type `RouteRegistry.GoalPredicate`). -/
 syntax (name := casRouteAttr) "cas_route " ident (ppSpace Parser.Command.namedPrio)?
@@ -238,7 +298,7 @@ syntax (name := casRouteAttr) "cas_route " ident (ppSpace Parser.Command.namedPr
 
 initialize registerBuiltinAttribute {
   name := `casRouteAttr
-  descr := "register a route of `cas`, a backend of a `#cas` command mode or a factorizer"
+  descr := "register a route of `cas`, a backend of a `#cas` command mode or a provider"
   applicationTime := .afterCompilation
   add := fun declaration stx kind ↦ do
     unless kind == .global do throwAttrMustBeGlobal `cas_route kind
@@ -253,12 +313,17 @@ initialize registerBuiltinAttribute {
       | .const ``Closer _ => pure Kind.closer
       | .const ``CommandBackend _ => pure Kind.commandBackend
       | .const ``FactorProvider _ => pure Kind.factorProvider
+      | .const ``RelationProvider _ => pure Kind.relationProvider
+      | .const ``AnnihilatorProvider _ => pure Kind.annihilatorProvider
       | type => throwError "a `cas_route` declaration has type `RouteRegistry.Closer` (a route \
-          of `cas`), `RouteRegistry.CommandBackend` (a backend of a `#cas` command mode) or \
-          `RouteRegistry.FactorProvider` (a factorizer over `ℚ`); `{declaration}` has \
-          type{indentExpr type}"
-    if kind == .factorProvider && route != `factor then
-      throwErrorAt stx[1] "a factorizer is registered under the name `factor`"
+          of `cas`), `RouteRegistry.CommandBackend` (a backend of a `#cas` command mode), \
+          `RouteRegistry.FactorProvider` (a factorizer over `ℚ`), \
+          `RouteRegistry.RelationProvider` or `RouteRegistry.AnnihilatorProvider` (proposers of \
+          the zero search); `{declaration}` has type{indentExpr type}"
+    if let some name := kind.fixedName? then
+      unless route == name do
+        throwErrorAt stx[1] "a declaration of type `{info.type}` is registered under the name \
+          `{name}`"
     let goal? ← if stx[3].isNone then pure none else do
       let goalSyntax := stx[3][3]
       unless kind == .closer do

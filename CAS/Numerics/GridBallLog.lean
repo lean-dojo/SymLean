@@ -223,11 +223,11 @@ def oddLogLoopFast (P a b m : ℕ) : NonnegState :=
 theorem oddLogLoopFast_eq (P a b m : ℕ) : oddLogLoopFast P a b m = oddLogLoop P a b m := by
   unfold oddLogLoopFast oddLogLoop
   rcases Nat.mod_two_eq_zero_or_one m with h | h
-  · have hb : Nat.beq (Nat.mod m 2) 0 = true := by rw [GridBall.natMod_eq_mod, h]; rfl
+  · have hb : Nat.beq (Nat.mod m 2) 0 = true := by rw [Kernel.nat_mod_eq, h]; rfl
     rw [hb]
     change oddLogLoop2 _ _ _ (Nat.div m 2) = _
     rw [oddLogLoop2_eq, GridBall.natDiv_eq_div m 2, show 2 * (m / 2) = m by omega]
-  · have hb : Nat.beq (Nat.mod m 2) 0 = false := by rw [GridBall.natMod_eq_mod, h]; rfl
+  · have hb : Nat.beq (Nat.mod m 2) 0 = false := by rw [Kernel.nat_mod_eq, h]; rfl
     rw [hb]
     change (⟨_, _⟩ : NonnegState) = _
     rw [oddLogLoop2_eq, GridBall.natDiv_eq_div m 2]
@@ -280,7 +280,7 @@ theorem logRadiusFrac_encloses (P n a b : ℕ) :
   rw [Enclosure.logOneSubRadius_def, abs_of_nonneg ht]
   unfold logRadiusFrac
   rcases Nat.mod_two_eq_zero_or_one n with hn | hn
-  · rw [show Nat.beq (Nat.mod n 2) 0 = true by rw [GridBall.natMod_eq_mod, hn]; rfl]
+  · rw [show Nat.beq (Nat.mod n 2) 0 = true by rw [Kernel.nat_mod_eq, hn]; rfl]
     intro hok
     obtain ⟨hb0, hab⟩ := lt_of_oddLogOk (a := a) (b := b) hok
     have h := GridBall.mulFrac_encloses (a := b) (b := Nat.sub b a)
@@ -288,7 +288,7 @@ theorem logRadiusFrac_encloses (P n a b : ℕ) :
     rw [show 2 * Nat.div (Nat.add n 1) 2 + 1 = n + 1 by
       simp only [Nat.add_eq, GridBall.natDiv_eq_div]; omega, Nat.sub_eq, Nat.cast_sub hab.le] at h
     rwa [one_sub_div (Nat.cast_ne_zero.mpr hb0.ne'), div_div_eq_mul_div, mul_div_assoc]
-  · rw [show Nat.beq (Nat.mod n 2) 0 = false by rw [GridBall.natMod_eq_mod, hn]; rfl]
+  · rw [show Nat.beq (Nat.mod n 2) 0 = false by rw [Kernel.nat_mod_eq, hn]; rfl]
     exact GridBall.divPos_encloses
       (GridBall.powNonneg_encloses (GridBall.ofFrac_encloses P a b).1 ht _)
       (GridBall.sub_encloses (by simpa using GridBall.ofNat_encloses P 1)
@@ -818,10 +818,10 @@ theorem signedFrac_pow_div (neg : Bool) (u v n d : ℕ) :
     (signedFrac neg u v) ^ (n + 1) / (d : ℚ) =
       signedFrac (neg && Nat.beq (Nat.mod n 2) 0) (u ^ (n + 1)) (v ^ (n + 1) * d) := by
   rcases Nat.even_or_odd n with hn | hn
-  · rw [show Nat.beq (Nat.mod n 2) 0 = true by rw [GridBall.natMod_eq_mod, Nat.even_iff.mp hn]; rfl,
+  · rw [show Nat.beq (Nat.mod n 2) 0 = true by rw [Kernel.nat_mod_eq, Nat.even_iff.mp hn]; rfl,
       Bool.and_true]
     cases neg <;> simp [hn.add_one.neg_pow, div_pow, div_div, neg_div]
-  · rw [show Nat.beq (Nat.mod n 2) 0 = false by rw [GridBall.natMod_eq_mod, Nat.odd_iff.mp hn]; rfl,
+  · rw [show Nat.beq (Nat.mod n 2) 0 = false by rw [Kernel.nat_mod_eq, Nat.odd_iff.mp hn]; rfl,
       Bool.and_false]
     cases neg <;> simp [hn.add_one.neg_pow, div_pow, div_div]
 

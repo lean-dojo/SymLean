@@ -45,7 +45,8 @@ Classical.choice, Quot.sound]
 #print axioms largest_prime_factor
 
 /--
-factorInteger is not available in SymLean
+factorInteger is not available in SymLean; the optional library `CASHex` (built with
+`-Khex=on`) provides it
 -/
 #guard_msgs (whitespace := lax, substring := true) in
 #cas [factorInteger] 360
@@ -53,7 +54,8 @@ factorInteger is not available in SymLean
 /-! ## primeQ -/
 
 /--
-primeQ is not available in SymLean
+primeQ is not available in SymLean; the optional library `CASHex` (built with
+`-Khex=on`) provides it
 -/
 #guard_msgs (whitespace := lax, substring := true) in
 #cas (primeQ 97)
@@ -186,7 +188,8 @@ Classical.choice, Quot.sound]
 #print axioms squarefree_thirty
 
 /--
-moebiusMu is not available in SymLean
+moebiusMu is not available in SymLean; the optional library `CASHex` (built with
+`-Khex=on`) provides it
 -/
 #guard_msgs (whitespace := lax, substring := true) in
 #cas (moebiusMu 1001)

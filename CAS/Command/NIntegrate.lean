@@ -98,7 +98,7 @@ def batchRoute (digits : Nat) (expr : Verified.Expr (Fin 1)) (a b : ℚ)
   let some (c, panels) := batchSearch precision expr derivative a b digits tolerance value?
     | return none
   let partialProof ← mkAppOptM ``BatchSimpson.of_integralCheck_abs
-    #[some (CAS.CEGA.Integration.quotePrecision precision), some quoted,
+    #[some (toExpr precision), some quoted,
       some (← quoteVerifiedExpr derivative),
       some (← SpecialFunctions.quoteRat a), some (← SpecialFunctions.quoteRat b),
       some (toExpr panels), some (← SpecialFunctions.quoteDecimal digits c),

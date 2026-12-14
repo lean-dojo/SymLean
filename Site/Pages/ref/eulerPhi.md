@@ -4,7 +4,7 @@ kind = "call"
 title = "eulerPhi"
 summary = "Euler’s totient $\\varphi(n)$, the number of residues modulo $n$ coprime to $n$, with a theorem about Mathlib’s `Nat.totient`."
 calls = ["eulerPhi"]
-see_also = ["divisorSigma", "moebiusMu", "factorInteger", "divisors", "powerMod"]
+see_also = ["divisorSigma", "moebiusMu", "factorInteger", "divisors", "powerMod", "hex"]
 guide = "number-theory"
 tutorials = ["proving"]
 +++
@@ -20,6 +20,7 @@ tutorials = ["proving"]
 
 - ‹n› is a natural number, a literal or a closed integer expression such as `2 ^ 10`. $\varphi(0) = 0$ and $\varphi(1) = 1$.
 - The theorem is `Nat.totient n = t`. `CAS.NumberTheory.totient_eq_rangeSum` writes $\varphi(n)$ as a sum of indicators of $\gcd(n, d) = 1$ over $[0, n)$, which the kernel evaluates. This route takes $n \le 100000$.
+- With the optional [Hex library](guide:hex) and `import CASHex.NumberTheory`, Hex factors $n$, and `CAS.NumberTheory.totient_eq_of_primeFactorsList` computes $\varphi(n) = n / \prod p \cdot \prod (p - 1)$ from the kernel-checked list of prime factors. The bound on $n$ is then the budget of Hex’s factor search.
 - A closed expression is evaluated with numbers of at most 10000 digits, the most that a call computes.
 - The call is evaluated when it is the whole input of `#cas`.
 - There are no options.

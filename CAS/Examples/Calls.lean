@@ -658,16 +658,23 @@ error: `LegendreP` is no mode of `#cas`; write `#cas (LegendreP n x)`, `#cas [ex
 #cas [LegendreP 5]
 
 /--
-error: no available `#cas` command matches `primeQ`
+error: no available `#cas` command matches `primeQ`; the optional library `CASHex` (built with
+`-Khex=on`) provides it
 -/
 #guard_msgs in
 #cas [primeQ] 97
 
-/-- error: primeQ is not available in SymLean -/
+/--
+error: primeQ is not available in SymLean; the optional library `CASHex` (built with
+`-Khex=on`) provides it
+-/
 #guard_msgs in
 #cas (primeQ 97 1)
 
-/-- error: eulerPhi takes integer arguments; primeQ is not available in SymLean -/
+/--
+error: eulerPhi takes integer arguments; primeQ is not available in SymLean; the optional library
+`CASHex` (built with `-Khex=on`) provides it
+-/
 #guard_msgs in
 #cas (eulerPhi (primeQ 97))
 

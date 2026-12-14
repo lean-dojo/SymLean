@@ -60,22 +60,32 @@ inequalities on bounded real variables.
 - `a t = Y` and `∀ n, a n = Y n` for a sequence `a : ℕ → ℝ` whose linear recurrence and initial
   values are hypotheses, by the theorem of `#cas [rsolve a n, …]` (`CAS.Command.RSolveGoals`);
 - an inequality on real variables bounded by rational literal hypotheses, by the box route of
-  `cega`.
+  `cega`;
+- `a < b`, `a ≤ b`, `a > b`, `a ≥ b`, `a ≠ b` and `a = b` between closed real terms without
+  casts, not all rational, such as `Real.exp (Real.pi * Real.sqrt 163) < 640320 ^ 3 + 744`, by the
+  certified sign of `a - b` of `#cas [sign]` (`CAS.Constant`);
+- `Model.roundReal fmt mode x = Model.ofNatBits w` for a closed real term `x`, an IEEE format
+  `fmt` of FloatLib, a rounding direction `mode` and a numeral `w`, by the rounding search of
+  `#cas [round]` (`CAS.Constant.RoundCert.roundReal_eq`).
 
 ## Conditions and limits
 The routes run in the order that `CAS.ExactTactic.routeOrder` lists: determinants, ideals, the
 theorems of the `#cas` commands, derivatives, integrals, the checked evaluator, closed forms of
-recurrences, the arithmetic script, equation hints and polynomial consequences of equation
-hypotheses, the checked identity route, the box route, the elementary rewrites (multiple-angle
-formulas, the exponential of a multiple of a logarithm and sums of real exponents, under the
-hypotheses they need), `norm_num` on a proposition without variables, and `grind` last, under the
-budget `cas.grindHeartbeats`. Other
-modules add routes with `@[cas_route]`, and derivative backends for the Euclidean operators with
-`@[cas_derivative_backend]`. Every route checks its proof against the original goal.
+recurrences, signs of closed constants, the arithmetic script, equation hints and polynomial
+consequences of equation hypotheses, the checked identity route, identities and roundings of
+closed constants, the box route, the elementary rewrites (multiple-angle formulas, the exponential
+of a multiple of a logarithm and sums of real exponents, under the hypotheses they need),
+`norm_num` on a proposition without variables, and `grind` last, under the budget
+`cas.grindHeartbeats`. Other modules add routes with `@[cas_route]`, and derivative backends for
+the Euclidean operators with `@[cas_derivative_backend]`. Every route checks its proof against the
+original goal.
 A derivative or an integral whose function needs a domain condition, such as `x ≠ 0` for
 `Real.log x`, takes the evidence from `cas using h`; a nested derivative needs it only at the
 point. When every route fails, the goal is unchanged and the message lists what each route
-tried; the failure does not show that the goal is false.
+tried; the failure does not show that the goal is false. A route that proves the goal false ends
+the search instead and says so: the algebra route when the computed value differs from the stated
+one, and the sign route when the certified sign of `a - b` contradicts the goal and every local
+is a local definition.
 
 ## Options
 - `set_option cas.grindHeartbeats n` sets the budget, in thousands of heartbeats, of the `grind`

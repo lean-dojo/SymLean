@@ -271,9 +271,8 @@ def sumSignificandInline (e1 m1 e2 m2 : ℕ) : ℕ :=
 
 local notation "B64" => FloatFormat.binary64
 
-/-- `Nat.beq x y` is the Boolean `decide (x = y)`. Kept because core states only the proposition
-`Nat.beq x y = true` (`Nat.beq_eq`), not this Bool-level `= decide` form, which the `cond` rewrites
-in this file use. -/
+/-- `Nat.beq x y` is the Boolean `decide (x = y)`. FloatLib states the same as
+`FloatLib.Numerics.Kernel.natBeq_eq_decide`; BlowupZoo uses this name. -/
 theorem beq_eq_decide (x y : ℕ) : Nat.beq x y = decide (x = y) :=
   Bool.eq_iff_iff.mpr (by simp)
 
@@ -282,8 +281,8 @@ theorem beq_eq_decide (x y : ℕ) : Nat.beq x y = decide (x = y) :=
 theorem blt_eq_decide (x y : ℕ) : Nat.blt x y = decide (x < y) :=
   Bool.eq_iff_iff.mpr (by simp)
 
-/-- `Nat.ble x y` is the Boolean `decide (x ≤ y)`. Kept because core states only the proposition
-`Nat.ble x y = true` (`Nat.ble_eq`), not this Bool-level `= decide` form. -/
+/-- `Nat.ble x y` is the Boolean `decide (x ≤ y)`. FloatLib states the same as
+`FloatLib.Numerics.Kernel.natBle_eq_decide`; BlowupZoo uses this name. -/
 theorem ble_eq_decide (x y : ℕ) : Nat.ble x y = decide (x ≤ y) :=
   Bool.eq_iff_iff.mpr (by simp)
 

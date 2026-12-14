@@ -8,6 +8,7 @@ module
 
 public import CAS.Numerics.PackedSlots
 public meta import CAS.Numerics.Binary64
+public meta import CAS.Cert.Sha256
 
 /-!
 # Compact packed rows
@@ -19,9 +20,9 @@ Three elaborators produce the same packed row trees as `packed_int_rows%`
 * `hex_rows% w q text` and `hex_lower_rows% w q text` read signed entries written as
   variable-length hexadecimal numbers: the length `L` (one digit from `1` to `f`, or `0` and
   three digits) followed by `L` digits of the zigzag code (`2x` for `x ≥ 0`, `-2x - 1` for
-  `x < 0`), in lowercase digits; bytes between entries that are not such digits, whitespace for
-  instance, are skipped. `hex_rows%` reads `q` entries per row, `hex_lower_rows%` the entries
-  `i, …, q - 1` of row `i` (the others are `0`).
+  `x < 0`), in digits of either case, as `Sha256.hexDigit?` reads them; bytes between entries
+  that are not such digits, whitespace for instance, are skipped. `hex_rows%` reads `q` entries
+  per row, `hex_lower_rows%` the entries `i, …, q - 1` of row `i` (the others are `0`).
 * `computed_rows% w q f` evaluates the closed term `f : ℕ → Array ℕ` with compiled code at
   every row index and stores the `q` slot values `f i` (each below `2 ^ w`) as row `i`.
 
@@ -47,34 +48,28 @@ namespace CAS.Numerics
 
 open Lean Elab Term Meta
 
-/-- The value of a hexadecimal digit, or `none`. -/
-private def hexDigitValue (byte : UInt8) : Option Nat :=
-  if 48 ≤ byte && byte ≤ 57 then some (byte.toNat - 48)
-  else if 97 ≤ byte && byte ≤ 102 then some (byte.toNat - 87)
-  else none
-
 /-- Read `count` variable-length zigzag entries from the hexadecimal text. -/
 private def parseZigzagHex (text : String) (count : Nat) : TermElabM (Array Int) := do
   let bytes := text.toUTF8
   let mut pos := 0
   let mut out : Array Int := Array.mkEmpty count
   for _ in [:count] do
-    while pos < bytes.size && (hexDigitValue bytes[pos]!).isNone do
+    while pos < bytes.size && (CAS.Cert.Sha256.hexDigit? bytes[pos]!).isNone do
       pos := pos + 1
-    let some len0 := (if pos < bytes.size then hexDigitValue bytes[pos]! else none)
+    let some len0 := (if pos < bytes.size then CAS.Cert.Sha256.hexDigit? bytes[pos]! else none)
       | throwError "hexadecimal rows end after {out.size} of {count} entries"
     pos := pos + 1
     let mut len := len0
     if len0 == 0 then
       len := 0
       for _ in [:3] do
-        let some d := (if pos < bytes.size then hexDigitValue bytes[pos]! else none)
+        let some d := (if pos < bytes.size then CAS.Cert.Sha256.hexDigit? bytes[pos]! else none)
           | throwError "hexadecimal entry {out.size} has a cut-off length"
         len := 16 * len + d
         pos := pos + 1
     let mut z := 0
     for _ in [:len] do
-      let some d := (if pos < bytes.size then hexDigitValue bytes[pos]! else none)
+      let some d := (if pos < bytes.size then CAS.Cert.Sha256.hexDigit? bytes[pos]! else none)
         | throwError "hexadecimal entry {out.size} is cut off"
       z := 16 * z + d
       pos := pos + 1

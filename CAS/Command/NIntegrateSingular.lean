@@ -123,7 +123,7 @@ def logSingular (ref : Syntax) (digits : Nat) (coordinate : TSyntax `ident) (aSt
         let some (v, panels) := batchSearch precision integrand derivative 0 c digits tolerance
           | throwError "nintegrate: no batch certificate with at most 1024 panels"
         let partialProof ← mkAppOptM ``BatchSimpson.of_powerIntegralCheck
-          #[some (CAS.CEGA.Integration.quotePrecision precision), some quoted, some quotedG,
+          #[some (toExpr precision), some quoted, some quotedG,
             some (← quoteVerifiedExpr derivative), some (toExpr k), some (← quote c),
             some (← quote b), some (toExpr panels), some (← SpecialFunctions.quoteDecimal digits v),
             some (← SpecialFunctions.quoteDecimal digits tolerance), some validity]
@@ -159,7 +159,7 @@ def logSingular (ref : Syntax) (digits : Nat) (coordinate : TSyntax `ident) (aSt
         let v : ℚ := (⌊(v₁ + v₂) * scale + 1 / 2⌋ : ℚ) / scale
         let decimal := SpecialFunctions.quoteDecimal
         let partialProof ← mkAppOptM ``BatchSimpson.of_powerSplitCheck
-          #[some (CAS.CEGA.Integration.quotePrecision precision), some quoted, some quotedG,
+          #[some (toExpr precision), some quoted, some quotedG,
             some (← quoteVerifiedExpr derivative), some (← quoteVerifiedExpr derivative₂),
             some (toExpr k), some (← quote c), some (← quote ck), some (← quote b),
             some (toExpr panels₁),

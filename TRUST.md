@@ -2,11 +2,12 @@
 
 The default SymLean build checks its theorems in Lean's kernel. After a build, run
 `bash scripts/audit.sh` to check the axioms that the library depends on and to list its compiler
-hooks. Pass `--inventory` to get the report without the check, or `CASOracle` to audit that optional
-library once you've built it. The audit reads the constants as they are stored, so it doesn't show
-by itself that the kernel checked them. `lake build` checks each declaration of SymLean in the
-kernel as it adds it, unless an option such as `debug.skipKernelTC` turns that off, and SymLean only
-ever sets that option to `false` (`CAS/Tactic/ProofCarrier.lean`).
+hooks. Pass `--inventory` to get the report without the check, or `CASOracle` or `CASHex` to audit
+that optional library once you've built it. The audit reads the constants as they are stored, so it
+doesn't show by itself that the kernel checked them. `lake build` checks each declaration of SymLean
+in the kernel as it adds it, unless an option such as `debug.skipKernelTC` turns that off, and
+SymLean only ever sets that option to `false` (`CAS/Tactic/ProofCarrier.lean`, and
+`CASHex/Algebra.lean` for the Hex route).
 
 ## Always
 
@@ -26,6 +27,21 @@ ever sets that option to `false` (`CAS/Tactic/ProofCarrier.lean`).
   the relations `EnclosedOn`, `BoundOn`, `ApproxOn` and `ResidualBound` of
   `CAS/Certificate/Relations.lean`, `CAS.Exact.exprFn` with
   `CAS.Verified.Expr` and its evaluation, and the rational boxes.
+- `Model.roundReal` and `Model.ofNatBits` of FloatLib 4.5.0 (b8cb141), which the theorems of
+  `#cas [round]` and the rounding goals of `cas` state: the rounding of a real number in a format
+  and a direction, with `zeroSign := false`, and the float of a storage word, which reads the word
+  modulo the width of the format. The report's hexadecimal word, its exact value `m · 2^k` and its
+  decimal are read off the proved word outside the kernel and are checked by nothing; only the
+  theorem is. A `#cas [sign]` report prints its enclosure and the size of its certificate the
+  same way: the kernel checked the certificate, not the printed text.
+- The refutations of bare `cas`. When the algebra route computes another value than the stated
+  one, or the certified sign of two closed constants contradicts the goal, `cas` fails with "this
+  goal is false" and the statement it proved. The routes of closed constants do so only when that
+  statement is the negation of the goal and every local of the context is a local definition, since
+  another local, such as a hypothesis, may prove the goal; otherwise the route fails and `cas` goes
+  on. The kernel decided the certificate behind that
+  statement, but `cas` adds no declaration for it, so the claim is a message and not a theorem;
+  `#cas [sign]` of the difference states it as one.
 - Embedded inputs. A theorem proved from `include_str` or `json_data%` is about the file's content
   when the module was built, and the `SymLean.embeddedInputs` facet makes Lake rebuild when the file
   changes, within the exclusions documented in `CAS/IncludeStr.lean`. `pinned_hex%` also compares
@@ -109,11 +125,12 @@ checkers of v4.37.0-rc2 or later. Once Lean's `Nat.repr` is fast, the export won
   compiled implementation. `CAS.Numerics.evalNatTerm`, `evalRowFun`, `evalString` and `natCompact`
   evaluate terms while Lean elaborates, or keep large literals out of the generated C (in the fast
   profile, `natCompact` does reach a theorem, through the native tests that read large literals).
-  `CAS.Tactic.RouteRegistry.evalCloser`,
-  `evalCommandBackend`, `evalFactorProvider` and `evalGoalPredicate` run registered routes. A wrong
-  result makes a tactic fail or skip a route, or stores other data than the term or the file gave.
-  The kernel still checks any proof, which is then a proof about the data that were stored. That
-  these are the data of a file is established by the importer as it runs, not by a theorem.
+  `CAS.Tactic.RouteRegistry.evalCloser`, `evalCommandBackend` and `evalGoalPredicate` run
+  registered routes, and `evalProvider` runs the registered factor, relation and annihilator
+  providers. A wrong result makes a tactic fail or skip a route, or stores other data than the
+  term or the file gave. The kernel still checks any proof, which is then a proof about the data
+  that were stored. That these are the data of a file is established by the importer as it runs,
+  not by a theorem.
 - `natCompact` keeps each compact literal it parses for the rest of the process, by the name of its
   definition. In an editor session, an `#eval` that reads a literal whose definition was elaborated
   again under the same name with another value can show the old value until the file is restarted.
@@ -191,8 +208,19 @@ checkers of v4.37.0-rc2 or later. Once Lean's `Nat.repr` is fast, the export won
   in `doc/local/` there if that directory exists, unless `XCAS_ROOT` names another place. SageMath
   and Maxima also keep caches, in the directories that `DOT_SAGE` and `MAXIMA_USERDIR` name, by
   default under the home directory.
-- FloatLib v4.3.0: its executable arithmetic can run in compiled searches and `#eval`, and the
-  enclosure theorems are kernel-checked.
+- The searches of Hex v0.14.0 in the optional `CASHex` propose factors and certificates, which the
+  kernel checks. They run inside the Lean process: the packages that Hex precompiles (HexArith,
+  HexModArith, HexPolyFp, HexHensel and HexLLL, with the packages they import) as compiled code that
+  Lake loads, together with the C library `hexlllffi` of HexLLL, and the others in Lean's
+  interpreter, among them HexBerlekampZassenhaus and the
+  factorizations over number fields of the annihilator provider (`CASHex.Annihilator`). The zero
+  search checks each membership that the provider proposes and the sign of its multiplier, so the
+  provider is not trusted. The Hex route of bare `cas` accepts no proof that uses an axiom beyond
+  `propext`, `Classical.choice` and `Quot.sound` that the goal does not already use, and
+  `bash scripts/audit.sh CAS CASHex` checks the axioms of the constants of `CASHex`, its examples
+  included.
+- FloatLib 4.5.0 (b8cb141): its executable arithmetic can run in compiled searches and `#eval`, and
+  the enclosure theorems are kernel-checked.
 
 ## Documentation
 
@@ -200,5 +228,6 @@ checkers of v4.37.0-rc2 or later. Once Lean's `Nat.repr` is fast, the export won
   the messages Lean printed. An oracle example is quoted instead: its text must appear verbatim in a
   file of `tests/oracle/`, and the page shows the output that `#guard_msgs` pins there. The site
   build doesn't run it. `bash tests/oracle/run.sh` runs those files, `Oracles.lean` with the real
-  programs, and fails when a message differs from its pin. A few other cells are quoted from files
-  that `lake build` or `tests/floats/run.sh` compiles.
+  programs, and fails when a message differs from its pin. A Hex example is quoted the same way from
+  `CASHex/Examples.lean` or `CASHex/Examples/`, which `lake -R -Khex=on build CASHex` compiles. A few other cells are
+  quoted from files that `lake build` or `tests/floats/run.sh` compiles.

@@ -26,19 +26,22 @@ set_option linter.hashCommand false
 set_option linter.privateModule false
 
 /--
-error: primeQ is not available in SymLean
+error: primeQ is not available in SymLean; the optional library `CASHex` (built with
+`-Khex=on`) provides it
 -/
 #guard_msgs (error, drop info) in
 #cas (primeQ 2305843009213693951)
 
 /--
-error: factorInteger is not available in SymLean
+error: factorInteger is not available in SymLean; the optional library `CASHex` (built with
+`-Khex=on`) provides it
 -/
 #guard_msgs (error, drop info) in
 #cas [factorInteger] 360
 
 /--
-error: moebiusMu is not available in SymLean
+error: moebiusMu is not available in SymLean; the optional library `CASHex` (built with
+`-Khex=on`) provides it
 -/
 #guard_msgs (error, drop info) in
 #cas (moebiusMu 30)

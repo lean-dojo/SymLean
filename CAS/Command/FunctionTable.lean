@@ -23,6 +23,8 @@ name does not change the dispatch, and a variable of the section with that name 
 * `CAS.Command.FunctionTable.callableFunctions`: the table.
 * `CAS.Command.FunctionTable.callHint?`: the forms that evaluate a function of the table, for
   the messages that meet its name elsewhere.
+* `CAS.Command.FunctionTable.notAvailable`: the refusal of a function that SymLean recognizes but
+  does not compute.
 
 ## Implementation notes
 
@@ -1526,13 +1528,26 @@ def orList : List String → String
   | [a, b] => s!"{a} or {b}"
   | a :: rest => s!"{a}, {orList rest}"
 
+/-- The functions that SymLean recognizes without computing them and that the optional library
+`CASHex` provides: the calls `primeQ` and `moebiusMu` and the mode `factorInteger`. -/
+def hexFunctions : List String := ["primeQ", "moebiusMu", "factorInteger"]
+
+/-- The refusal of `name`, a function that SymLean recognizes but does not compute, which names the
+optional library `CASHex` for the functions it provides (`hexFunctions`). -/
+def notAvailable (name : String) : String :=
+  if hexFunctions.contains name then
+    s!"{name} is not available in SymLean; the optional library `CASHex` (built with `-Khex=on`) \
+      provides it"
+  else s!"{name} is not available in SymLean"
+
 /-- For a name of the table, up to case, the forms that evaluate its functions, as in
-"`gamma x` is evaluated as the whole input of `#cas (gamma x)`". -/
+"`gamma x` is evaluated as the whole input of `#cas (gamma x)`", and `notAvailable` for a function
+without one. -/
 def callHint? (name : String) : Option String :=
   match named name with
   | [] => none
   | fs => some <| "; ".intercalate <| fs.map fun f ↦
-      if f.forms.isEmpty then s!"{f.name} is not available in SymLean"
+      if f.forms.isEmpty then notAvailable f.name
       else s!"`{f.usage}` is evaluated as the whole input of {orList (commands f)}"
 
 end FunctionTable

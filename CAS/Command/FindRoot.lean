@@ -127,7 +127,7 @@ def rootCertificate (p : DigitsEval.Precision) (expr : Verified.Expr (Fin 1))
       by zero, a logarithm or square root at a nonpositive argument)"
   let validity ← mkAppM ``CAS.CertificateRoute.cert #[result.getAppArgs[1]!]
   let partialProof ← mkAppOptM ``Verified.Expr.existsUnique_root_of_rootCheck
-    #[some (CAS.CEGA.Integration.quotePrecision p), some quoted, some loTerm, some hiTerm,
+    #[some (toExpr p), some quoted, some loTerm, some hiTerm,
       some validity]
   let .forallE _ checkType _ _ ← whnfR (← inferType partialProof)
     | throwError "findRoot: unexpected certificate theorem shape"

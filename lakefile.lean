@@ -44,6 +44,11 @@ def casLeanArgs : Array String := #[
   "-DautoImplicit=false",
   "-DrelaxedAutoImplicit=false",
   "-Dweak.linter.mathlibStandardSet=true",
+  -- Mathlib's `longFile` linter warns on a module over 2,500 lines. `longFileDefValue` is raised
+  -- to the same bound: at its default of 1,500 the linter would ask every module of at most
+  -- 1,500 lines to drop the option.
+  "-Dweak.linter.style.longFile=2500",
+  "-Dweak.linter.style.longFileDefValue=2500",
   "-DwarningAsError=true"
 ]
 
@@ -57,12 +62,30 @@ require floatlib from git "https://github.com/lean-dojo/FloatLib.git" @ "main"
 
 -- The oracle library of `CASOracle/` is built on DSLean (taterowney/DSLean, CC-BY-4.0), which
 -- translates between Lean and the oracles' languages and runs them. We require its port to
--- Lean 4.36, the fork Robertboy18/DSLean at tag `v4.36.0`, whose changes `NOTICE` lists. Lake
--- needs the manifest entry for the port: update with `lake -R -Koracle=on update DSLean`, since
--- an update without `-Koracle=on` drops the entry. Without `-Koracle=on` Lake neither fetches nor
--- builds it.
+-- Lean 4.36, the fork Robertboy18/DSLean at tag `v4.36.0`, whose changes `NOTICE` lists. Without
+-- `-Koracle=on` Lake neither fetches nor builds it.
 meta if get_config? oracle = some "on" then
 require DSLean from git "https://github.com/Robertboy18/DSLean.git" @ "v4.36.0"
+
+-- Hex (leanprover/hex) supplies verified exact algebra. The optional library `CASHex/` uses
+-- HexBerlekampZassenhausTheory for factoring and irreducibility (it brings HexBerlekampTheory, for
+-- `ZMod p`), HexBareissTheory for determinants and HexPrimalityTheory for primality certificates.
+-- HexNumberFieldTower, the towers of number fields, factors the relations of the zero search over
+-- number fields for the annihilator provider of `CASHex.Annihilator`. Each is at the release tag
+-- `v0.14.0`, which pins the Lean and Mathlib of SymLean. Without `-Khex=on` Lake neither fetches
+-- nor builds Hex.
+--
+-- An update drops the manifest entries of an optional dependency whose option it lacks, so update
+-- with both: `lake -R -Koracle=on -Khex=on update <packages>`.
+meta if get_config? hex = some "on" then do
+  require HexBerlekampZassenhausTheory from git
+    "https://github.com/leanprover/hex-berlekamp-zassenhaus-theory.git" @ "v0.14.0"
+  require HexBareissTheory from git
+    "https://github.com/leanprover/hex-bareiss-theory.git" @ "v0.14.0"
+  require HexPrimalityTheory from git
+    "https://github.com/leanprover/hex-primality-theory.git" @ "v0.14.0"
+  require HexNumberFieldTower from git
+    "https://github.com/leanprover/hex-number-field-tower.git" @ "v0.14.0"
 
 -- Mathlib stays last so its release pins govern the shared support packages.
 require mathlib from git "https://github.com/leanprover-community/mathlib4.git" @ "v4.36.0"
@@ -469,4 +492,11 @@ lean_lib CASOracle where
   globs := #[.submodules `CASOracle]
   needs := #[`@/CASOracle:SymLean.embeddedInputs]
   allowNonModules := true
+  moreLeanArgs := casLeanArgs
+
+-- Build the optional Hex routes with `lake -R -Khex=on build CASHex`. `CAS` does not import them.
+meta if get_config? hex = some "on" then
+lean_lib CASHex where
+  globs := #[.submodules `CASHex]
+  needs := #[`@/CASHex:SymLean.embeddedInputs]
   moreLeanArgs := casLeanArgs

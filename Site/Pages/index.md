@@ -57,7 +57,7 @@ Much of the interface should feel familiar to anyone who has worked with Mathema
 Caption: The quintic root and the Gaussian integral come back as decimals, and the statements underneath give their error bounds.
 :::
 
-The two numerical examples at the end are the kind of calculation we keep running into in formal proofs. Rather than simply returning a decimal approximation, SymLean proves a precise bound on the quantity being computed, and it's the bound that we need when formalizing arguments in analysis, differential equations and scientific computing.
+The two numerical examples at the end are the kind of calculation we keep running into in formal proofs. Rather than simply returning a decimal approximation, SymLean proves a precise bound on the quantity being computed, and it's the bound that we need when formalizing arguments in analysis, differential equations and scientific computing. The same goes for signs: [[sign|`#cas [sign]`]] proves that $e^{\pi\sqrt{163}}$ is below $640320^3 + 744$, although the two differ by less than $10^{-12}$, and [[round|`#cas [round]`]] proves which float a constant rounds to.
 
 If you'd like to try these commands in your own Lean files, I'd start with the [getting started guide](tutorial:first-hour). The [[docs|documentation]] goes into more detail on the algorithms, options and supported operations.
 
@@ -120,7 +120,7 @@ Caption: Dashed arrows are proposals, which nobody has to trust. SymLean turns t
 
 Here we certify the factorization identity that PARI/GP returns, but not that the individual factors are irreducible, and the output says so.
 
-**Hex.** [Hex](https://github.com/leanprover/hex), the Lean FRO's really nice library of verified computational algebra, proves factorization, determinants and primality in Lean itself. On Lean 4.35, SymLean called it for Berlekamp–Zassenhaus factoring, Bareiss determinants and primality certificates, and that route comes back as soon as Hex is released for Lean 4.36. We're in touch with its developers.
+**Hex.** [Hex](https://github.com/leanprover/hex), the Lean FRO's really nice library of verified computational algebra, proves factorization, determinants and primality in Lean itself. With the option `-Khex=on`, the optional `CASHex` library calls it for Berlekamp–Zassenhaus factoring, Bareiss determinants and primality certificates, and its towers of number fields let the zero search of closed constants prove Cardano's $\sqrt[3]{\sqrt5 + 2} - \sqrt[3]{\sqrt5 - 2} = 1$ (the [Hex guide](guide:hex) says how). We're in touch with its developers.
 
 ## Why are we interested in this? {#why}
 

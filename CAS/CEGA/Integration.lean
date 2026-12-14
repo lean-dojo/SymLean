@@ -190,11 +190,6 @@ def validityOn? (quoted : Lean.Expr) (a b : ℚ)
   unless result.isAppOfArity ``Option.some 2 do return none
   return some (← mkAppM ``CAS.CertificateRoute.cert #[result.getAppArgs[1]!])
 
-/-- A working precision of `DigitsEval` as a term. -/
-def quotePrecision (p : DigitsEval.Precision) : Lean.Expr :=
-  mkApp3 (mkConst ``CAS.Continuum.DigitsEval.Precision.mk) (toExpr p.bits) (toExpr p.terms)
-    (toExpr p.logTerms)
-
 /-- The rational `q` as a real number. -/
 private def realRational (q : ℚ) : MetaM Lean.Expr :=
   mkAppOptM ``Rat.cast #[some (mkConst ``Real), none, some (toExpr q)]
@@ -511,13 +506,13 @@ private def quadratureStatement (problem : IntegralProblem) (q : PanelQuadrature
   let tail := #[toExpr problem.a, toExpr problem.b, toExpr q.panels, toExpr q.lo, toExpr q.hi]
   match q.method, problem.simpson? with
   | .simpson, some (validity, derivative) =>
-    let arguments := #[quotePrecision q.precision, problem.quoted, derivative] ++ tail
+    let arguments := #[toExpr q.precision, problem.quoted, derivative] ++ tail
     let check := mkAppN (mkConst ``BatchSimpson.integralCheck) arguments
     return (← mkEq check (mkConst ``Bool.true), arguments, validity,
       if problem.reversed then ``integral_bounds_of_check_symm else ``integral_bounds_of_check)
   | .simpson, none => throwError "cega: Simpson panels need the validity certificate"
   | .range, _ =>
-    let arguments := #[quotePrecision q.precision, problem.quoted] ++ tail
+    let arguments := #[toExpr q.precision, problem.quoted] ++ tail
     let check := mkAppN (mkConst ``BatchRange.rangeCheck) arguments
     return (← mkEq check (mkConst ``Bool.true), arguments, problem.continuity,
       if problem.reversed then ``integral_bounds_of_rangeCheck_symm

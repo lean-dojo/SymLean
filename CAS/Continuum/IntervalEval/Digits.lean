@@ -28,6 +28,8 @@ state the decimal digits they certify.
 ## Main definitions
 
 * `DigitsEval.Precision`: the grid bits and the two series lengths of one evaluation.
+* `DigitsEval.Precision.doubled`, `DigitsEval.firstRound?`: the precision of round `r` of a
+  doubling search, and the loop that stops at its first successful round.
 * `DigitsEval.Precision.backend`: FloatLib's backend at a precision. It is `Precision.base`, which
   rounds with FloatLib's outward roundings and takes the elementary functions from FloatLib's table
   at the setting `Precision.toSetting`, with the registered calls `π`, the real power and `e` at
@@ -45,9 +47,10 @@ state the decimal digits they certify.
 * `DigitsEval.Precision.base_sound`, `DigitsEval.Precision.backend_sound`: the backend is sound at
   every precision.
 * `DigitsEval.piInterval_sound`: `piInterval w` contains `π` for every `w`.
-* `DigitsEval.containsReal_bounds?`, `DigitsEval.eval_sound`: at every precision and for every
-  expression, a successful evaluation encloses the real value when the environment encloses the
-  point.
+* `DigitsEval.containsReal_bounds?`, `DigitsEval.eval_sound_of_occurrences`: at every precision
+  and for every expression, a successful evaluation encloses the real value when the environment
+  encloses the point at the variables that occur in the expression. `DigitsEval.eval_sound` is
+  the case of an environment that encloses the point everywhere.
 * `DigitsEval.of_lowerCheck_decimal`, `DigitsEval.of_upperCheck_decimal`,
   `DigitsEval.of_lowerCheck_scaled`, `DigitsEval.of_upperCheck_scaled`,
   `DigitsEval.of_enclosureCheck`, `DigitsEval.of_enclosureCheck_decimal`: a check that
@@ -77,7 +80,10 @@ the value of the expression at the lower ends of the environment, so no comparis
 for the order.
 
 `#cas [N d]` (`CAS.Command.Digits`) runs the evaluator outside the kernel at up to five precisions,
-doubling bits and terms each time, until the enclosure fixes the requested digits. The kernel then
+doubling bits and terms each time, until the enclosure fixes the requested digits. Like the sign
+search, it first writes a real power as `exp (log a * b)` and `e` as `exp 1` (`CAS.Constant.expLog`)
+when the bases are certified positive, since the registered calls for them compute with exact
+rationals and cost about ten times more per doubling of the precision. The kernel then
 decides the corresponding check instance without native code (`decideClosedCertificate`), and
 `of_lowerCheck_decimal` or one of its variants turns it into the stated bounds. The precision
 decides only whether a check succeeds, never whether it is sound. The kernel decides the checks by
@@ -122,6 +128,11 @@ def precisionFor (digits : ℕ) : Precision :=
     logTerms := digits * 22 / 10 + 40 }
 
 namespace Precision
+
+/-- The precision `p` with its bits and both series lengths multiplied by `2 ^ r`: round `r` of
+the doubling searches of `#cas [N d]` and of the sign decisions of `CAS.Constant`. -/
+def doubled (p : Precision) (r : ℕ) : Precision :=
+  { bits := p.bits * 2 ^ r, terms := p.terms * 2 ^ r, logTerms := p.logTerms * 2 ^ r }
 
 /-- The setting of FloatLib's elementary table at precision `p`: `p.logTerms` series terms for the
 logarithm and `p.terms` for every other function, square roots on the grid of `p.bits` bits, and
@@ -170,6 +181,12 @@ theorem backend_sound (p : Precision) : p.backend.Sound (extensionValues Standar
 
 end Precision
 
+/-- The first round `r < rounds` at which `f r` returns a result, with that result: the loop of
+the doubling searches, which evaluate at `p.doubled r` in round `r`. -/
+def firstRound? {m : Type → Type} [Monad m] {α : Type} (rounds : ℕ) (f : ℕ → m (Option α)) :
+    m (Option (ℕ × α)) :=
+  (List.range rounds).findSomeM? fun r ↦ return (← f r).map (r, ·)
+
 /-- `π` to `w` bits: FloatLib's enclosure `Backend.piBounds w`, four times its Machin enclosure of
 `π / 4`, of width below `2 ^ (-w)` (`Backend.piBounds_width_lt`). It is the enclosure of the
 registered call `π` at the precision `w`. -/
@@ -196,15 +213,15 @@ def bounds? (p : Precision) (env : ι → RationalInterval) (expr : Verified.Exp
   I.decode? p.backend.decode
 
 /-- The enclosure `bounds? p env expr` contains the value of `expr` at every point `ρ` that the
-environment encloses. -/
+environment encloses at the variables that occur in `expr`. -/
 theorem containsReal_bounds? {p : Precision} {env : ι → RationalInterval} {ρ : ι → ℝ}
-    (henv : ∀ i, (env i).MemReal (ρ i)) {expr : Verified.Expr ι}
+    {expr : Verified.Expr ι} (henv : ∀ i ∈ expr.occurrences, (env i).MemReal (ρ i))
     {J : FloatLib.Numerics.Interval ℚ} (h : bounds? p env expr = some J) :
     J.ContainsReal some (expr.eval ρ) := by
   simp only [bounds?, Option.bind_eq_bind, Option.bind_eq_some_iff] at h
   obtain ⟨intervals, hbox, I, heval, hdecode⟩ := h
   have hreal := Verified.Expr.containsReal_occurrences (intervals := fun i ↦ (env i).toFloatLib)
-    (expr := expr) fun i _ ↦ ((env i).toFloatLib_containsReal_iff _).mpr (henv i)
+    (expr := expr) fun i hi ↦ ((env i).toFloatLib_containsReal_iff _).mpr (henv i hi)
   have hI := Verified.Expr.containsReal_evalZero?_numberOccurrences p.base_sound (fun k K hK ↦ by
     rw [FloatLib.Numerics.Kernel.Seq.nth?_eq] at hK
     exact Box.containsReal_enclose? p.backend_sound hbox hreal k K hK) heval
@@ -216,20 +233,27 @@ def eval (p : Precision) {ι : Type*} (env : ι → RationalInterval) (expr : Ve
     Option RationalInterval :=
   match h : bounds? p env expr with
   | some J => some (ofFloatLib J (ordered_of_containsReal
-      (containsReal_bounds? (ρ := fun i ↦ ((env i).lo : ℝ)) (fun i ↦ (env i).lo_memReal) h)))
+      (containsReal_bounds? (ρ := fun i ↦ ((env i).lo : ℝ)) (fun i _ ↦ (env i).lo_memReal) h)))
   | none => none
 
-/-- A successful evaluation encloses the real value whenever the environment encloses the
-point. -/
-theorem eval_sound (p : Precision) {ι : Type*} (env : ι → RationalInterval) (ρ : ι → ℝ)
-    (henv : ∀ i, (env i).MemReal (ρ i)) (expr : Verified.Expr ι) {I : RationalInterval}
-    (h : eval p env expr = some I) : I.MemReal (expr.eval ρ) := by
+/-- A successful evaluation encloses the real value whenever the environment encloses the point
+at the variables that occur in the expression. -/
+theorem eval_sound_of_occurrences (p : Precision) {ι : Type*} (env : ι → RationalInterval)
+    (ρ : ι → ℝ) (expr : Verified.Expr ι) (henv : ∀ i ∈ expr.occurrences, (env i).MemReal (ρ i))
+    {I : RationalInterval} (h : eval p env expr = some I) : I.MemReal (expr.eval ρ) := by
   unfold eval at h
   split at h
   · rename_i J hJ
     cases h
     exact (memReal_ofFloatLib_iff _ _ _).mpr (containsReal_bounds? henv hJ)
   · cases h
+
+/-- A successful evaluation encloses the real value whenever the environment encloses the
+point. -/
+theorem eval_sound (p : Precision) {ι : Type*} (env : ι → RationalInterval) (ρ : ι → ℝ)
+    (henv : ∀ i, (env i).MemReal (ρ i)) (expr : Verified.Expr ι) {I : RationalInterval}
+    (h : eval p env expr = some I) : I.MemReal (expr.eval ρ) :=
+  eval_sound_of_occurrences p env ρ expr (fun i _ ↦ henv i) h
 
 /-- The enclosure of the one-variable expression `expr` on the interval `I` at precision `p`
 (`eval`), and `fallback` where `eval` has none. -/

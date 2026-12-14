@@ -32,6 +32,9 @@ real evaluation under its reported side conditions.
 * `essentialSide`: the recorded conditions that the structural sign checker does not prove.
 * `summandRun`, `abstractedSummandRun`: the certification data for a finite sum normalized
   summand by summand, optionally with a shared radicand replaced by a variable.
+* `replaceSubterm`: every occurrence of a subterm replaced by another expression, which keeps the
+  value when the two have one value (`eval_replaceSubterm`); it replaces a shared radicand by a
+  variable here, and a degenerate node by its value in `CAS.Constant.Answer`.
 * `SidePipeline.claimRoute`, `SidePipeline.finClaimRoute`: a run of a side-conditioned pipeline
   as a `SideClaimRoute`, followed, for one coordinate, by the univariate rational canonical form
   and, for two or more, by `Alg.canonical`.
@@ -279,55 +282,57 @@ normal forms and of the conditions, and substitutes `r` back into the small norm
 difference at the end. Soundness needs only that the environment sends `u` to the value of
 `r`. -/
 
-/-- Replace `expr` by the variable `u` when it is exactly the pattern. -/
-def replaceEqual {ι : Type*} [DecidableEq ι] (pattern : Verified.Expr ι) (u : ι)
-    (expr : Verified.Expr ι) : Verified.Expr ι :=
-  if expr = pattern then .var u else expr
+/-- Replace `expr` by `replacement` when it is exactly the pattern. -/
+def replaceEqual {ι : Type*} [DecidableEq ι] (pattern replacement expr : Verified.Expr ι) :
+    Verified.Expr ι :=
+  if expr = pattern then replacement else expr
 
-/-- `replaceEqual` preserves evaluation wherever `ρ u` is the pattern's value. -/
-theorem eval_replaceEqual {ι : Type*} [DecidableEq ι] (ρ : ι → ℝ) (pattern : Verified.Expr ι)
-    (u : ι) (hu : ρ u = pattern.eval ρ) (expr : Verified.Expr ι) :
-    (replaceEqual pattern u expr).eval ρ = expr.eval ρ := by
+/-- `replaceEqual` preserves evaluation wherever the replacement has the pattern's value. -/
+theorem eval_replaceEqual {ι : Type*} [DecidableEq ι] (ρ : ι → ℝ)
+    {pattern replacement : Verified.Expr ι} (hu : replacement.eval ρ = pattern.eval ρ)
+    (expr : Verified.Expr ι) : (replaceEqual pattern replacement expr).eval ρ = expr.eval ρ := by
   unfold replaceEqual
   split_ifs with hequal
   · simpa [hequal] using hu
   · rfl
 
-/-- Replace every occurrence of `pattern` in an expression by the variable `u`, bottom-up. -/
-def abstractSubterm {ι : Type*} [DecidableEq ι] (pattern : Verified.Expr ι) (u : ι) :
+/-- Replace every occurrence of `pattern` in an expression by `replacement`, bottom-up: the
+variable `u` abstracts the pattern as `replaceSubterm pattern (.var u)`. -/
+def replaceSubterm {ι : Type*} [DecidableEq ι] (pattern replacement : Verified.Expr ι) :
     Verified.Expr ι → Verified.Expr ι
-  | .nat n => replaceEqual pattern u (.nat n)
-  | .int n => replaceEqual pattern u (.int n)
-  | .rat a b => replaceEqual pattern u (.rat a b)
-  | .pi => replaceEqual pattern u .pi
-  | .e => replaceEqual pattern u .e
-  | .var i => replaceEqual pattern u (.var i)
-  | .add a b =>
-      replaceEqual pattern u (.add (abstractSubterm pattern u a) (abstractSubterm pattern u b))
-  | .mul a b =>
-      replaceEqual pattern u (.mul (abstractSubterm pattern u a) (abstractSubterm pattern u b))
-  | .sub a b =>
-      replaceEqual pattern u (.sub (abstractSubterm pattern u a) (abstractSubterm pattern u b))
-  | .div a b =>
-      replaceEqual pattern u (.div (abstractSubterm pattern u a) (abstractSubterm pattern u b))
-  | .neg a => replaceEqual pattern u (.neg (abstractSubterm pattern u a))
-  | .pow a n => replaceEqual pattern u (.pow (abstractSubterm pattern u a) n)
-  | .sin a => replaceEqual pattern u (.sin (abstractSubterm pattern u a))
-  | .cos a => replaceEqual pattern u (.cos (abstractSubterm pattern u a))
-  | .atan a => replaceEqual pattern u (.atan (abstractSubterm pattern u a))
-  | .asin a => replaceEqual pattern u (.asin (abstractSubterm pattern u a))
-  | .acos a => replaceEqual pattern u (.acos (abstractSubterm pattern u a))
-  | .exp a => replaceEqual pattern u (.exp (abstractSubterm pattern u a))
-  | .log a => replaceEqual pattern u (.log (abstractSubterm pattern u a))
-  | .sqrt a => replaceEqual pattern u (.sqrt (abstractSubterm pattern u a))
-  | .rpow a b =>
-      replaceEqual pattern u (.rpow (abstractSubterm pattern u a) (abstractSubterm pattern u b))
+  | .nat n => replaceEqual pattern replacement (.nat n)
+  | .int n => replaceEqual pattern replacement (.int n)
+  | .rat a b => replaceEqual pattern replacement (.rat a b)
+  | .pi => replaceEqual pattern replacement .pi
+  | .e => replaceEqual pattern replacement .e
+  | .var i => replaceEqual pattern replacement (.var i)
+  | .add a b => replaceEqual pattern replacement
+      (.add (replaceSubterm pattern replacement a) (replaceSubterm pattern replacement b))
+  | .mul a b => replaceEqual pattern replacement
+      (.mul (replaceSubterm pattern replacement a) (replaceSubterm pattern replacement b))
+  | .sub a b => replaceEqual pattern replacement
+      (.sub (replaceSubterm pattern replacement a) (replaceSubterm pattern replacement b))
+  | .div a b => replaceEqual pattern replacement
+      (.div (replaceSubterm pattern replacement a) (replaceSubterm pattern replacement b))
+  | .neg a => replaceEqual pattern replacement (.neg (replaceSubterm pattern replacement a))
+  | .pow a n => replaceEqual pattern replacement (.pow (replaceSubterm pattern replacement a) n)
+  | .sin a => replaceEqual pattern replacement (.sin (replaceSubterm pattern replacement a))
+  | .cos a => replaceEqual pattern replacement (.cos (replaceSubterm pattern replacement a))
+  | .atan a => replaceEqual pattern replacement (.atan (replaceSubterm pattern replacement a))
+  | .asin a => replaceEqual pattern replacement (.asin (replaceSubterm pattern replacement a))
+  | .acos a => replaceEqual pattern replacement (.acos (replaceSubterm pattern replacement a))
+  | .exp a => replaceEqual pattern replacement (.exp (replaceSubterm pattern replacement a))
+  | .log a => replaceEqual pattern replacement (.log (replaceSubterm pattern replacement a))
+  | .sqrt a => replaceEqual pattern replacement (.sqrt (replaceSubterm pattern replacement a))
+  | .rpow a b => replaceEqual pattern replacement
+      (.rpow (replaceSubterm pattern replacement a) (replaceSubterm pattern replacement b))
 
-/-- Abstracting the pattern preserves evaluation wherever `ρ u` is the pattern's value. -/
-theorem eval_abstractSubterm {ι : Type*} [DecidableEq ι] (ρ : ι → ℝ)
-    (pattern : Verified.Expr ι) (u : ι) (hu : ρ u = pattern.eval ρ) (expr : Verified.Expr ι) :
-    (abstractSubterm pattern u expr).eval ρ = expr.eval ρ := by
-  induction expr <;> simp [abstractSubterm, eval_replaceEqual ρ pattern u hu, *]
+/-- Replacing the pattern preserves evaluation wherever the replacement has the pattern's
+value. -/
+theorem eval_replaceSubterm {ι : Type*} [DecidableEq ι] (ρ : ι → ℝ)
+    {pattern replacement : Verified.Expr ι} (hu : replacement.eval ρ = pattern.eval ρ)
+    (expr : Verified.Expr ι) : (replaceSubterm pattern replacement expr).eval ρ = expr.eval ρ := by
+  induction expr <;> simp [replaceSubterm, eval_replaceEqual ρ hu, *]
 
 /-- Substitute the pattern back for the variable `u`. -/
 def restoreSubterm {ι : Type*} [DecidableEq ι] (pattern : Verified.Expr ι) (u : ι) :
@@ -348,7 +353,7 @@ theorem eval_restoreSubterm {ι : Type*} [DecidableEq ι] (ρ : ι → ℝ)
 /-- The summands with the pattern abstracted. -/
 def abstractedSummands {ι : Type*} [DecidableEq ι] (summands : List (Verified.Expr ι))
     (pattern : Verified.Expr ι) (u : ι) : List (Verified.Expr ι) :=
-  summands.map (abstractSubterm pattern u)
+  summands.map (replaceSubterm pattern (.var u))
 
 /-- The difference of the normalized abstracted summands and the abstracted stated value, run
 through the side-conditioned pipeline over the abstraction variable. -/
@@ -356,7 +361,7 @@ def abstractedDifference {ι : Type*} [DecidableEq ι] (summands : List (Verifie
     (stated pattern : Verified.Expr ι) (u : ι) : Alg.NormResult ι :=
   (sideConditionPipeline (ι := ι)).run
     (.sub (normalizeSummands (abstractedSummands summands pattern u)).expr
-      (abstractSubterm pattern u stated))
+      (replaceSubterm pattern (.var u) stated))
 
 /-- The normal form of the abstracted difference with the pattern restored: the plain pipeline
 first, so that a difference that is zero once the relation `u = pattern` is visible records no
@@ -398,12 +403,13 @@ theorem eval_eq_of_abstractedSummandRun_essential {ι : Type*} [DecidableEq ι]
   have hfinal := SidePipeline.eval_run (sideConditionPipeline (ι := ι)) ρ _ hthree.append_right
   have hsplit : (abstractedDifference summands stated pattern u).expr.eval ρ =
       (normalizeSummands (abstractedSummands summands pattern u)).expr.eval ρ -
-        (abstractSubterm pattern u stated).eval ρ :=
+        (replaceSubterm pattern (.var u) stated).eval ρ :=
     SidePipeline.eval_run (sideConditionPipeline (ι := ι)) ρ _ hthree.append_left.append_right
   rw [hzero, eval_simplifyPipeline_runFixed, eval_restoreSubterm ρ pattern u hu, hsplit,
     eval_normalizeSummands ρ _ hthree.append_left.append_left] at hfinal
   simp only [abstractedSummands, Verified.Expr.eval_addList, List.map_map, Function.comp_def,
-    eval_abstractSubterm ρ pattern u hu, Verified.Expr.eval, Nat.cast_zero] at hfinal ⊢
+    eval_replaceSubterm ρ (pattern := pattern) (replacement := .var u) hu, Verified.Expr.eval,
+    Nat.cast_zero] at hfinal ⊢
   exact (sub_eq_zero.mp hfinal.symm)
 
 /-- The run of a side-conditioned pipeline on `expr` as a checked route, recording every generated

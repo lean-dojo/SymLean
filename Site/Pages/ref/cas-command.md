@@ -23,7 +23,7 @@ tutorials = ["first-hour"]
 
 - A report gives the output and its kind, the domain of the variables and the conditions under which the output holds, such as $x^2 - 1 \ne 0$.
 - The details of a report, in the InfoView (the editor panel where Lean shows its messages), hold the computation and the checked steps. Each step is a proposition, the theorem that proves it, and the check that it passed.
-- `#cas ‹e›` evaluates ‹e› when it is a call of [[ChebyshevT]], [[ChebyshevU]], [[HermiteH]], [[HermiteHe]], [[LegendreP]], [[BernoulliB]], [[zeta]], [[gamma]], [[eulerPhi]], [[divisorSigma]], [[binomial]], [[factorial]], [[fibonacci]], [[powerMod]], [[modularInverse]] or [[jacobiSymbol]]. [[erf]] and [[BesselJ]] have digits only, by [[N|`#cas [N d]`]].
+- `#cas ‹e›` evaluates ‹e› when it is a call of [[ChebyshevT]], [[ChebyshevU]], [[HermiteH]], [[HermiteHe]], [[LegendreP]], [[BernoulliB]], [[zeta]], [[gamma]], [[eulerPhi]], [[divisorSigma]], [[binomial]], [[factorial]], [[fibonacci]], [[powerMod]], [[modularInverse]] or [[jacobiSymbol]]. [[erf]] and [[BesselJ]] have digits only, by [[N|`#cas [N d]`]]. With the optional [Hex library](guide:hex), [[primeQ]] and [[moebiusMu]] are evaluated too.
 - The call is the whole input, up to parentheses. In `#cas (2 * gamma (5/2))` the call is not evaluated, and the input is refused.
 - Integer arguments are closed integer expressions such as `2 ^ 10 - 1`, and rational arguments closed rational expressions such as `5/2`. A call is refused when an argument or its value needs a number with more than 10000 digits.
 - For any other input, the theorem is that of `#cas [simplify] e`: $\forall x_1, \ldots, x_n,\ c_1 \to \cdots \to c_k \to e = e'$, with the conditions $c_i$ of the report.

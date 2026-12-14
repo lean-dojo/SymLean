@@ -112,10 +112,11 @@ def call? (c : Term) : CommandElabM (Option (String × Array Term)) := do
     return none
   return some (name, args.map fun a ↦ (⟨a⟩ : Term))
 
-/-- The refusal of a call of `name` with `count` arguments, a number that no entry takes. -/
+/-- The refusal of a call of `name` with `count` arguments, a number that no entry takes, and
+`FunctionTable.notAvailable` for a function that SymLean does not compute. -/
 def arityMessage (name : String) (count : Nat) : String :=
   let entries := FunctionTable.callableFunctions.filter fun f ↦ f.name == name && !f.forms.isEmpty
-  if entries.isEmpty then s!"{name} is not available in SymLean" else
+  if entries.isEmpty then FunctionTable.notAvailable name else
   let entries := entries.mergeSort fun a b ↦ decide (a.arity ≤ b.arity)
   let arities := FunctionTable.orList (entries.map fun f ↦ toString f.arity)
   let usages := FunctionTable.orList (entries.map fun f ↦ s!"`{f.usage}`")

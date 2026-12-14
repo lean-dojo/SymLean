@@ -310,6 +310,14 @@ bound.
 example (x : ℝ) (h0 : 0 ≤ x) (h1 : x ≤ 1) : x * (1 - x) ≤ 1 / 5 := by
   cega
 
+-- The refusal quotes the query on one line, also when a long line of text follows it.
+/--
+The query run was `cega [enclose x in [0, 1]] (x * (1 - x))`; its certified upper bound
+-/
+#guard_msgs (substring := true) in
+example (x : ℝ) (h0 : 0 ≤ x) (h1 : x ≤ 1) : x * (1 - x) ≤ 1 / 5 := by
+  cega
+
 /-! ## Goals the route leaves to the search
 
 An approximation whose stated center is not the midpoint of the certified interval is rejected by

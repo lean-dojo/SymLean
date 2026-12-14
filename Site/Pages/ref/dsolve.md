@@ -4,7 +4,7 @@ kind = "mode"
 title = "dsolve"
 summary = "The general solution of a linear differential equation, or the solution of an initial-value problem, with a theorem."
 forms = ["CAS.Command.casDSolveCommand"]
-see_also = ["ndsolve", "laplace", "rsolve", "integrate", "oracle"]
+see_also = ["ndsolve", "laplace", "rsolve", "integrate", "oracle", "hex"]
 tutorials = ["proving"]
 +++
 
@@ -25,6 +25,7 @@ With rational constant coefficients the equation may have any order, and the fam
 - With initial values the theorem is `(∀ x, eq) ∧ y x₀ = v₀ ∧ deriv y x₀ = v₁ ∧ … ↔ ∀ x, y x = Y` for the printed solution `Y`. The values of `y` and its derivatives below the order are given at one rational point.
 - The equation is linear in `y` and its derivatives `y'`, `y''` and so on, and the coefficient of the highest derivative is a nonzero rational number. With rational constant coefficients, the right side is a sum of terms `x ^ k * exp (a * x) * cos (b * x)` and `x ^ k * exp (a * x) * sin (b * x)`.
 - The characteristic roots are rational, roots of quadratic factors, or known by certified enclosures, named `r₁`, … for real roots and `z₁ = α ± iβ`, … for pairs of complex roots. With enclosed roots only the general solution is given.
+- With the optional [Hex library](guide:hex) and `import CASHex.Factor`, Hex splits the factors of degree four or more of the characteristic polynomial over $\mathbb{Q}$, so that its linear and quadratic factors give exact roots and only the others are enclosed.
 - A first-order equation `y' + p * y = q` with coefficients that depend on $x$ is solved when the checked integrator finds a primitive $P$ of $p$ and a primitive of $e^P q$, both without domain conditions.
 - A first-order equation may have parameters when `p` does not depend on $x$ and `q` is a sum of terms of the kind above. The conditions on the parameters that the solution needs, such as $k + 2 \ne 0$ in the example under Scope, are hypotheses of the theorem, and the report lists them as its conditions. Initial values are not treated with parameters.
 - There are no options of its own. `oracle := sympy`, `oracle := sage` or `oracle := giac` gives a family that an external system proposes. Lean checks that it solves the equation, and does not check that it is the general solution (see [[oracle]]).

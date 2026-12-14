@@ -29,6 +29,7 @@ Goal | Tactic
 exact algebra, identities, derivatives, regularity, integral formulas | [[cas]]
 a side condition that a hypothesis supplies | [[cas-using|`cas using h`]]
 numerical bounds on a box (each variable between two rational bounds), on an integral or on a constant | [[cega]]
+the order, the equality or the rounding of closed constants, such as `Real.exp Real.pi ≠ 23` | [[cas]], by the searches of [[sign]] and [[round]]
 a rewrite inside a hypothesis or a goal | [[cas_nf]]
 not sure | [[cas-query|`cas?`]] or [[cega-query|`cega?`]], which suggest the call to keep
 :::

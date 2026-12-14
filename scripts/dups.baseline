@@ -1,11 +1,12 @@
 DUPDEF 0
 DUPTHM 0
-RESTATE 2
+RESTATE 3
 UNUSED 0
 EQUIV 16
 MISSING 0
+RESTATE: CAS.Numerics.Binary64Word.beq_eq_decide = FloatLib.Numerics.Kernel.natBeq_eq_decide
+RESTATE: CAS.Numerics.Binary64Word.ble_eq_decide = FloatLib.Numerics.Kernel.natBle_eq_decide
 RESTATE: CAS.Numerics.GridBall.natDiv_eq_div = FloatLib.Floats.Formats.BinaryInterchange.KernelPath.div_def
-RESTATE: CAS.Numerics.GridBall.natMod_eq_mod = FloatLib.Floats.Formats.BinaryInterchange.KernelPath.mod_def
 EQUIV: CAS.Analysis.SpecialFunctions.legendreMonomialCoeff_eq_legendreCoeff: CAS.Analysis.SpecialFunctions.legendreMonomialCoeff ~ CAS.Analysis.SpecialFunctions.legendreCoeff
 EQUIV: CAS.Continuum.RationalInterval.translatedLogPanelInterval_eq_shared: CAS.Continuum.RationalInterval.translatedLogPanelInterval ~ CAS.Continuum.RationalInterval.translatedLogPanelIntervalShared
 EQUIV: CAS.Continuum.fin_cases_eq_direct: Fin.cases ~ CAS.Continuum.finCasesDirect

@@ -4,7 +4,7 @@ kind = "tactic"
 title = "cas"
 summary = "Proves the goal by computer algebra whose steps Lean’s kernel checks: identities, derivatives, integrals, limits and bounds."
 forms = ["CAS.ExactTactic.tacticCas", "CAS.ExactTactic.casLemmas"]
-see_also = ["cas-using", "cas-query", "cas-integrate-primitive", "cas_nf", "cega", "derive", "integrate", "limit"]
+see_also = ["cas-using", "cas-query", "cas-integrate-primitive", "cas_nf", "cega", "derive", "integrate", "limit", "sign", "round"]
 tutorials = ["proving", "first-hour"]
 +++
 
@@ -15,7 +15,7 @@ tutorials = ["proving", "first-hour"]
 : the same, with ‹l₁› and ‹l₂› as local simp lemmas for the routes, such as a definition to unfold or an applied hypothesis.
 :::
 
-Inside a proof, `cas` is the main entry point. I wanted one tactic to try on a calculation without first deciding what kind of calculation it is. You state what you want, in Mathlib’s own terms, and write `cas`. It tries a fixed list of routes, from determinants and ideals to derivatives, integrals and bounds on a box, and every route ends in a proof that Lean checks against your goal. If no route works, the goal stays as it was and the message tells you what was tried. That is all a refusal means: it is not a proof that the goal is false.
+Inside a proof, `cas` is the main entry point. I wanted one tactic to try on a calculation without first deciding what kind of calculation it is. You state what you want, in Mathlib’s own terms, and write `cas`. It tries a fixed list of routes, from determinants and ideals to derivatives, integrals and bounds on a box, and every route ends in a proof that Lean checks against your goal. If no route works, the goal stays as it was and the message tells you what was tried. That is all a refusal means: it is not a proof that the goal is false. Two routes can say more. When the algebra route computes another value than the stated one, or the certified sign of two closed constants contradicts the goal, `cas` says that the goal is false, with the statement it proved, and stops. For closed constants it does so only when the context holds nothing but local definitions, since a hypothesis might prove the goal; otherwise the route fails like any other and `cas` goes on.
 
 `cas using h` passes a hypothesis such as `x ≠ 0` as evidence for the routes, and it has [[cas-using|its own page]]. So does [[cas-integrate-primitive|`cas [integrate primitive := F]`]], which checks a primitive that you supply.
 
@@ -30,10 +30,12 @@ Inside a proof, `cas` is the main entry point. I wanted one tactic to try on a c
 - Ideals and determinants: `f ∈ Ideal.span {g₁, …, gₘ}` and equalities of spans, with cofactors from a Gröbner basis, and goals with determinants of matrix literals.
 - Laguerre, Jacobi and Gegenbauer polynomials: `Polynomial.eval x P = e` for one of `CAS.Analysis.SpecialFunctions.laguerre`, `jacobi` and `gegenbauer` at a numeral degree and rational parameters, in a field of characteristic zero, by the expansion that [[LaguerreL]], [[JacobiP]] and [[GegenbauerC]] print.
 - Inequalities on real variables that hypotheses bound by rational numbers, such as `0 ≤ x` and `x ≤ 1`, by the box route of [[cega]].
-- The routes run in a fixed order: determinants, the classical polynomials, ideals, the `#cas` theorems, derivatives, integrals, the checked evaluator, recurrences, arithmetic, equation hypotheses, the checked identity route, the box route, elementary rewrites, `norm_num`, and `grind` last.
+- Closed constants: `a < b`, `a ≤ b`, `a > b`, `a ≥ b`, `a ≠ b` and `a = b` between closed real terms, not all rational, such as `Real.exp (Real.pi * Real.sqrt 163) < 640320 ^ 3 + 744`, by the sign and zero searches of [[sign]], and the rounding `Model.roundReal fmt mode x = Model.ofNatBits w` of a closed real term to an IEEE format of FloatLib, by the search of [[round]]. A sign that contradicts the goal ends the search with “this goal is false” when every local is a local definition.
+- The routes run in a fixed order: determinants, the classical polynomials, ideals, the `#cas` theorems, derivatives, integrals, the checked evaluator, recurrences, order relations between closed constants, arithmetic, equation hypotheses, the checked identity route, identities and roundings of closed constants, the box route, elementary rewrites, `norm_num`, and `grind` last. With the optional [Hex library](guide:hex), its route for irreducibility, determinants and primality comes first.
 - A derivative or an integral whose function needs a condition, such as $x \ne 0$ for $\log x$, takes it from a hypothesis in the local context or from `cas using h`.
 - `set_option cas.grindHeartbeats n` sets the budget of the `grind` and `norm_num` fallbacks in thousands of heartbeats, by default `20000`, and `0` turns them off.
 - `set_option cas.maxDerivativeSteps n` caps the goals of a proof by the derivative rules, by default `512`.
+- `set_option cas.constant.maxBits n` sets the largest working precision of the routes for closed constants, by default `2048` bits.
 - `set_option trace.cas.fallback true` shows the whole diagnostics of the `grind` and `norm_num` fallbacks in the report of a failure.
 
 ## Examples
@@ -162,6 +164,27 @@ example (x y : ℝ) (hx : 0 ≤ x) (hx' : x ≤ 1) (hy : 2 ≤ y) (hy' : y ≤ 3
 
 ---
 
+Order relations, identities and roundings of closed constants, by the searches of [[sign]] and [[round]]:
+
+```lean
+example : Real.exp Real.pi ≠ 23 := by
+  cas
+```
+
+```lean
+example : Real.sqrt (3 + 2 * Real.sqrt 2) - Real.sqrt (3 - 2 * Real.sqrt 2) = 2 := by
+  cas
+```
+
+```lean
+open FloatLib.Floats.Formats.BinaryInterchange in
+example : Model.roundReal FloatFormat.binary64 .nearest Real.pi =
+    Model.ofNatBits 0x400921FB54442D18 := by
+  cas
+```
+
+---
+
 Matrices and polynomials over $\mathbb{Q}$:
 
 ```lean
@@ -245,6 +268,15 @@ A false statement is refused. The message lists what each route tried, and it do
 
 ```lean error
 example (x : ℝ) : Real.sin x ^ 2 + Real.cos x ^ 2 = 2 := by
+  cas
+```
+
+---
+
+A false order relation between closed constants is refuted. The message says that the goal is false and gives the statement `cas` proved:
+
+```lean error
+example : 640320 ^ 3 + 744 < Real.exp (Real.pi * Real.sqrt 163) := by
   cas
 ```
 

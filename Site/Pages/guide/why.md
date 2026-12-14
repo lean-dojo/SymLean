@@ -18,9 +18,11 @@ Differentiation | a formula for the derivative | that the function has this deri
 Definite integration | a value | that the antiderivative $F$ satisfies $F' = f$ on the whole interval, poles and endpoints included, so that the fundamental theorem of calculus applies | [[integrate]] proves $F' = f$ there first
 Root finding | a list of roots | that each listed value is a root, and for all roots, that there are no others | [[roots]] proves the list complete
 Numerical computation | digits | that the exact value lies within a proved bound, rounding and truncation included | [[N]] proves every printed digit
+The sign of a constant | positive, negative or zero | a nonzero sign from a bound that excludes $0$, and a zero from an exact argument, since no number of digits shows that a value is $0$ | [[sign]] proves the sign, and a zero from an algebraic certificate
+Floating-point rounding | a float | that the float is the rounding of the exact value in its format and direction, ties included | [[round]] proves it about FloatLib’s `Model.roundReal`
 :::
 
-In an analytic proof, the last row decides whether a number can be part of the argument at all. A decimal value of a constant is evidence. A proved inequality between the constant and a threshold is a step of the proof, and that’s the one I need.
+In an analytic proof, the numerical rows decide whether a number can be part of the argument at all. A decimal value of a constant is evidence. A proved inequality between the constant and a threshold is a step of the proof, and that’s the one I need, which [[sign]] and `cas` prove.
 
 ## Mistakes on record {#cases}
 
@@ -79,7 +81,7 @@ Inside provers, computer algebra and certified numerics have a history of their 
 
 - Grégoire and Mahboubi’s `ring` in Coq normalizes by reflection ([TPHOLs 2005](https://doi.org/10.1007/11541868_7)), the approach behind SymLean’s normalizer and Mathlib’s `ring`.
 - In Isabelle/HOL, Thiemann and Yamada formalized algebraic numbers ([ITP 2016](https://doi.org/10.1007/978-3-319-43144-4_24)), Divasón, Joosten, Thiemann and Yamada verified Berlekamp-Zassenhaus factorization ([J. Automated Reasoning 64 (2020)](https://doi.org/10.1007/s10817-019-09526-y)), and Eberl verified real asymptotics and limits ([ISSAC 2019](https://doi.org/10.1145/3326229.3326240)).
-- [Hex](https://github.com/leanprover/hex), the Lean FRO’s verified computer algebra, proves factorization, determinants and primality in Lean. [SciLean](https://github.com/lecopivo/SciLean) brings scientific computing to Lean 4, with symbolic manipulation and automatic differentiation.
+- [Hex](https://github.com/leanprover/hex), the Lean FRO’s verified computer algebra, proves factorization, determinants and primality in Lean, and SymLean’s optional [`CASHex`](guide:hex) library calls it. [SciLean](https://github.com/lecopivo/SciLean) brings scientific computing to Lean 4, with symbolic manipulation and automatic differentiation.
 - Melquiond’s interval methods in Coq prove bounds on real functions ([IJCAR 2008](https://doi.org/10.1007/978-3-540-71070-7_2)), and Mahboubi, Melquiond and Sibut-Pinote extended them to definite integrals ([J. Automated Reasoning 62 (2019)](https://doi.org/10.1007/s10817-018-9463-7)).
 - MetiTarski proves inequalities between real special functions automatically ([J. Automated Reasoning 44 (2010)](https://doi.org/10.1007/s10817-009-9149-2)).
 - In Lean, Irving and coauthors built conservative interval arithmetic ([girving/interval](https://github.com/girving/interval)), and [LeanCert](https://github.com/alerad/leancert) proves bounds and roots by verified interval arithmetic.

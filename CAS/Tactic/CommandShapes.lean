@@ -21,7 +21,7 @@ power `a ^ b % m`, a coefficient `p.coeff n`, or a quotient or remainder `p / q`
 polynomials, also under universal quantifiers. `ExactTactic` tries that route for these shapes in
 its `algebraStatement` stage, after the determinant stage and the routes of higher priority but
 before its arithmetic routes would expand, for example, a modular power with a huge exponent. A
-refutation by that route (`refutedTag`) ends the search.
+refutation (`refute`) by that route or by a registered route ends the search.
 -/
 
 public meta section
@@ -75,13 +75,19 @@ partial def isAlgebraStatement (target : Expr) : Bool :=
     | some (_, lhs, rhs) => isAlgebraSide lhs || isAlgebraSide rhs
     | none => false
 
-/-- The tag of a refutation by the algebra route: the goal is in its fragment and the computed
-value differs from the stated one, so no other route is tried. -/
+/-- The tag of a refutation: a route of bare `cas` decided that the goal is false, for instance the
+algebra route computed a value that differs from the stated one, so no other route is tried. -/
 def refutedTag : Name := `CAS.Command.AlgebraGoals.refuted
 
-/-- Whether an exception is a refutation by the algebra route (see `refutedTag`). -/
+/-- Whether an exception is a refutation (see `refutedTag`). -/
 def isRefutation : Exception → Bool
   | .error _ (.tagged tag _) => tag == refutedTag
   | _ => false
+
+/-- Refuse a goal that a route decided is false; bare `cas` reports this error and tries no other
+route (`refutedTag`). -/
+def refute {m : Type → Type} [Monad m] [MonadRef m] [MonadExcept Exception m] {α : Type}
+    (message : MessageData) : m α := do
+  throw (.error (← getRef) (.tagged refutedTag message))
 
 end CAS.Tactic.CommandShapes

@@ -15,6 +15,7 @@ public import CAS.Command.BesselJ
 public import CAS.Command.Calls
 public import CAS.Command.CEGA
 public import CAS.Command.ComplexRoots
+public import CAS.Command.Constant
 public import CAS.Command.Differential
 public import CAS.Command.Digits
 public import CAS.Command.DSolve
@@ -66,6 +67,7 @@ public import CAS.Command.UnknownMode
 public import CAS.ExactTactic
 public import CAS.IntegrationTactic
 public import CAS.Reporting
+public import CAS.Tactic.Constant
 import Mathlib.Tactic.Inclusion.Extension.Core.Core
 import Mathlib.Tactic.Inclusion.Extension.IntervalDyadicReal.Hypotheses
 

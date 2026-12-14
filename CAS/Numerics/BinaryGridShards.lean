@@ -29,6 +29,10 @@ that fits every numerator of the snapshot (`BinaryGridSnapshot.slotWidth`). `R i
 slot `l` of row `i`, and the block numerator is `N i l = R i l`. The command proves `T`, the
 replay `f a (o + i) l = BinaryGrid.toRat precision (N i l)` for every row `i` and column `l`,
 with `cega [fast, batch := 1]`. Modules that use the command import `CAS.Numerics.Tactic`.
+In the default profile each row is its own kernel theorem, and that check can reach the kernel's
+recursion limit on a source that `decide +kernel` checks whole, such as a vector literal of large
+numerators: the command then fails with the report of that row's batch, which names
+`maxRecDepth`.
 
 `fin_cases_blocks m b P args` closes a goal over `m : Fin n` by `fin_cases m` followed by
 `exact P{i / b} ⟨i % b, by decide⟩ args` in case `i`. Aggregates of blocks of `b` rows use it.
@@ -146,7 +150,8 @@ syntax (name := binaryGridShard) "binary_grid_shard " ident
 
 /-- Elaborate `binary_grid_shard`: read the snapshot, check that it starts at source row
 `offset`, declare the packed rows `leaf`, the decoder `row` and the numerators, and prove the
-replay `check`. -/
+replay `check` by `cega [fast, batch := 1]`, which fails, with the report of the row, where the
+kernel check of a row reaches its recursion limit. -/
 @[command_elab binaryGridShard] def elabBinaryGridShard : CommandElab := fun stx ↦ do
   let `(binary_grid_shard $numerator:ident (leaf := $leaf:ident) (row := $row:ident)
       (source := $source) (offset := $offset:num) (check := $check:ident) $text) := stx
