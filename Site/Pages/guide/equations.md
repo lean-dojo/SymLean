@@ -2,7 +2,7 @@
 id = "equations"
 kind = "guide"
 title = "Equations"
-summary = "Polynomial equations, systems and inequalities solved completely, and certified roots of other equations in an interval."
+summary = "Polynomial equations, systems and inequalities solved completely, equations with parameters under their conditions, and certified roots of other equations in an interval."
 related_guides = ["polynomials", "numerics", "linear-algebra", "algebra"]
 tutorials = ["first-hour", "proving"]
 +++
@@ -30,6 +30,12 @@ No algebra solves this next equation, so I ask for a root in $[0, 1]$. The theor
 #cas [findRoot x in [0, 1]] (cos x = x)
 ```
 
-The exact modes stop at polynomials. `solve` and `roots` take polynomial equations with rational coefficients, `reduce` takes polynomial relations and quotients compared with 0, and for other equations `findRoot` is the mode. A nonlinear system goes through a Gröbner basis and needs finitely many complex solutions, so a circle on its own is refused. `findRoot` finds one simple root at a time. It samples the function at 65 points of the interval and narrows the first sign change from the left, and then the kernel checks opposite signs at the ends of a small interval and a derivative of one sign on it. That’s also where it stops. It refuses a double root, or any root where the derivative vanishes, two roots closer than the sample spacing, and a sign change across a pole. For a polynomial with a multiple root, `roots` is the mode to use.
+With other symbols in the equation, `solve` treats them as parameters. The kinematics equation solved for $t$ needs $a \ne 0$ and a nonnegative discriminant, and the theorem has both as hypotheses:
+
+```lean
+#cas [solve t] (x1 = x0 + v0*t + a*t^2/2)
+```
+
+The exact modes stop at polynomials. `solve` and `roots` take polynomial equations with rational coefficients, `reduce` takes polynomial relations and quotients compared with 0, and for other equations `findRoot` is the mode. With parameters, `solve` takes one equation of degree 1 or 2 in the unknown, as on the [[solve]] page. A nonlinear system goes through a Gröbner basis and needs finitely many complex solutions, so a circle on its own is refused. `findRoot` finds one simple root at a time. It samples the function at 65 points of the interval and narrows the first sign change from the left, and then the kernel checks opposite signs at the ends of a small interval and a derivative of one sign on it. That’s also where it stops. It refuses a double root, or any root where the derivative vanishes, two roots closer than the sample spacing, and a sign change across a pole. For a polynomial with a multiple root, `roots` is the mode to use.
 
 The report of a nonlinear system, as on the [[solve]] page, uses three words that need a gloss. `solve` looks for a lexicographic Gröbner basis in *shape position*: one polynomial $R(t)$ in a single quantity $t$, and for each unknown $v$ an equation $v = g_v(t)$ with a polynomial $g_v$. The polynomial $R$ is the *eliminant*. Its real roots are isolated with a certificate that the kernel checks, and each root gives one solution, read off the equations $v = g_v(t)$. The quantity $t$ is one of the unknowns when that gives such a basis. When each unknown takes the same value at two of the solutions, $t$ is a *separating form* instead: a combination $x + c\,y + c^2 z + \dots$ of the unknowns, tried for $c = 1, 2, \dots$, and the report names it.

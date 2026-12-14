@@ -272,7 +272,9 @@ of positivity obligations in `NormResult.nonzero`. A nonzero condition `a / b �
 `a ≠ 0` and `b ≠ 0`, and every sum as its polynomial over its atoms in descending powers
 (`orderedSum`) when the sum equals that polynomial with no further condition: scaled
 to integer coefficients with a positive leading coefficient in a nonzero condition, and by a
-positive constant only, starting with a positive term, in a positivity condition.
+positive constant only, starting with a positive term, in a positivity condition. A condition of
+`nonnegative` is printed `c ≥ 0`, normalized as a positivity condition, after the others; one that
+`AutomaticSign` recognizes as nonnegative is dropped.
 
 `AutomaticSign` is a syntactic check, so a condition that is mathematically automatic but not
 of a recognized shape (for instance an expanded sum of even powers with positive coefficients)
@@ -280,7 +282,8 @@ is still displayed.
 -/
 def renderConditions (reified : ReifiedExpr)
     (requirements :
-      Verified.Expr.ValidityRequirements (Fin reified.names.length)) :
+      Verified.Expr.ValidityRequirements (Fin reified.names.length))
+    (nonnegative : List (Verified.Expr (Fin reified.names.length)) := []) :
     Option String :=
   let allPositiveExpressions := requirements.positive.eraseDups
   let positiveExpressions :=
@@ -305,7 +308,12 @@ def renderConditions (reified : ReifiedExpr)
     positiveExpressions
       |>.map fun expression ↦
       s!"{renderExpr reified (orderedFactors true (positiveDisplayNormalForm expression))} > 0"
-  let conditions := (nonzero ++ positive).eraseDups
+  let nonnegative :=
+    nonnegative.eraseDups
+      |>.filter (fun expression ↦ !Verified.Expr.AutomaticSign.nonnegative expression)
+      |>.map fun expression ↦
+      s!"{renderExpr reified (orderedFactors true (positiveDisplayNormalForm expression))} ≥ 0"
+  let conditions := (nonzero ++ positive ++ nonnegative).eraseDups
   if conditions.isEmpty then none else some ("; ".intercalate conditions)
 
 private def combineRequirements {ι : Type*}

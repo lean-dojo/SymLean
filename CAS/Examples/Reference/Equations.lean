@@ -40,6 +40,13 @@ Output (equivalent real solution predicate): x = ρ0
 #cas [solve x] (x ^ 3 - 2 = 0)
 
 /--
+Output (equivalent real solution predicate under the conditions): t = b/a
+Conditions: a ≠ 0
+-/
+#guard_msgs (whitespace := lax, substring := true) in
+#cas [solve t] (a * t = b)
+
+/--
 Output (complete list of real solutions): {x = -1, y = -2}, {x = -2, y = -1}, {x = 2, y = 1},
 {x = 1, y = 2}
 -/
