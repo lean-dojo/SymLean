@@ -8,6 +8,7 @@ module
 
 public import CAS.Tactic.Explanation
 public meta import CAS.Tactic.Explanation
+public meta import CAS.Command.TraceChildren
 
 /-!
 # InfoView rendering for checked tactic explanations
@@ -71,7 +72,7 @@ private def checkedStepMessage (step : CheckedExplanationStep) : MessageData :=
       collapsed := true
     }
     m!"{step.label}"
-    children
+    (InfoView.joinPlainChildren children)
 
 private def plannerStepMessage (step : PlannerExplanationStep) : MessageData :=
   let children :=
@@ -85,7 +86,7 @@ private def plannerStepMessage (step : PlannerExplanationStep) : MessageData :=
       collapsed := true
     }
     m!"{step.label}: {step.status.label}"
-    children
+    (InfoView.joinPlainChildren children)
 
 private def checkedEvidenceMessage
     (steps : Array CheckedExplanationStep) : MessageData :=
@@ -95,7 +96,7 @@ private def checkedEvidenceMessage
       collapsed := true
     }
     m!"Checked proof steps"
-    (steps.map checkedStepMessage)
+    (InfoView.joinPlainChildren (steps.map checkedStepMessage))
 
 private def plannerMetadataMessage
     (steps : Array PlannerExplanationStep) : MessageData :=
@@ -105,7 +106,7 @@ private def plannerMetadataMessage
       collapsed := true
     }
     m!"Planner metadata (not proof)"
-    (steps.map plannerStepMessage)
+    (InfoView.joinPlainChildren (steps.map plannerStepMessage))
 
 /--
 Render a validated explanation report with the current message context.
@@ -123,10 +124,10 @@ def render (report : ExplanationReport) : MetaM MessageData := do
         collapsed := true
       }
       m!"Proof evidence"
-      #[
+      (InfoView.joinPlainChildren #[
         checkedEvidenceMessage report.checkedEvidence,
         plannerMetadataMessage report.plannerMetadata
-      ]
+      ])
   addMessageContext message
 
 /--
