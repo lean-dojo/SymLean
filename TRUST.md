@@ -11,10 +11,10 @@ SymLean only ever sets that option to `false` (`CAS/Tactic/ProofCarrier.lean`, a
 
 ## Always
 
-- Lean 4.36.0's kernel and the axioms `propext`, `Classical.choice` and `Quot.sound`. The audit fails
+- Lean 4.37.0's kernel and the axioms `propext`, `Classical.choice` and `Quot.sound`. The audit fails
   on any other axiom, with one exception: `lcProof` in the unsafe implementation
   `CAS.Numerics.natCompactImpl` itself.
-- Mathlib v4.36.0. The statements use its definitions (`Real.arctan`, the interval and Bochner
+- Mathlib v4.37.0. The statements use its definitions (`Real.arctan`, the interval and Bochner
   integrals, `IntegrableOn`, `HasSum`, `tsum`), so they mean what those definitions mean.
 - The SymLean definitions that appear in printed statements, which you have to read to know what an
   answer states: `CAS.erf` (the definition of Mathlib pull request #34053),

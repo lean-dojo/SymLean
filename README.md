@@ -43,7 +43,7 @@ lake exe cache get
 lake build
 ```
 
-Use the Lean version in [lean-toolchain](lean-toolchain) (`v4.36.0`, with Mathlib `v4.36.0`).
+Use the Lean version in [lean-toolchain](lean-toolchain) (`v4.37.0`, with Mathlib `v4.37.0`).
 Dependency versions are pinned in [lake-manifest.json](lake-manifest.json).
 
 In your own Lake project, add SymLean with `require`:
@@ -382,7 +382,8 @@ Anandkumar. Many thanks to taterowney and the DSLean contributors for
 port of DSLean to Lean 4.36, [Robertboy18/DSLean](https://github.com/Robertboy18/DSLean) at tag
 `v4.36.0`, and [NOTICE](NOTICE) lists its changes. The optional `CASHex` uses
 [Hex](https://github.com/leanprover/hex) by the Lean FRO and the Hex contributors, release v0.14.0,
-which is under the Apache License 2.0.
+which is under the Apache License 2.0. That release is for Lean 4.36, so `CASHex` does not build
+with this version until Hex has a release for Lean 4.37.0.
 
 ## License
 

@@ -244,7 +244,7 @@ theorem recurrence_variation_eq_on_root_free_Icc
   have hlocallyConstant : IsLocallyConstant fun x : Icc a b ↦
       functionVariationAt ((first :: tail).map Sparse.evalReal) x := by
     rw [IsLocallyConstant.iff_eventually_eq]
-    exact fun x ↦ continuous_subtype_val.continuousAt.eventually
+    exact fun x ↦ continuous_subtypeVal.continuousAt.eventually
       (recurrence_variation_eventually_eq_of_head_ne_zero hvalid (hrootFree x x.property))
   exact hlocallyConstant.apply_eq_of_preconnectedSpace ⟨a, left_mem_Icc.mpr hab⟩
     ⟨b, right_mem_Icc.mpr hab⟩

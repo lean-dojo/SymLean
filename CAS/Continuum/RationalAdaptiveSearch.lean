@@ -88,12 +88,12 @@ variable {Result : Type*} {error : Result → ℝ} {tolerance : ℝ}
 
 /-- The client-specific certified result. -/
 abbrev result (certified : AdaptiveResult error tolerance) : Result :=
-  certified.1
+  certified.val
 
 /-- The complete semantic error meets the requested budget. -/
 theorem error_le (certified : AdaptiveResult error tolerance) :
     error certified.result ≤ tolerance :=
-  certified.2
+  certified.property
 
 /-- Package a result whose semantic error meets the requested budget. -/
 def mk (result : Result) (error_le : error result ≤ tolerance) :

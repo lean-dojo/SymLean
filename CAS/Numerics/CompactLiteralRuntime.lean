@@ -6,7 +6,7 @@ Authors: SymLean Team
 module
 
 public import Lean.Environment
-import Batteries.Tactic.Lint.Misc
+import Batteries.Linter.Misc
 
 /-!
 # Compiled code of compact literals

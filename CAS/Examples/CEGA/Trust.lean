@@ -86,12 +86,12 @@ theorem fast_batch_rows : ∀ i : Fin 10, i.val * i.val < 100 := by
 #print axioms fast_without_native
 
 /-- info: 'CAS.Examples.CEGA.Trust.batch_rows' depends on axioms:
-[propext, Quot.sound] -/
+[propext, Classical.choice, Quot.sound] -/
 #guard_msgs (whitespace := lax) in
 #print axioms batch_rows
 
 /-- info: 'CAS.Examples.CEGA.Trust.fast_batch_rows' depends on axioms:
-[propext, Quot.sound] -/
+[propext, Classical.choice, Quot.sound] -/
 #guard_msgs (whitespace := lax) in
 #print axioms fast_batch_rows
 

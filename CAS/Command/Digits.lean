@@ -220,7 +220,9 @@ def cleanProof (proof : Lean.Expr) (extra : List Name := []) (unfold : List Name
   let context ← Simp.mkContext {}
     (simpTheorems := #[← cleanSimpTheorems extra unfold reversed])
     (congrTheorems := ← getSimpCongrTheorems)
-  let defaults ← Simp.getSimprocs
+  -- Mathlib v4.37's default simproc `forallImpEq` rewrites `∀ a, … → a = c → …` by substituting
+  -- `c` for `a`. That changes the shape of a statement, which this cleanup must keep.
+  let defaults := (← Simp.getSimprocs).erase `ForallImpEq.forallImpEq
   let procs : Simp.SimprocsArray := if simprocs then #[defaults] else #[]
   let (result, _) ← simp type context procs
   match result.proof? with

@@ -88,7 +88,7 @@ noncomputable def monomialFinsupp (m : MvMonomial n) : Fin n →₀ ℕ :=
 theorem monomialFinsupp_mvMul (a b : MvMonomial n) :
     monomialFinsupp (mvMul a b) = monomialFinsupp a + monomialFinsupp b := by
   ext i
-  simp only [Finsupp.add_apply, monomialFinsupp_apply, mvMul]
+  simp only [add_apply, monomialFinsupp_apply, mvMul]
 
 /-- The least common multiple of two monomials. -/
 def mvLcm (a b : MvMonomial n) : MvMonomial n := fun i ↦ max (a i) (b i)

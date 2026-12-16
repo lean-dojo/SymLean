@@ -26,6 +26,24 @@ TAGS = ("DUPDEF", "DUPTHM", "RESTATE", "UNUSED", "EQUIV", "MISSING")
 INDEX = ".lake/build/lib/lean/CAS"
 
 
+def constant_references(index):
+    """The pairs of a constant's name and its reference entry in an `.ilean` index. Version 5
+    keys the entries by JSON text, `{"c": {"m": module, "n": name}}` for a constant; version 6
+    (Lean v4.37) lists keys and entries alternately, with the key `[0, module, name]` for a
+    constant and `[1, module, id]` for a local variable."""
+    references = index.get("references", {})
+    if index.get("version") == 5:
+        for key, entry in references.items():
+            if key.startswith("{"):
+                constant = json.loads(key).get("c")
+                if constant is not None:
+                    yield constant["n"], entry
+    else:
+        for key, entry in zip(references[::2], references[1::2]):
+            if isinstance(key, list) and len(key) == 3 and key[0] == 0:
+                yield key[2], entry
+
+
 def named_in_sources():
     """The constants that a source file of SymLean names outside their own declaration."""
     named = set()
@@ -35,21 +53,16 @@ def named_in_sources():
                 continue
             with open(os.path.join(root, name), encoding="utf-8") as handle:
                 index = json.load(handle)
-            if index.get("version") != 5:
+            if index.get("version") not in (5, 6):
                 sys.exit(f"dups: {name} has index version {index.get('version')}; this script "
-                         "reads version 5 (a usage is four positions and the parent)")
+                         "reads versions 5 and 6 (a usage is four positions and the parent)")
             if not os.path.isfile(index.get("module", "").replace(".", "/") + ".lean"):
                 continue
-            for key, entry in index.get("references", {}).items():
-                if not key.startswith("{"):
-                    continue
-                constant = json.loads(key).get("c")
-                if constant is None:
-                    continue
+            for constant, entry in constant_references(index):
                 for usage in entry.get("usages", []):
                     parent = usage[4] if len(usage) > 4 else None
-                    if parent != constant["n"]:
-                        named.add(constant["n"])
+                    if parent != constant:
+                        named.add(constant)
                         break
     return named
 

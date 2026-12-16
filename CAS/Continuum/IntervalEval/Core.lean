@@ -207,11 +207,11 @@ namespace AbsLowerResult
 
 /-- Candidate rational bound later certified against a denominator's absolute value. -/
 abbrev delta (result : AbsLowerResult) : ℚ :=
-  result.1
+  result.val
 
 /-- Positivity of the executable lower bound. -/
 theorem pos (result : AbsLowerResult) : 0 < result.delta :=
-  result.2
+  result.property
 
 end AbsLowerResult
 

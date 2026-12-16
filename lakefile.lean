@@ -49,6 +49,10 @@ def casLeanArgs : Array String := #[
   -- 1,500 lines to drop the option.
   "-Dweak.linter.style.longFile=2500",
   "-Dweak.linter.style.longFileDefValue=2500",
+  -- Mathlib's `includeStr` linter (in its standard set from 4.37) warns on every `include_str`
+  -- because Lake does not track the file it reads. Here the `embeddedInputs` facet below tracks
+  -- every such file, so the linter is off.
+  "-Dweak.linter.style.includeStr=false",
   "-DwarningAsError=true"
 ]
 
@@ -72,8 +76,10 @@ require DSLean from git "https://github.com/Robertboy18/DSLean.git" @ "v4.36.0"
 -- `ZMod p`), HexBareissTheory for determinants and HexPrimalityTheory for primality certificates.
 -- HexNumberFieldTower, the towers of number fields, factors the relations of the zero search over
 -- number fields for the annihilator provider of `CASHex.Annihilator`. Each is at the release tag
--- `v0.14.0`, which pins the Lean and Mathlib of SymLean. Without `-Khex=on` Lake neither fetches
--- nor builds Hex.
+-- `v0.14.0`, Hex's release for Lean 4.36, and `CASHex` does not build with this version of
+-- SymLean until Hex has a release for Lean 4.37.0: on Lean 4.37.0, v0.14.0 declares
+-- `Nat.extendedGcd`, which Lean now has, and v0.15.0, which is for v4.37.0-rc2, fails in
+-- `HexPolyFpTheory`. Without `-Khex=on` Lake neither fetches nor builds Hex.
 --
 -- An update drops the manifest entries of an optional dependency whose option it lacks, so update
 -- with both: `lake -R -Koracle=on -Khex=on update <packages>`.
@@ -88,7 +94,7 @@ meta if get_config? hex = some "on" then do
     "https://github.com/leanprover/hex-number-field-tower.git" @ "v0.14.0"
 
 -- Mathlib stays last so its release pins govern the shared support packages.
-require mathlib from git "https://github.com/leanprover-community/mathlib4.git" @ "v4.36.0"
+require mathlib from git "https://github.com/leanprover-community/mathlib4.git" @ "v4.37.0"
 
 /-! ## Embedded inputs
 
@@ -122,6 +128,9 @@ build at a module of the library
   `checkIncludeStr`), as code that adds, replaces or removes such an elaborator does;
   `CAS.IncludeStr` is the exception.
 
+The modules of `reportingModules`, which mention `include_str` only to report its uses, are
+exempt from the last two rules.
+
 The modules that Lean loads with a module are found by the rules of the module system: all imports
 of the module itself, the public imports of the modules they import, transitively, all imports of
 a module imported with `import all`, and every import, transitively, of a file outside the module
@@ -144,6 +153,14 @@ namespace EmbeddedInputs
 
 /-- The module whose elaborator checks each `include_str`. -/
 def checkModule : Lean.Name := `CAS.IncludeStr
+
+/-- Modules outside SymLean whose text mentions `include_str` only to report its uses, and which
+neither produce it in another module nor add, replace or remove an elaborator of it: Mathlib's
+deprecated-syntax linter, which matches the syntax kind and warns with a message that quotes
+`include_str`, and `Mathlib.Init`, which lists that linter's option `linter.style.includeStr` in
+Mathlib's standard linter set (checked at Mathlib v4.37.0). Both rules below skip them. -/
+def reportingModules : List Lean.Name :=
+  [`Mathlib.Tactic.Linter.DeprecatedSyntaxLinter, `Mathlib.Init]
 
 /-- The byte at `i` of `s`, and `0` past its end. -/
 def byteAt (s : ByteArray) (i : Nat) : UInt8 := if h : i < s.size then s[i] else 0
@@ -381,8 +398,10 @@ partial def loaded (mod : Module) (reach : Reach) : StateT Tables FetchM Loaded 
   let isCheck := mod.name == checkModule
   let mut result : Loaded := {
     check := isCheck
-    producer := if own.produces then some mod.name else none
-    naming := if isCheck then none else own.names.map (mod.name, ·) }
+    producer := if own.produces && !reportingModules.contains mod.name then some mod.name
+      else none
+    naming := if isCheck || reportingModules.contains mod.name then none
+      else own.names.map (mod.name, ·) }
   let followed := (← (← mod.input.fetch).await).imports.filterMap fun imp ↦
     match reach, imp.module? with
     | .every, some imported => some (imported, Reach.every)
@@ -480,6 +499,9 @@ library_facet SymLean.embeddedInputs (lib : LeanLib) : Array System.FilePath := 
 @[default_target]
 lean_lib CAS where
   globs := #[.andSubmodules `CAS]
+  -- One file is outside the module system: `CAS.Irreducible`, which no module imports and which
+  -- needs that to export its attribute changes (its module docstring says why).
+  allowNonModules := true
   needs := #[`@/CAS:SymLean.embeddedInputs]
   moreLeanArgs := casLeanArgs ++
     #[if certificatesMode == "fast" then "-Dweak.cega.nativeCertificates=true"

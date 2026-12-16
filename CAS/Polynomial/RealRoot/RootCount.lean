@@ -64,25 +64,25 @@ theorem card_of_rootList {S : Set ℝ} [Fintype S] {intervals : List (ℚ × ℚ
     Fintype.card S = intervals.length + points.length := by
   simp only [separatedCheck, Bool.and_eq_true, decide_eq_true_eq, List.all_eq_true] at hsep
   obtain ⟨⟨hpair, hnodup⟩, hout⟩ := hsep
-  choose root hroot using fun i : Fin intervals.length ↦ (hI _ (List.getElem_mem i.2)).exists
+  choose root hroot using fun i : Fin intervals.length ↦ (hI _ (List.getElem_mem i.isLt)).exists
   let f : Fin intervals.length ⊕ Fin points.length → S := fun
     | .inl i => ⟨root i, (hroot i).2⟩
-    | .inr j => ⟨(points[j] : ℝ), hP _ (List.getElem_mem j.2)⟩
+    | .inr j => ⟨(points[j] : ℝ), hP _ (List.getElem_mem j.isLt)⟩
   have hdisj : ∀ i j : Fin intervals.length, i ≠ j → ∀ x : ℝ,
       x ∈ Ioo ((intervals[i]).1 : ℝ) (intervals[i]).2 →
       x ∉ Ioo ((intervals[j]).1 : ℝ) (intervals[j]).2 := by
     intro i j hij x hx hx'
     have h : (intervals[i]).2 ≤ (intervals[j]).1 ∨ (intervals[j]).2 ≤ (intervals[i]).1 := by
       rcases lt_or_gt_of_ne hij with h | h
-      · exact List.pairwise_iff_getElem.mp hpair i j i.2 j.2 h
-      · exact (List.pairwise_iff_getElem.mp hpair j i j.2 i.2 h).symm
+      · exact List.pairwise_iff_getElem.mp hpair i j i.isLt j.isLt h
+      · exact (List.pairwise_iff_getElem.mp hpair j i j.isLt i.isLt h).symm
     rcases h with h | h
     · linarith [hx.2, hx'.1, (Rat.cast_le (K := ℝ)).mpr h]
     · linarith [hx.1, hx'.2, (Rat.cast_le (K := ℝ)).mpr h]
   have hpoint : ∀ (i : Fin intervals.length) (j : Fin points.length),
       ((points[j] : ℚ) : ℝ) ∉ Ioo ((intervals[i]).1 : ℝ) (intervals[i]).2 := by
     intro i j ⟨h1, h2⟩
-    rcases hout _ (List.getElem_mem j.2) _ (List.getElem_mem i.2) with h | h
+    rcases hout _ (List.getElem_mem j.isLt) _ (List.getElem_mem i.isLt) with h | h
     · exact (Rat.cast_lt.mp h1).not_ge h
     · exact (Rat.cast_lt.mp h2).not_ge h
   have hf : Function.Bijective f := by

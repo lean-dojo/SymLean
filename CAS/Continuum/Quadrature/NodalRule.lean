@@ -326,7 +326,7 @@ theorem toNodalRule_nodesIn (rule : QuadratureRule) {a b : ℝ} (hab : a ≤ b) 
 /-- A rule with nonnegative normalized weights is positive on an ordered interval. -/
 theorem toNodalRule_positive {rule : QuadratureRule} {a b : ℝ} (hab : a ≤ b)
     (hpositive : ∀ term ∈ rule.terms, 0 ≤ term.1) : (rule.toNodalRule a b).Positive :=
-  fun i ↦ mul_nonneg (sub_nonneg.mpr hab) (hpositive _ (List.getElem_mem i.2))
+  fun i ↦ mul_nonneg (sub_nonneg.mpr hab) (hpositive _ (List.getElem_mem i.isLt))
 
 /-- Moment exactness through degree `d` is degree of exactness `d` of the transported rule for
 the unit weight. -/

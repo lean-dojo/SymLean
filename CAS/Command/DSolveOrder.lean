@@ -146,6 +146,53 @@ def envSyntax (x y : TSyntax `term) (n : Nat) : TermElabM (TSyntax `term) := do
 
 /-! ## Constant coefficients, any order -/
 
+/-- The point `x₀` and the values `y⁽ᵏ⁾ x₀`, `k < n`, read from the initial conditions. -/
+private def initialValues (yName : Name) (n : Nat) (conditions : Array (TSyntax `term)) :
+    CommandElabM (ℚ × Array (Option ℚ)) := do
+  let mut x₀ : ℚ := 0
+  let mut values : Array (Option ℚ) := Array.replicate n none
+  for condition in conditions do
+    match condition with
+    | `($f:ident $point:term = $value:term) =>
+        let point ← parseRational "dsolve" point
+        let value ← parseRational "dsolve" value
+        let some k := (List.range n).find? fun k ↦ primed yName k == f.getId
+          | throwErrorAt condition "dsolve: expected {yName} x₀ = …, {primed yName 1} x₀ = …, \
+              up to the derivative of order {n - 1}"
+        if values.any (·.isSome) then
+          unless point = x₀ do
+            throwErrorAt condition "dsolve: the initial values must be given at one point"
+        x₀ := point
+        values := values.set! k (some value)
+    | _ => throwErrorAt condition "dsolve: expected an initial value such as {yName} 0 = 1"
+  return (x₀, values)
+
+/-- The description of the case: the order and the characteristic roots with multiplicities. -/
+private def rootsText (n : Nat) (rs : List (CharRoot × Nat)) : String :=
+  let surdText (c : ℚ) (m : ℚ) : String :=
+    if m = 1 then s!"{c}" else if c = 1 then s!"√{m}" else s!"{c}√{m}"
+  let pairText (α : ℚ) (w : String) (i : String) : String :=
+    let wi := if w == "1" && i != "" then "i" else w ++ i
+    if α = 0 then s!"±{wi}" else s!"{α} ± {wi}"
+  s!"order {n}, characteristic roots: " ++ ", ".intercalate
+    (rs.map fun (ρ, k) ↦ (match ρ with
+      | .real r => s!"{r}"
+      | .realPair α c m => pairText α (surdText c m) ""
+      | .pair α c m => pairText α (surdText c m) " i") ++
+        (if k > 1 then s!" (multiplicity {k})" else ""))
+
+/-- The proof restated in ordinary notation, with the names of the statement, kernel checked. -/
+private def cleanDSolveProof (proof : Expr) : MetaM Expr := do
+  let cleaned ← Digits.cleanProof proof orderCleanLemmas
+    [``Verified.Expr.univariateEval, ``LinearODE.CharRoot.width] (simprocs := true)
+  let cleaned ← Digits.evaluateNumerals cleaned
+  let cleaned ← Digits.cleanProof cleaned [``one_mul, ``mul_one, ``zero_add, ``add_zero,
+    ``sub_zero, ``zero_mul, ``mul_zero, ``neg_mul, ``Real.exp_zero, ``zero_sub, ``neg_zero]
+    (simprocs := true)
+  let named := Digits.restoreNames (← inferType proof) (← inferType cleaned)
+  let cleaned ← mkExpectedTypeHint cleaned named
+  CAS.Tactic.Explanation.kernelCheckedProof "dsolve" named cleaned
+
 /-- Run `#cas [dsolve y x, conditions] equation` for an equation of order `order` with the
 rational constant coefficients `coefficients` (constant term first) whose characteristic roots
 `rs` are all known exactly and separated at precision `prec`. -/
@@ -173,22 +220,7 @@ def logOrder (ref : Syntax) (y x : TSyntax `ident) (conditions : Array (TSyntax 
   unless d = n && (List.range (n + 1)).all (fun k ↦ LinearODE.charQ rs k == monic.getD k 0) do
     throwErrorAt input "dsolve: the factorization of the characteristic polynomial failed"
   -- Initial values.
-  let mut x₀ : ℚ := 0
-  let mut values : Array (Option ℚ) := Array.replicate n none
-  for condition in conditions do
-    match condition with
-    | `($f:ident $point:term = $value:term) =>
-        let point ← parseRational "dsolve" point
-        let value ← parseRational "dsolve" value
-        let some k := (List.range n).find? fun k ↦ primed yName k == f.getId
-          | throwErrorAt condition "dsolve: expected {yName} x₀ = …, {primed yName 1} x₀ = …, \
-              up to the derivative of order {n - 1}"
-        if values.any (·.isSome) then
-          unless point = x₀ do
-            throwErrorAt condition "dsolve: the initial values must be given at one point"
-        x₀ := point
-        values := values.set! k (some value)
-    | _ => throwErrorAt condition "dsolve: expected an initial value such as {yName} 0 = 1"
+  let (x₀, values) ← initialValues yName n conditions
   let ivp := !conditions.isEmpty
   if ivp && values.any (·.isNone) then
     throwErrorAt ref "dsolve: give the values of {yName} and its derivatives up to order \
@@ -196,17 +228,7 @@ def logOrder (ref : Syntax) (y x : TSyntax `ident) (conditions : Array (TSyntax 
   let yT : TSyntax `term := ⟨y.raw⟩
   let xT : TSyntax `term := ⟨x.raw⟩
   let topT ← real top
-  let surdText (c : ℚ) (m : ℚ) : String :=
-    if m = 1 then s!"{c}" else if c = 1 then s!"√{m}" else s!"{c}√{m}"
-  let pairText (α : ℚ) (w : String) (i : String) : String :=
-    let wi := if w == "1" && i != "" then "i" else w ++ i
-    if α = 0 then s!"±{wi}" else s!"{α} ± {wi}"
-  let caseText : String := s!"order {n}, characteristic roots: " ++ ", ".intercalate
-    (rs.map fun (ρ, k) ↦ (match ρ with
-      | .real r => s!"{r}"
-      | .realPair α c m => pairText α (surdText c m) ""
-      | .pair α c m => pairText α (surdText c m) " i") ++
-        (if k > 1 then s!" (multiplicity {k})" else ""))
+  let caseText : String := rootsText n rs
   let proof ← liftTermElabM do
     let quote (source : Verified.Expr (Fin 1)) : TermElabM (TSyntax `term) := do
       exprToSyntax (← quoteVerifiedExpr source)
@@ -347,16 +369,7 @@ def logOrder (ref : Syntax) (y x : TSyntax `ident) (conditions : Array (TSyntax 
         simp only [LinearODE.mem_span_cons_iff, LinearODE.mem_span_nil_iff]
         exact $conv)
       elabCheckedProof "dsolve" statement body
-  let proof ← liftTermElabM do
-    let cleaned ← Digits.cleanProof proof orderCleanLemmas
-      [``Verified.Expr.univariateEval, ``LinearODE.CharRoot.width] (simprocs := true)
-    let cleaned ← Digits.evaluateNumerals cleaned
-    let cleaned ← Digits.cleanProof cleaned [``one_mul, ``mul_one, ``zero_add, ``add_zero,
-      ``sub_zero, ``zero_mul, ``mul_zero, ``neg_mul, ``Real.exp_zero, ``zero_sub, ``neg_zero]
-      (simprocs := true)
-    let named := Digits.restoreNames (← inferType proof) (← inferType cleaned)
-    let cleaned ← mkExpectedTypeHint cleaned named
-    CAS.Tactic.Explanation.kernelCheckedProof "dsolve" named cleaned
+  let proof ← liftTermElabM (cleanDSolveProof proof)
   let report ← liftTermElabM do
     evidenceReportMessage
       #[← CAS.Tactic.Explanation.UncheckedExplanationStep.ofProof
@@ -474,16 +487,7 @@ def logVariable (ref : Syntax) (y x : TSyntax `ident) (conditions : Array (TSynt
         let body ← `(fun $y:ident hy ↦ (and_congr_left' ($bridge $yT)).trans
           (LinearODE.firstOrder_ivp $hP $hQ $x₀T $y₀T hy))
         elabCheckedProof "dsolve" statement body
-  let proof ← liftTermElabM do
-    let cleaned ← Digits.cleanProof proof orderCleanLemmas
-      [``Verified.Expr.univariateEval, ``LinearODE.CharRoot.width] (simprocs := true)
-    let cleaned ← Digits.evaluateNumerals cleaned
-    let cleaned ← Digits.cleanProof cleaned [``one_mul, ``mul_one, ``zero_add, ``add_zero,
-      ``sub_zero, ``zero_mul, ``mul_zero, ``neg_mul, ``Real.exp_zero, ``zero_sub, ``neg_zero]
-      (simprocs := true)
-    let named := Digits.restoreNames (← inferType proof) (← inferType cleaned)
-    let cleaned ← mkExpectedTypeHint cleaned named
-    CAS.Tactic.Explanation.kernelCheckedProof "dsolve" named cleaned
+  let proof ← liftTermElabM (cleanDSolveProof proof)
   let report ← liftTermElabM do
     evidenceReportMessage
       #[← CAS.Tactic.Explanation.UncheckedExplanationStep.ofProof

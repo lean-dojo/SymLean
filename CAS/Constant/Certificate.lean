@@ -465,7 +465,7 @@ theorem exp_linearSide_mul (ps : List ((Verified.Expr (Fin 0) × Verified.Expr (
       exact_mod_cast (Int.toNat_sub_toNat_neg k).symm
     have hk : Real.exp (k * x.eval Fin.elim0) * y.eval Fin.elim0 ^ (-k).toNat =
         y.eval Fin.elim0 ^ k.toNat := by
-      rw [hsplit, Real.exp_sub, Real.exp_nat_mul, Real.exp_nat_mul, hy,
+      rw [hsplit, Real.exp_sub, Real.exp_natCast_mul, Real.exp_natCast_mul, hy,
         div_mul_cancel₀ _ (pow_ne_zero _ hy0.ne')]
     refine ⟨?_, ?_⟩
     · change Real.exp (k * x.eval Fin.elim0 + (linearSide ps).eval Fin.elim0) *

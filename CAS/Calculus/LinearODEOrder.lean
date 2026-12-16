@@ -865,7 +865,7 @@ theorem eq_zero_of_rLop {n : ℕ} {a : ℕ → ℝ} (ha : a n = 1) {w : ℝ → 
   let Y : ℝ → (Fin (m + 1) → ℝ) := fun t i ↦ iteratedDeriv i w t
   have hY (t : ℝ) : HasDerivAt Y (Vc (Y t)) t ∧ Y t ∈ Set.univ := by
     refine ⟨hasDerivAt_pi.mpr fun i ↦ ?_, trivial⟩
-    have hd := (hw.differentiable_iteratedDeriv i (by exact_mod_cast i.2) t).hasDerivAt
+    have hd := (hw.differentiable_iteratedDeriv i (by exact_mod_cast i.isLt) t).hasDerivAt
     rw [← iteratedDeriv_succ] at hd
     convert hd using 1
     simp only [Vc, LinearMap.coe_toContinuousLinearMap', V, LinearMap.pi_apply, Y]
@@ -881,7 +881,7 @@ theorem eq_zero_of_rLop {n : ℕ} {a : ℕ → ℝ} (ha : a n = 1) {w : ℝ → 
       (0 : Fin (m + 1) → ℝ) ∈ Set.univ :=
     ⟨(map_zero Vc).symm ▸ hasDerivAt_const t _, trivial⟩
   have hsol := ODE_solution_unique_univ (v := fun _ Z ↦ Vc Z) (s := fun _ ↦ Set.univ)
-    hlip hY hZ (funext fun i ↦ h0 i i.2)
+    hlip hY hZ (funext fun i ↦ h0 i i.isLt)
   exact fun x ↦ by simpa [Y] using congrFun (congrFun hsol x) 0
 
 /-- The initial-value problem: `Y` solves it, so it is the only solution among the functions

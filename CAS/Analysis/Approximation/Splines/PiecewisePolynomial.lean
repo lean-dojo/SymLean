@@ -54,11 +54,11 @@ variable {panels : ℕ} (mesh : StrictKnotMesh panels)
 
 /-- The `panels + 1` knot locations. -/
 abbrev knot : Fin (panels + 1) → ℝ :=
-  mesh.1
+  mesh.val
 
 /-- The knots of a strict mesh are strictly increasing, so no panel is degenerate. -/
 theorem strictMono_knot : StrictMono mesh.knot :=
-  mesh.2
+  mesh.property
 
 /-- Left endpoint of a panel. -/
 def panelLeft (panel : Fin panels) : ℝ :=

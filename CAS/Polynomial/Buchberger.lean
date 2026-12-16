@@ -284,6 +284,13 @@ private theorem sum_mem_below
   intro x hx
   exact lt_of_lt_of_eq (add_lt_add_of_le_of_lt le_rfl hx) h1
 
+/-- The coefficient of a difference. Mathlib v4.37 deprecates `MvPolynomial.coeff_sub` for
+`AddMonoidAlgebra.coeff_sub`, whose statement is about `AddMonoidAlgebra`; this is the statement
+for `MvPolynomial.coeff`, which `rw` needs. -/
+private theorem coeff_sub (u : σ →₀ ℕ) (p q : MvPolynomial σ K) :
+    (p - q).coeff u = p.coeff u - q.coeff u := by
+  simp
+
 private theorem exists_degree_le_of_mem
     (hS : ∀ i j, ∃ q : ι → MvPolynomial σ K,
       m.sPolynomial (g i) (g j) = ∑ l, q l * g l ∧
@@ -299,7 +306,7 @@ private theorem exists_degree_le_of_mem
     by_cases hcoeff : p.coeff (m.toSyn.symm δ) = 0
     · have hsum : (∑ i, c i • shifted m g (m.toSyn.symm δ) i).coeff (m.toSyn.symm δ) = 0 := by
         have h := coeff_eq_zero_of_mem_below hrest
-        rw [MvPolynomial.coeff_sub, hcoeff, zero_sub, neg_eq_zero] at h
+        rw [coeff_sub, hcoeff, zero_sub, neg_eq_zero] at h
         exact h
       have hbelow : p ∈ Submodule.span K (products m g (· < δ)) := by
         rw [← sub_add_cancel p (∑ i, c i • shifted m g (m.toSyn.symm δ) i)]
@@ -315,7 +322,7 @@ private theorem exists_degree_le_of_mem
             (m.le_degree (MvPolynomial.mem_support_iff.mpr hcoeff)))
       have hsum : (∑ i, c i • shifted m g (m.toSyn.symm δ) i).coeff (m.toSyn.symm δ) ≠ 0 := by
         have h := coeff_eq_zero_of_mem_below hrest
-        rw [MvPolynomial.coeff_sub, sub_eq_zero] at h
+        rw [coeff_sub, sub_eq_zero] at h
         rwa [← h]
       rw [MvPolynomial.coeff_sum] at hsum
       obtain ⟨i, -, hi⟩ := Finset.exists_ne_zero_of_sum_ne_zero hsum

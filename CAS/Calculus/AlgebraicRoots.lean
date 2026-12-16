@@ -336,7 +336,7 @@ theorem exists_complex_root (a : List ℚ) {u v ρ κ R L : ℚ}
   have hK : ContractingWith (Real.toNNReal κ) (hmaps.restrict g _ _) := by
     refine ⟨Real.toNNReal_lt_one.mpr hκ1', .of_dist_le_mul fun x y ↦ ?_⟩
     rw [Real.coe_toNNReal _ hκ0', Subtype.dist_eq, Subtype.dist_eq, dist_eq_norm, dist_eq_norm]
-    exact hlip x x.2 y y.2
+    exact hlip x x.property y y.property
   obtain ⟨y, hy, hfix, -⟩ := ContractingWith.exists_fixedPoint' isClosed_closedBall.isComplete
     hmaps hK (mem_closedBall_self hρ'.le) (edist_ne_top _ _)
   exact ⟨y, hy, by simpa [Function.IsFixedPt, hg, hcne] using hfix⟩

@@ -172,7 +172,7 @@ def rationalRoots (cs : List ℚ) : List (ℚ × ℕ) × List ℚ × Bool := Id.
   let lead := Dense.lead squareFree
   let L := if lead < 0 then -lead else lead
   let some bound := CauchyBoundCertificate.generate? S | return (roots, current.toList, false)
-  let B := bound.1.bound
+  let B := bound.val.bound
   let .ok cells := cover S [] false 0 [] (-B) B 4096 | return (roots, current.toList, false)
   let mut found : List ℚ := []
   let mut complete := true
@@ -215,14 +215,14 @@ def generate (cs : List ℚ) (digits : Nat) (marks : List ℚ := []) (budget : N
   let radical : Option RadicalCertificate ←
     if (Dense.gcd quotient (Dense.derivative quotient)).size ≤ 1 then pure none
     else match RadicalCertificate.generate? (Sparse.ofCoeffs quotient.toList) with
-      | some radical => pure (some radical.1)
+      | some radical => pure (some radical.val)
       | none => throw "could not compute the square-free part of the polynomial"
   let provisional : RootListCertificate :=
     { content, roots, quotient := quotient.toList, radical, bound := ⟨1, 0, []⟩, cells := [] }
   let covered := provisional.covered
   let some bound := CauchyBoundCertificate.generate? covered
     | throw "could not bound the roots of the polynomial"
-  let B := bound.1.bound
+  let B := bound.val.bound
   let splits := (marks ++ rational.map (·.1)).filter fun s ↦ Sparse.evalRat covered s != 0
   let cells ← cover covered (rational.map (·.1)) true digits splits (-B) B budget
   let cellLocs := cells.filterMap fun (_, cell) ↦ match cell with
@@ -231,6 +231,6 @@ def generate (cs : List ℚ) (digits : Nat) (marks : List ℚ := []) (budget : N
     | .free => none
   let exactLocs : List RootLoc := rational.map fun (r, _) ↦ RootLoc.exact r
   let locs := (exactLocs ++ cellLocs).mergeSort fun a b ↦ a.lower ≤ b.lower
-  return ({ provisional with bound := bound.1, cells }, locs)
+  return ({ provisional with bound := bound.val, cells }, locs)
 
 end CAS.Command.RootIsolation

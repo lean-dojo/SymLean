@@ -73,13 +73,13 @@ namespace ExprNonzeroCert
 /-- The symbolic expression certified nonzero on the patch. -/
 abbrev expr {n : Nat} {s : Set (ℝ^n)}
     (cert : ExprNonzeroCert n s) : Verified.Expr (Fin n) :=
-  cert.1
+  cert.val
 
 /-- The expression does not vanish on `s`. -/
 theorem sound {n : Nat} {s : Set (ℝ^n)}
     (cert : ExprNonzeroCert n s) :
     NonzeroOn (exprFn cert.expr) s :=
-  cert.2
+  cert.property
 
 end ExprNonzeroCert
 

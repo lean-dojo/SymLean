@@ -90,7 +90,7 @@ private theorem natCast_sub_one_ne_zero {n : ℕ} (hn : 2 ≤ n) : (n : ℝ) - 1
 theorem newtonCotesNodes_injective {a b : ℝ} (hab : a ≠ b) {n : ℕ} :
     Function.Injective (newtonCotesNodes a b n) := fun i j hij ↦ by
   rcases lt_or_ge n 2 with hn | hn
-  · exact Fin.ext (by have := i.2; have := j.2; omega)
+  · exact Fin.ext (by have := i.isLt; have := j.isLt; omega)
   simpa [newtonCotesNodes, natCast_sub_one_ne_zero hn, sub_ne_zero.mpr hab.symm, Fin.val_inj]
     using hij
 
@@ -100,7 +100,7 @@ theorem newtonCotes_nodesIn {a b : ℝ} (hab : a ≤ b) {n : ℕ} (hn : 2 ≤ n)
   intro i
   have hba : 0 ≤ b - a := sub_nonneg.mpr hab
   have hpos : (0 : ℝ) < (n : ℝ) - 1 := sub_pos.mpr (by exact_mod_cast (by omega : 1 < n))
-  have hi : (i : ℝ) + 1 ≤ n := by exact_mod_cast i.2
+  have hi : (i : ℝ) + 1 ≤ n := by exact_mod_cast i.isLt
   have hq : (i : ℝ) * (b - a) / ((n : ℝ) - 1) ≤ b - a := by
     rw [div_le_iff₀ hpos]
     nlinarith

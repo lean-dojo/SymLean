@@ -128,7 +128,8 @@ switches back afterwards.
 
 For a change to `CASHex`, `lake -R -Khex=on build CASHex` fetches and builds Hex and compiles the
 examples of `CASHex/Examples.lean` and `CASHex/Examples/`, and `bash scripts/audit.sh CAS CASHex`
-checks the axioms. `lake -R build` switches back afterwards.
+checks the axioms. `lake -R build` switches back afterwards. With Lean 4.37.0 this build fails
+until Hex has a release for that version (the comment on Hex in `lakefile.lean` says where).
 
 For a change to the documentation, run `bash Site/Tools/build.sh`. It compiles the unquoted Lean
 cells against the library, checks quoted cells verbatim against their source files, and checks the

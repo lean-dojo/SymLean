@@ -162,12 +162,12 @@ def mk (tree : QuadratureTree f a b)
 /-- Accepted checked subdivision tree. -/
 def tree (result : WithErrorAtMost f a b tolerance) :
     QuadratureTree f a b :=
-  result.1
+  result.val
 
 /-- Its accumulated analytic error meets the requested tolerance. -/
 theorem error_le (result : WithErrorAtMost f a b tolerance) :
     result.tree.toCert.error ≤ tolerance :=
-  result.2
+  result.property
 
 /-- Accepted results are determined by their subdivision trees. -/
 @[ext]

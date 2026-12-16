@@ -170,6 +170,7 @@ theorem encloseBoxFloat?_isSome_iff :
   | nil => exact Check.plan?_isSome_iff.trans Check.obstruction?_eq_none_iff.symm
   | cons coordinate schedule ih =>
     rw [encloseBoxFloat?, floatObstruction?, Option.or_eq_none_iff, ← ih, ← ih]
+    dsimp only
     cases encloseBoxFloat? fmt hfmt fuel done schedule (bisectRationalBox box coordinate).left
         expr <;>
       cases encloseBoxFloat? fmt hfmt fuel done schedule (bisectRationalBox box coordinate).right
@@ -201,6 +202,7 @@ theorem ends_of_encloseBoxFloat?
       (Model.Algebraic.toReal_of_toRat?_eq_some hhi).symm⟩
   | cons coordinate schedule ih =>
     rw [encloseBoxFloat?] at h
+    dsimp only at h
     split at h
     · rename_i left right hleft hright
       obtain rfl := Option.some.inj h

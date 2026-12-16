@@ -147,6 +147,202 @@ def nonzero (q : ℚ) (C : Lean.Expr) : TermElabM Lean.Expr := do
   let type ← mkAppM ``Ne #[← constantOf q C, ← realOf 0]
   byTactic type (← `(tactic| exact mul_ne_zero (by norm_num) (ne_of_gt (by positivity))))
 
+/-- A nonzero constant. -/
+private def analyzeConstant (expr : Verified.Expr (Fin 1)) (c : ℚ) : TermElabM Info := do
+  if c = 0 then throwError "limit: a zero term"
+  let cR ← realOf c
+  -- The function is the evaluation of the literal, whose value is `c` after the casts.
+  let quoted ← quoteVerifiedExpr expr
+  let hType ← elabType (← `(∀ x : ℝ, Verified.Expr.univariateEval
+    $(← exprToSyntax quoted) x = $(← exprToSyntax cR)))
+  let tac ← `(tactic| (
+    intro x
+    simp only [Verified.Expr.univariateEval, Verified.Expr.eval, Nat.cast_ofNat, Int.cast_ofNat,
+      Int.cast_neg, Nat.cast_one, Int.cast_one]
+    try norm_num))
+  let h ← byTactic hType tac
+  normalize cR (← mkAppM ``asym_of_eq_const #[h]) c (← realOf 1) 0 0 0
+
+/-- `0 < f x` eventually, from a positive equivalent. -/
+private def eventuallyPos (part : Verified.Expr (Fin 1)) (info : Info) : TermElabM Lean.Expr := do
+  let hc ← byTactic (← mkAppM ``LT.lt #[← realOf 0, ← constantOf info.q info.C])
+    (← `(tactic| positivity))
+  let partT ← exprToSyntax (← quoteVerifiedExpr part)
+  let type ← elabType (← `(∀ᶠ x in Filter.atTop, 0 < Verified.Expr.univariateEval $partT x))
+  let proofT ← exprToSyntax (← mkAppM ``asym_eventually_pos #[info.proof, hc])
+  byTactic type (← `(tactic| exact $proofT))
+
+/-- `f x < 0` eventually, from a negative equivalent. -/
+private def eventuallyNeg (part : Verified.Expr (Fin 1)) (info : Info) : TermElabM Lean.Expr := do
+  let hc ← byTactic (← mkAppM ``LT.lt #[← realOf 0, ← mkAppM ``Neg.neg
+      #[← constantOf info.q info.C]])
+    (← `(tactic| (have : (0 : ℝ) < $(← exprToSyntax info.C) := by positivity
+                  nlinarith)))
+  let partT ← exprToSyntax (← quoteVerifiedExpr part)
+  let type ← elabType (← `(∀ᶠ x in Filter.atTop, Verified.Expr.univariateEval $partT x < 0))
+  let negated ← mkAppM ``asym_neg #[info.proof]
+  let proofT ← exprToSyntax (← mkAppM ``asym_eventually_pos #[negated, hc])
+  byTactic type (← `(tactic| exact ($proofT).mono fun _ h ↦ neg_pos.mp h))
+
+/-- The equivalent of `f` from that of `g`, with `f = g` eventually. -/
+private def analyzeThrough (analyze : Verified.Expr (Fin 1) → TermElabM Info)
+    (f : Lean.Expr) (fE g : Verified.Expr (Fin 1)) (proofTac : TSyntax `tactic) :
+    TermElabM Info := do
+  let y ← analyze g
+  let fT ← exprToSyntax (← quoteVerifiedExpr fE)
+  let gT ← exprToSyntax (← quoteVerifiedExpr g)
+  let heqType ← elabType (← `(∀ᶠ x in Filter.atTop, Verified.Expr.univariateEval $fT x =
+    Verified.Expr.univariateEval $gT x))
+  let heq ← byTactic heqType proofTac
+  normalize f (← mkAppM ``asym_congr #[heq, y.proof]) y.q y.C y.a y.b y.k
+
+/-- Cancelling dominant terms: `e ^ u - 1`, square-root conjugates, logs, quotients, polynomials. -/
+private def analyzeCancel (analyze : Verified.Expr (Fin 1) → TermElabM Info)
+    (f : Lean.Expr) (a b : Verified.Expr (Fin 1)) (minus : Bool) (_x y : Info) :
+    TermElabM Info := do
+  let original : Verified.Expr (Fin 1) := if minus then .sub a b else .add a b
+  let unfoldSimp ← `(tactic| simp only [Verified.Expr.univariateEval,
+    Verified.Expr.euclideanSingle_eq_const, Verified.Expr.eval, Matrix.cons_val_zero,
+    Matrix.cons_val_fin_one, Nat.cast_ofNat, Int.cast_ofNat, Int.cast_neg, Nat.cast_one,
+    Nat.cast_zero, Int.cast_one, Int.cast_zero] at *)
+  -- `e ^ u - 1 ~ u` for `u → 0`.
+  if minus then
+    if let .exp u := a then
+      if let .nat 1 := b then
+        let xu ← analyze u
+        let h ← negTriple xu.a xu.b xu.k
+        let uT ← exprToSyntax (← quoteVerifiedExpr u)
+        let oT ← exprToSyntax (← quoteVerifiedExpr original)
+        let heqType ← elabType (← `(∀ᶠ x in Filter.atTop,
+          Verified.Expr.univariateEval $oT x =
+            Real.exp (Verified.Expr.univariateEval $uT x) - 1))
+        let heq ← byTactic heqType (← `(tactic| (
+          refine Filter.Eventually.of_forall fun x ↦ ?_
+          simp only [Verified.Expr.univariateEval, Verified.Expr.euclideanSingle_eq_const,
+            Verified.Expr.eval, Nat.cast_one])))
+        let rule ← mkAppM ``asym_exp_sub_one #[xu.proof, h]
+        return ← normalize f (← mkAppM ``asym_congr #[heq, rule]) xu.q xu.C xu.a xu.b xu.k
+  -- Square roots: multiply by the conjugate.
+  let conj (rule : Name) (g : Verified.Expr (Fin 1)) (hP hQ : Lean.Expr) :
+      TermElabM Info := do
+    let hPT ← exprToSyntax hP
+    let hQT ← exprToSyntax hQ
+    let lemmaT := mkIdent rule
+    analyzeThrough analyze f original g (← `(tactic| (
+      filter_upwards [$hPT:term, $hQT:term] with x hp hq
+      $unfoldSimp:tactic
+      exact $lemmaT:ident hp.le hq)))
+  match minus, a, b with
+  | true, .sqrt P, .sqrt Q =>
+      let xP ← analyze P
+      let xQ ← analyze Q
+      return ← conj ``sqrt_sub_sqrt_eq (.div (.sub P Q) (.add (.sqrt P) (.sqrt Q)))
+        (← eventuallyPos P xP) (← eventuallyPos Q xQ)
+  | true, .sqrt P, Q =>
+      let xP ← analyze P
+      return ← conj ``sqrt_sub_eq (.div (.sub P (.pow Q 2)) (.add (.sqrt P) Q))
+        (← eventuallyPos P xP) (← eventuallyPos Q y)
+  | true, Q, .sqrt P =>
+      let xP ← analyze P
+      return ← conj ``sub_sqrt_eq (.div (.sub (.pow Q 2) P) (.add Q (.sqrt P)))
+        (← eventuallyPos P xP) (← eventuallyPos Q _x)
+  | false, .sqrt P, Q =>
+      let xP ← analyze P
+      let hPT ← exprToSyntax (← eventuallyPos P xP)
+      let hQT ← exprToSyntax (← eventuallyNeg Q y)
+      return ← analyzeThrough analyze f original (.div (.sub P (.pow Q 2)) (.sub (.sqrt P) Q))
+        (← `(tactic| (
+          filter_upwards [$hPT:term, $hQT:term] with x hp hq
+          $unfoldSimp:tactic
+          exact sqrt_add_eq hp.le hq)))
+  | false, Q, .sqrt P =>
+      let xP ← analyze P
+      let hPT ← exprToSyntax (← eventuallyPos P xP)
+      let hQT ← exprToSyntax (← eventuallyNeg Q _x)
+      return ← analyzeThrough analyze f original (.div (.sub P (.pow Q 2)) (.sub (.sqrt P) Q))
+        (← `(tactic| (
+          filter_upwards [$hPT:term, $hQT:term] with x hp hq
+          $unfoldSimp:tactic
+          exact add_sqrt_eq hp.le hq)))
+  | true, .log P, .log Q =>
+      -- `log P - log Q = log (P / Q)`.
+      let hPT ← exprToSyntax (← eventuallyPos P (← analyze P))
+      let hQT ← exprToSyntax (← eventuallyPos Q (← analyze Q))
+      return ← analyzeThrough analyze f original (.log (.div P Q)) (← `(tactic| (
+        filter_upwards [$hPT:term, $hQT:term] with x hp hq
+        $unfoldSimp:tactic
+        rw [Real.log_div hp.ne' hq.ne'])))
+  | true, .div P Q, .nat 1 =>
+      -- `P / Q - 1 = (P - Q) / Q`.
+      let xQ ← analyze Q
+      let hQT ← exprToSyntax (← if 0 < xQ.q then eventuallyPos Q xQ
+        else do
+          let h ← eventuallyNeg Q xQ
+          pure h)
+      let hne ← if 0 < xQ.q then `(tactic| exact (div_sub_one hq.ne').symm ▸ rfl)
+        else `(tactic| exact (div_sub_one hq.ne).symm ▸ rfl)
+      return ← analyzeThrough analyze f original (.div (.sub P Q) Q) (← `(tactic| (
+        filter_upwards [$hQT:term] with x hq
+        $unfoldSimp:tactic
+        first
+          | cas_staged exact div_sub_one hq.ne'
+          | cas_staged exact div_sub_one hq.ne
+          | $hne:tactic)))
+  | _, _, _ => pure ()
+  -- Polynomials: expand.
+  if let some g := Sum.toGeoPoly original then
+    if g.all (·.1 == 1) then
+      let coefficients := g.foldl (fun total (_, P) ↦
+        (Array.range (max total.size P.size)).map fun j ↦ total.getD j 0 + P.getD j 0) #[]
+      if coefficients.all (· == 0) then throwError "limit: the expression vanishes identically"
+      let expanded := Sum.polyExpr coefficients
+      return ← analyzeThrough analyze f original expanded (← `(tactic| (
+        refine Filter.Eventually.of_forall fun x ↦ ?_
+        $unfoldSimp:tactic
+        ring)))
+  throwError "limit: the dominant terms cancel"
+
+/-- A sum or difference: the dominant term, or equal exponents with their constants. -/
+private def analyzeSum (analyze : Verified.Expr (Fin 1) → TermElabM Info)
+    (f : Lean.Expr) (a b : Verified.Expr (Fin 1)) (minus : Bool) : TermElabM Info := do
+  let x ← analyze a
+  let y ← analyze b
+  match compareTriple x y with
+  | .gt =>
+      let hc ← nonzero x.q x.C
+      let h ← negDifference y.a y.b y.k x.a x.b x.k
+      let rule := if minus then ``asym_sub_left else ``asym_add_left
+      normalize f (← mkAppM rule #[x.proof, y.proof, hc, h]) x.q x.C x.a x.b x.k
+  | .lt =>
+      let hc ← nonzero y.q y.C
+      let h ← negDifference x.a x.b x.k y.a y.b y.k
+      let rule := if minus then ``asym_sub_right else ``asym_add_right
+      normalize f (← mkAppM rule #[x.proof, y.proof, hc, h]) (if minus then -y.q else y.q)
+        y.C y.a y.b y.k
+  | .eq =>
+      unless ← Elaboration.DefEq.agree x.C y.C do
+        -- Constants equal in value: the dominant terms may still cancel.
+        let same ← try
+            let _ ← byTactic (← mkAppM ``Eq #[x.C, y.C]) (← `(tactic| norm_num))
+            pure true
+          catch _ => pure false
+        if same && (if minus then x.q - y.q else x.q + y.q) = 0 then
+          return ← analyzeCancel analyze f a b minus x y
+        throwError "limit: equal exponents with different constants"
+      let total := if minus then x.q - y.q else x.q + y.q
+      if total = 0 then return ← analyzeCancel analyze f a b minus x y
+      let cx ← constantOf x.q x.C
+      let cy ← constantOf y.q y.C
+      let combined ← if minus then mkAppM ``HSub.hSub #[cx, cy] else mkAppM ``HAdd.hAdd #[cx, cy]
+      let hcType ← mkAppM ``Ne #[combined, ← realOf 0]
+      let totalT ← exprToSyntax (← realOf total)
+      let CT ← exprToSyntax x.C
+      let hc ← byTactic hcType (← `(tactic| (
+        rw [show $(← exprToSyntax combined) = $totalT * $CT by ring]
+        exact mul_ne_zero (by norm_num) (ne_of_gt (by positivity)))))
+      let rule := if minus then ``asym_sub_same else ``asym_add_same
+      normalize f (← mkAppM rule #[x.proof, y.proof, hc]) total x.C x.a x.b x.k
+
 /-- The asymptotic equivalent of an expression at `+∞`. -/
 partial def analyze (expr : Verified.Expr (Fin 1)) : TermElabM Info := do
   let quoted ← quoteVerifiedExpr expr
@@ -163,9 +359,10 @@ partial def analyze (expr : Verified.Expr (Fin 1)) : TermElabM Info := do
   match expr with
   | .var _ =>
       normalize f (mkConst ``asym_id) 1 one 1 0 0
-  | .nat n => constant n
-  | .int n => constant n
-  | .rat p d => if d = 0 then throwError "limit: zero denominator" else constant ((p : ℚ) / d)
+  | .nat n => analyzeConstant expr n
+  | .int n => analyzeConstant expr n
+  | .rat p d =>
+      if d = 0 then throwError "limit: zero denominator" else analyzeConstant expr ((p : ℚ) / d)
   | .pi => do
       let pi ← elabTerm (← `(Real.pi)) none
       normalize f (← mkAppM ``asym_const #[pi]) 1 pi 0 0 0
@@ -189,8 +386,8 @@ partial def analyze (expr : Verified.Expr (Fin 1)) : TermElabM Info := do
       let (_, x) ← sub a
       normalize f (← mkAppM ``asym_pow #[x.proof, toExpr n]) (x.q ^ n)
         (← mkAppM ``HPow.hPow #[x.C, toExpr n]) (n * x.a) (n * x.b) (n * x.k)
-  | .add a b => sum f a b false
-  | .sub a b => sum f a b true
+  | .add a b => analyzeSum analyze f a b false
+  | .sub a b => analyzeSum analyze f a b true
   | .exp arg => do
       let some (bq, dq) := (Systems.affineCoefficients arg).map fun (c, d) ↦ (c[0]!, d)
         | -- An argument tending to `0`: `e ^ u ~ 1`.
@@ -286,193 +483,6 @@ partial def analyze (expr : Verified.Expr (Fin 1)) : TermElabM Info := do
           (← `(tactic| exact mul_neg_of_neg_of_pos (by norm_num) (by positivity)))
         normalize f (← mkAppM ``asym_arctan_atBot #[x.proof, hc, h]) (-1) halfPi 0 0 0
   | _ => throwError "limit: unsupported function at infinity"
-where
-  /-- A nonzero constant. -/
-  constant (c : ℚ) : TermElabM Info := do
-    if c = 0 then throwError "limit: a zero term"
-    let cR ← realOf c
-    -- The function is the evaluation of the literal, whose value is `c` after the casts.
-    let quoted ← quoteVerifiedExpr expr
-    let hType ← elabType (← `(∀ x : ℝ, Verified.Expr.univariateEval
-      $(← exprToSyntax quoted) x = $(← exprToSyntax cR)))
-    let tac ← `(tactic| (
-      intro x
-      simp only [Verified.Expr.univariateEval, Verified.Expr.eval, Nat.cast_ofNat, Int.cast_ofNat,
-        Int.cast_neg, Nat.cast_one, Int.cast_one]
-      try norm_num))
-    let h ← byTactic hType tac
-    normalize cR (← mkAppM ``asym_of_eq_const #[h]) c (← realOf 1) 0 0 0
-  /-- A sum or difference: the dominant term, or equal exponents with their constants. -/
-  sum (f : Lean.Expr) (a b : Verified.Expr (Fin 1)) (minus : Bool) : TermElabM Info := do
-    let x ← analyze a
-    let y ← analyze b
-    match compareTriple x y with
-    | .gt =>
-        let hc ← nonzero x.q x.C
-        let h ← negDifference y.a y.b y.k x.a x.b x.k
-        let rule := if minus then ``asym_sub_left else ``asym_add_left
-        normalize f (← mkAppM rule #[x.proof, y.proof, hc, h]) x.q x.C x.a x.b x.k
-    | .lt =>
-        let hc ← nonzero y.q y.C
-        let h ← negDifference x.a x.b x.k y.a y.b y.k
-        let rule := if minus then ``asym_sub_right else ``asym_add_right
-        normalize f (← mkAppM rule #[x.proof, y.proof, hc, h]) (if minus then -y.q else y.q)
-          y.C y.a y.b y.k
-    | .eq =>
-        unless ← Elaboration.DefEq.agree x.C y.C do
-          -- Constants equal in value: the dominant terms may still cancel.
-          let same ← try
-              let _ ← byTactic (← mkAppM ``Eq #[x.C, y.C]) (← `(tactic| norm_num))
-              pure true
-            catch _ => pure false
-          if same && (if minus then x.q - y.q else x.q + y.q) = 0 then
-            return ← cancel f a b minus x y
-          throwError "limit: equal exponents with different constants"
-        let total := if minus then x.q - y.q else x.q + y.q
-        if total = 0 then return ← cancel f a b minus x y
-        let cx ← constantOf x.q x.C
-        let cy ← constantOf y.q y.C
-        let combined ← if minus then mkAppM ``HSub.hSub #[cx, cy] else mkAppM ``HAdd.hAdd #[cx, cy]
-        let hcType ← mkAppM ``Ne #[combined, ← realOf 0]
-        let totalT ← exprToSyntax (← realOf total)
-        let CT ← exprToSyntax x.C
-        let hc ← byTactic hcType (← `(tactic| (
-          rw [show $(← exprToSyntax combined) = $totalT * $CT by ring]
-          exact mul_ne_zero (by norm_num) (ne_of_gt (by positivity)))))
-        let rule := if minus then ``asym_sub_same else ``asym_add_same
-        normalize f (← mkAppM rule #[x.proof, y.proof, hc]) total x.C x.a x.b x.k
-  /-- `0 < f x` eventually, from a positive equivalent. -/
-  eventuallyPos (part : Verified.Expr (Fin 1)) (info : Info) : TermElabM Lean.Expr := do
-    let hc ← byTactic (← mkAppM ``LT.lt #[← realOf 0, ← constantOf info.q info.C])
-      (← `(tactic| positivity))
-    let partT ← exprToSyntax (← quoteVerifiedExpr part)
-    let type ← elabType (← `(∀ᶠ x in Filter.atTop, 0 < Verified.Expr.univariateEval $partT x))
-    let proofT ← exprToSyntax (← mkAppM ``asym_eventually_pos #[info.proof, hc])
-    byTactic type (← `(tactic| exact $proofT))
-  /-- `f x < 0` eventually, from a negative equivalent. -/
-  eventuallyNeg (part : Verified.Expr (Fin 1)) (info : Info) : TermElabM Lean.Expr := do
-    let hc ← byTactic (← mkAppM ``LT.lt #[← realOf 0, ← mkAppM ``Neg.neg
-        #[← constantOf info.q info.C]])
-      (← `(tactic| (have : (0 : ℝ) < $(← exprToSyntax info.C) := by positivity
-                    nlinarith)))
-    let partT ← exprToSyntax (← quoteVerifiedExpr part)
-    let type ← elabType (← `(∀ᶠ x in Filter.atTop, Verified.Expr.univariateEval $partT x < 0))
-    let negated ← mkAppM ``asym_neg #[info.proof]
-    let proofT ← exprToSyntax (← mkAppM ``asym_eventually_pos #[negated, hc])
-    byTactic type (← `(tactic| exact ($proofT).mono fun _ h ↦ neg_pos.mp h))
-  /-- The equivalent of `f` from that of `g`, with `f = g` eventually. -/
-  through (f : Lean.Expr) (fE g : Verified.Expr (Fin 1)) (proofTac : TSyntax `tactic) :
-      TermElabM Info := do
-    let y ← analyze g
-    let fT ← exprToSyntax (← quoteVerifiedExpr fE)
-    let gT ← exprToSyntax (← quoteVerifiedExpr g)
-    let heqType ← elabType (← `(∀ᶠ x in Filter.atTop, Verified.Expr.univariateEval $fT x =
-      Verified.Expr.univariateEval $gT x))
-    let heq ← byTactic heqType proofTac
-    normalize f (← mkAppM ``asym_congr #[heq, y.proof]) y.q y.C y.a y.b y.k
-  /-- Dominant terms that cancel: `e ^ u - 1`, the conjugate of a square root,
-  `log P - log Q = log (P / Q)`, `P / Q - 1 = (P - Q) / Q`, or the expanded polynomial. -/
-  cancel (f : Lean.Expr) (a b : Verified.Expr (Fin 1)) (minus : Bool) (_x y : Info) :
-      TermElabM Info := do
-    let original : Verified.Expr (Fin 1) := if minus then .sub a b else .add a b
-    let unfoldSimp ← `(tactic| simp only [Verified.Expr.univariateEval,
-      Verified.Expr.euclideanSingle_eq_const, Verified.Expr.eval, Matrix.cons_val_zero,
-      Matrix.cons_val_fin_one, Nat.cast_ofNat, Int.cast_ofNat, Int.cast_neg, Nat.cast_one,
-      Nat.cast_zero, Int.cast_one, Int.cast_zero] at *)
-    -- `e ^ u - 1 ~ u` for `u → 0`.
-    if minus then
-      if let .exp u := a then
-        if let .nat 1 := b then
-          let xu ← analyze u
-          let h ← negTriple xu.a xu.b xu.k
-          let uT ← exprToSyntax (← quoteVerifiedExpr u)
-          let oT ← exprToSyntax (← quoteVerifiedExpr original)
-          let heqType ← elabType (← `(∀ᶠ x in Filter.atTop,
-            Verified.Expr.univariateEval $oT x =
-              Real.exp (Verified.Expr.univariateEval $uT x) - 1))
-          let heq ← byTactic heqType (← `(tactic| (
-            refine Filter.Eventually.of_forall fun x ↦ ?_
-            simp only [Verified.Expr.univariateEval, Verified.Expr.euclideanSingle_eq_const,
-              Verified.Expr.eval, Nat.cast_one])))
-          let rule ← mkAppM ``asym_exp_sub_one #[xu.proof, h]
-          return ← normalize f (← mkAppM ``asym_congr #[heq, rule]) xu.q xu.C xu.a xu.b xu.k
-    -- Square roots: multiply by the conjugate.
-    let conj (rule : Name) (g : Verified.Expr (Fin 1)) (hP hQ : Lean.Expr) :
-        TermElabM Info := do
-      let hPT ← exprToSyntax hP
-      let hQT ← exprToSyntax hQ
-      let lemmaT := mkIdent rule
-      through f original g (← `(tactic| (
-        filter_upwards [$hPT:term, $hQT:term] with x hp hq
-        $unfoldSimp:tactic
-        exact $lemmaT:ident hp.le hq)))
-    match minus, a, b with
-    | true, .sqrt P, .sqrt Q =>
-        let xP ← analyze P
-        let xQ ← analyze Q
-        return ← conj ``sqrt_sub_sqrt_eq (.div (.sub P Q) (.add (.sqrt P) (.sqrt Q)))
-          (← eventuallyPos P xP) (← eventuallyPos Q xQ)
-    | true, .sqrt P, Q =>
-        let xP ← analyze P
-        return ← conj ``sqrt_sub_eq (.div (.sub P (.pow Q 2)) (.add (.sqrt P) Q))
-          (← eventuallyPos P xP) (← eventuallyPos Q y)
-    | true, Q, .sqrt P =>
-        let xP ← analyze P
-        return ← conj ``sub_sqrt_eq (.div (.sub (.pow Q 2) P) (.add Q (.sqrt P)))
-          (← eventuallyPos P xP) (← eventuallyPos Q _x)
-    | false, .sqrt P, Q =>
-        let xP ← analyze P
-        let hPT ← exprToSyntax (← eventuallyPos P xP)
-        let hQT ← exprToSyntax (← eventuallyNeg Q y)
-        return ← through f original (.div (.sub P (.pow Q 2)) (.sub (.sqrt P) Q)) (← `(tactic| (
-          filter_upwards [$hPT:term, $hQT:term] with x hp hq
-          $unfoldSimp:tactic
-          exact sqrt_add_eq hp.le hq)))
-    | false, Q, .sqrt P =>
-        let xP ← analyze P
-        let hPT ← exprToSyntax (← eventuallyPos P xP)
-        let hQT ← exprToSyntax (← eventuallyNeg Q _x)
-        return ← through f original (.div (.sub P (.pow Q 2)) (.sub (.sqrt P) Q)) (← `(tactic| (
-          filter_upwards [$hPT:term, $hQT:term] with x hp hq
-          $unfoldSimp:tactic
-          exact add_sqrt_eq hp.le hq)))
-    | true, .log P, .log Q =>
-        -- `log P - log Q = log (P / Q)`.
-        let hPT ← exprToSyntax (← eventuallyPos P (← analyze P))
-        let hQT ← exprToSyntax (← eventuallyPos Q (← analyze Q))
-        return ← through f original (.log (.div P Q)) (← `(tactic| (
-          filter_upwards [$hPT:term, $hQT:term] with x hp hq
-          $unfoldSimp:tactic
-          rw [Real.log_div hp.ne' hq.ne'])))
-    | true, .div P Q, .nat 1 =>
-        -- `P / Q - 1 = (P - Q) / Q`.
-        let xQ ← analyze Q
-        let hQT ← exprToSyntax (← if 0 < xQ.q then eventuallyPos Q xQ
-          else do
-            let h ← eventuallyNeg Q xQ
-            pure h)
-        let hne ← if 0 < xQ.q then `(tactic| exact (div_sub_one hq.ne').symm ▸ rfl)
-          else `(tactic| exact (div_sub_one hq.ne).symm ▸ rfl)
-        return ← through f original (.div (.sub P Q) Q) (← `(tactic| (
-          filter_upwards [$hQT:term] with x hq
-          $unfoldSimp:tactic
-          first
-            | cas_staged exact div_sub_one hq.ne'
-            | cas_staged exact div_sub_one hq.ne
-            | $hne:tactic)))
-    | _, _, _ => pure ()
-    -- Polynomials: expand.
-    if let some g := Sum.toGeoPoly original then
-      if g.all (·.1 == 1) then
-        let coefficients := g.foldl (fun total (_, P) ↦
-          (Array.range (max total.size P.size)).map fun j ↦ total.getD j 0 + P.getD j 0) #[]
-        if coefficients.all (· == 0) then throwError "limit: the expression vanishes identically"
-        let expanded := Sum.polyExpr coefficients
-        return ← through f original expanded (← `(tactic| (
-          refine Filter.Eventually.of_forall fun x ↦ ?_
-          $unfoldSimp:tactic
-          ring)))
-    throwError "limit: the dominant terms cancel"
 
 /-- Whether the expression has `exp`, `log`, `sqrt`, `arctan`, `π` or `e`. -/
 partial def transcendental : Verified.Expr (Fin 1) → Bool

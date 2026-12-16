@@ -4,9 +4,7 @@ Released under Apache 2.0 license as described in the file LICENSE.
 Authors: SymLean Team
 -/
 
-module
-
-import all Mathlib.Basic.Real.Basic
+import CAS.Irreducible.Real
 import Mathlib.Algebra.BigOperators.Finprod
 import Mathlib.Algebra.FreeAlgebra
 import Mathlib.Algebra.Polynomial.Eval.Defs
@@ -53,7 +51,7 @@ import Mathlib.Topology.MetricSpace.PiNat
 /-!
 # Compatibility: Mathlib definitions that stay irreducible
 
-This module is not part of `import CAS`, and SymLean does not need it. Import it only into a
+This file is not part of `import CAS`, and SymLean does not need it. Import it only into a
 file outside the module system whose own proofs relied on the definitions below being
 irreducible.
 
@@ -67,22 +65,23 @@ at the first `Real.mul`, unfolds integrals and exponentials before it fails. A p
 Mathlib v4.35.0 that tries `rfl`, `exact` or `apply` on speculation can then run out of
 heartbeats in such a file.
 
-This module marks these definitions `@[irreducible]` again, in every file that imports it,
-directly or through other imports: the ten private operations of `Mathlib.Basic.Real.Basic` and
-the 63 public definitions that were irreducible in Mathlib v4.35.0, are not in v4.36.0, and still
-exist. That changes elaboration in all those files, also in proofs that have nothing to do with
-SymLean, which is why no module of SymLean imports it. The tactics and commands of SymLean bound
-their own comparisons instead (`CAS.Elaboration.DefEq`) and behave the same with and without this
-module. The list is fixed to Mathlib v4.36.0 and names private declarations of Mathlib, so it has
-to be revised with every Mathlib version. The imports here are private: a `module` that imports
-this one loads none of them.
+This file marks these definitions `@[irreducible]` again, in every file that imports it, directly or
+through other imports: the ten private operations of `Mathlib.Basic.Real.Basic` and the 63 public
+definitions that were irreducible in Mathlib v4.35.0, are not in v4.36.0, and still exist (since
+Mathlib v4.37.0 the product of fractional ideals is defined by the `Mul` instance itself,
+`FractionalIdeal.instMul`, which therefore stands for the deprecated `FractionalIdeal.mul`). That
+changes elaboration in all those files, also in proofs that have nothing to do with SymLean, which
+is why no module of SymLean imports it. The tactics and commands of SymLean bound their own
+comparisons instead (`CAS.Elaboration.DefEq`) and behave the same with and without this file. The
+list is fixed to Mathlib v4.37.0 and names private declarations of Mathlib, so it has to be revised
+with every Mathlib version. It is a file outside the module system: since Lean v4.37 a module does
+not export an attribute change on a noncomputable definition of another module, which most of the
+list are. A file that imports it loads the modules it imports. The ten operations of `ℝ` are private
+to Mathlib, and only a module with `import all` can name them, so they are in
+`CAS.Irreducible.Real`, which this file imports.
 
-Reducibility only guides elaboration. The kernel ignores it, so no proof depends on this module.
+Reducibility only guides elaboration. The kernel ignores it, so no proof depends on this file.
 -/
-
-set_option allowUnsafeReducibility true in
-attribute [irreducible] Real.zero Real.one Real.add Real.neg Real.mul Real.inv' Real.lt Real.le
-  Real.sup Real.inf
 
 set_option allowUnsafeReducibility true in
 attribute [irreducible]
@@ -91,10 +90,10 @@ attribute [irreducible]
   DirectSum.IsInternal.sigmaOrthonormalBasisIndexEquiv
   DirectSum.IsInternal.subordinateOrthonormalBasis
   DirectSum.IsInternal.subordinateOrthonormalBasisIndex FractionalIdeal.canonicalEquiv
-  FractionalIdeal.mul FreeAlgebra.lift FreeAlgebra.ι IsFractionRing.inv IsSepClosed.lift
+  FractionalIdeal.instMul FreeAlgebra.lift FreeAlgebra.ι IsFractionRing.inv IsSepClosed.lift
   IsUnifLocDoublingMeasure.vitaliFamily LinearMap.IsSymmetric.eigenvalues
   LinearMap.IsSymmetric.eigenvectorBasis LinearMap.det LinearMap.detAux MeasureTheory.AnalyticSet
-  MeasureTheory.L1.integral MeasureTheory.Measure.finiteSpanningSetsInOpen'
+  MeasureTheory.L1.integral MeasureTheory.Measure.finiteSpanningSetsInOpen
   MeasureTheory.Measure.map MeasureTheory.Measure.pi MeasureTheory.Measure.prod
   MeasureTheory.Measure.rnDeriv MeasureTheory.Measure.singularPart MeasureTheory.integral
   MeasureTheory.lintegral MeasureTheory.toMeasurable Metric.hausdorffEDist Module.Basis.addHaar

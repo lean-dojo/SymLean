@@ -65,21 +65,22 @@ theorem leafRegion_valid
     (certificate : SturmSubdivisionCertificate)
     (hvalid : certificate.valid polynomial = true)
     (leaf : LeafIndex certificate) :
-    (certificate.leafRegion leaf.1).valid polynomial = true := by
+    (certificate.leafRegion leaf.val).valid polynomial = true := by
   have hsub := (Bool.and_eq_true_iff.mp hvalid).2
-  obtain ⟨hlo, hhi⟩ : Sparse.evalRat polynomial leaf.1.lo ≠ 0 ∧
-      Sparse.evalRat polynomial leaf.1.hi ≠ 0 :=
-    (SturmSubdivision.leaf leaf.1).endpoints_nonzero_of_valid polynomial certificate.sturm
-      (certificate.subdivision.leaf_valid_of_mem polynomial certificate.sturm hsub leaf.2)
-  have hcounted : (certificate.leafCertificate leaf.1).valid polynomial = true := by
+  obtain ⟨hlo, hhi⟩ : Sparse.evalRat polynomial leaf.val.lo ≠ 0 ∧
+      Sparse.evalRat polynomial leaf.val.hi ≠ 0 :=
+    (SturmSubdivision.leaf leaf.val).endpoints_nonzero_of_valid polynomial certificate.sturm
+      (certificate.subdivision.leaf_valid_of_mem polynomial certificate.sturm hsub leaf.property)
+  have hcounted : (certificate.leafCertificate leaf.val).valid polynomial = true := by
     simp [SturmIntervalCertificate.valid, leafCertificate, certificate.sturm_valid hvalid, hlo,
       hhi]
   rcases Nat.le_one_iff_eq_zero_or_eq_one.mp
-      (certificate.subdivision.leaf_count_le_one polynomial certificate.sturm hsub leaf.2) with
+      (certificate.subdivision.leaf_count_le_one polynomial certificate.sturm hsub
+        leaf.property) with
     h | h
-  · have h' : (certificate.leafCertificate leaf.1).count = 0 := h
+  · have h' : (certificate.leafCertificate leaf.val).count = 0 := h
     simp [leafRegion, Region.valid, hcounted, h']
-  · have h' : (certificate.leafCertificate leaf.1).count = 1 := h
+  · have h' : (certificate.leafCertificate leaf.val).count = 1 := h
     simp [leafRegion, Region.valid, hcounted, h']
 
 /--
@@ -92,7 +93,7 @@ noncomputable def toRootAtlas
     RootAtlas (LeafIndex certificate) polynomial
       (Icc (certificate.subdivision.interval.lo : ℝ)
         (certificate.subdivision.interval.hi : ℝ)) where
-  region := fun leaf ↦ certificate.leafRegion leaf.1
+  region := fun leaf ↦ certificate.leafRegion leaf.val
   covers := by
     intro x hx
     have hparts := hvalid

@@ -229,10 +229,13 @@ inductive Outcome where
   | inconsistent (result : Result)
   | shape (attempt : Attempt) (result : Result) (eliminant : Nat) (solved : Array Nat)
 
-/-- Run `#cas [solve x, y, …] system` for a nonlinear polynomial system. -/
-def logPolySystem (ref : Syntax) (unknowns : Array (TSyntax `ident)) (input : Syntax) :
-    CommandElabM Unit := do
-  let names := unknowns.map (·.getId)
+/-- The hypothesis name `{stem}{k}` as a term. -/
+private def hypIdent (stem : String) (k : Nat) : TSyntax `term :=
+  ⟨mkIdent (Name.mkSimple s!"{stem}{k}")⟩
+
+/-- Read the conjuncts of `input` as polynomials in `names`, failing unless one is nonlinear. -/
+private def parseSystem (names : Array Name) (input : Syntax) :
+    CommandElabM (Array (Verified.Expr.Alg.MvPoly names.size) × Array (TSyntax `term)) := do
   let n := names.size
   let equations := Systems.conjuncts input
   let mut polys : Array (Verified.Expr.Alg.MvPoly n) := #[]
@@ -253,8 +256,11 @@ def logPolySystem (ref : Syntax) (unknowns : Array (TSyntax `ident)) (input : Sy
     polys := polys.push p
     equationSyntax := equationSyntax.push ⟨equation⟩
   unless nonlinear do throwUnsupportedSyntax
-  let m := polys.size
-  -- The Gröbner stage: each unknown last, then the separating forms.
+  return (polys, equationSyntax)
+
+/-- The Gröbner stage: each unknown last, then the separating forms, or the error to report. -/
+private def findOutcome {n : Nat} (input : Syntax) (names : Array Name)
+    (polys : Array (Verified.Expr.Alg.MvPoly n)) : CommandElabM Outcome := do
   let mut found : Option Outcome := none
   let mut positiveDimensional := false
   let mut failure : Option String := none
@@ -302,8 +308,266 @@ def logPolySystem (ref : Syntax) (unknowns : Array (TSyntax `ident)) (input : Sy
       throwErrorAt input "solve: no separating form {familyText names} with c ≤ {bound} gives a \
         Gröbner basis in shape position, so the system has a repeated complex solution"
     throwErrorAt input "solve: {failure.getD "no shape-position Gröbner basis was found"}"
+  return outcome
+
+/-- Prove and report that a system whose reduced Gröbner basis is `{1}` has no solution. -/
+private def logInconsistent (ref input : Syntax) (unknowns : Array (TSyntax `ident))
+    (idents : Array (TSyntax `term)) (system : TSyntax `term) (m : Nat) (domain : String)
+    (result : Result) : CommandElabM Unit := do
+  -- The basis is `{1}`: replay the derivation of `1 = 0`.
+  let some unit := result.basis.head? | throwError "solve: empty basis"
+  let vars := idents
+  let mut body ← `(absurd $(hypIdent "hg" unit) one_ne_zero)
+  for k in (result.closure [unit]).reverse do
+    let node := result.nodes.getD k default
+    if node.input then continue
+    let terms := node.combo.map fun (j, c) ↦ (hypIdent "hg" j, c)
+    let statement ← `($(← polySyntax vars node.poly) = 0)
+    let name : TSyntax `ident := mkIdent (Name.mkSimple s!"hg{k}")
+    body ← `(have $name : $statement := $(← combination vars terms); $body)
+  let patterns := (List.range m).map fun k ↦ hypIdent "hg" k
+  let pattern ← if m == 1 then pure patterns.head! else `(⟨$(patterns.toArray),*⟩)
+  let statement ← `(∀ $unknowns* : ℝ, ¬ ($system))
+  let proofSyntax ← `(fun $unknowns* ↦ fun $pattern ↦ $body)
+  let proof ← liftTermElabM <| withProofBudget do
+    let type ← elabType statement
+    synthesizeSyntheticMVarsNoPostponing
+    let proof ← withoutErrToSorry <| elabTermEnsuringType proofSyntax type
+    synthesizeSyntheticMVarsNoPostponing
+    instantiateMVars proof
+  let report ← liftTermElabM <| withProofBudget do
+    evidenceReportMessage
+      #[← CAS.Tactic.Explanation.UncheckedExplanationStep.ofProof
+        "The system has no solution" proof]
+  logReport ref {
+    domain
+    input := surfaceText input
+    inputType := "polynomial system"
+    output := "False"
+    outputType := "equivalent real solution predicate"
+  } #[computationNode "Gröbner basis" #[m!"the reduced basis is 1"], report]
+
+/-- Elaborate the ideal and `t = s` lemmas and combine them with `solve_of_reduceCheck` into the
+cleaned proof of the complete list of real solutions. -/
+private def elabSolutionProof (unknowns : Array (TSyntax `ident))
+    (sTerm tTerm system conditionS eliminantSyntax : TSyntax `term)
+    (expr : Verified.Expr (Fin 1)) (data : Reduce.RootData)
+    (idealStatement idealProof tauStatement tauProof : TSyntax `term) :
+    CommandElabM Lean.Expr :=
+  liftTermElabM <| withProofBudget do
+    let elabProof (statement proof : TSyntax `term) : TermElabM Lean.Expr := do
+      let type ← elabType statement
+      synthesizeSyntheticMVarsNoPostponing
+      let type ← instantiateMVars type
+      let value ← withoutErrToSorry <| elabTermEnsuringType proof type
+      synthesizeSyntheticMVarsNoPostponing
+      instantiateMVars value
+    let hideal ← elabProof idealStatement idealProof
+    let htau ← elabProof tauStatement tauProof
+    -- `∀ s, expr.eval ![s] = R s`, by the cleaning simp set and `ring`.
+    let exprTerm ← exprToSyntax (← quoteVerifiedExpr expr)
+    let bridgeStatement ← `(∀ $(⟨sTerm.raw⟩) : ℝ,
+      CAS.Verified.Expr.eval ![$sTerm] $exprTerm = $eliminantSyntax)
+    let bridgeType ← elabType bridgeStatement
+    synthesizeSyntheticMVarsNoPostponing
+    let bridgeType ← instantiateMVars bridgeType
+    let context ← Simp.mkContext {}
+      (simpTheorems := #[← Digits.cleanSimpTheorems (ratCastLemmas ++
+        [``Matrix.cons_val_zero, ``Matrix.cons_val_fin_one, ``Rat.cast_pow])])
+      (congrTheorems := ← getSimpCongrTheorems)
+    let (simplified, _) ← simp bridgeType context #[← Simp.getSimprocs]
+    let ringProof ← `(by intro $(⟨sTerm.raw⟩):ident; ring)
+    let simplifiedProof ← if simplified.expr.isTrue then pure (Lean.mkConst ``True.intro)
+      else withoutErrToSorry (elabTermEnsuringType ringProof simplified.expr)
+    let hbridge ← match simplified.proof? with
+      | none => pure simplifiedProof
+      | some equality => mkEqMPR equality simplifiedProof
+    let hsol ← mkAppM' (← Reduce.applyChecked ``solve_of_reduceCheck expr data) #[hbridge]
+    let hsolTerm ← exprToSyntax hsol
+    let hidealTerm ← exprToSyntax hideal
+    let htauTerm ← exprToSyntax htau
+    let locsTerm ← exprToSyntax (← Reduce.quoteLocs data.locs)
+    let finalStatement ← `(∃ ρ : ℕ → ℝ, BoundsAll ρ 0 $locsTerm ∧ ∀ $unknowns* : ℝ,
+      ($system) ↔ PointsFormula (rootVal ρ $locsTerm)
+        (fun $(⟨sTerm.raw⟩):ident : ℝ ↦ $conditionS) 0 ($locsTerm).length)
+    let finalProof ← `(by
+      obtain ⟨ρ, hb, hp⟩ := $hsolTerm
+      exact ⟨ρ, hb, fun $unknowns* ↦ ($hidealTerm $unknowns*).trans
+        (hp $tTerm (fun $(⟨sTerm.raw⟩):ident : ℝ ↦ $conditionS) ($htauTerm $unknowns*))⟩)
+    let proof ← elabProof finalStatement finalProof
+    Digits.cleanProof proof (ratCastLemmas ++ [``Rat.cast_pow, ``true_and, ``and_true,
+      ``false_or, ``or_false, ``iff_false, ``List.length_cons, ``List.length_nil,
+      ``List.getD_cons_zero, ``List.getD_cons_succ, ``exists_const])
+      [``BoundsAll, ``RootLoc.Bounds, ``PointsFormula, ``rootVal, ``RootLoc.value]
+      (simprocs := true)
+
+/-- The real solutions as text, one `{x = …, y ≈ …}` per root location, exact or in decimals. -/
+private def pointsText (names : Array Name) (size : Nat) (gOf : Nat → Option Poly)
+    (locs : List RootLoc) : List String :=
+  let n := names.size
+  let coefficientsOf (g : Poly) : List ℚ := univariateCoefficients size g
+  (List.range locs.length).map fun j ↦
+    let loc := locs.getD j default
+    let coordinates := (List.range n).map fun v ↦
+      let name := renderName names[v]!
+      match loc, gOf v with
+      | .exact q, none => s!"{name} = {q}"
+      | .exact q, some g => s!"{name} = {FullSimplify.evalCoefficients (coefficientsOf g) q}"
+      | .interval lo hi, none => s!"{name} = {renderRoot 20 (lo, hi)}…"
+      | .interval lo hi, some g =>
+          let (a, b) := evalOn (coefficientsOf g) lo hi
+          s!"{name} ≈ {approx ((a + b) / 2)}"
+    "{" ++ ", ".intercalate coordinates ++ "}"
+
+/-- Prove and report the complete list of real solutions from a basis in shape position. -/
+private def logShape (ref input : Syntax) (unknowns : Array (TSyntax `ident))
+    (idents : Array (TSyntax `term)) (sTerm system : TSyntax `term) (m : Nat) (domain : String)
+    (attempt : Attempt) (result : Result) (r : Nat) (solved : Array Nat) :
+    CommandElabM Unit := do
+  let names := unknowns.map (·.getId)
+  let n := names.size
+  let hyp := hypIdent
+  let size := if attempt.form.isSome then n + 1 else n
+  let last := size - 1
+  -- The term `t`, the internal variables, and the position of each unknown.
+  let tTerm : TSyntax `term ← match attempt.form with
+    | none => pure (idents.getD (attempt.order.getD last 0) sTerm)
+    | some form =>
+        let linear := (List.range n).foldl (fun total v ↦
+          add total (scale (form.getD v 0) (var n v))) []
+        `(($(← polySyntax idents linear)))
+  let internal : Array (TSyntax `term) := (Array.range size).map fun i ↦
+    if i == last then tTerm else idents.getD (attempt.order.getD i 0) sTerm
+  let position (v : Nat) : Nat := (attempt.order.toList.findIdx? (· == v)).getD v
+  let univariateAt (arg : TSyntax `term) : Array (TSyntax `term) := Array.replicate size arg
+  let eliminant := result.poly r
+  let tVar? : Option Nat := if attempt.form.isNone then attempt.order[last]? else none
+  -- `g_v` for each unknown: the identity for `t` itself.
+  let gOf (v : Nat) : Option Poly :=
+    if tVar? == some v then none
+    else (result.poly (solved.getD (position v) 0)).tail.map fun (mono, c) ↦ (mono, -c)
+  let atArg (arg : TSyntax `term) (v : Nat) : CommandElabM (TSyntax `term) :=
+    match gOf v with
+    | none => pure arg
+    | some g => polySyntax (univariateAt arg) g
+  let conditionAt (arg : TSyntax `term) : CommandElabM (TSyntax `term) := do
+    let mut parts : Array (TSyntax `term) := #[]
+    for v in [0:n] do
+      parts := parts.push (← `($(idents.getD v sTerm) = $(← atArg arg v)))
+    match parts.toList.reverse with
+    | [] => `(True)
+    | lastPart :: rest => rest.foldlM (fun total e ↦ `($e ∧ $total)) lastPart
+  let eliminantAt (arg : TSyntax `term) : CommandElabM (TSyntax `term) :=
+    polySyntax (univariateAt arg) eliminant
+  -- Forward: replay the derivation of the basis.
+  let targets := r :: solved.toList
+  let mut parts : Array (TSyntax `term) := #[← `(by linear_combination $(hyp "hg" r):term)]
+  for v in [0:n] do
+    parts := parts.push <| ← match gOf v with
+      | none => `(by linear_combination)
+      | some _ => `(by linear_combination $(hyp "hg" (solved.getD (position v) 0)):term)
+  let mut forward ← `(⟨$parts,*⟩)
+  for k in (result.closure targets).reverse do
+    let node := result.nodes.getD k default
+    if node.input && k < m then continue
+    let terms := node.combo.map fun (j, c) ↦ (hyp "hg" j, c)
+    let statement ← `($(← polySyntax internal node.poly) = 0)
+    let name : TSyntax `ident := mkIdent (Name.mkSimple s!"hg{k}")
+    forward ← `(have $name : $statement := $(← combination internal terms); $forward)
+  let patterns := (List.range m).map fun k ↦ hyp "hg" k
+  let pattern ← if m == 1 then pure patterns.head! else `(⟨$(patterns.toArray),*⟩)
+  -- Backward: divide each equation by the basis.
+  let hypothesisOf (k : Nat) : TSyntax `term :=
+    if k == r then hyp "hr" 0
+    else match (List.range n).find? (fun v ↦ (gOf v).isSome &&
+        solved.getD (position v) 0 == k) with
+      | some v => hyp "hq" v
+      | none => hyp "hr" 0
+  let mut backwardParts : Array (TSyntax `term) := #[]
+  for k in [0:m] do
+    let some (remainder, quotients) := reduce result.nodes targets (result.poly k)
+      | throwErrorAt input "solve: the division by the basis exceeded its budget"
+    unless remainder.isEmpty do
+      throwErrorAt input "solve: an equation does not reduce to zero by the basis"
+    backwardParts := backwardParts.push
+      (← combination internal (quotients.map fun (j, c) ↦ (hypothesisOf j, c)))
+  let backwardPattern ←
+    `(⟨$(hyp "hr" 0), $((Array.range n).map fun v ↦ hyp "hq" v),*⟩)
+  let backward ← if m == 1 then pure backwardParts[0]! else `(⟨$backwardParts,*⟩)
+  let idealStatement ← `(∀ $unknowns* : ℝ, ($system) ↔
+    $(← eliminantAt tTerm) = 0 ∧ $(← conditionAt tTerm))
+  let idealProof ← `(fun $unknowns* ↦
+    ⟨fun $pattern ↦ $forward, fun $backwardPattern ↦ $backward⟩)
+  -- `t = s` on the roots: `t - s = ∑ c_v (v - g_v(s)) + q R(s)`.
+  let form := attempt.form.getD ((Array.range n).map fun v ↦
+    if tVar? == some v then 1 else 0)
+  let difference := (List.range n).foldl (fun total v ↦
+    let g := match gOf v with
+      | some g => g
+      | none => var size last
+    add total (scale (form.getD v 0) g)) (scale (-1) (var size last))
+  let some (rest, quotient) := reduce result.nodes [r] difference
+    | throwErrorAt input "solve: the division by the eliminant exceeded its budget"
+  unless rest.isEmpty do
+    throwErrorAt input "solve: the separating form is not determined by the eliminant"
+  let tauTerms := ((List.range n).filterMap fun v ↦
+      if form.getD v 0 == 0 then none else some (hyp "hq" v, constant size (form.getD v 0)))
+    ++ quotient.map fun (_, c) ↦ (hyp "hr" 0, c)
+  let tauStatement ← `(∀ $unknowns* : ℝ, ∀ $(⟨sTerm.raw⟩) : ℝ,
+    $(← eliminantAt sTerm) = 0 → $(← conditionAt sTerm) → $tTerm = $sTerm)
+  let tauProof ← `(fun $unknowns* $(⟨sTerm.raw⟩) $(hyp "hr" 0)
+    ⟨$((Array.range n).map fun v ↦ hyp "hq" v),*⟩ =>
+      $(← combination (univariateAt sTerm) tauTerms))
+  -- The real roots of the eliminant.
+  let eliminantSyntax ← eliminantAt sTerm
+  let poly : Verified.Expr.Alg.MvPoly 1 :=
+    (univariateCoefficients size eliminant).zipIdx.filterMap fun (c, j) ↦
+      if c == 0 then none else some (c, fun _ ↦ j)
+  let expr := Verified.Expr.Alg.mvPolyExpr poly
+  let data ← match Reduce.rootData poly with
+    | .ok data => pure data
+    | .error message => throwErrorAt input "solve: {message}"
+  let k := data.locs.length
+  let conditionS ← conditionAt sTerm
+  let proof ← elabSolutionProof unknowns sTerm tTerm system conditionS eliminantSyntax expr data
+    idealStatement idealProof tauStatement tauProof
+  -- One kernel check of the whole proof; the report then inspects a single theorem
+  -- instead of every lemma the proof mentions.
+  let proof ← liftTermElabM <| withProofBudget do
+    let proof ← Digits.evaluateNumerals proof
+    CAS.Tactic.Explanation.kernelCheckedProof "solve" (← inferType proof) proof
+  let report ← liftTermElabM <| withProofBudget do
+    evidenceReportMessage
+      #[← CAS.Tactic.Explanation.UncheckedExplanationStep.ofProof
+        "Complete list of real solutions" proof]
+  -- The report: the points, exact or in decimals.
+  let coefficientsOf (g : Poly) : List ℚ := univariateCoefficients size g
+  let points := pointsText names size gOf data.locs
+  let output := if points.isEmpty then "False" else ", ".intercalate points
+  let tName := match attempt.form with
+    | none => renderName names[attempt.order.getD last 0]!
+    | some form => s!"the separating form {formText names form}"
+  logReport ref {
+    domain
+    input := surfaceText input
+    inputType := "polynomial system"
+    output
+    outputType := "complete list of real solutions"
+  } #[computationNode "Gröbner basis" #[
+      m!"lexicographic basis in shape position with respect to {tName}; eliminant of \
+        degree {(coefficientsOf eliminant).length - 1}, {k} real roots, \
+        {(result.closure targets).length} polynomials in the derivation"],
+    report]
+
+/-- Run `#cas [solve x, y, …] system` for a nonlinear polynomial system. -/
+def logPolySystem (ref : Syntax) (unknowns : Array (TSyntax `ident)) (input : Syntax) :
+    CommandElabM Unit := do
+  let names := unknowns.map (·.getId)
+  let n := names.size
+  let (polys, equationSyntax) ← parseSystem names input
+  let m := polys.size
+  let outcome ← findOutcome input names polys
   let idents : Array (TSyntax `term) := unknowns.map fun u ↦ ⟨u.raw⟩
-  let hyp (stem : String) (k : Nat) : TSyntax `term := ⟨mkIdent (Name.mkSimple s!"{stem}{k}")⟩
   let sName : Name := if names.contains `s then `s₀ else `s
   let sTerm : TSyntax `term := ⟨mkIdent sName⟩
   let system ← match equationSyntax.toList.reverse with
@@ -311,226 +575,9 @@ def logPolySystem (ref : Syntax) (unknowns : Array (TSyntax `ident)) (input : Sy
     | last :: rest => rest.foldlM (fun total e ↦ `($e ∧ $total)) last
   let domain := s!"({renderNames names.toList}) ∈ ℝ^{n}"
   match outcome with
-  | .inconsistent result =>
-      -- The basis is `{1}`: replay the derivation of `1 = 0`.
-      let some unit := result.basis.head? | throwError "solve: empty basis"
-      let vars := idents
-      let mut body ← `(absurd $(hyp "hg" unit) one_ne_zero)
-      for k in (result.closure [unit]).reverse do
-        let node := result.nodes.getD k default
-        if node.input then continue
-        let terms := node.combo.map fun (j, c) ↦ (hyp "hg" j, c)
-        let statement ← `($(← polySyntax vars node.poly) = 0)
-        let name : TSyntax `ident := mkIdent (Name.mkSimple s!"hg{k}")
-        body ← `(have $name : $statement := $(← combination vars terms); $body)
-      let patterns := (List.range m).map fun k ↦ hyp "hg" k
-      let pattern ← if m == 1 then pure patterns.head! else `(⟨$(patterns.toArray),*⟩)
-      let statement ← `(∀ $unknowns* : ℝ, ¬ ($system))
-      let proofSyntax ← `(fun $unknowns* ↦ fun $pattern ↦ $body)
-      let proof ← liftTermElabM <| withProofBudget do
-        let type ← elabType statement
-        synthesizeSyntheticMVarsNoPostponing
-        let proof ← withoutErrToSorry <| elabTermEnsuringType proofSyntax type
-        synthesizeSyntheticMVarsNoPostponing
-        instantiateMVars proof
-      let report ← liftTermElabM <| withProofBudget do
-        evidenceReportMessage
-          #[← CAS.Tactic.Explanation.UncheckedExplanationStep.ofProof
-            "The system has no solution" proof]
-      logReport ref {
-        domain
-        input := surfaceText input
-        inputType := "polynomial system"
-        output := "False"
-        outputType := "equivalent real solution predicate"
-      } #[computationNode "Gröbner basis" #[m!"the reduced basis is 1"], report]
+  | .inconsistent result => logInconsistent ref input unknowns idents system m domain result
   | .shape attempt result r solved =>
-      let size := if attempt.form.isSome then n + 1 else n
-      let last := size - 1
-      -- The term `t`, the internal variables, and the position of each unknown.
-      let tTerm : TSyntax `term ← match attempt.form with
-        | none => pure (idents.getD (attempt.order.getD last 0) sTerm)
-        | some form =>
-            let linear := (List.range n).foldl (fun total v ↦
-              add total (scale (form.getD v 0) (var n v))) []
-            `(($(← polySyntax idents linear)))
-      let internal : Array (TSyntax `term) := (Array.range size).map fun i ↦
-        if i == last then tTerm else idents.getD (attempt.order.getD i 0) sTerm
-      let position (v : Nat) : Nat := (attempt.order.toList.findIdx? (· == v)).getD v
-      let univariateAt (arg : TSyntax `term) : Array (TSyntax `term) := Array.replicate size arg
-      let eliminant := result.poly r
-      let tVar? : Option Nat := if attempt.form.isNone then attempt.order[last]? else none
-      -- `g_v` for each unknown: the identity for `t` itself.
-      let gOf (v : Nat) : Option Poly :=
-        if tVar? == some v then none
-        else (result.poly (solved.getD (position v) 0)).tail.map fun (mono, c) ↦ (mono, -c)
-      let atArg (arg : TSyntax `term) (v : Nat) : CommandElabM (TSyntax `term) :=
-        match gOf v with
-        | none => pure arg
-        | some g => polySyntax (univariateAt arg) g
-      let conditionAt (arg : TSyntax `term) : CommandElabM (TSyntax `term) := do
-        let mut parts : Array (TSyntax `term) := #[]
-        for v in [0:n] do
-          parts := parts.push (← `($(idents.getD v sTerm) = $(← atArg arg v)))
-        match parts.toList.reverse with
-        | [] => `(True)
-        | lastPart :: rest => rest.foldlM (fun total e ↦ `($e ∧ $total)) lastPart
-      let eliminantAt (arg : TSyntax `term) : CommandElabM (TSyntax `term) :=
-        polySyntax (univariateAt arg) eliminant
-      -- Forward: replay the derivation of the basis.
-      let targets := r :: solved.toList
-      let mut parts : Array (TSyntax `term) := #[← `(by linear_combination $(hyp "hg" r):term)]
-      for v in [0:n] do
-        parts := parts.push <| ← match gOf v with
-          | none => `(by linear_combination)
-          | some _ => `(by linear_combination $(hyp "hg" (solved.getD (position v) 0)):term)
-      let mut forward ← `(⟨$parts,*⟩)
-      for k in (result.closure targets).reverse do
-        let node := result.nodes.getD k default
-        if node.input && k < m then continue
-        let terms := node.combo.map fun (j, c) ↦ (hyp "hg" j, c)
-        let statement ← `($(← polySyntax internal node.poly) = 0)
-        let name : TSyntax `ident := mkIdent (Name.mkSimple s!"hg{k}")
-        forward ← `(have $name : $statement := $(← combination internal terms); $forward)
-      let patterns := (List.range m).map fun k ↦ hyp "hg" k
-      let pattern ← if m == 1 then pure patterns.head! else `(⟨$(patterns.toArray),*⟩)
-      -- Backward: divide each equation by the basis.
-      let hypothesisOf (k : Nat) : TSyntax `term :=
-        if k == r then hyp "hr" 0
-        else match (List.range n).find? (fun v ↦ (gOf v).isSome &&
-            solved.getD (position v) 0 == k) with
-          | some v => hyp "hq" v
-          | none => hyp "hr" 0
-      let mut backwardParts : Array (TSyntax `term) := #[]
-      for k in [0:m] do
-        let some (remainder, quotients) := reduce result.nodes targets (result.poly k)
-          | throwErrorAt input "solve: the division by the basis exceeded its budget"
-        unless remainder.isEmpty do
-          throwErrorAt input "solve: an equation does not reduce to zero by the basis"
-        backwardParts := backwardParts.push
-          (← combination internal (quotients.map fun (j, c) ↦ (hypothesisOf j, c)))
-      let backwardPattern ←
-        `(⟨$(hyp "hr" 0), $((Array.range n).map fun v ↦ hyp "hq" v),*⟩)
-      let backward ← if m == 1 then pure backwardParts[0]! else `(⟨$backwardParts,*⟩)
-      let idealStatement ← `(∀ $unknowns* : ℝ, ($system) ↔
-        $(← eliminantAt tTerm) = 0 ∧ $(← conditionAt tTerm))
-      let idealProof ← `(fun $unknowns* ↦
-        ⟨fun $pattern ↦ $forward, fun $backwardPattern ↦ $backward⟩)
-      -- `t = s` on the roots: `t - s = ∑ c_v (v - g_v(s)) + q R(s)`.
-      let form := attempt.form.getD ((Array.range n).map fun v ↦
-        if tVar? == some v then 1 else 0)
-      let difference := (List.range n).foldl (fun total v ↦
-        let g := match gOf v with
-          | some g => g
-          | none => var size last
-        add total (scale (form.getD v 0) g)) (scale (-1) (var size last))
-      let some (rest, quotient) := reduce result.nodes [r] difference
-        | throwErrorAt input "solve: the division by the eliminant exceeded its budget"
-      unless rest.isEmpty do
-        throwErrorAt input "solve: the separating form is not determined by the eliminant"
-      let tauTerms := ((List.range n).filterMap fun v ↦
-          if form.getD v 0 == 0 then none else some (hyp "hq" v, constant size (form.getD v 0)))
-        ++ quotient.map fun (_, c) ↦ (hyp "hr" 0, c)
-      let tauStatement ← `(∀ $unknowns* : ℝ, ∀ $(⟨sTerm.raw⟩) : ℝ,
-        $(← eliminantAt sTerm) = 0 → $(← conditionAt sTerm) → $tTerm = $sTerm)
-      let tauProof ← `(fun $unknowns* $(⟨sTerm.raw⟩) $(hyp "hr" 0)
-        ⟨$((Array.range n).map fun v ↦ hyp "hq" v),*⟩ =>
-          $(← combination (univariateAt sTerm) tauTerms))
-      -- The real roots of the eliminant.
-      let eliminantSyntax ← eliminantAt sTerm
-      let poly : Verified.Expr.Alg.MvPoly 1 :=
-        (univariateCoefficients size eliminant).zipIdx.filterMap fun (c, j) ↦
-          if c == 0 then none else some (c, fun _ ↦ j)
-      let expr := Verified.Expr.Alg.mvPolyExpr poly
-      let data ← match Reduce.rootData poly with
-        | .ok data => pure data
-        | .error message => throwErrorAt input "solve: {message}"
-      let k := data.locs.length
-      let conditionS ← conditionAt sTerm
-      let proof ← liftTermElabM <| withProofBudget do
-        let elabProof (statement proof : TSyntax `term) : TermElabM Lean.Expr := do
-          let type ← elabType statement
-          synthesizeSyntheticMVarsNoPostponing
-          let type ← instantiateMVars type
-          let value ← withoutErrToSorry <| elabTermEnsuringType proof type
-          synthesizeSyntheticMVarsNoPostponing
-          instantiateMVars value
-        let hideal ← elabProof idealStatement idealProof
-        let htau ← elabProof tauStatement tauProof
-        -- `∀ s, expr.eval ![s] = R s`, by the cleaning simp set and `ring`.
-        let exprTerm ← exprToSyntax (← quoteVerifiedExpr expr)
-        let bridgeStatement ← `(∀ $(⟨sTerm.raw⟩) : ℝ,
-          CAS.Verified.Expr.eval ![$sTerm] $exprTerm = $eliminantSyntax)
-        let bridgeType ← elabType bridgeStatement
-        synthesizeSyntheticMVarsNoPostponing
-        let bridgeType ← instantiateMVars bridgeType
-        let context ← Simp.mkContext {}
-          (simpTheorems := #[← Digits.cleanSimpTheorems (ratCastLemmas ++
-            [``Matrix.cons_val_zero, ``Matrix.cons_val_fin_one, ``Rat.cast_pow])])
-          (congrTheorems := ← getSimpCongrTheorems)
-        let (simplified, _) ← simp bridgeType context #[← Simp.getSimprocs]
-        let ringProof ← `(by intro $(⟨sTerm.raw⟩):ident; ring)
-        let simplifiedProof ← if simplified.expr.isTrue then pure (Lean.mkConst ``True.intro)
-          else withoutErrToSorry (elabTermEnsuringType ringProof simplified.expr)
-        let hbridge ← match simplified.proof? with
-          | none => pure simplifiedProof
-          | some equality => mkEqMPR equality simplifiedProof
-        let hsol ← mkAppM' (← Reduce.applyChecked ``solve_of_reduceCheck expr data) #[hbridge]
-        let hsolTerm ← exprToSyntax hsol
-        let hidealTerm ← exprToSyntax hideal
-        let htauTerm ← exprToSyntax htau
-        let locsTerm ← exprToSyntax (← Reduce.quoteLocs data.locs)
-        let finalStatement ← `(∃ ρ : ℕ → ℝ, BoundsAll ρ 0 $locsTerm ∧ ∀ $unknowns* : ℝ,
-          ($system) ↔ PointsFormula (rootVal ρ $locsTerm)
-            (fun $(⟨sTerm.raw⟩):ident : ℝ ↦ $conditionS) 0 ($locsTerm).length)
-        let finalProof ← `(by
-          obtain ⟨ρ, hb, hp⟩ := $hsolTerm
-          exact ⟨ρ, hb, fun $unknowns* ↦ ($hidealTerm $unknowns*).trans
-            (hp $tTerm (fun $(⟨sTerm.raw⟩):ident : ℝ ↦ $conditionS) ($htauTerm $unknowns*))⟩)
-        let proof ← elabProof finalStatement finalProof
-        Digits.cleanProof proof (ratCastLemmas ++ [``Rat.cast_pow, ``true_and, ``and_true,
-          ``false_or, ``or_false, ``iff_false, ``List.length_cons, ``List.length_nil,
-          ``List.getD_cons_zero, ``List.getD_cons_succ, ``exists_const])
-          [``BoundsAll, ``RootLoc.Bounds, ``PointsFormula, ``rootVal, ``RootLoc.value]
-          (simprocs := true)
-      -- One kernel check of the whole proof; the report then inspects a single theorem
-      -- instead of every lemma the proof mentions.
-      let proof ← liftTermElabM <| withProofBudget do
-        let proof ← Digits.evaluateNumerals proof
-        CAS.Tactic.Explanation.kernelCheckedProof "solve" (← inferType proof) proof
-      let report ← liftTermElabM <| withProofBudget do
-        evidenceReportMessage
-          #[← CAS.Tactic.Explanation.UncheckedExplanationStep.ofProof
-            "Complete list of real solutions" proof]
-      -- The report: the points, exact or in decimals.
-      let coefficientsOf (g : Poly) : List ℚ := univariateCoefficients size g
-      let points := (List.range k).map fun j ↦
-        let loc := data.locs.getD j default
-        let coordinates := (List.range n).map fun v ↦
-          let name := renderName names[v]!
-          match loc, gOf v with
-          | .exact q, none => s!"{name} = {q}"
-          | .exact q, some g => s!"{name} = {FullSimplify.evalCoefficients (coefficientsOf g) q}"
-          | .interval lo hi, none => s!"{name} = {renderRoot 20 (lo, hi)}…"
-          | .interval lo hi, some g =>
-              let (a, b) := evalOn (coefficientsOf g) lo hi
-              s!"{name} ≈ {approx ((a + b) / 2)}"
-        "{" ++ ", ".intercalate coordinates ++ "}"
-      let output := if points.isEmpty then "False" else ", ".intercalate points
-      let tName := match attempt.form with
-        | none => renderName names[attempt.order.getD last 0]!
-        | some form => s!"the separating form {formText names form}"
-      logReport ref {
-        domain
-        input := surfaceText input
-        inputType := "polynomial system"
-        output
-        outputType := "complete list of real solutions"
-      } #[computationNode "Gröbner basis" #[
-          m!"lexicographic basis in shape position with respect to {tName}; eliminant of \
-            degree {(coefficientsOf eliminant).length - 1}, {k} real roots, \
-            {(result.closure targets).length} polynomials in the derivation"],
-        report]
+      logShape ref input unknowns idents sTerm system m domain attempt result r solved
 
 end CAS.Command.PolySystems
 

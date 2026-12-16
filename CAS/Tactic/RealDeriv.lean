@@ -580,6 +580,16 @@ private def closeHasDerivAt
   let proof ← mkAppM ``HasDerivAt.congr_deriv #[hasDeriv, mkMVar valueGoal]
   finish proof derivative functionGoal? (some valueGoal) evidence?
 
+/-- The proof `HasDerivAt.hasDerivWithinAt h` of `HasDerivWithinAt f f' set x` from
+`h : HasDerivAt f f' x`. The set and the hypothesis are passed by their binder names `s` and `h`,
+so the term does not depend on the number or the order of the lemma's implicit arguments. -/
+private def hasDerivWithinAtOf (set h : Expr) : MetaM Expr := do
+  let names ← getParamNames ``HasDerivAt.hasDerivWithinAt
+  unless names.contains `s && names.contains `h do
+    throwError "internal error: `HasDerivAt.hasDerivWithinAt` has no arguments `s` and `h`"
+  mkAppOptM ``HasDerivAt.hasDerivWithinAt <| names.map fun n ↦
+    if n == `s then some set else if n == `h then some h else none
+
 private def closeHasDerivWithinAt
     (function stated set point : Expr) (evidence? : Option (TSyntax `term)) :
     TacticM Unit := do
@@ -590,8 +600,7 @@ private def closeHasDerivWithinAt
     | throwError "{operation} internal error: missing derivative value goal"
   let congruent ← mkAppM ``HasDerivAt.congr_deriv #[hasDeriv, mkMVar valueGoal]
   let proof ←
-    mkAppOptM ``HasDerivAt.hasDerivWithinAt
-      #[none, none, none, none, none, none, none, none, some set, some congruent]
+    hasDerivWithinAtOf set congruent
   finish proof derivative functionGoal? (some valueGoal) evidence?
 
 private def closeDifferentiableAt
@@ -638,8 +647,7 @@ private def closeFromHypothesis (shape : Shape)
                 if reverse then mkEqSymm proof else pure proof
             | .hasDerivAt _ _ _ => pure source
             | .hasDerivWithinAt _ _ set _ =>
-                mkAppOptM ``HasDerivAt.hasDerivWithinAt
-                  #[none, none, none, none, none, none, none, none, some set, some source]
+                hasDerivWithinAtOf set source
             | .differentiableAt _ _ =>
                 mkAppM ``HasDerivAt.differentiableAt #[source]
           if ← Elaboration.DefEq.agreeGuarded (← inferType proof) target then
@@ -679,8 +687,7 @@ private def closeFromRules (shape : Shape)
           if reverse then mkEqSymm proof else pure proof
       | .hasDerivAt _ _ _ => pure derivative
       | .hasDerivWithinAt _ _ set _ =>
-          mkAppOptM ``HasDerivAt.hasDerivWithinAt
-            #[none, none, none, none, none, none, none, none, some set, some derivative]
+          hasDerivWithinAtOf set derivative
       | .differentiableAt _ _ => mkAppM ``HasDerivAt.differentiableAt #[derivative]
     unless ← ProofCarrier.assignExactProof operation proof do
       throwError "the analytic derivative proof does not match the original goal"

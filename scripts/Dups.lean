@@ -141,7 +141,7 @@ def stripForall : Expr → Nat → Expr × Nat
   let mut used : NameSet := {}
   let mut candidates : Array Name := #[]
   let mut equivs : Array String := #[]
-  for (n, c) in env.constants.map₁.toList do
+  for (n, c) in env.constants.map₁.toArray do
     let isOurs := ours n
     if isOurs then
       -- The compiled implementation of `n` is used by `n`.

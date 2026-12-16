@@ -83,17 +83,10 @@ def functionNames : List Name :=
 partial def identifiers (stx : Syntax) : Array Name :=
   if stx.isIdent then #[stx.getId] else stx.getArgs.foldl (· ++ identifiers ·) #[]
 
-/-- Run `#cas [solve x, y, …] system` with one parameter. -/
-def logParamSystem (ref : Syntax) (unknowns : Array (TSyntax `ident)) (input : Syntax) :
-    CommandElabM Unit := do
-  let names := unknowns.map (·.getId)
+/-- Rows `[A | b]`, entries polynomial in `param`, and the syntax of each equation. -/
+private def parseRows (names : Array Name) (param : Name) (equations : List Syntax) :
+    CommandElabM (Array (Array Dense) × Array (TSyntax `term)) := do
   let n := names.size
-  let params := (identifiers input).toList.eraseDups.filter fun id ↦
-    !id.isAnonymous && !names.contains id && !functionNames.contains id
-  let [param] := params | throwUnsupportedSyntax
-  let equations := conjuncts input
-  unless equations.length = n do throwUnsupportedSyntax
-  -- Rows `[A | b]` with entries polynomial in the parameter.
   let mut rows : Array (Array Dense) := #[]
   let mut equationSyntax : Array (TSyntax `term) := #[]
   for equation in equations do
@@ -119,148 +112,115 @@ def logParamSystem (ref : Syntax) (unknowns : Array (TSyntax `ident)) (input : S
       else throwUnsupportedSyntax
     rows := rows.push row
     equationSyntax := equationSyntax.push ⟨equation⟩
-  let A := rows.map (·.extract 0 n)
-  let b := rows.map (·.getD n #[])
-  let D := det A
-  if Dense.isZero D then
-    throwErrorAt input "solve: the determinant vanishes for every value of {param}"
-  let adj := adjugate A
-  let numerators := (Array.range n).map fun i ↦
-    (List.range n).foldl (fun total j ↦ Dense.add total (Dense.mul ((adj.getD i #[]).getD j #[])
-      (b.getD j #[]))) #[]
+  pure (rows, equationSyntax)
+
+/-- The proof `by linear_combination c₁ * h₁ + …` over the pairs with a nonzero coefficient. -/
+private def linearCombinationOf (paramIdent : TSyntax `ident)
+    (pairs : Array (Dense × TSyntax `term)) : CommandElabM (TSyntax `term) := do
+  let mut combination : Option (TSyntax `term) := none
+  for (c, h) in pairs do
+    if Dense.isZero c then continue
+    let term ← `(($(← monomialSum paramIdent c.toList)) * $h)
+    combination := some (← match combination with
+      | none => pure term
+      | some t => `($t + $term))
+  match combination with
+  | none => `(by linear_combination)
+  | some t => `(by linear_combination $t:term)
+
+/-- For one unknown: answer `xᵢ = N'ᵢ / D'ᵢ`, forward proof, backward `have`, and `(N'ᵢ, D'ᵢ)`. -/
+private def genericUnknown (paramIdent : TSyntax `ident) (xi : TSyntax `term)
+    (hyps : Array (TSyntax `ident)) (cofactors : Array Dense) (D N : Dense)
+    (DT : TSyntax `term) (i : Nat) :
+    CommandElabM (TSyntax `term × TSyntax `term × TSyntax `tactic × (Dense × Dense)) := do
+  let poly (p : Dense) : CommandElabM (TSyntax `term) := monomialSum paramIdent p.toList
+  let g := Dense.gcd N D
+  let Dr := (Dense.divMod D g).1
+  let Nr := (Dense.divMod N g).1
+  let ℓ := Dense.lead Dr
+  let D' := Dense.scale (1 / ℓ) Dr
+  let N' := Dense.scale (1 / ℓ) Nr
+  let factorT ← poly (Dense.scale ℓ g)
+  let N'T ← poly N'
+  let D'T ← poly D'
+  let constantDenominator := D'.size ≤ 1
+  let answer ← if constantDenominator then `($xi = $N'T) else `($xi = $N'T / $D'T)
+  -- Forward: `xᵢ D = Nᵢ` from the cofactors, then cancel `ℓ g`.
+  let cancelled ← linearCombinationOf paramIdent ((Array.range hyps.size).map fun j ↦
+    (cofactors.getD j #[], ⟨hyps[j]!.raw⟩))
+  let hfactor ← `((fun h ↦ hD (by linear_combination ($D'T) * h) : $factorT ≠ 0))
+  let hden ← `((fun h ↦ hD (by linear_combination ($factorT) * h) : $D'T ≠ 0))
+  let forward ← if constantDenominator then
+      `(mul_right_cancel₀ $hfactor (show $xi * $factorT = $N'T * $factorT from $cancelled))
+    else `(eq_div_of_mul_eq $hden (mul_right_cancel₀ $hfactor
+      (show $xi * $D'T * $factorT = $N'T * $factorT from $cancelled)))
+  -- Backward: `xᵢ D = Nᵢ` from the answer.
+  let hx : TSyntax `ident := mkIdent (Name.mkSimple s!"hx{i}")
+  let ha : TSyntax `term := ⟨(mkIdent (Name.mkSimple s!"ha{i}")).raw⟩
+  let ℓgN' ← poly (Dense.mul (Dense.scale ℓ g) N')
+  let backward ← if constantDenominator then
+      `(tactic| have $hx : $xi * $DT = $(← poly N) := by linear_combination ($DT) * $ha)
+    else `(tactic| have $hx : $xi * $DT = $(← poly N) := by
+        linear_combination ($DT) * $ha + ($ℓgN') * (mul_inv_cancel₀ $hden))
+  pure (answer, forward, backward, (N', D'))
+
+/-- The generic statement, its proof and the rendered condition on the parameter, if any. -/
+private def genericCase (param : Name) (unknowns : Array (TSyntax `ident)) (D : Dense)
+    (roots : List (ℚ × Nat)) (rest : List ℚ) (unresolved : Bool)
+    (DT system answer core : TSyntax `term) :
+    CommandElabM (TSyntax `term × TSyntax `term × String) := do
   let paramIdent := mkIdent param
   let paramT : TSyntax `term := ⟨paramIdent.raw⟩
-  let poly (p : Dense) : CommandElabM (TSyntax `term) := monomialSum paramIdent p.toList
-  let DT ← poly D
-  let system ← match equationSyntax.toList.reverse with
-    | [] => throwUnsupportedSyntax
-    | last :: rest => rest.foldlM (fun total e ↦ `($e ∧ $total)) last
-  let hyps := (Array.range n).map fun j ↦ mkIdent (Name.mkSimple s!"h{j}")
-  let hypTerms : Array (TSyntax `term) := hyps.map fun h ↦ ⟨h.raw⟩
-  let pattern ← if n == 1 then pure hypTerms[0]! else `(⟨$hypTerms,*⟩)
-  -- The generic case: `xᵢ = N'ᵢ / D'ᵢ` in lowest terms, `D = ℓ g D'`, `Nᵢ = ℓ g N'ᵢ`.
-  let mut answers : Array (TSyntax `term) := #[]
-  let mut forwards : Array (TSyntax `term) := #[]
-  let mut backs : Array (TSyntax `term) := #[]
-  let mut haves : Array (TSyntax `tactic) := #[]
-  let mut reduced : Array (Dense × Dense) := #[]
-  for i in [0:n] do
-    let xi : TSyntax `term := ⟨mkIdent names[i]!⟩
-    let N := numerators.getD i #[]
-    let g := Dense.gcd N D
-    let Dr := (Dense.divMod D g).1
-    let Nr := (Dense.divMod N g).1
-    let ℓ := Dense.lead Dr
-    let D' := Dense.scale (1 / ℓ) Dr
-    let N' := Dense.scale (1 / ℓ) Nr
-    reduced := reduced.push (N', D')
-    let factorT ← poly (Dense.scale ℓ g)
-    let N'T ← poly N'
-    let D'T ← poly D'
-    let constantDenominator := D'.size ≤ 1
-    answers := answers.push (← if constantDenominator then `($xi = $N'T)
-      else `($xi = $N'T / $D'T))
-    -- Forward: `xᵢ D = Nᵢ` from the cofactors, then cancel `ℓ g`.
-    let mut combination : Option (TSyntax `term) := none
-    for j in [0:n] do
-      let c := (adj.getD i #[]).getD j #[]
-      if Dense.isZero c then continue
-      let hj : TSyntax `term := ⟨hyps[j]!.raw⟩
-      let cT ← poly c
-      let term ← `(($cT) * $hj)
-      combination := some (← match combination with
-        | none => pure term
-        | some t => `($t + $term))
-    let cancelled ← match combination with
-      | none => `(by linear_combination)
-      | some t => `(by linear_combination $t:term)
-    let hfactor ← `((fun h ↦ hD (by linear_combination ($D'T) * h) : $factorT ≠ 0))
-    let hden ← `((fun h ↦ hD (by linear_combination ($factorT) * h) : $D'T ≠ 0))
-    forwards := forwards.push (← if constantDenominator then
-        `(mul_right_cancel₀ $hfactor (show $xi * $factorT = $N'T * $factorT from $cancelled))
-      else `(eq_div_of_mul_eq $hden (mul_right_cancel₀ $hfactor
-        (show $xi * $D'T * $factorT = $N'T * $factorT from $cancelled))))
-    -- Backward: `xᵢ D = Nᵢ` from the answer.
-    let hx : TSyntax `ident := mkIdent (Name.mkSimple s!"hx{i}")
-    let ha : TSyntax `term := ⟨(mkIdent (Name.mkSimple s!"ha{i}")).raw⟩
-    let ℓgN' ← poly (Dense.mul (Dense.scale ℓ g) N')
-    haves := haves.push (← if constantDenominator then
-        `(tactic| have $hx : $xi * $DT = $(← poly N) := by linear_combination ($DT) * $ha)
-      else `(tactic| have $hx : $xi * $DT = $(← poly N) := by
-          linear_combination ($DT) * $ha + ($ℓgN') * (mul_inv_cancel₀ $hden)))
-  let answer ← match answers.toList.reverse with
-    | [] => throwUnsupportedSyntax
-    | last :: rest => rest.foldlM (fun total e ↦ `($e ∧ $total)) last
-  -- Each equation times `D` is a combination of `xⱼ D = Nⱼ`.
-  for i in [0:n] do
-    let mut combination : Option (TSyntax `term) := none
-    for j in [0:n] do
-      let c := (A.getD i #[]).getD j #[]
-      if Dense.isZero c then continue
-      let hxj : TSyntax `term := ⟨(mkIdent (Name.mkSimple s!"hx{j}")).raw⟩
-      let term ← `(($(← poly c)) * $hxj)
-      combination := some (← match combination with
-        | none => pure term
-        | some t => `($t + $term))
-    let inner ← match combination with
-      | none => `(by linear_combination)
-      | some t => `(by linear_combination $t:term)
-    backs := backs.push (← `(mul_right_cancel₀ hD $inner))
-  let answerHyps : Array (TSyntax `term) := (Array.range n).map fun i ↦
-    ⟨(mkIdent (Name.mkSimple s!"ha{i}")).raw⟩
-  let answerPattern ← if n == 1 then pure answerHyps[0]! else `(⟨$answerHyps,*⟩)
-  let mut substitute : TSyntax `tactic ← `(tactic| intro $answerPattern:term)
-  for h in haves do
-    substitute ← `(tactic| ($substitute:tactic; $h:tactic))
-  -- The condition of the generic case: none for a constant determinant, `a ≠ rᵢ` when the
-  -- determinant splits into rational linear factors, `D (a) ≠ 0` otherwise.
-  let (roots, rest) := FullSimplify.rationalRoots D.toList
-  let unresolved := rest.length > 1
-  let core ← `(⟨fun $pattern ↦ ⟨$forwards,*⟩, by $substitute:tactic; exact ⟨$backs,*⟩⟩)
-  let (generic, genericProof, conditionText) ← if (Dense.trim D).size ≤ 1 then do
-      let statement ← `(∀ $paramIdent:ident $unknowns* : ℝ, ($system) ↔ $answer)
-      let proofStx ← `(fun $paramIdent:ident $unknowns* ↦
-        have hD : $DT ≠ 0 := (by norm_num); $core)
-      pure (statement, proofStx, "")
-    else if !unresolved then do
-      -- `D = c ∏ (a - rᵢ) ^ mᵢ`.
-      let c := (rest.head?).getD 1
-      let cT ← `(($(← ratSyntax c) : ℝ))
-      let mut hyps : Array (TSyntax `ident) := #[]
-      let mut conditions : Array (TSyntax `term) := #[]
-      let mut factors : Array (TSyntax `term) := #[]
-      let mut nonzero : Array (TSyntax `term) := #[]
-      for idx in [0:roots.length] do
-        let (r, multiplicity) := roots.getD idx (0, 1)
-        let rT ← `(($(← ratSyntax r) : ℝ))
-        let h := mkIdent (Name.mkSimple s!"hne{idx}")
-        let hT : TSyntax `term := ⟨h.raw⟩
-        let mLit : TSyntax `num := Syntax.mkNumLit (toString multiplicity)
-        hyps := hyps.push h
-        conditions := conditions.push (← `($paramT ≠ $rT))
-        factors := factors.push (← `(($paramT - $rT) ^ $mLit))
-        nonzero := nonzero.push (← `(pow_ne_zero $mLit (sub_ne_zero.mpr $hT)))
-      let product ← factors[1:].foldlM (fun total f ↦ `($total * $f)) factors[0]!
-      let nonzeroProduct ← nonzero[1:].foldlM (fun total f ↦ `(mul_ne_zero $total $f))
-        nonzero[0]!
-      let mut statementBody ← `(($system) ↔ $answer)
-      for condition in conditions.reverse do
-        statementBody ← `($condition → $statementBody)
-      let statement ← `(∀ $paramIdent:ident $unknowns* : ℝ, $statementBody)
-      let hDProof ← `((by
-          rw [show $DT = $cT * ($product) by ring]
-          exact mul_ne_zero (by norm_num) $nonzeroProduct))
-      let proofStx ← `(fun $paramIdent:ident $unknowns* $hyps* ↦
-        have hD : $DT ≠ 0 := $hDProof; $core)
-      let text := " ∧ ".intercalate (roots.map fun (r, _) ↦
-        s!"{renderName param} ≠ {r}")
-      pure (statement, proofStx, text)
-    else do
-      let statement ← `(∀ $paramIdent:ident $unknowns* : ℝ, $DT ≠ 0 → (($system) ↔ $answer))
-      let proofStx ← `(fun $paramIdent:ident $unknowns* hD ↦ $core)
-      pure (statement, proofStx, s!"{(renderPolynomial D.toList).replace "x"
-        (renderName param)} ≠ 0")
-  -- The special values: the rational roots of the determinant.
+  if (Dense.trim D).size ≤ 1 then do
+    let statement ← `(∀ $paramIdent:ident $unknowns* : ℝ, ($system) ↔ $answer)
+    let proofStx ← `(fun $paramIdent:ident $unknowns* ↦
+      have hD : $DT ≠ 0 := (by norm_num); $core)
+    pure (statement, proofStx, "")
+  else if !unresolved then do
+    -- `D = c ∏ (a - rᵢ) ^ mᵢ`.
+    let c := (rest.head?).getD 1
+    let cT ← `(($(← ratSyntax c) : ℝ))
+    let mut hyps : Array (TSyntax `ident) := #[]
+    let mut conditions : Array (TSyntax `term) := #[]
+    let mut factors : Array (TSyntax `term) := #[]
+    let mut nonzero : Array (TSyntax `term) := #[]
+    for idx in [0:roots.length] do
+      let (r, multiplicity) := roots.getD idx (0, 1)
+      let rT ← `(($(← ratSyntax r) : ℝ))
+      let h := mkIdent (Name.mkSimple s!"hne{idx}")
+      let hT : TSyntax `term := ⟨h.raw⟩
+      let mLit : TSyntax `num := Syntax.mkNumLit (toString multiplicity)
+      hyps := hyps.push h
+      conditions := conditions.push (← `($paramT ≠ $rT))
+      factors := factors.push (← `(($paramT - $rT) ^ $mLit))
+      nonzero := nonzero.push (← `(pow_ne_zero $mLit (sub_ne_zero.mpr $hT)))
+    let product ← factors[1:].foldlM (fun total f ↦ `($total * $f)) factors[0]!
+    let nonzeroProduct ← nonzero[1:].foldlM (fun total f ↦ `(mul_ne_zero $total $f))
+      nonzero[0]!
+    let mut statementBody ← `(($system) ↔ $answer)
+    for condition in conditions.reverse do
+      statementBody ← `($condition → $statementBody)
+    let statement ← `(∀ $paramIdent:ident $unknowns* : ℝ, $statementBody)
+    let hDProof ← `((by
+        rw [show $DT = $cT * ($product) by ring]
+        exact mul_ne_zero (by norm_num) $nonzeroProduct))
+    let proofStx ← `(fun $paramIdent:ident $unknowns* $hyps* ↦
+      have hD : $DT ≠ 0 := $hDProof; $core)
+    let text := " ∧ ".intercalate (roots.map fun (r, _) ↦
+      s!"{renderName param} ≠ {r}")
+    pure (statement, proofStx, text)
+  else do
+    let statement ← `(∀ $paramIdent:ident $unknowns* : ℝ, $DT ≠ 0 → (($system) ↔ $answer))
+    let proofStx ← `(fun $paramIdent:ident $unknowns* hD ↦ $core)
+    pure (statement, proofStx, s!"{(renderPolynomial D.toList).replace "x"
+      (renderName param)} ≠ 0")
+
+/-- The statement and proof at each rational root of the determinant, and their rendering. -/
+private def specialCases (names : Array Name) (param : Name) (unknowns : Array (TSyntax `ident))
+    (rows : Array (Array Dense)) (system : TSyntax `term) (roots : List (ℚ × Nat)) :
+    CommandElabM (Array (TSyntax `term × TSyntax `term) × Array String) := do
+  let paramIdent := mkIdent param
+  let paramT : TSyntax `term := ⟨paramIdent.raw⟩
   let mut cases : Array (TSyntax `term × TSyntax `term) := #[]
   let mut renderedCases : Array String := #[]
   for (r, _) in roots do
@@ -286,19 +246,87 @@ def logParamSystem (ref : Syntax) (unknowns : Array (TSyntax `ident)) (input : S
           linarith)
         cases := cases.push (statement, proofStx)
         renderedCases := renderedCases.push s!"{param} = {r}: no solution"
-  let proof ← liftTermElabM do
-    let mut parts : Array Lean.Expr := #[← elabCheckedProof "solve" generic genericProof]
-    for (statement, proofStx) in cases do
-      parts := parts.push (← elabCheckedProof "solve" statement proofStx)
-    let combined ← match parts.toList.reverse with
-      | [] => throwError "solve: nothing to prove"
-      | last :: rest => rest.foldlM (fun total p ↦ mkAppM ``And.intro #[p, total]) last
-    let cleaned ← Digits.cleanProof combined (ratCastLemmas ++ [``one_mul, ``mul_one,
-      ``zero_add, ``add_zero, ``pow_one]) (simprocs := true)
-    let cleaned ← Digits.evaluateNumerals cleaned
-    let named := Digits.restoreNames (← inferType combined) (← inferType cleaned)
-    let cleaned ← mkExpectedTypeHint cleaned named
-    CAS.Tactic.Explanation.kernelCheckedProof "solve" named cleaned
+  pure (cases, renderedCases)
+
+/-- The kernel-checked conjunction of all cases, with numerals evaluated and names restored. -/
+private def combinedProof (generic genericProof : TSyntax `term)
+    (cases : Array (TSyntax `term × TSyntax `term)) : TermElabM Lean.Expr := do
+  let mut parts : Array Lean.Expr := #[← elabCheckedProof "solve" generic genericProof]
+  for (statement, proofStx) in cases do
+    parts := parts.push (← elabCheckedProof "solve" statement proofStx)
+  let combined ← match parts.toList.reverse with
+    | [] => throwError "solve: nothing to prove"
+    | last :: rest => rest.foldlM (fun total p ↦ mkAppM ``And.intro #[p, total]) last
+  let cleaned ← Digits.cleanProof combined (ratCastLemmas ++ [``one_mul, ``mul_one,
+    ``zero_add, ``add_zero, ``pow_one]) (simprocs := true)
+  let cleaned ← Digits.evaluateNumerals cleaned
+  let named := Digits.restoreNames (← inferType combined) (← inferType cleaned)
+  let cleaned ← mkExpectedTypeHint cleaned named
+  CAS.Tactic.Explanation.kernelCheckedProof "solve" named cleaned
+
+/-- Run `#cas [solve x, y, …] system` with one parameter. -/
+def logParamSystem (ref : Syntax) (unknowns : Array (TSyntax `ident)) (input : Syntax) :
+    CommandElabM Unit := do
+  let names := unknowns.map (·.getId)
+  let n := names.size
+  let params := (identifiers input).toList.eraseDups.filter fun id ↦
+    !id.isAnonymous && !names.contains id && !functionNames.contains id
+  let [param] := params | throwUnsupportedSyntax
+  let equations := conjuncts input
+  unless equations.length = n do throwUnsupportedSyntax
+  let (rows, equationSyntax) ← parseRows names param equations
+  let A := rows.map (·.extract 0 n)
+  let b := rows.map (·.getD n #[])
+  let D := det A
+  if Dense.isZero D then
+    throwErrorAt input "solve: the determinant vanishes for every value of {param}"
+  let adj := adjugate A
+  let numerators := (Array.range n).map fun i ↦
+    (List.range n).foldl (fun total j ↦ Dense.add total (Dense.mul ((adj.getD i #[]).getD j #[])
+      (b.getD j #[]))) #[]
+  let paramIdent := mkIdent param
+  let DT ← monomialSum paramIdent D.toList
+  let system ← match equationSyntax.toList.reverse with
+    | [] => throwUnsupportedSyntax
+    | last :: rest => rest.foldlM (fun total e ↦ `($e ∧ $total)) last
+  let hyps := (Array.range n).map fun j ↦ mkIdent (Name.mkSimple s!"h{j}")
+  let hypTerms : Array (TSyntax `term) := hyps.map fun h ↦ ⟨h.raw⟩
+  let pattern ← if n == 1 then pure hypTerms[0]! else `(⟨$hypTerms,*⟩)
+  -- The generic case: `xᵢ = N'ᵢ / D'ᵢ` in lowest terms, `D = ℓ g D'`, `Nᵢ = ℓ g N'ᵢ`.
+  let mut answers : Array (TSyntax `term) := #[]
+  let mut forwards : Array (TSyntax `term) := #[]
+  let mut backs : Array (TSyntax `term) := #[]
+  let mut haves : Array (TSyntax `tactic) := #[]
+  let mut reduced : Array (Dense × Dense) := #[]
+  for i in [0:n] do
+    let (answer, forward, backward, fraction) ← genericUnknown paramIdent
+      ⟨mkIdent names[i]!⟩ hyps (adj.getD i #[]) D (numerators.getD i #[]) DT i
+    reduced := reduced.push fraction
+    answers := answers.push answer
+    forwards := forwards.push forward
+    haves := haves.push backward
+  let answer ← match answers.toList.reverse with
+    | [] => throwUnsupportedSyntax
+    | last :: rest => rest.foldlM (fun total e ↦ `($e ∧ $total)) last
+  -- Each equation times `D` is a combination of `xⱼ D = Nⱼ`.
+  for i in [0:n] do
+    let inner ← linearCombinationOf paramIdent ((Array.range n).map fun j ↦
+      ((A.getD i #[]).getD j #[], ⟨(mkIdent (Name.mkSimple s!"hx{j}")).raw⟩))
+    backs := backs.push (← `(mul_right_cancel₀ hD $inner))
+  let answerHyps : Array (TSyntax `term) := (Array.range n).map fun i ↦
+    ⟨(mkIdent (Name.mkSimple s!"ha{i}")).raw⟩
+  let answerPattern ← if n == 1 then pure answerHyps[0]! else `(⟨$answerHyps,*⟩)
+  let mut substitute : TSyntax `tactic ← `(tactic| intro $answerPattern:term)
+  for h in haves do
+    substitute ← `(tactic| ($substitute:tactic; $h:tactic))
+  let (roots, rest) := FullSimplify.rationalRoots D.toList
+  let unresolved := rest.length > 1
+  let core ← `(⟨fun $pattern ↦ ⟨$forwards,*⟩, by $substitute:tactic; exact ⟨$backs,*⟩⟩)
+  let (generic, genericProof, conditionText) ←
+    genericCase param unknowns D roots rest unresolved DT system answer core
+  -- The special values: the rational roots of the determinant.
+  let (cases, renderedCases) ← specialCases names param unknowns rows system roots
+  let proof ← liftTermElabM (combinedProof generic genericProof cases)
   let report ← liftTermElabM do
     evidenceReportMessage
       #[← CAS.Tactic.Explanation.UncheckedExplanationStep.ofProof

@@ -119,7 +119,12 @@ def attemptWithinBudget {α : Type} (description : String)
 
 /-- Close the main goal with core `grind`. -/
 def closeByGrind : TacticM Unit := focus do
-  evalTactic (← `(tactic| grind))
+  -- Since Lean v4.37 `grind` keeps its diagnostics for `+verbose`; `trace.cas.fallback` asks for
+  -- them.
+  if ← isTracingEnabledFor `cas.fallback then
+    evalTactic (← `(tactic| grind +verbose))
+  else
+    evalTactic (← `(tactic| grind))
 
 /-- The largest natural number or integer, in absolute value, for which the `norm_num` fallback
 runs. `norm_num`'s decision procedures compute with the values directly, and some of them, such as

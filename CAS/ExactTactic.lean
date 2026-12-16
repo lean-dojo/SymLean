@@ -328,6 +328,10 @@ private def fallbackSummary (error : Exception) : CoreM MessageData := do
   if ← isTracingEnabledFor `cas.fallback then
     return error.toMessageData
   let text ← error.toMessageData.toString
+  -- Since Lean v4.37 a failed `grind` says only that its diagnostics need `+verbose`, which
+  -- `trace.cas.fallback` turns on (`Tactic.Fallback.closeByGrind`), so the report says that.
+  if (text.splitOn "`+verbose`").length > 1 then
+    return m!"`grind` failed (`set_option trace.cas.fallback true` shows its diagnostics)"
   match text.splitOn "\n" with
   | [] | [_] => return error.toMessageData
   | first :: _ =>

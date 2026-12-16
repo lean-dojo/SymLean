@@ -194,12 +194,12 @@ variable {a b : ℚ}
 /-- Payload tree whose leaf certificates provide the piecewise approximation. -/
 def tree (result : Validated f Payload Relation a b) :
     WithPayload f Payload a b :=
-  result.1
+  result.val
 
 /-- Every payload leaf satisfies the requested relation. -/
 theorem valid (result : Validated f Payload Relation a b) :
     result.tree.AllLeaves Relation :=
-  result.2
+  result.property
 
 /-- Piecewise model inherited from the underlying payload tree. -/
 noncomputable def model

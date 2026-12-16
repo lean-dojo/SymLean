@@ -29,7 +29,7 @@ over the roots of factors without closed form, and proves
   ∫ t in Ioi 0, exp (-(s t)) f t = F s`
 
 with `F s` the input as written (elaborated over `ℝ` with `Real` open). So `f` is an inverse
-Laplace transform of `F`: its transform is `F` for `s > σ`. Mathlib v4.36 has no uniqueness
+Laplace transform of `F`: its transform is `F` for `s > σ`. Mathlib v4.37 has no uniqueness
 theorem for the Laplace transform (Lerch's theorem), so the theorem does not say that `f` is the
 only one (another `f` may differ on a null set, for instance).
 
@@ -307,12 +307,9 @@ def termSyntax (t : TSyntax `term) (b : Basis) (c : ℚ) : TermElabM (TSyntax `t
     | some body => if mag = 1 then pure body else `($(← realLit mag) * $body)
   return (out, coeff < 0)
 
-/-- Run `#cas [inverseLaplace s t] F`, using `factorize?` if supplied and otherwise refining
-the written factors by gcds. -/
-def logInverseLaplace (ref : Syntax) (s t : TSyntax `ident) (input : TSyntax `term)
-    (factorize? : Option (Dense → List (Dense × Nat)) := none) : CommandElabM Unit := do
-  let shape := "inverseLaplace: expected a proper rational function of s with rational \
-    coefficients (parameters are not supported)"
+/-- The checks on the syntax of `#cas [inverseLaplace s t] F` before reading `F`. -/
+private def checkInputLimits (s t : TSyntax `ident) (input : TSyntax `term) :
+    CommandElabM Unit := do
   if t.getId == s.getId then
     throwErrorAt t "inverseLaplace: the variables s and t must be different"
   unless (← getScope).varDecls.isEmpty do
@@ -324,6 +321,574 @@ def logInverseLaplace (ref : Syntax) (s t : TSyntax `ident) (input : TSyntax `te
     throwErrorAt input "inverseLaplace: a decimal literal has a power of ten over {maxExponent}"
   if inputSize input > maxSize then
     throwErrorAt input "inverseLaplace: the input is too large"
+
+/-- A polynomial `g` of the variable `s` as text. -/
+private def factorText (s : TSyntax `ident) (g : Dense) : String :=
+  polyText (fun _ ↦ toString s.getId) (ofDense (0 : Fin 1) g)
+
+/-- The hint for a refused factor `g`. -/
+private def factorHint (factorize? : Option (Dense → List (Dense × Nat))) (g : Dense) : String :=
+  -- Without a factor provider, a factor of degree four or more, or one whose rational roots the
+  -- search may have missed, may still factor over `ℚ`.
+  if factorize?.isNone && (Dense.degree g ≥ 4 || !(Dense.rationalRoots g.toList).2.2) then
+    "; if it factors over ℚ, write the denominator as a product of those factors"
+  else ""
+
+/-- The linear and quadratic factors of `d`, and the factors whose roots are only enclosed. -/
+private def factorOf (input : TSyntax `term) (factorize? : Option (Dense → List (Dense × Nat)))
+    (d : Dense) (written : List (MvPoly 1)) :
+    CommandElabM (List Factor × List (Dense × Nat)) := do
+  let fs := match factorize? with
+    | some fz => fz d
+    | none => factorsOver written d
+  unless Dense.isFactorization d fs || (Dense.trim d).size ≤ 1 do
+    throwErrorAt input "inverseLaplace: no factorization of a denominator into monic, \
+      pairwise coprime factors; nothing is claimed"
+  let mut out : List Factor := []
+  let mut enclosed : List (Dense × Nat) := []
+  for (f, e) in fs do
+    match normalize f e with
+    | some l => out := out ++ l
+    | none =>
+        -- The root splitter: exact linear and quadratic factors, and parts left enclosed.
+        let sp := RootSplit.split factorize? f
+        for (ρ, k) in sp.exact do
+          let q : Dense := match ρ with
+            | .real r => #[-r, 1]
+            | .realPair α γ m => #[α ^ 2 - γ ^ 2 * m, -2 * α, 1]
+            | .pair α γ m => #[α ^ 2 + γ ^ 2 * m, -2 * α, 1]
+          out := out ++ (normalize q (k * e)).getD []
+        enclosed := enclosed ++ sp.enclosed.map fun (g, k) ↦ (g, k * e)
+  return (out, enclosed)
+
+/-- The written divisors with their leading coefficients and factorizations, for `σ` and their
+nonvanishing; an enclosed factor of a divisor is written as a product of the enclosed factors
+`encF` of the denominator. -/
+private def divisorFactorsOf {n : Nat} (input : TSyntax `term) (s : TSyntax `ident)
+    (factorize? : Option (Dense → List (Dense × Nat))) (toOne : MvPoly n → MvPoly 1)
+    (encF : List (Dense × Nat)) (divisors : Array (Verified.Expr (Fin n) × MvPoly n)) :
+    CommandElabM (Array (Verified.Expr (Fin n) × ℚ × List Factor × List (Dense × Nat))) := do
+  let mut divisorFactors : Array (Verified.Expr (Fin n) × ℚ × List Factor ×
+      List (Dense × Nat)) := #[]
+  for (d, dp) in divisors do
+    let dd := toDense (toOne dp)
+    if Dense.degree dd > maxDegree then
+      throwErrorAt input "inverseLaplace accepts written divisors of degree at most {maxDegree}"
+    let (fs, encs) ← factorOf input factorize? dd ((writtenFactors d).map toOne)
+    let mut parts : List (Dense × Nat) := []
+    for (g, k) in encs do
+      let own := encF.filter fun (h, _) ↦ Dense.isZero (Dense.divMod g h).2
+      let ownProduct := own.foldl (fun acc (h, _) ↦ Dense.mul acc h) #[1]
+      unless Dense.monic ownProduct == Dense.monic g do
+        throwErrorAt input "inverseLaplace: the factor {factorText s g} of a written divisor has \
+          roots known only by enclosures and is not a product of enclosed factors of the reduced \
+          denominator, which is not supported{factorHint factorize? g}"
+      parts := parts ++ own.map fun (h, _) ↦ (h, k)
+    divisorFactors := divisorFactors.push (d, Dense.lead dd, fs, parts)
+  return divisorFactors
+
+/-- `σ` for the terms of `f`, the factors of the written divisors and the enclosures, the upper
+end of the enclosures of the real parts of the roots, and whether `σ` is printed as a decimal. -/
+private def sigmaOf (terms : List (Basis × ℚ)) (divisorFactors : List (List Factor))
+    (encD : CAS.LinearODE.Enclosures) : (ℚ × ℚ) × Option ℚ × Bool :=
+  -- `σ`: of bounds `a + √c` with one `a`, the largest `c`; with several values of `a`, each
+  -- gives a decimal above it. The enclosures give the upper ends of the real parts of the roots.
+  let bounds : List (ℚ × ℚ) := (terms.map (·.1.factor.bound)) ++
+    (divisorFactors.flatMap fun fs ↦ fs.map (·.bound))
+  let maxOf (l : List ℚ) : Option ℚ :=
+    l.foldl (fun m b ↦ some ((m.map (max · b)).getD b)) none
+  let irrational := (bounds.filter (·.2 ≠ 0)).eraseDups
+  let sameCentre := irrational.all (·.1 == (irrational.headD (0, 0)).1)
+  let irrationalMax : Option (ℚ × ℚ) := if sameCentre then
+      irrational.foldl (fun m b ↦ some ((m.map fun x ↦ if x.2 < b.2 then b else x).getD b))
+        none
+    else none
+  let decimalBound : Option ℚ := if sameCentre then none
+    else maxOf (irrational.map boundAbove)
+  let encBound := maxOf (encD.reals.map (·.2) ++ encD.discs.map fun d ↦ d.1 + d.2.2.1)
+  let rationalMax := maxOf ((bounds.filter (·.2 = 0)).map (·.1) ++ decimalBound.toList ++
+    encBound.toList)
+  let σ : ℚ × ℚ := match rationalMax, irrationalMax with
+    | some r, some b => if boundLe (r, 0) b then b else (r, 0)
+    | none, some b => b
+    | some r, none => (r, 0)
+    | none, none => (0, 0)
+  -- A decimal `σ` from an enclosure or above a square root is printed as a decimal.
+  let σDecimal := σ.2 == 0 && σ.1.den != 1 && (RootSplit.decimalDigits? σ.1).isSome &&
+    (encBound == some σ.1 || decimalBound == some σ.1)
+  (σ, encBound, σDecimal)
+
+/-- The facts `hfᵢ : fᵢ ≠ 0` for `s > σ` of the distinct factors in `fs`, the generalizations
+that make them atoms for `field_simp`, and the equations to substitute back. -/
+private def nonzeroFacts (sT σT : TSyntax `term) (σ : ℚ × ℚ) (fs : List Factor) :
+    TermElabM (TSyntax `tactic × TSyntax `tactic × Array (TSyntax `ident)) := do
+  let mut nonzero : TSyntax `tactic ← `(tactic| skip)
+  -- Every factor (of the reduced denominator and of the written divisors) is nonzero for
+  -- `s > σ`: `hfᵢ : fᵢ ≠ 0`.
+  let mut allFactors : List Factor := []
+  for f in fs do
+    unless allFactors.any (fun g ↦ g.a == f.a && g.β == f.β) do
+      allFactors := allFactors ++ [f]
+  let mut generalizations : TSyntax `tactic ← `(tactic| skip)
+  let mut substitutions : Array (TSyntax `ident) := #[]
+  let mut idx := 0
+  for f in allFactors do
+    idx := idx + 1
+    let h := mkIdent (Name.mkSimple s!"hf{idx}")
+    let fT ← polyTerm (fun _ ↦ sT) (ofDense (0 : Fin 1) f.dense)
+    let le ← boundLeProof f.bound σ
+    let fact ← match f.β with
+      | none => `(tactic| have $h:ident : ($fT : ℝ) ≠ 0 := by
+          have hle : ($(← boundTerm f.bound) : ℝ) ≤ $σT := $le
+          intro h0; linarith)
+      | some β =>
+          if 0 < β then
+            `(tactic| have $h:ident : ($fT : ℝ) ≠ 0 := by
+              have := sq_nonneg ($sT - $(← realLit f.a))
+              intro h0; nlinarith)
+          else
+            `(tactic| have $h:ident : ($fT : ℝ) ≠ 0 := by
+              have hle : ($(← boundTerm f.bound) : ℝ) ≤ $σT := $le
+              have hp := CAS.Calculus.Laplace.sub_sq_sub_pos (s := $sT)
+                (a := $(← realLit f.a)) (c := $(← realLit (-β)))
+                (by simpa using lt_of_le_of_lt hle hs)
+              intro h0; nlinarith)
+    nonzero ← `(tactic| ($nonzero; $fact))
+    -- As in `#cas [apart]` (`rationalIdentityScript`): every factor that is not the variable
+    -- becomes an atom for `field_simp`, which would otherwise normalize it and miss `hfᵢ`.
+    unless f.β.isNone && f.a = 0 do
+      let u := mkIdent (Name.mkSimple s!"u{idx}")
+      let e := mkIdent (Name.mkSimple s!"e{idx}")
+      let g ← `(tactic| generalize $e:ident : ($fT : ℝ) = $u:ident at $h:ident ⊢)
+      generalizations ← `(tactic| ($generalizations; $g))
+      substitutions := substitutions.push e
+  return (nonzero, generalizations, substitutions)
+
+/-- The rewrites of the written divisors of `F` as products of the factors, the enclosed ones
+included; `dTerm` gives the term of a divisor. -/
+private def divisorRewrites {α : Type} (sT : TSyntax `term)
+    (dTerm : α → TermElabM (TSyntax `term))
+    (divisorFactors : Array (α × ℚ × List Factor × List (Dense × Nat))) :
+    TermElabM (TSyntax `tactic) := do
+  let mut rewrites : TSyntax `tactic ← `(tactic| skip)
+  for (d, lead, fs, encs) in divisorFactors do
+    let dT ← dTerm d
+    let mut product? : Option (TSyntax `term) := none
+    for f in fs do
+      let fT ← polyTerm (fun _ ↦ sT) (ofDense (0 : Fin 1) f.dense)
+      let pw ← `(($fT : ℝ) ^ $(natTerm f.mult))
+      product? := some (← match product? with
+        | none => pure pw
+        | some p => `($p * $pw))
+    for (g, k) in encs do
+      let gT ← polyTerm (fun _ ↦ sT) (ofDense (0 : Fin 1) g)
+      let pw ← `(($gT : ℝ) ^ $(natTerm k))
+      product? := some (← match product? with
+        | none => pure pw
+        | some p => `($p * $pw))
+    let some product := product? | continue
+    let r ← `(tactic| try rw [show ($dT : ℝ) = $(← realLit lead) * $product by ring1])
+    rewrites ← `(tactic| ($rewrites; $r))
+  return rewrites
+
+/-- For the exact terms: the `QuadTerm` literals, the proofs that their bounds are below `s`,
+the time function, and the tactics `dens` (nonzero transform denominators), `unify` (those
+denominators as the factors) and `sqrts` (`√β = r` for rational squares `β`). -/
+private def termScripts (sT tT σT : TSyntax `term) (σ : ℚ × ℚ) (terms : List (Basis × ℚ)) :
+    TermElabM (Array (TSyntax `term) × Array (TSyntax `term) × Option (TSyntax `term) ×
+      TSyntax `tactic × TSyntax `tactic × TSyntax `tactic) := do
+  let mut lits : Array (TSyntax `term) := #[]
+  let mut adm : Array (TSyntax `term) := #[]
+  let mut fSum : Option (TSyntax `term) := none
+  let mut dens : TSyntax `tactic ← `(tactic| skip)
+  let mut unify : TSyntax `tactic ← `(tactic| skip)
+  let mut sqrts : TSyntax `tactic ← `(tactic| skip)
+  let mut seenDen : List (ℚ × ℚ) := []
+  let mut seenSq : List ℚ := []
+  for (b, c) in terms do
+    let nT : TSyntax `term := ⟨Syntax.mkNumLit (toString b.n)⟩
+    let β := b.factor.β.getD 0
+    let aT ← realLit b.factor.a
+    let βT ← realLit β
+    let oddT ← if b.odd then `(true) else `(false)
+    let lit ← `((⟨$(← realLit c), $nT, $aT, $βT, $oddT⟩ : CAS.Calculus.Laplace.QuadTerm))
+    lits := lits.push lit
+    let le ← boundLeProof b.factor.bound σ
+    let boundT ← boundTerm b.factor.bound
+    let boundEq ← if β < 0 then `(CAS.Calculus.Laplace.QuadTerm.bound_eq_add_sqrt _)
+      else `(CAS.Calculus.Laplace.QuadTerm.bound_of_nonneg _ (by norm_num))
+    adm := adm.push (← `((by
+        have hle : ($boundT : ℝ) ≤ $σT := $le
+        have hb : ($lit).bound ≤ $boundT := by
+          rw [$boundEq:term]
+          try norm_num
+        exact lt_of_le_of_lt (hb.trans hle) hs)))
+    let (ft, neg) ← termSyntax tT b c
+    fSum := some (← match fSum with
+      | none => if neg then `(-$ft) else pure ft
+      | some acc => if neg then `($acc - $ft) else `($acc + $ft))
+    -- `√β = r` for a rational square `β`, used to print `cos (r t)`.
+    if 0 < β then
+      if let some r := ratSqrt? β then
+        unless seenSq.contains β do
+          seenSq := seenSq ++ [β]
+          let hs := mkIdent (Name.mkSimple s!"hsq{seenSq.length}")
+          let rT ← realLit r
+          let fact ← `(tactic| have $hs:ident : Real.sqrt $βT = $rT := by
+              rw [Real.sqrt_eq_iff_mul_self_eq_of_pos (by norm_num)]
+              norm_num)
+          sqrts ← `(tactic| ($sqrts; $fact; try simp only [$hs:ident]))
+    -- The denominator `(s - a) ^ 2 + β` of the transform is nonzero, in the form it has in
+    -- `QuadTerm.transform` of the literal.
+    unless seenDen.contains (b.factor.a, β) do
+      seenDen := seenDen ++ [(b.factor.a, β)]
+      let h := mkIdent (Name.mkSimple s!"hq{seenDen.length}")
+      let fact ← if β = 0 then
+          `(tactic| have $h:ident : (($sT - $aT) ^ 2 + $βT : ℝ) ≠ 0 := by
+            have hle : ($aT : ℝ) ≤ $σT := $le
+            have h0 : ($sT - $aT : ℝ) ≠ 0 := by intro h0; linarith
+            rw [add_zero]
+            exact pow_ne_zero 2 h0)
+        else if 0 < β then
+          `(tactic| have $h:ident : (($sT - $aT) ^ 2 + $βT : ℝ) ≠ 0 := ne_of_gt (by positivity))
+        else
+          `(tactic| have $h:ident : (($sT - $aT) ^ 2 + $βT : ℝ) ≠ 0 := by
+            have hle : ($boundT : ℝ) ≤ $σT := $le
+            have hp := CAS.Calculus.Laplace.sub_sq_sub_pos (s := $sT) (a := $aT)
+              (c := $(← realLit (-β))) (by simpa using lt_of_le_of_lt hle hs)
+            intro h0
+            linarith)
+      dens ← `(tactic| ($dens; $fact))
+      -- Write the denominator as the factor (`(s - a) ^ 2 + 0` as `(s - a) ^ 2`), as in the
+      -- nonzero facts `hfᵢ`.
+      let fT ← polyTerm (fun _ ↦ sT) (ofDense (0 : Fin 1) b.factor.dense)
+      let target ← if b.factor.β.isNone then `((($fT : ℝ)) ^ 2) else `(($fT : ℝ))
+      unify ← `(tactic| ($unify; try rw [show (($sT - $aT) ^ 2 + $βT : ℝ) = $target by ring]))
+  return (lits, adm, fSum, dens, unify, sqrts)
+
+/-- The enclosures as a `CAS.LinearODE.Enclosures` literal. -/
+private def enclosuresSyntax (encD : CAS.LinearODE.Enclosures) : TermElabM (TSyntax `term) := do
+  let reals ← encD.reals.toArray.mapM fun (lo, hi) ↦ do
+    `(($(← RootSplit.boundQ lo), $(← RootSplit.boundQ hi)))
+  let discs ← encD.discs.toArray.mapM fun (u, v, ρ, κ, Rb, L) ↦ do
+    `(($(← RootSplit.boundQ u), $(← RootSplit.boundQ v), $(← RootSplit.boundQ ρ),
+      $(← RootSplit.ratQ κ), $(← RootSplit.ratQ Rb), $(← RootSplit.ratQ L)))
+  let realsT ← RootSplit.listSyntax reals
+  let discsT ← RootSplit.listSyntax discs
+  `((⟨$realsT, $discsT⟩ : CAS.LinearODE.Enclosures))
+
+/-- The terms over the enclosed roots of `R` (coefficients `RT`), with the facts that evaluate
+`W` at them: the whole time function (after the exact sum `fSum`), the enclosed part alone, the
+facts and their names. -/
+private def enclosedRootTerms (RT WT tT : TSyntax `term) (W : Dense)
+    (encD : CAS.LinearODE.Enclosures) (fSum : Option (TSyntax `term)) :
+    TermElabM (TSyntax `term × TSyntax `term × TSyntax `tactic × Array (TSyntax `term)) := do
+  let realTy ← `(ℝ)
+  let complexTy ← `(ℂ)
+  let mut fAll := fSum
+  let mut fR? : Option (TSyntax `term) := none
+  let mut rootFacts : TSyntax `tactic ← `(tactic| skip)
+  let mut rootLemmas : Array (TSyntax `term) := #[]
+  let mut rootIdx := 0
+  for (lo, hi) in encD.reals do
+    rootIdx := rootIdx + 1
+    let rT ← `(CAS.AlgRoot.real $RT $(← RootSplit.boundQ lo) $(← RootSplit.boundQ hi))
+    let wr ← RootSplit.polySyntax W.toList rT realTy
+    let h := mkIdent (Name.mkSimple s!"hr{rootIdx}")
+    let fact ← `(tactic| have $h:ident : CAS.Polynomial.coeffEval $WT $rT = $wr := by
+        simp only [CAS.Polynomial.coeffEval_cons, CAS.Polynomial.coeffEval_nil] <;>
+          push_cast <;> try ring1)
+    rootFacts ← `(tactic| ($rootFacts; $fact))
+    rootLemmas := rootLemmas.push ⟨h.raw⟩
+    let term ← `($wr * Real.exp ($rT * $tT))
+    fAll := some (← match fAll with
+      | none => pure term
+      | some acc => `($acc + $term))
+    fR? := some (← match fR? with
+      | none => pure term
+      | some acc => `($acc + $term))
+  rootIdx := 0
+  for (u, v, ρ, _) in encD.discs do
+    rootIdx := rootIdx + 1
+    let zT ← `(CAS.AlgRoot.complex $RT $(← RootSplit.boundQ u) $(← RootSplit.boundQ v)
+      $(← RootSplit.boundQ ρ))
+    let wz ← RootSplit.polySyntax (W.map (2 * ·)).toList zT complexTy
+    let h := mkIdent (Name.mkSimple s!"hw{rootIdx}")
+    let fact ← `(tactic| have $h:ident :
+          (2 : ℂ) * (CAS.AlgRoot.polyC $WT).eval $zT = $wz := by
+        simp only [CAS.AlgRoot.polyC_cons, CAS.AlgRoot.polyC_nil, _root_.Polynomial.eval_add,
+          _root_.Polynomial.eval_mul, _root_.Polynomial.eval_C, _root_.Polynomial.eval_X,
+          _root_.Polynomial.eval_zero] <;>
+          push_cast <;> try ring1)
+    rootFacts ← `(tactic| ($rootFacts; $fact))
+    rootLemmas := rootLemmas.push ⟨h.raw⟩
+    let cosT ← `(Complex.re ($wz) * (Real.exp (Complex.re ($zT) * $tT) *
+      Real.cos (Complex.im ($zT) * $tT)))
+    let sinT ← `(Complex.im ($wz) * (Real.exp (Complex.re ($zT) * $tT) *
+      Real.sin (Complex.im ($zT) * $tT)))
+    fAll := some (← match fAll with
+      | none => `($cosT - $sinT)
+      | some acc => `($acc + $cosT - $sinT))
+    fR? := some (← match fR? with
+      | none => `($cosT - $sinT)
+      | some acc => `($acc + $cosT - $sinT))
+  let f ← match fAll with
+    | some f => pure f
+    | none => `((0 : ℝ))
+  let fR ← match fR? with
+    | some r => pure r
+    | none => `((0 : ℝ))
+  return (f, fR, rootFacts, rootLemmas)
+
+/-- The parts of the proof script shared by the exact and the enclosed case. -/
+private structure ScriptParts where
+  /-- `σ` as a real term. -/
+  σT : TSyntax `term
+  /-- The `QuadTerm` literals of the exact terms. -/
+  lits : Array (TSyntax `term)
+  /-- The proof that the bound of every literal is below `s`. -/
+  admProof : TSyntax `term
+  /-- The time function `f`. -/
+  f : TSyntax `term
+  /-- The input as a term of its reified expression. -/
+  Fr : TSyntax `term
+  /-- The facts `√β = r` for rational squares `β`. -/
+  sqrts : TSyntax `tactic
+  /-- The nonzero denominators of the transforms. -/
+  dens : TSyntax `tactic
+  /-- The nonzero factors `hfᵢ`. -/
+  nonzero : TSyntax `tactic
+  /-- The denominators of the transforms written as the factors. -/
+  unify : TSyntax `tactic
+  /-- The written divisors as products of the factors. -/
+  rewrites : TSyntax `tactic
+  /-- The factors generalized to atoms. -/
+  generalizations : TSyntax `tactic
+  /-- The equations of the generalized factors, to substitute back. -/
+  substitutions : Array (TSyntax `ident)
+
+/-- The proof script when no root is enclosed (`integral_exp_mul_quadSum`). -/
+private def exactScriptOf (s t : TSyntax `ident) (input : TSyntax `term) (p : ScriptParts) :
+    TermElabM (TSyntax `tactic) := do
+  let sT : TSyntax `term := ⟨s.raw⟩
+  let tT : TSyntax `term := ⟨t.raw⟩
+  let lits := p.lits
+  let admProof := p.admProof
+  let f := p.f
+  let Fr := p.Fr
+  let sqrts := p.sqrts
+  let dens := p.dens
+  let nonzero := p.nonzero
+  let unify := p.unify
+  let rewrites := p.rewrites
+  let generalizations := p.generalizations
+  let substitutions := p.substitutions
+  let substT ← if substitutions.isEmpty then `(tactic| skip)
+    else `(tactic| subst $substitutions*)
+  `(tactic| (
+    intro $s:ident hs
+    have key := CAS.Calculus.Laplace.integral_exp_mul_quadSum [$lits,*] (s := $sT) $admProof
+    have hf : (fun $t:ident : ℝ ↦ Real.exp (-($sT * $tT)) * $f) = fun $t:ident ↦
+        Real.exp (-($sT * $tT)) * (([$lits,*] : List CAS.Calculus.Laplace.QuadTerm).map
+          fun T ↦ T.toLaplace.eval $tT).sum := by
+      funext $t:ident
+      simp only [List.map_cons, List.map_nil, List.sum_cons, List.sum_nil,
+        CAS.Calculus.Laplace.QuadTerm.toLaplace, CAS.Calculus.Laplace.LaplaceTerm.eval_def]
+      norm_num
+      all_goals ($sqrts:tactic; try ring_nf)
+    rw [hf]
+    refine ⟨key.1, key.2.trans ?_⟩
+    $dens:tactic
+    $nonzero:tactic
+    simp only [List.map_cons, List.map_nil, List.sum_cons, List.sum_nil,
+      CAS.Calculus.Laplace.QuadTerm.transform, CAS.Calculus.Laplace.quadPQ, Bool.false_eq_true,
+      ↓reduceIte]
+    $unify:tactic
+    rw [show (open Real in ($input : ℝ)) = ($Fr : ℝ) by
+      first | cas_rfl | ring | norm_num]
+    $rewrites:tactic
+    $generalizations:tactic
+    field_simp
+    $substT:tactic
+    ring1))
+
+/-- The proof script with enclosed roots (`integral_exp_mul_quadSum_enclosed`), for the enclosed
+factors `encF` of product `R` (coefficients `RT`), enclosures `DT`, the split `B`, `W`, `T`, the
+enclosed part `fR` of `f`, the exact part `fSum`, and the facts that evaluate `W` at the roots. -/
+private def enclosedScriptOf (s t : TSyntax `ident) (input : TSyntax `term) (p : ScriptParts)
+    (σ : ℚ × ℚ) (encBound : Option ℚ) (encF : List (Dense × Nat)) (B : Dense)
+    (RT DT BT WT TT fR : TSyntax `term) (fSum : Option (TSyntax `term))
+    (rootFacts : TSyntax `tactic) (rootLemmas : Array (TSyntax `term)) :
+    TermElabM (TSyntax `tactic) := do
+  let sT : TSyntax `term := ⟨s.raw⟩
+  let tT : TSyntax `term := ⟨t.raw⟩
+  let σT := p.σT
+  let lits := p.lits
+  let admProof := p.admProof
+  let f := p.f
+  let Fr := p.Fr
+  let sqrts := p.sqrts
+  let dens := p.dens
+  let nonzero := p.nonzero
+  let unify := p.unify
+  let rewrites := p.rewrites
+  let generalizations := p.generalizations
+  let realTy ← `(ℝ)
+  let eBound := encBound.getD 0
+  let σencQ ← RootSplit.ratQ eBound
+  let encBoundT ← realLit eBound
+  let leEnc ← boundLeProof (eBound, 0) σ
+  let hD ← RootSplit.certified (← `(CAS.LinearODE.Enclosures.check $RT $DT = true))
+  let hW ← RootSplit.certified (← `(CAS.Polynomial.coeffEq
+    (CAS.Polynomial.coeffMul $WT (CAS.Polynomial.coeffDeriv $RT))
+    (CAS.Polynomial.coeffAdd $BT (CAS.Polynomial.coeffMul $TT $RT)) = true))
+  let hσ ← RootSplit.certified
+    (← `(CAS.Calculus.Laplace.enclosedBelow $DT $σencQ = true))
+  let rootSimpArgs : Array (TSyntax ``Lean.Parser.Tactic.simpLemma) ←
+    rootLemmas.mapM fun l ↦ `(Lean.Parser.Tactic.simpLemma| $l:term)
+  let rootArgs : Syntax.TSepArray [``Lean.Parser.Tactic.simpStar,
+      ``Lean.Parser.Tactic.simpErase, ``Lean.Parser.Tactic.simpLemma] "," :=
+    .ofElems (rootSimpArgs.map fun l ↦ ⟨l.raw⟩)
+  -- The exact terms in the form of `integral_exp_mul_quadSum_enclosed`.
+  let exactPart ← match fSum with
+    | some fExact => `(tactic| (
+        have hE : ($fExact : ℝ) = (([$lits,*] : List CAS.Calculus.Laplace.QuadTerm).map
+            fun T ↦ T.toLaplace.eval $tT).sum := by
+          simp only [List.map_cons, List.map_nil, List.sum_cons, List.sum_nil,
+            CAS.Calculus.Laplace.QuadTerm.toLaplace,
+            CAS.Calculus.Laplace.LaplaceTerm.eval_def]
+          norm_num
+          all_goals ($sqrts:tactic; try ring_nf)
+        rw [← hE]))
+    | none => `(tactic| rw [List.map_nil, List.sum_nil])
+  -- `R` as the product of its factors, each nonzero for `s > σ`; the factors become atoms
+  -- for `field_simp`, those with more terms first.
+  let mut Rprod? : Option (TSyntax `term) := none
+  for (g, _) in encF do
+    let gT ← polyTerm (fun _ ↦ sT) (ofDense (0 : Fin 1) g)
+    Rprod? := some (← match Rprod? with
+      | none => `(($gT : ℝ))
+      | some p => `($p * ($gT : ℝ)))
+  let Rprod ← match Rprod? with
+    | some p => pure p
+    | none => `((1 : ℝ))
+  let Bpoly ← RootSplit.polySyntax B.toList sT realTy
+  let mut hgFacts : TSyntax `tactic ← `(tactic| skip)
+  let mut encGens : TSyntax `tactic ← `(tactic| skip)
+  let mut encSubst : Array (TSyntax `ident) := #[]
+  let mut j := 0
+  let ordered := encF.mergeSort fun a b ↦
+    (a.1.filter (· ≠ 0)).size ≥ (b.1.filter (· ≠ 0)).size
+  for (g, _) in ordered do
+    j := j + 1
+    let gT ← polyTerm (fun _ ↦ sT) (ofDense (0 : Fin 1) g)
+    let h := mkIdent (Name.mkSimple s!"hg{j}")
+    let u := mkIdent (Name.mkSimple s!"ug{j}")
+    let e := mkIdent (Name.mkSimple s!"eg{j}")
+    let fact ← `(tactic| have $h:ident : ($gT : ℝ) ≠ 0 := by
+        intro h0
+        apply hR
+        rw [hRprod, h0]
+        try ring1)
+    hgFacts ← `(tactic| ($hgFacts; $fact))
+    let gen ← `(tactic| generalize $e:ident : ($gT : ℝ) = $u:ident at $h:ident ⊢)
+    encGens ← `(tactic| ($encGens; $gen))
+    encSubst := encSubst.push e
+  let allSubst := encSubst ++ p.substitutions
+  let substAll ← if allSubst.isEmpty then `(tactic| skip)
+    else `(tactic| subst $allSubst*)
+  `(tactic| (
+    intro $s:ident hs
+    have hle : (($σencQ : ℚ) : ℝ) ≤ $σT := by
+      have h1 : ($encBoundT : ℝ) ≤ $σT := $leEnc
+      have h2 : (($σencQ : ℚ) : ℝ) = $encBoundT := by norm_num
+      exact h2.trans_le h1
+    have hroots := CAS.Calculus.Laplace.Enclosures.re_lt $RT $DT $hD $hσ
+      (lt_of_le_of_lt hle hs)
+    have key := CAS.Calculus.Laplace.integral_exp_mul_quadSum_enclosed [$lits,*] $RT $DT
+      $hD $BT $WT $TT (by decide) $hW (s := $sT) $admProof hroots
+    $rootFacts:tactic
+    have hfR : ∀ $t:ident : ℝ, ((CAS.Calculus.Laplace.enclosedTerms $RT $DT $WT).map
+        fun T ↦ T.eval $tT).sum = $fR := by
+      intro $t:ident
+      simp only [CAS.Calculus.Laplace.enclosedTerms, List.map_cons, List.map_nil,
+        List.flatMap_cons, List.flatMap_nil, List.append_nil, List.cons_append,
+        List.nil_append, List.sum_cons, List.sum_nil,
+        CAS.Calculus.Laplace.LaplaceTerm.eval_def, add_zero, pow_zero, one_mul]
+      simp only [$rootArgs,*]
+      all_goals ring1
+    have hf : (fun $t:ident : ℝ ↦ Real.exp (-($sT * $tT)) * $f) = fun $t:ident ↦
+        Real.exp (-($sT * $tT)) * ((([$lits,*] : List CAS.Calculus.Laplace.QuadTerm).map
+          fun T ↦ T.toLaplace.eval $tT).sum +
+          ((CAS.Calculus.Laplace.enclosedTerms $RT $DT $WT).map
+            fun T ↦ T.eval $tT).sum) := by
+      funext $t:ident
+      rw [hfR $tT]
+      $exactPart:tactic
+      all_goals ring1
+    rw [hf]
+    refine ⟨key.1, key.2.trans ?_⟩
+    $dens:tactic
+    $nonzero:tactic
+    have hR := CAS.Calculus.Laplace.Enclosures.eval_ne_zero $RT $DT $hD hroots
+    have hRprod : CAS.Polynomial.coeffEval $RT $sT = $Rprod := by
+      simp only [CAS.Polynomial.coeffEval_cons, CAS.Polynomial.coeffEval_nil] <;>
+        push_cast <;> try ring1
+    have hBpoly : CAS.Polynomial.coeffEval $BT $sT = $Bpoly := by
+      simp only [CAS.Polynomial.coeffEval_cons, CAS.Polynomial.coeffEval_nil] <;>
+        push_cast <;> try ring1
+    $hgFacts:tactic
+    simp only [List.map_cons, List.map_nil, List.sum_cons, List.sum_nil,
+      CAS.Calculus.Laplace.QuadTerm.transform, CAS.Calculus.Laplace.quadPQ,
+      Bool.false_eq_true, ↓reduceIte]
+    rw [hRprod, hBpoly]
+    $unify:tactic
+    rw [show (open Real in ($input : ℝ)) = ($Fr : ℝ) by
+      first | cas_rfl | ring | norm_num]
+    $rewrites:tactic
+    $encGens:tactic
+    $generalizations:tactic
+    field_simp
+    all_goals ($substAll:tactic; ring1)))
+
+/-- The printed `f`: the integrand of the elaborated statement `p`, with the roots named unless
+`exactOnly`. -/
+private def printedF (p : Lean.Expr) (exactOnly : Bool) : TermElabM String :=
+  forallTelescope p fun _ body ↦ do
+    match body.getAppFnArgs with
+    | (``And, #[integ, _]) =>
+        let args := integ.getAppArgs
+        if integ.isAppOf ``MeasureTheory.IntegrableOn && args.size ≥ 3 then
+          lambdaTelescope args[args.size - 3]! fun _ b ↦ do
+            match b.getAppFnArgs with
+            | (``HMul.hMul, #[_, _, _, _, _, ft]) =>
+                if exactOnly then return ← renderTerm ft
+                let named ← RootSplit.letRoots ft
+                lambdaLetTelescope named fun _ b' ↦ renderTerm b'
+            | _ => renderTerm b
+        else return "see the statement"
+    | _ => return "see the statement"
+
+/-- The report text on the enclosed roots of `R`, empty when `exactOnly`. -/
+private def rootsTextOf (s : TSyntax `ident) (R : Dense) (encD : CAS.LinearODE.Enclosures)
+    (exactOnly : Bool) : String :=
+  let realText := encD.reals.zipIdx.map fun ((lo, hi), i) ↦
+    s!"r{Nat.toSubscriptString (i + 1)} ∈ ({RootSplit.decimal lo}, {RootSplit.decimal hi})"
+  let discText := encD.discs.zipIdx.map fun ((u, v, ρ, _), i) ↦
+    s!"z{Nat.toSubscriptString (i + 1)} = α ± iβ, α ∈ [{RootSplit.decimal (u - ρ)}, \
+      {RootSplit.decimal (u + ρ)}], β ∈ [{RootSplit.decimal (v - ρ)}, \
+      {RootSplit.decimal (v + ρ)}]"
+  if exactOnly then "" else
+    s!", with the roots of {RootSplit.polyString R (toString s.getId)} = 0: " ++
+      ", ".intercalate (realText ++ discText)
+
+/-- Run `#cas [inverseLaplace s t] F`, using `factorize?` if supplied and otherwise refining
+the written factors by gcds. -/
+def logInverseLaplace (ref : Syntax) (s t : TSyntax `ident) (input : TSyntax `term)
+    (factorize? : Option (Dense → List (Dense × Nat)) := none) : CommandElabM Unit := do
+  let shape := "inverseLaplace: expected a proper rational function of s with rational \
+    coefficients (parameters are not supported)"
+  checkInputLimits s t input
   let reified ← try parseExact input [s.getId] catch _ => throwErrorAt input shape
   -- Before any expansion: powers, degrees and constants of the expression as read.
   Admission.checkExpr "inverseLaplace" input maxReadDegree reified.expr
@@ -346,65 +911,15 @@ def logInverseLaplace (ref : Syntax) (s t : TSyntax `ident) (input : TSyntax `te
   unless Dense.isZero num || Dense.degree num < Dense.degree den do
     throwErrorAt input "inverseLaplace: F is not proper; its polynomial part (Dirac deltas and \
       their derivatives) is not supported"
-  let gText (g : Dense) : String := polyText (fun _ ↦ toString s.getId) (ofDense (0 : Fin 1) g)
-  -- Without a factor provider, a factor of degree four or more, or one whose rational roots the
-  -- search may have missed, may still factor over `ℚ`.
-  let hint (g : Dense) : String :=
-    if factorize?.isNone && (Dense.degree g ≥ 4 || !(Dense.rationalRoots g.toList).2.2) then
-      "; if it factors over ℚ, write the denominator as a product of those factors"
-    else ""
-  -- The linear and quadratic factors of `d`, and the factors whose roots are only enclosed.
-  let factorOf (d : Dense) (written : List (MvPoly 1)) :
-      CommandElabM (List Factor × List (Dense × Nat)) := do
-    let fs := match factorize? with
-      | some fz => fz d
-      | none => factorsOver written d
-    unless Dense.isFactorization d fs || (Dense.trim d).size ≤ 1 do
-      throwErrorAt input "inverseLaplace: no factorization of a denominator into monic, \
-        pairwise coprime factors; nothing is claimed"
-    let mut out : List Factor := []
-    let mut enclosed : List (Dense × Nat) := []
-    for (f, e) in fs do
-      match normalize f e with
-      | some l => out := out ++ l
-      | none =>
-          -- The root splitter: exact linear and quadratic factors, and parts left enclosed.
-          let sp := RootSplit.split factorize? f
-          for (ρ, k) in sp.exact do
-            let q : Dense := match ρ with
-              | .real r => #[-r, 1]
-              | .realPair α γ m => #[α ^ 2 - γ ^ 2 * m, -2 * α, 1]
-              | .pair α γ m => #[α ^ 2 + γ ^ 2 * m, -2 * α, 1]
-            out := out ++ (normalize q (k * e)).getD []
-          enclosed := enclosed ++ sp.enclosed.map fun (g, k) ↦ (g, k * e)
-    return (out, enclosed)
   let written := rational.divisors.toList.flatMap fun (d, _) ↦ (writtenFactors d).map toOne
   -- The factorization of the reduced denominator, for `f`.
-  let (factors, encF) ← factorOf den written
+  let (factors, encF) ← factorOf input factorize? den written
   if let some (g, _) := encF.find? (·.2 > 1) then
-    throwErrorAt input "inverseLaplace: the factor {gText g} is repeated and its roots are known \
-      only by enclosures, which is not supported{hint g}"
+    throwErrorAt input "inverseLaplace: the factor {factorText s g} is repeated and its roots \
+      are known only by enclosures, which is not supported{factorHint factorize? g}"
   -- The product of the enclosed factors, squarefree.
   let R : Dense := encF.foldl (fun acc (g, _) ↦ Dense.mul acc g) #[1]
-  -- The written divisors and their factorizations, for `σ` and their nonvanishing; an enclosed
-  -- factor of a divisor is written as a product of enclosed factors of the denominator.
-  let mut divisorFactors : Array (Verified.Expr (Fin reified.names.length) × ℚ × List Factor ×
-      List (Dense × Nat)) := #[]
-  for (d, dp) in rational.divisors do
-    let dd := toDense (toOne dp)
-    if Dense.degree dd > maxDegree then
-      throwErrorAt input "inverseLaplace accepts written divisors of degree at most {maxDegree}"
-    let (fs, encs) ← factorOf dd ((writtenFactors d).map toOne)
-    let mut parts : List (Dense × Nat) := []
-    for (g, k) in encs do
-      let own := encF.filter fun (h, _) ↦ Dense.isZero (Dense.divMod g h).2
-      let ownProduct := own.foldl (fun acc (h, _) ↦ Dense.mul acc h) #[1]
-      unless Dense.monic ownProduct == Dense.monic g do
-        throwErrorAt input "inverseLaplace: the factor {gText g} of a written divisor has roots \
-          known only by enclosures and is not a product of enclosed factors of the reduced \
-          denominator, which is not supported{hint g}"
-      parts := parts ++ own.map fun (h, _) ↦ (h, k)
-    divisorFactors := divisorFactors.push (d, Dense.lead dd, fs, parts)
+  let divisorFactors ← divisorFactorsOf input s factorize? toOne encF rational.divisors
   -- The basis and the coefficients.
   let D := factors.foldl (fun acc (f : Factor) ↦ Dense.mul acc (Dense.pow f.dense f.mult)) #[1]
   let N := Dense.scale (1 / Dense.lead den) num
@@ -432,236 +947,26 @@ def logInverseLaplace (ref : Syntax) (s t : TSyntax `ident) (input : TSyntax `te
   if terms.any (fun (_, c) ↦ (capped c).isNone) ||
       [W, B, T, R].any (fun p ↦ p.any fun c ↦ (capped c).isNone) then
     throwErrorAt input "inverseLaplace: a coefficient has more than {maxBits} bits"
-  -- `σ`: of bounds `a + √c` with one `a`, the largest `c`; with several values of `a`, each
-  -- gives a decimal above it. The enclosures give the upper ends of the real parts of the roots.
-  let bounds : List (ℚ × ℚ) := (terms.map (·.1.factor.bound)) ++
-    (divisorFactors.toList.flatMap fun (_, _, fs, _) ↦ fs.map (·.bound))
-  let maxOf (l : List ℚ) : Option ℚ :=
-    l.foldl (fun m b ↦ some ((m.map (max · b)).getD b)) none
-  let irrational := (bounds.filter (·.2 ≠ 0)).eraseDups
-  let sameCentre := irrational.all (·.1 == (irrational.headD (0, 0)).1)
-  let irrationalMax : Option (ℚ × ℚ) := if sameCentre then
-      irrational.foldl (fun m b ↦ some ((m.map fun x ↦ if x.2 < b.2 then b else x).getD b))
-        none
-    else none
-  let decimalBound : Option ℚ := if sameCentre then none
-    else maxOf (irrational.map boundAbove)
-  let encBound := maxOf (encD.reals.map (·.2) ++ encD.discs.map fun d ↦ d.1 + d.2.2.1)
-  let rationalMax := maxOf ((bounds.filter (·.2 = 0)).map (·.1) ++ decimalBound.toList ++
-    encBound.toList)
-  let σ : ℚ × ℚ := match rationalMax, irrationalMax with
-    | some r, some b => if boundLe (r, 0) b then b else (r, 0)
-    | none, some b => b
-    | some r, none => (r, 0)
-    | none, none => (0, 0)
-  -- A decimal `σ` from an enclosure or above a square root is printed as a decimal.
-  let σDecimal := σ.2 == 0 && σ.1.den != 1 && (RootSplit.decimalDigits? σ.1).isSome &&
-    (encBound == some σ.1 || decimalBound == some σ.1)
+  let (σ, encBound, σDecimal) := sigmaOf terms (divisorFactors.toList.map (·.2.2.1)) encD
   let sT : TSyntax `term := ⟨s.raw⟩
   let tT : TSyntax `term := ⟨t.raw⟩
   let names := variableIdents reified.names
   let vars := variableTerms reified
   let (proposition, proof, fPP) ← liftTermElabM do
     let σT ← boundTerm σ
-    -- The terms as `QuadTerm` literals, the time function and the per-term transforms.
-    let mut lits : Array (TSyntax `term) := #[]
-    let mut adm : Array (TSyntax `term) := #[]
-    let mut fSum : Option (TSyntax `term) := none
-    let mut nonzero : TSyntax `tactic ← `(tactic| skip)
-    -- Every factor (of the reduced denominator and of the written divisors) is nonzero for
-    -- `s > σ`: `hfᵢ : fᵢ ≠ 0`.
-    let mut allFactors : List Factor := []
-    for f in factors ++ divisorFactors.toList.flatMap (·.2.2.1) do
-      unless allFactors.any (fun g ↦ g.a == f.a && g.β == f.β) do
-        allFactors := allFactors ++ [f]
-    let mut generalizations : TSyntax `tactic ← `(tactic| skip)
-    let mut substitutions : Array (TSyntax `ident) := #[]
-    let mut idx := 0
-    for f in allFactors do
-      idx := idx + 1
-      let h := mkIdent (Name.mkSimple s!"hf{idx}")
-      let fT ← polyTerm (fun _ ↦ sT) (ofDense (0 : Fin 1) f.dense)
-      let le ← boundLeProof f.bound σ
-      let fact ← match f.β with
-        | none => `(tactic| have $h:ident : ($fT : ℝ) ≠ 0 := by
-            have hle : ($(← boundTerm f.bound) : ℝ) ≤ $σT := $le
-            intro h0; linarith)
-        | some β =>
-            if 0 < β then
-              `(tactic| have $h:ident : ($fT : ℝ) ≠ 0 := by
-                have := sq_nonneg ($sT - $(← realLit f.a))
-                intro h0; nlinarith)
-            else
-              `(tactic| have $h:ident : ($fT : ℝ) ≠ 0 := by
-                have hle : ($(← boundTerm f.bound) : ℝ) ≤ $σT := $le
-                have hp := CAS.Calculus.Laplace.sub_sq_sub_pos (s := $sT)
-                  (a := $(← realLit f.a)) (c := $(← realLit (-β)))
-                  (by simpa using lt_of_le_of_lt hle hs)
-                intro h0; nlinarith)
-      nonzero ← `(tactic| ($nonzero; $fact))
-      -- As in `#cas [apart]` (`rationalIdentityScript`): every factor that is not the variable
-      -- becomes an atom for `field_simp`, which would otherwise normalize it and miss `hfᵢ`.
-      unless f.β.isNone && f.a = 0 do
-        let u := mkIdent (Name.mkSimple s!"u{idx}")
-        let e := mkIdent (Name.mkSimple s!"e{idx}")
-        let g ← `(tactic| generalize $e:ident : ($fT : ℝ) = $u:ident at $h:ident ⊢)
-        generalizations ← `(tactic| ($generalizations; $g))
-        substitutions := substitutions.push e
-    -- The written divisors of `F` as products of the factors, the enclosed ones included.
-    let mut rewrites : TSyntax `tactic ← `(tactic| skip)
-    for (d, lead, fs, encs) in divisorFactors do
-      let dT ← exprTerm vars d
-      let mut product? : Option (TSyntax `term) := none
-      for f in fs do
-        let fT ← polyTerm (fun _ ↦ sT) (ofDense (0 : Fin 1) f.dense)
-        let pw ← `(($fT : ℝ) ^ $(natTerm f.mult))
-        product? := some (← match product? with
-          | none => pure pw
-          | some p => `($p * $pw))
-      for (g, k) in encs do
-        let gT ← polyTerm (fun _ ↦ sT) (ofDense (0 : Fin 1) g)
-        let pw ← `(($gT : ℝ) ^ $(natTerm k))
-        product? := some (← match product? with
-          | none => pure pw
-          | some p => `($p * $pw))
-      let some product := product? | continue
-      let r ← `(tactic| try rw [show ($dT : ℝ) = $(← realLit lead) * $product by ring1])
-      rewrites ← `(tactic| ($rewrites; $r))
-    -- The terms.
-    let mut dens : TSyntax `tactic ← `(tactic| skip)
-    let mut unify : TSyntax `tactic ← `(tactic| skip)
-    let mut sqrts : TSyntax `tactic ← `(tactic| skip)
-    let mut seenDen : List (ℚ × ℚ) := []
-    let mut seenSq : List ℚ := []
-    for (b, c) in terms do
-      let nT : TSyntax `term := ⟨Syntax.mkNumLit (toString b.n)⟩
-      let β := b.factor.β.getD 0
-      let aT ← realLit b.factor.a
-      let βT ← realLit β
-      let oddT ← if b.odd then `(true) else `(false)
-      let lit ← `((⟨$(← realLit c), $nT, $aT, $βT, $oddT⟩ : CAS.Calculus.Laplace.QuadTerm))
-      lits := lits.push lit
-      let le ← boundLeProof b.factor.bound σ
-      let boundT ← boundTerm b.factor.bound
-      let boundEq ← if β < 0 then `(CAS.Calculus.Laplace.QuadTerm.bound_eq_add_sqrt _)
-        else `(CAS.Calculus.Laplace.QuadTerm.bound_of_nonneg _ (by norm_num))
-      adm := adm.push (← `((by
-          have hle : ($boundT : ℝ) ≤ $σT := $le
-          have hb : ($lit).bound ≤ $boundT := by
-            rw [$boundEq:term]
-            try norm_num
-          exact lt_of_le_of_lt (hb.trans hle) hs)))
-      let (ft, neg) ← termSyntax tT b c
-      fSum := some (← match fSum with
-        | none => if neg then `(-$ft) else pure ft
-        | some acc => if neg then `($acc - $ft) else `($acc + $ft))
-      -- `√β = r` for a rational square `β`, used to print `cos (r t)`.
-      if 0 < β then
-        if let some r := ratSqrt? β then
-          unless seenSq.contains β do
-            seenSq := seenSq ++ [β]
-            let hs := mkIdent (Name.mkSimple s!"hsq{seenSq.length}")
-            let rT ← realLit r
-            let fact ← `(tactic| have $hs:ident : Real.sqrt $βT = $rT := by
-                rw [Real.sqrt_eq_iff_mul_self_eq_of_pos (by norm_num)]
-                norm_num)
-            sqrts ← `(tactic| ($sqrts; $fact; try simp only [$hs:ident]))
-      -- The denominator `(s - a) ^ 2 + β` of the transform is nonzero, in the form it has in
-      -- `QuadTerm.transform` of the literal.
-      unless seenDen.contains (b.factor.a, β) do
-        seenDen := seenDen ++ [(b.factor.a, β)]
-        let h := mkIdent (Name.mkSimple s!"hq{seenDen.length}")
-        let fact ← if β = 0 then
-            `(tactic| have $h:ident : (($sT - $aT) ^ 2 + $βT : ℝ) ≠ 0 := by
-              have hle : ($aT : ℝ) ≤ $σT := $le
-              have h0 : ($sT - $aT : ℝ) ≠ 0 := by intro h0; linarith
-              rw [add_zero]
-              exact pow_ne_zero 2 h0)
-          else if 0 < β then
-            `(tactic| have $h:ident : (($sT - $aT) ^ 2 + $βT : ℝ) ≠ 0 := ne_of_gt (by positivity))
-          else
-            `(tactic| have $h:ident : (($sT - $aT) ^ 2 + $βT : ℝ) ≠ 0 := by
-              have hle : ($boundT : ℝ) ≤ $σT := $le
-              have hp := CAS.Calculus.Laplace.sub_sq_sub_pos (s := $sT) (a := $aT)
-                (c := $(← realLit (-β))) (by simpa using lt_of_le_of_lt hle hs)
-              intro h0
-              linarith)
-        dens ← `(tactic| ($dens; $fact))
-        -- Write the denominator as the factor (`(s - a) ^ 2 + 0` as `(s - a) ^ 2`), as in the
-        -- nonzero facts `hfᵢ`.
-        let fT ← polyTerm (fun _ ↦ sT) (ofDense (0 : Fin 1) b.factor.dense)
-        let target ← if b.factor.β.isNone then `((($fT : ℝ)) ^ 2) else `(($fT : ℝ))
-        unify ← `(tactic| ($unify; try rw [show (($sT - $aT) ^ 2 + $βT : ℝ) = $target by ring]))
+    let (nonzero, generalizations, substitutions) ←
+      nonzeroFacts sT σT σ (factors ++ divisorFactors.toList.flatMap (·.2.2.1))
+    let rewrites ← divisorRewrites sT (fun d ↦ exprTerm vars d) divisorFactors
+    let (lits, adm, fSum, dens, unify, sqrts) ← termScripts sT tT σT σ terms
     -- The terms over the enclosed roots of `R`, with the facts that evaluate `W` at them.
-    let realTy ← `(ℝ)
-    let complexTy ← `(ℂ)
     let listQ (p : Dense) : TermElabM (TSyntax `term) := do
       `(($(← RootSplit.listSyntax (← p.mapM fun q ↦ RootSplit.ratQ q)) : List ℚ))
     let RT ← listQ R
     let BT ← listQ B
     let WT ← listQ W
     let TT ← listQ T
-    let reals ← encD.reals.toArray.mapM fun (lo, hi) ↦ do
-      `(($(← RootSplit.boundQ lo), $(← RootSplit.boundQ hi)))
-    let discs ← encD.discs.toArray.mapM fun (u, v, ρ, κ, Rb, L) ↦ do
-      `(($(← RootSplit.boundQ u), $(← RootSplit.boundQ v), $(← RootSplit.boundQ ρ),
-        $(← RootSplit.ratQ κ), $(← RootSplit.ratQ Rb), $(← RootSplit.ratQ L)))
-    let realsT ← RootSplit.listSyntax reals
-    let discsT ← RootSplit.listSyntax discs
-    let DT ← `((⟨$realsT, $discsT⟩ : CAS.LinearODE.Enclosures))
-    let mut fAll := fSum
-    let mut fR? : Option (TSyntax `term) := none
-    let mut rootFacts : TSyntax `tactic ← `(tactic| skip)
-    let mut rootLemmas : Array (TSyntax `term) := #[]
-    let mut rootIdx := 0
-    for (lo, hi) in encD.reals do
-      rootIdx := rootIdx + 1
-      let rT ← `(CAS.AlgRoot.real $RT $(← RootSplit.boundQ lo) $(← RootSplit.boundQ hi))
-      let wr ← RootSplit.polySyntax W.toList rT realTy
-      let h := mkIdent (Name.mkSimple s!"hr{rootIdx}")
-      let fact ← `(tactic| have $h:ident : CAS.Polynomial.coeffEval $WT $rT = $wr := by
-          simp only [CAS.Polynomial.coeffEval_cons, CAS.Polynomial.coeffEval_nil] <;>
-            push_cast <;> try ring1)
-      rootFacts ← `(tactic| ($rootFacts; $fact))
-      rootLemmas := rootLemmas.push ⟨h.raw⟩
-      let term ← `($wr * Real.exp ($rT * $tT))
-      fAll := some (← match fAll with
-        | none => pure term
-        | some acc => `($acc + $term))
-      fR? := some (← match fR? with
-        | none => pure term
-        | some acc => `($acc + $term))
-    rootIdx := 0
-    for (u, v, ρ, _) in encD.discs do
-      rootIdx := rootIdx + 1
-      let zT ← `(CAS.AlgRoot.complex $RT $(← RootSplit.boundQ u) $(← RootSplit.boundQ v)
-        $(← RootSplit.boundQ ρ))
-      let wz ← RootSplit.polySyntax (W.map (2 * ·)).toList zT complexTy
-      let h := mkIdent (Name.mkSimple s!"hw{rootIdx}")
-      let fact ← `(tactic| have $h:ident :
-            (2 : ℂ) * (CAS.AlgRoot.polyC $WT).eval $zT = $wz := by
-          simp only [CAS.AlgRoot.polyC_cons, CAS.AlgRoot.polyC_nil, _root_.Polynomial.eval_add,
-            _root_.Polynomial.eval_mul, _root_.Polynomial.eval_C, _root_.Polynomial.eval_X,
-            _root_.Polynomial.eval_zero] <;>
-            push_cast <;> try ring1)
-      rootFacts ← `(tactic| ($rootFacts; $fact))
-      rootLemmas := rootLemmas.push ⟨h.raw⟩
-      let cosT ← `(Complex.re ($wz) * (Real.exp (Complex.re ($zT) * $tT) *
-        Real.cos (Complex.im ($zT) * $tT)))
-      let sinT ← `(Complex.im ($wz) * (Real.exp (Complex.re ($zT) * $tT) *
-        Real.sin (Complex.im ($zT) * $tT)))
-      fAll := some (← match fAll with
-        | none => `($cosT - $sinT)
-        | some acc => `($acc + $cosT - $sinT))
-      fR? := some (← match fR? with
-        | none => `($cosT - $sinT)
-        | some acc => `($acc + $cosT - $sinT))
-    let f ← match fAll with
-      | some f => pure f
-      | none => `((0 : ℝ))
-    let fR ← match fR? with
-      | some r => pure r
-      | none => `((0 : ℝ))
+    let DT ← enclosuresSyntax encD
+    let (f, fR, rootFacts, rootLemmas) ← enclosedRootTerms RT WT tT W encD fSum
     let mut admProof ← `((by simp : ∀ T ∈ ([] : List CAS.Calculus.Laplace.QuadTerm),
       T.bound < $sT))
     for a in adm.reverse do
@@ -672,179 +977,20 @@ def logInverseLaplace (ref : Syntax) (s t : TSyntax `ident) (input : TSyntax `te
       ∫ $t:ident in Set.Ioi 0, Real.exp (-($sT * $tT)) * $f = $FT)
     let _ := names
     let Fr ← exprTerm vars reified.expr
-    let substT ← if substitutions.isEmpty then `(tactic| skip)
-      else `(tactic| subst $substitutions*)
-    let exactScript ← `(tactic| (
-      intro $s:ident hs
-      have key := CAS.Calculus.Laplace.integral_exp_mul_quadSum [$lits,*] (s := $sT) $admProof
-      have hf : (fun $t:ident : ℝ ↦ Real.exp (-($sT * $tT)) * $f) = fun $t:ident ↦
-          Real.exp (-($sT * $tT)) * (([$lits,*] : List CAS.Calculus.Laplace.QuadTerm).map
-            fun T ↦ T.toLaplace.eval $tT).sum := by
-        funext $t:ident
-        simp only [List.map_cons, List.map_nil, List.sum_cons, List.sum_nil,
-          CAS.Calculus.Laplace.QuadTerm.toLaplace, CAS.Calculus.Laplace.LaplaceTerm.eval_def]
-        norm_num
-        all_goals ($sqrts:tactic; try ring_nf)
-      rw [hf]
-      refine ⟨key.1, key.2.trans ?_⟩
-      $dens:tactic
-      $nonzero:tactic
-      simp only [List.map_cons, List.map_nil, List.sum_cons, List.sum_nil,
-        CAS.Calculus.Laplace.QuadTerm.transform, CAS.Calculus.Laplace.quadPQ, Bool.false_eq_true,
-        ↓reduceIte]
-      $unify:tactic
-      rw [show (open Real in ($input : ℝ)) = ($Fr : ℝ) by
-        first | cas_rfl | ring | norm_num]
-      $rewrites:tactic
-      $generalizations:tactic
-      field_simp
-      $substT:tactic
-      ring1))
-    let script ← if encF.isEmpty then pure exactScript else do
-      let eBound := encBound.getD 0
-      let σencQ ← RootSplit.ratQ eBound
-      let encBoundT ← realLit eBound
-      let leEnc ← boundLeProof (eBound, 0) σ
-      let hD ← RootSplit.certified (← `(CAS.LinearODE.Enclosures.check $RT $DT = true))
-      let hW ← RootSplit.certified (← `(CAS.Polynomial.coeffEq
-        (CAS.Polynomial.coeffMul $WT (CAS.Polynomial.coeffDeriv $RT))
-        (CAS.Polynomial.coeffAdd $BT (CAS.Polynomial.coeffMul $TT $RT)) = true))
-      let hσ ← RootSplit.certified
-        (← `(CAS.Calculus.Laplace.enclosedBelow $DT $σencQ = true))
-      let rootSimpArgs : Array (TSyntax ``Lean.Parser.Tactic.simpLemma) ←
-        rootLemmas.mapM fun l ↦ `(Lean.Parser.Tactic.simpLemma| $l:term)
-      let rootArgs : Syntax.TSepArray [``Lean.Parser.Tactic.simpStar,
-          ``Lean.Parser.Tactic.simpErase, ``Lean.Parser.Tactic.simpLemma] "," :=
-        .ofElems (rootSimpArgs.map fun l ↦ ⟨l.raw⟩)
-      -- The exact terms in the form of `integral_exp_mul_quadSum_enclosed`.
-      let exactPart ← match fSum with
-        | some fExact => `(tactic| (
-            have hE : ($fExact : ℝ) = (([$lits,*] : List CAS.Calculus.Laplace.QuadTerm).map
-                fun T ↦ T.toLaplace.eval $tT).sum := by
-              simp only [List.map_cons, List.map_nil, List.sum_cons, List.sum_nil,
-                CAS.Calculus.Laplace.QuadTerm.toLaplace,
-                CAS.Calculus.Laplace.LaplaceTerm.eval_def]
-              norm_num
-              all_goals ($sqrts:tactic; try ring_nf)
-            rw [← hE]))
-        | none => `(tactic| rw [List.map_nil, List.sum_nil])
-      -- `R` as the product of its factors, each nonzero for `s > σ`; the factors become atoms
-      -- for `field_simp`, those with more terms first.
-      let mut Rprod? : Option (TSyntax `term) := none
-      for (g, _) in encF do
-        let gT ← polyTerm (fun _ ↦ sT) (ofDense (0 : Fin 1) g)
-        Rprod? := some (← match Rprod? with
-          | none => `(($gT : ℝ))
-          | some p => `($p * ($gT : ℝ)))
-      let Rprod ← match Rprod? with
-        | some p => pure p
-        | none => `((1 : ℝ))
-      let Bpoly ← RootSplit.polySyntax B.toList sT realTy
-      let mut hgFacts : TSyntax `tactic ← `(tactic| skip)
-      let mut encGens : TSyntax `tactic ← `(tactic| skip)
-      let mut encSubst : Array (TSyntax `ident) := #[]
-      let mut j := 0
-      let ordered := encF.mergeSort fun a b ↦
-        (a.1.filter (· ≠ 0)).size ≥ (b.1.filter (· ≠ 0)).size
-      for (g, _) in ordered do
-        j := j + 1
-        let gT ← polyTerm (fun _ ↦ sT) (ofDense (0 : Fin 1) g)
-        let h := mkIdent (Name.mkSimple s!"hg{j}")
-        let u := mkIdent (Name.mkSimple s!"ug{j}")
-        let e := mkIdent (Name.mkSimple s!"eg{j}")
-        let fact ← `(tactic| have $h:ident : ($gT : ℝ) ≠ 0 := by
-            intro h0
-            apply hR
-            rw [hRprod, h0]
-            try ring1)
-        hgFacts ← `(tactic| ($hgFacts; $fact))
-        let gen ← `(tactic| generalize $e:ident : ($gT : ℝ) = $u:ident at $h:ident ⊢)
-        encGens ← `(tactic| ($encGens; $gen))
-        encSubst := encSubst.push e
-      let allSubst := encSubst ++ substitutions
-      let substAll ← if allSubst.isEmpty then `(tactic| skip)
-        else `(tactic| subst $allSubst*)
-      `(tactic| (
-        intro $s:ident hs
-        have hle : (($σencQ : ℚ) : ℝ) ≤ $σT := by
-          have h1 : ($encBoundT : ℝ) ≤ $σT := $leEnc
-          have h2 : (($σencQ : ℚ) : ℝ) = $encBoundT := by norm_num
-          exact h2.trans_le h1
-        have hroots := CAS.Calculus.Laplace.Enclosures.re_lt $RT $DT $hD $hσ
-          (lt_of_le_of_lt hle hs)
-        have key := CAS.Calculus.Laplace.integral_exp_mul_quadSum_enclosed [$lits,*] $RT $DT
-          $hD $BT $WT $TT (by decide) $hW (s := $sT) $admProof hroots
-        $rootFacts:tactic
-        have hfR : ∀ $t:ident : ℝ, ((CAS.Calculus.Laplace.enclosedTerms $RT $DT $WT).map
-            fun T ↦ T.eval $tT).sum = $fR := by
-          intro $t:ident
-          simp only [CAS.Calculus.Laplace.enclosedTerms, List.map_cons, List.map_nil,
-            List.flatMap_cons, List.flatMap_nil, List.append_nil, List.cons_append,
-            List.nil_append, List.sum_cons, List.sum_nil,
-            CAS.Calculus.Laplace.LaplaceTerm.eval_def, add_zero, pow_zero, one_mul]
-          simp only [$rootArgs,*]
-          all_goals ring1
-        have hf : (fun $t:ident : ℝ ↦ Real.exp (-($sT * $tT)) * $f) = fun $t:ident ↦
-            Real.exp (-($sT * $tT)) * ((([$lits,*] : List CAS.Calculus.Laplace.QuadTerm).map
-              fun T ↦ T.toLaplace.eval $tT).sum +
-              ((CAS.Calculus.Laplace.enclosedTerms $RT $DT $WT).map
-                fun T ↦ T.eval $tT).sum) := by
-          funext $t:ident
-          rw [hfR $tT]
-          $exactPart:tactic
-          all_goals ring1
-        rw [hf]
-        refine ⟨key.1, key.2.trans ?_⟩
-        $dens:tactic
-        $nonzero:tactic
-        have hR := CAS.Calculus.Laplace.Enclosures.eval_ne_zero $RT $DT $hD hroots
-        have hRprod : CAS.Polynomial.coeffEval $RT $sT = $Rprod := by
-          simp only [CAS.Polynomial.coeffEval_cons, CAS.Polynomial.coeffEval_nil] <;>
-            push_cast <;> try ring1
-        have hBpoly : CAS.Polynomial.coeffEval $BT $sT = $Bpoly := by
-          simp only [CAS.Polynomial.coeffEval_cons, CAS.Polynomial.coeffEval_nil] <;>
-            push_cast <;> try ring1
-        $hgFacts:tactic
-        simp only [List.map_cons, List.map_nil, List.sum_cons, List.sum_nil,
-          CAS.Calculus.Laplace.QuadTerm.transform, CAS.Calculus.Laplace.quadPQ,
-          Bool.false_eq_true, ↓reduceIte]
-        rw [hRprod, hBpoly]
-        $unify:tactic
-        rw [show (open Real in ($input : ℝ)) = ($Fr : ℝ) by
-          first | cas_rfl | ring | norm_num]
-        $rewrites:tactic
-        $encGens:tactic
-        $generalizations:tactic
-        field_simp
-        all_goals ($substAll:tactic; ring1)))
+    let parts : ScriptParts := {
+      σT := σT, lits := lits, admProof := admProof, f := f, Fr := Fr, sqrts := sqrts
+      dens := dens, nonzero := nonzero, unify := unify, rewrites := rewrites
+      generalizations := generalizations, substitutions := substitutions }
+    let exactScript ← exactScriptOf s t input parts
+    let script ← if encF.isEmpty then pure exactScript else
+      enclosedScriptOf s t input parts σ encBound encF B RT DT BT WT TT fR fSum rootFacts
+        rootLemmas
     let (p, q) ← proveStatement "inverseLaplace" statement script
-    -- The printed `f`: the integrand of the elaborated statement, with the roots named.
-    let fpp ← forallTelescope p fun _ body ↦ do
-      match body.getAppFnArgs with
-      | (``And, #[integ, _]) =>
-          let args := integ.getAppArgs
-          if integ.isAppOf ``MeasureTheory.IntegrableOn && args.size ≥ 3 then
-            lambdaTelescope args[args.size - 3]! fun _ b ↦ do
-              match b.getAppFnArgs with
-              | (``HMul.hMul, #[_, _, _, _, _, ft]) =>
-                  if encF.isEmpty then return ← renderTerm ft
-                  let named ← RootSplit.letRoots ft
-                  lambdaLetTelescope named fun _ b' ↦ renderTerm b'
-              | _ => renderTerm b
-          else return "see the statement"
-      | _ => return "see the statement"
+    let fpp ← printedF p encF.isEmpty
     if encF.isEmpty then return (p, q, fpp)
     let p' ← RootSplit.letRoots p
     return (p', ← mkExpectedTypeHint q p', fpp)
-  let realText := encD.reals.zipIdx.map fun ((lo, hi), i) ↦
-    s!"r{Nat.toSubscriptString (i + 1)} ∈ ({RootSplit.decimal lo}, {RootSplit.decimal hi})"
-  let discText := encD.discs.zipIdx.map fun ((u, v, ρ, _), i) ↦
-    s!"z{Nat.toSubscriptString (i + 1)} = α ± iβ, α ∈ [{RootSplit.decimal (u - ρ)}, \
-      {RootSplit.decimal (u + ρ)}], β ∈ [{RootSplit.decimal (v - ρ)}, \
-      {RootSplit.decimal (v + ρ)}]"
-  let rootsText := if encF.isEmpty then "" else
-    s!", with the roots of {RootSplit.polyString R (toString s.getId)} = 0: " ++
-      ", ".intercalate (realText ++ discText)
+  let rootsText := rootsTextOf s R encD encF.isEmpty
   let σText := if σDecimal then RootSplit.decimal σ.1 else boundText σ
   logReport ref {
     domain := s!"{s.getId} > {σText}"

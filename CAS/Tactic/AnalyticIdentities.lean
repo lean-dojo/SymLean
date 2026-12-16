@@ -60,7 +60,7 @@ theorem cos_mul_of_eq_add_one {k m : ℝ} (h : k = m + 1) (a : ℝ) :
 /-- `exp (k * log u) = u ^ k` for a natural `k` and `0 < u`. -/
 theorem exp_mul_log_of_pos {k : ℝ} {n : ℕ} (hk : k = n) {u : ℝ} (hu : 0 < u) :
     Real.exp (k * Real.log u) = u ^ n := by
-  rw [hk, Real.exp_nat_mul, Real.exp_log hu]
+  rw [hk, Real.exp_natCast_mul, Real.exp_log hu]
 
 /-- `exp (log u * k) = u ^ k` for a natural `k` and `0 < u`. -/
 theorem exp_log_mul_of_pos {k : ℝ} {n : ℕ} (hk : k = n) {u : ℝ} (hu : 0 < u) :
@@ -70,7 +70,7 @@ theorem exp_log_mul_of_pos {k : ℝ} {n : ℕ} (hk : k = n) {u : ℝ} (hu : 0 < 
 /-- `exp (k * log u) = |u| ^ k` for a natural `k` and `u ≠ 0`. -/
 theorem exp_mul_log_of_ne_zero {k : ℝ} {n : ℕ} (hk : k = n) {u : ℝ} (hu : u ≠ 0) :
     Real.exp (k * Real.log u) = |u| ^ n := by
-  rw [hk, Real.exp_nat_mul, Real.exp_log_eq_abs hu]
+  rw [hk, Real.exp_natCast_mul, Real.exp_log_eq_abs hu]
 
 /-- `exp (log u * k) = |u| ^ k` for a natural `k` and `u ≠ 0`. -/
 theorem exp_log_mul_of_ne_zero {k : ℝ} {n : ℕ} (hk : k = n) {u : ℝ} (hu : u ≠ 0) :

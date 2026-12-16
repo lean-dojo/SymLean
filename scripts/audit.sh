@@ -65,7 +65,7 @@ def isGeneratedCtorIdx (env : Environment) (index impl : Name) : Bool :=
   let mut indices := 0
   let mut opaques := 0
   let mut partials := 0
-  for (n, c) in env.constants.map₁.toList do
+  for (n, c) in env.constants.map₁.toArray do
     unless (env.getModuleIdxFor? n).any (auditRoots.contains env.header.moduleNames[·.toNat]!.getRoot) do
       continue
     if c matches .opaqueInfo _ then opaques := opaques + 1

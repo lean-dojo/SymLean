@@ -785,13 +785,15 @@ Classical.choice, Quot.sound]
 #print axioms CAS.NumberTheory.Jacobi.jacobiSym_eq_of_loop
 
 /--
-info: 'CAS.NumberTheory.modEq_iff_of_lcm' depends on axioms: [propext, Quot.sound]
+info: 'CAS.NumberTheory.modEq_iff_of_lcm' depends on axioms: [propext, Classical.choice,
+Quot.sound]
 -/
 #guard_msgs (whitespace := lax) in
 #print axioms CAS.NumberTheory.modEq_iff_of_lcm
 
 /--
-info: 'CAS.NumberTheory.not_exists_of_incompatible' depends on axioms: [propext, Quot.sound]
+info: 'CAS.NumberTheory.not_exists_of_incompatible' depends on axioms: [propext,
+Classical.choice, Quot.sound]
 -/
 #guard_msgs (whitespace := lax) in
 #print axioms CAS.NumberTheory.not_exists_of_incompatible

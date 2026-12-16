@@ -255,7 +255,7 @@ def closeMatrix (lhs rhs : Expr) : TacticM Bool := do
     unless inverse == B do refute m!"cas: the inverse is {inverse.text}, not {B.text}"
     closeWith "matrix inverse" (← `(tactic| exact Matrix.inv_eq_left_inv (by decide +kernel)))
     return true
-  if lhs.isAppOfArity ``Matrix.rank 6 then
+  if lhs.isAppOf ``Matrix.rank then
     let At := lhs.appArg!
     let some A ← matrixLiteral? At | return false
     let some stated ← natValue? rhs | return false

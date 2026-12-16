@@ -86,7 +86,7 @@ theorem loop_sound : ∀ (fuel a b : ℕ) (j : ℤ), b % 2 = 1 → loop fuel a b
     · obtain ⟨j', hj', rfl⟩ := Option.map_eq_some_iff.mp h
       have ha : a % 2 = 1 := by omega
       rw [← jacobiSym.quadratic_reciprocity_if ha hb, jacobiSym.mod_left,
-        ← Int.natCast_mod, loop_sound fuel (b % a) a j' ha hj', recSign]
+        ← Int.natCast_emod, loop_sound fuel (b % a) a j' ha hj', recSign]
       split_ifs <;> simp
 
 /-- `J(a | b) = j` for an integer `a` and an odd natural `b` when the loop, run on `a % b`,
