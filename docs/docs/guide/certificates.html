@@ -179,9 +179,9 @@ no goals"><span class="t">cega</span></span></pre></div></div><div class="cell o
 <p>By default <code class="lean"><span class="t">cega</span></code> computes its enclosures with exact integers and rationals. People also want enclosures in the IEEE format their numbers live in, so <code class="lean"><span class="t">cega</span></code> has a switch. With <code class="lean">[use_floats]</code> the two ends of every interval are finite binary64 values. In the kernel, <a class="ext" href="https://github.com/lean-dojo/FloatLib">FloatLib</a> computes a rational enclosure at each operation and rounds its lower end toward <span class="inline-math"><math alttext="-\infty" xmlns="http://www.w3.org/1998/Math/MathML" display="inline"><mrow><mo>&#x02212;</mo><mi>&#x0221E;</mi></mrow></math></span> and its upper end toward <span class="inline-math"><math alttext="+\infty" xmlns="http://www.w3.org/1998/Math/MathML" display="inline"><mrow><mo>&#x0002B;</mo><mi>&#x0221E;</mi></mrow></math></span>. The theorem doesn’t change. It is still about real numbers, and it uses the same three axioms:</p>
 <div class="cells"><div class="cell in" id="in-3"><a class="label" href="#in-3">In[3]:=</a><div class="cell-body"><pre class="lean"><span class="k">theorem</span> <span class="lean-hover" tabindex="0" data-lean-hover="exp_le_floats : ∀ (x : ℝ), 0 ≤ x → x ≤ 1 → Real.exp x ≤ 2.72" title="exp_le_floats : ∀ (x : ℝ), 0 ≤ x → x ≤ 1 → Real.exp x ≤ 2.72">exp_le_floats</span> (<span class="lean-hover" tabindex="0" data-lean-hover="x : ℝ" title="x : ℝ">x</span> : <span class="ty">ℝ</span>) (<span class="lean-hover" tabindex="0" data-lean-hover="h₀ : 0 ≤ x" title="h₀ : 0 ≤ x">h₀</span> : <span class="n">0</span> ≤ <span class="lean-hover" tabindex="0" data-lean-hover="x : ℝ" title="x : ℝ">x</span>) (<span class="lean-hover" tabindex="0" data-lean-hover="h₁ : x ≤ 1" title="h₁ : x ≤ 1">h₁</span> : <span class="lean-hover" tabindex="0" data-lean-hover="x : ℝ" title="x : ℝ">x</span> ≤ <span class="n">1</span>) : <span class="lean-hover" tabindex="0" data-lean-hover="Real.exp : ℝ → ℝ
 
-The real exponential function, defined as the real part of the complex exponential" title="Real.exp : ℝ → ℝ
+The real exponential function, defined as the real part of the complex exponential " title="Real.exp : ℝ → ℝ
 
-The real exponential function, defined as the real part of the complex exponential">Real.exp</span> <span class="lean-hover" tabindex="0" data-lean-hover="x : ℝ" title="x : ℝ">x</span> ≤ <span class="n">2.72</span> := <span class="lean-hover" tabindex="0" data-lean-hover="Before
+The real exponential function, defined as the real part of the complex exponential ">Real.exp</span> <span class="lean-hover" tabindex="0" data-lean-hover="x : ℝ" title="x : ℝ">x</span> ≤ <span class="n">2.72</span> := <span class="lean-hover" tabindex="0" data-lean-hover="Before
 
 x : ℝ
 h₀ : 0 ≤ x
@@ -233,8 +233,8 @@ After
 no goals">use_floats</span>]
 
 <span class="lean-hover" tabindex="0" data-lean-hover="Prints the axioms used by a declaration, directly or indirectly.
-Please consult [the reference manual](https://lean-lang.org/doc/reference/4.36.0/find/?domain=Verso.Genre.Manual.section&amp;name=validating-proofs) to understand the significance of the output." title="Prints the axioms used by a declaration, directly or indirectly.
-Please consult [the reference manual](https://lean-lang.org/doc/reference/4.36.0/find/?domain=Verso.Genre.Manual.section&amp;name=validating-proofs) to understand the significance of the output."><span class="k">#print</span></span> axioms <span class="lean-hover" tabindex="0" data-lean-hover="exp_le_floats : ∀ (x : ℝ), 0 ≤ x → x ≤ 1 → Real.exp x ≤ 2.72" title="exp_le_floats : ∀ (x : ℝ), 0 ≤ x → x ≤ 1 → Real.exp x ≤ 2.72">exp_le_floats</span></pre></div></div><div class="cell out" id="out-3"><span class="label">Out[3]=</span><div class="cell-body"><div class="msg axioms"><p><code>exp_le_floats</code> depends on the axioms <code>propext</code>, <code>Classical.choice</code>, <code>Quot.sound</code>.</p></div></div></div></div>
+Please consult [the reference manual](https://lean-lang.org/doc/reference/4.37.0/find/?domain=Verso.Genre.Manual.section&amp;name=validating-proofs) to understand the significance of the output." title="Prints the axioms used by a declaration, directly or indirectly.
+Please consult [the reference manual](https://lean-lang.org/doc/reference/4.37.0/find/?domain=Verso.Genre.Manual.section&amp;name=validating-proofs) to understand the significance of the output."><span class="k">#print</span></span> axioms <span class="lean-hover" tabindex="0" data-lean-hover="exp_le_floats : ∀ (x : ℝ), 0 ≤ x → x ≤ 1 → Real.exp x ≤ 2.72" title="exp_le_floats : ∀ (x : ℝ), 0 ≤ x → x ≤ 1 → Real.exp x ≤ 2.72">exp_le_floats</span></pre></div></div><div class="cell out" id="out-3"><span class="label">Out[3]=</span><div class="cell-body"><div class="msg axioms"><p><code>exp_le_floats</code> depends on the axioms <code>propext</code>, <code>Classical.choice</code>, <code>Quot.sound</code>.</p></div></div></div></div>
 <p><code class="lean">(arith := F)</code> picks the format: <code class="lean">binary16</code>, <code class="lean">binary32</code>, <code class="lean">binary64</code>, <code class="lean">binary128</code>, <code class="lean">FloatFormat.ieee e f</code> for <code class="lean">e</code> exponent bits and <code class="lean">f</code> fraction bits, or a format named by its precision and its largest exponent, as in <code class="lean">(arith := <span class="s">"binary(p := 113, emax := 16383)"</span>)</code>. It turns floats on by itself, so <code class="lean"><span class="t">cega</span> (arith := binary128)</code> needs no flag. <code class="lean"><span class="k">set_option</span> cega.arithmetic <span class="s">"binary64"</span></code> does the same for every call after it, and <a class="sym" href="../ref/cega-query.html"><code class="lean"><span class="t">cega?</span></code></a> names the arithmetic that a proof used.</p>
 <h3 id="arithmetic-build">One line for a whole build<a class="anchor" href="#arithmetic-build" aria-label="Link to this section">#</a></h3>
 <p>A project usually wants one arithmetic for all its proofs, and nobody wants to edit every call. <code class="lean">cega.arithmetic</code> is an ordinary Lean option, so the lakefile can set it. In <code class="lean">lakefile.toml</code> that is one line under <code class="lean">[leanOptions]</code>:</p>
@@ -289,18 +289,18 @@ no goals">use_floats</span>]</pre></div></div><div class="cell out" id="out-6"><
 <p>I wanted the statement and its test to be written once, whatever the size of the data and whatever evaluates the test. So a condition is a term of one small language, <code class="lean">Cond</code>: comparisons of real expressions in the data, <code class="lean">and</code>, <code class="lean">or</code>, <code class="lean">all n</code> for every index below <code class="lean">n</code>, and <code class="lean">onIcc</code> for every real point of a cell. Its test computes on balls, each a center and a radius in natural numbers, and one theorem, <code class="lean">Cond.holds_of_check</code>, says that a passing test proves the condition for all real data that the balls enclose. On a goal without data, <code class="lean">cert_cond</code> writes the condition for you, and the kernel runs the test:</p>
 <div class="cells"><div class="cell in" id="in-7"><a class="label" href="#in-7">In[7]:=</a><div class="cell-body"><pre class="lean"><span class="k">example</span> : ∀ <span class="lean-hover" tabindex="0" data-lean-hover="x : ℝ" title="x : ℝ">x</span> ∈ <span class="lean-hover" tabindex="0" data-lean-hover="Set.Icc : {α : Type} → [Preorder α] → α → α → Set α
 
-`Icc a b` is the left-closed right-closed interval $[a, b]$." title="Set.Icc : {α : Type} → [Preorder α] → α → α → Set α
+`Icc a b` is the left-closed right-closed interval `[a, b]`. " title="Set.Icc : {α : Type} → [Preorder α] → α → α → Set α
 
-`Icc a b` is the left-closed right-closed interval $[a, b]$.">Set.Icc</span> (<span class="n">0</span> : <span class="ty">ℝ</span>) <span class="n">1</span>, ∀ <span class="lean-hover" tabindex="0" data-lean-hover="y : ℝ" title="y : ℝ">y</span> ∈ <span class="lean-hover" tabindex="0" data-lean-hover="Set.Icc : {α : Type} → [Preorder α] → α → α → Set α
+`Icc a b` is the left-closed right-closed interval `[a, b]`. ">Set.Icc</span> (<span class="n">0</span> : <span class="ty">ℝ</span>) <span class="n">1</span>, ∀ <span class="lean-hover" tabindex="0" data-lean-hover="y : ℝ" title="y : ℝ">y</span> ∈ <span class="lean-hover" tabindex="0" data-lean-hover="Set.Icc : {α : Type} → [Preorder α] → α → α → Set α
 
-`Icc a b` is the left-closed right-closed interval $[a, b]$." title="Set.Icc : {α : Type} → [Preorder α] → α → α → Set α
+`Icc a b` is the left-closed right-closed interval `[a, b]`. " title="Set.Icc : {α : Type} → [Preorder α] → α → α → Set α
 
-`Icc a b` is the left-closed right-closed interval $[a, b]$.">Set.Icc</span> (<span class="n">0</span> : <span class="ty">ℝ</span>) <span class="n">1</span>,
+`Icc a b` is the left-closed right-closed interval `[a, b]`. ">Set.Icc</span> (<span class="n">0</span> : <span class="ty">ℝ</span>) <span class="n">1</span>,
     <span class="lean-hover" tabindex="0" data-lean-hover="Real.exp : ℝ → ℝ
 
-The real exponential function, defined as the real part of the complex exponential" title="Real.exp : ℝ → ℝ
+The real exponential function, defined as the real part of the complex exponential " title="Real.exp : ℝ → ℝ
 
-The real exponential function, defined as the real part of the complex exponential">Real.exp</span> (<span class="lean-hover" tabindex="0" data-lean-hover="x : ℝ" title="x : ℝ">x</span> * <span class="lean-hover" tabindex="0" data-lean-hover="y : ℝ" title="y : ℝ">y</span>) + <span class="lean-hover" tabindex="0" data-lean-hover="x : ℝ" title="x : ℝ">x</span> ^ <span class="n">2</span> ≤ <span class="n">4</span> := <span class="lean-hover" tabindex="0" data-lean-hover="Before
+The real exponential function, defined as the real part of the complex exponential ">Real.exp</span> (<span class="lean-hover" tabindex="0" data-lean-hover="x : ℝ" title="x : ℝ">x</span> * <span class="lean-hover" tabindex="0" data-lean-hover="y : ℝ" title="y : ℝ">y</span>) + <span class="lean-hover" tabindex="0" data-lean-hover="x : ℝ" title="x : ℝ">x</span> ^ <span class="n">2</span> ≤ <span class="n">4</span> := <span class="lean-hover" tabindex="0" data-lean-hover="Before
 
 ⊢ ∀ x ∈ Set.Icc 0 1, ∀ y ∈ Set.Icc 0 1, Real.exp (x * y) + x ^ 2 ≤ 4
 
@@ -455,16 +455,16 @@ h : Cond.run 64 (fun x ↦ GridBall.ofFrac 64 (decide (z &lt; 0)) z.natAbs 10000
 
 The same statement as a condition on one stored number." title="rootCond : Cond Unit
 
-The same statement as a condition on one stored number.">rootCond</span>, <span class="lean-hover" tabindex="0" data-lean-hover="Cond.holds : {ι : Type ?u.14} → (ι → ℝ) → Cond ι → (ℕ → ℝ) → Prop
+The same statement as a condition on one stored number.">rootCond</span>, <span class="lean-hover" tabindex="0" data-lean-hover="Cond.holds : {ι : Type ?u.11} → (ι → ℝ) → Cond ι → (ℕ → ℝ) → Prop
 
 The statement of a condition over the real numbers, for the data `ρ` and the cell
-variables `σ`." title="Cond.holds : {ι : Type ?u.14} → (ι → ℝ) → Cond ι → (ℕ → ℝ) → Prop
+variables `σ`." title="Cond.holds : {ι : Type ?u.11} → (ι → ℝ) → Cond ι → (ℕ → ℝ) → Prop
 
 The statement of a condition over the real numbers, for the data `ρ` and the cell
-variables `σ`.">Cond.holds</span>, <span class="lean-hover" tabindex="0" data-lean-hover="eval_absE : ∀ {ι : Type ?u.15} (ρ : ι → ℝ) (a : CAS.Verified.Expr ι),
+variables `σ`.">Cond.holds</span>, <span class="lean-hover" tabindex="0" data-lean-hover="eval_absE : ∀ {ι : Type ?u.12} (ρ : ι → ℝ) (a : CAS.Verified.Expr ι),
   CAS.Verified.Expr.eval ρ (absE a) = |CAS.Verified.Expr.eval ρ a|
 
-`absE a` denotes `|a|`." title="eval_absE : ∀ {ι : Type ?u.15} (ρ : ι → ℝ) (a : CAS.Verified.Expr ι),
+`absE a` denotes `|a|`." title="eval_absE : ∀ {ι : Type ?u.12} (ρ : ι → ℝ) (a : CAS.Verified.Expr ι),
   CAS.Verified.Expr.eval ρ (absE a) = |CAS.Verified.Expr.eval ρ a|
 
 `absE a` denotes `|a|`.">eval_absE</span>] <span class="lean-hover" tabindex="0" data-lean-hover="Before
@@ -681,8 +681,8 @@ The same statement as a condition on one stored number." title="rootCond : Cond 
 The same statement as a condition on one stored number.">rootCond</span>]⟩
 
 <span class="lean-hover" tabindex="0" data-lean-hover="Prints the axioms used by a declaration, directly or indirectly.
-Please consult [the reference manual](https://lean-lang.org/doc/reference/4.36.0/find/?domain=Verso.Genre.Manual.section&amp;name=validating-proofs) to understand the significance of the output." title="Prints the axioms used by a declaration, directly or indirectly.
-Please consult [the reference manual](https://lean-lang.org/doc/reference/4.36.0/find/?domain=Verso.Genre.Manual.section&amp;name=validating-proofs) to understand the significance of the output."><span class="k">#print</span></span> axioms <span class="lean-hover" tabindex="0" data-lean-hover="root_cert : Nonempty RootCert" title="root_cert : Nonempty RootCert">root_cert</span></pre></div></div><div class="cell out" id="out-8"><span class="label">Out[8]=</span><div class="cell-body"><div class="msg axioms"><p><code>root_cert</code> depends on the axioms <code>propext</code>, <code>Classical.choice</code>, <code>Quot.sound</code>.</p></div></div></div></div>
+Please consult [the reference manual](https://lean-lang.org/doc/reference/4.37.0/find/?domain=Verso.Genre.Manual.section&amp;name=validating-proofs) to understand the significance of the output." title="Prints the axioms used by a declaration, directly or indirectly.
+Please consult [the reference manual](https://lean-lang.org/doc/reference/4.37.0/find/?domain=Verso.Genre.Manual.section&amp;name=validating-proofs) to understand the significance of the output."><span class="k">#print</span></span> axioms <span class="lean-hover" tabindex="0" data-lean-hover="root_cert : Nonempty RootCert" title="root_cert : Nonempty RootCert">root_cert</span></pre></div></div><div class="cell out" id="out-8"><span class="label">Out[8]=</span><div class="cell-body"><div class="msg axioms"><p><code>root_cert</code> depends on the axioms <code>propext</code>, <code>Classical.choice</code>, <code>Quot.sound</code>.</p></div></div></div></div>
 <p>The kernel evaluated the test, so <code class="lean">root_cert</code> uses the three standard axioms. An input that is not close to a root, such as <code class="lean"><span class="n">1500000</span></code>, makes the test fail and proves nothing. The type is small enough to inhabit by hand, so it shows only the shape. In a real proof the fields of <code class="lean">T</code> are the numerical hypotheses of the final theorem.</p>
 <h3 id="seed">Recomputing a table instead of storing it<a class="anchor" href="#seed" aria-label="Link to this section">#</a></h3>
 <p>A test never sees a table. It sees a function from an index to a ball, and the theorem asks only that each ball encloses the real entry. So the balls can be computed when they are read, and a table that follows from a small seed doesn’t have to exist anywhere. In <code class="lean">CAS/Examples/Cert/Seed.lean</code> the seed is four coefficients of a cubic, each known within <span class="inline-math"><math alttext="2^{-30}" xmlns="http://www.w3.org/1998/Math/MathML" display="inline"><mrow><msup><mn>2</mn><mrow><mo>&#x02212;</mo><mn>30</mn></mrow></msup></mrow></math></span>. The tables of a mesh of 256 cells are recomputed from it at every read, and the kernel tests the cells in four declarations. The result holds for the whole family of seeds:</p>

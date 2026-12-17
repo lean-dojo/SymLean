@@ -46,7 +46,7 @@ without unfolding type classes or bit vectors.
 * IEEE Computer Society, *IEEE Standard for Floating-Point Arithmetic*, IEEE Std 754-2019, IEEE,
   Piscataway, NJ, 2019, <https://doi.org/10.1109/IEEESTD.2019.8766229>. The binary64 format and
   rounding to nearest, ties to even.
-* Lean 4, release v4.36.0, <https://github.com/leanprover/lean4>. `type_checker::reduce_nat` in
+* Lean 4, release v4.37.0, <https://github.com/leanprover/lean4>. `type_checker::reduce_nat` in
   `src/kernel/type_checker.cpp` lists the operations the kernel evaluates on literals;
   `Nat.log2` is not among them.
 -/

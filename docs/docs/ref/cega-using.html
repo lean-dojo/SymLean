@@ -34,14 +34,14 @@ A checked two-sided real enclosure for a function on a domain.
 The endpoints are data used by later bounds and residual certificates. The
 `sound` field proves that `fn` takes values in `[lo, hi]` on the domain.">EnclosureCert</span> <span class="ty">ℝ</span> (<span class="lean-hover" tabindex="0" data-lean-hover="Set.Icc : {α : Type} → [Preorder α] → α → α → Set α
 
-`Icc a b` is the left-closed right-closed interval $[a, b]$." title="Set.Icc : {α : Type} → [Preorder α] → α → α → Set α
+`Icc a b` is the left-closed right-closed interval `[a, b]`. " title="Set.Icc : {α : Type} → [Preorder α] → α → α → Set α
 
-`Icc a b` is the left-closed right-closed interval $[a, b]$.">Set.Icc</span> <span class="n">0</span> <span class="n">1</span>) <span class="k">where</span>
+`Icc a b` is the left-closed right-closed interval `[a, b]`. ">Set.Icc</span> <span class="n">0</span> <span class="n">1</span>) <span class="k">where</span>
   <span class="lean-hover" tabindex="0" data-lean-hover="fn : ℝ → ℝ" title="fn : ℝ → ℝ">fn</span> := <span class="lean-hover" tabindex="0" data-lean-hover="Real.cos : ℝ → ℝ
 
-The real cosine function, defined as the real part of the complex cosine" title="Real.cos : ℝ → ℝ
+The real cosine function, defined as the real part of the complex cosine " title="Real.cos : ℝ → ℝ
 
-The real cosine function, defined as the real part of the complex cosine">Real.cos</span>
+The real cosine function, defined as the real part of the complex cosine ">Real.cos</span>
   <span class="lean-hover" tabindex="0" data-lean-hover="lo : ℝ" title="lo : ℝ">lo</span> := <span class="n">1</span> / <span class="n">2</span>
   <span class="lean-hover" tabindex="0" data-lean-hover="hi : ℝ" title="hi : ℝ">hi</span> := <span class="n">1</span>
   <span class="lean-hover" tabindex="0" data-lean-hover="sound : EnclosedOn Real.cos (Set.Icc 0 1) (1 / 2) 1" title="sound : EnclosedOn Real.cos (Set.Icc 0 1) (1 / 2) 1">sound</span> := <span class="lean-hover" tabindex="0" data-lean-hover="Before
@@ -163,13 +163,13 @@ Interval backends and validated numerical routines usually produce this first;
 it can then be projected to a bound, residual estimate, or midpoint
 approximation certificate.">EnclosedOn</span> <span class="lean-hover" tabindex="0" data-lean-hover="Real.cos : ℝ → ℝ
 
-The real cosine function, defined as the real part of the complex cosine" title="Real.cos : ℝ → ℝ
+The real cosine function, defined as the real part of the complex cosine " title="Real.cos : ℝ → ℝ
 
-The real cosine function, defined as the real part of the complex cosine">Real.cos</span> (<span class="lean-hover" tabindex="0" data-lean-hover="Set.Icc : {α : Type} → [Preorder α] → α → α → Set α
+The real cosine function, defined as the real part of the complex cosine ">Real.cos</span> (<span class="lean-hover" tabindex="0" data-lean-hover="Set.Icc : {α : Type} → [Preorder α] → α → α → Set α
 
-`Icc a b` is the left-closed right-closed interval $[a, b]$." title="Set.Icc : {α : Type} → [Preorder α] → α → α → Set α
+`Icc a b` is the left-closed right-closed interval `[a, b]`. " title="Set.Icc : {α : Type} → [Preorder α] → α → α → Set α
 
-`Icc a b` is the left-closed right-closed interval $[a, b]$.">Set.Icc</span> <span class="n">0</span> <span class="n">1</span>) (<span class="n">1</span> / <span class="n">2</span> : <span class="ty">ℝ</span>) <span class="n">1</span> := <span class="lean-hover" tabindex="0" data-lean-hover="Before
+`Icc a b` is the left-closed right-closed interval `[a, b]`. ">Set.Icc</span> <span class="n">0</span> <span class="n">1</span>) (<span class="n">1</span> / <span class="n">2</span> : <span class="ty">ℝ</span>) <span class="n">1</span> := <span class="lean-hover" tabindex="0" data-lean-hover="Before
 
 ⊢ EnclosedOn Real.cos (Set.Icc 0 1) (1 / 2) 1
 
@@ -205,19 +205,21 @@ no goals"><span class="t">using</span></span> <span class="lean-hover" tabindex=
 
 A set is a collection of elements of some type `α`.
 
-To build a set (an element of `Set α`) out of a predicate `p : α → Prop`, use the set builder
+To build a set \(an element of `Set α`\) out of a predicate `p : α → Prop`, use the set builder
 notation `{a | p a}`. To get a predicate `α → Prop` from a set `s : Set α`, use the `∈` notation,
-as in `a ∈ s` or `(· ∈ s)`." title="Set : Type → Type
+as in `a ∈ s` or `(· ∈ s)`.
+" title="Set : Type → Type
 
 A set is a collection of elements of some type `α`.
 
-To build a set (an element of `Set α`) out of a predicate `p : α → Prop`, use the set builder
+To build a set \(an element of `Set α`\) out of a predicate `p : α → Prop`, use the set builder
 notation `{a | p a}`. To get a predicate `α → Prop` from a set `s : Set α`, use the `∈` notation,
-as in `a ∈ s` or `(· ∈ s)`.">Set</span> <span class="ty">ℝ</span>) (<span class="lean-hover" tabindex="0" data-lean-hover="hs : s ⊆ Set.Icc 0 1" title="hs : s ⊆ Set.Icc 0 1">hs</span> : <span class="lean-hover" tabindex="0" data-lean-hover="s : Set ℝ" title="s : Set ℝ">s</span> ⊆ <span class="lean-hover" tabindex="0" data-lean-hover="Set.Icc : {α : Type} → [Preorder α] → α → α → Set α
+as in `a ∈ s` or `(· ∈ s)`.
+">Set</span> <span class="ty">ℝ</span>) (<span class="lean-hover" tabindex="0" data-lean-hover="hs : s ⊆ Set.Icc 0 1" title="hs : s ⊆ Set.Icc 0 1">hs</span> : <span class="lean-hover" tabindex="0" data-lean-hover="s : Set ℝ" title="s : Set ℝ">s</span> ⊆ <span class="lean-hover" tabindex="0" data-lean-hover="Set.Icc : {α : Type} → [Preorder α] → α → α → Set α
 
-`Icc a b` is the left-closed right-closed interval $[a, b]$." title="Set.Icc : {α : Type} → [Preorder α] → α → α → Set α
+`Icc a b` is the left-closed right-closed interval `[a, b]`. " title="Set.Icc : {α : Type} → [Preorder α] → α → α → Set α
 
-`Icc a b` is the left-closed right-closed interval $[a, b]$.">Set.Icc</span> <span class="n">0</span> <span class="n">1</span>) : <span class="lean-hover" tabindex="0" data-lean-hover="EnclosedOn : {α : Type} → (α → ℝ) → Set α → ℝ → ℝ → Prop
+`Icc a b` is the left-closed right-closed interval `[a, b]`. ">Set.Icc</span> <span class="n">0</span> <span class="n">1</span>) : <span class="lean-hover" tabindex="0" data-lean-hover="EnclosedOn : {α : Type} → (α → ℝ) → Set α → ℝ → ℝ → Prop
 
 A pointwise two-sided real enclosure over a domain.
 
@@ -231,9 +233,9 @@ Interval backends and validated numerical routines usually produce this first;
 it can then be projected to a bound, residual estimate, or midpoint
 approximation certificate.">EnclosedOn</span> <span class="lean-hover" tabindex="0" data-lean-hover="Real.cos : ℝ → ℝ
 
-The real cosine function, defined as the real part of the complex cosine" title="Real.cos : ℝ → ℝ
+The real cosine function, defined as the real part of the complex cosine " title="Real.cos : ℝ → ℝ
 
-The real cosine function, defined as the real part of the complex cosine">Real.cos</span> <span class="lean-hover" tabindex="0" data-lean-hover="s : Set ℝ" title="s : Set ℝ">s</span> (<span class="n">1</span> / <span class="n">2</span> : <span class="ty">ℝ</span>) <span class="n">1</span> := <span class="lean-hover" tabindex="0" data-lean-hover="Before
+The real cosine function, defined as the real part of the complex cosine ">Real.cos</span> <span class="lean-hover" tabindex="0" data-lean-hover="s : Set ℝ" title="s : Set ℝ">s</span> (<span class="n">1</span> / <span class="n">2</span> : <span class="ty">ℝ</span>) <span class="n">1</span> := <span class="lean-hover" tabindex="0" data-lean-hover="Before
 
 s : Set ℝ
 hs : s ⊆ Set.Icc 0 1
@@ -293,13 +295,13 @@ Interval backends and validated numerical routines usually produce this first;
 it can then be projected to a bound, residual estimate, or midpoint
 approximation certificate.">EnclosedOn</span> <span class="lean-hover" tabindex="0" data-lean-hover="Real.cos : ℝ → ℝ
 
-The real cosine function, defined as the real part of the complex cosine" title="Real.cos : ℝ → ℝ
+The real cosine function, defined as the real part of the complex cosine " title="Real.cos : ℝ → ℝ
 
-The real cosine function, defined as the real part of the complex cosine">Real.cos</span> (<span class="lean-hover" tabindex="0" data-lean-hover="Set.Icc : {α : Type} → [Preorder α] → α → α → Set α
+The real cosine function, defined as the real part of the complex cosine ">Real.cos</span> (<span class="lean-hover" tabindex="0" data-lean-hover="Set.Icc : {α : Type} → [Preorder α] → α → α → Set α
 
-`Icc a b` is the left-closed right-closed interval $[a, b]$." title="Set.Icc : {α : Type} → [Preorder α] → α → α → Set α
+`Icc a b` is the left-closed right-closed interval `[a, b]`. " title="Set.Icc : {α : Type} → [Preorder α] → α → α → Set α
 
-`Icc a b` is the left-closed right-closed interval $[a, b]$.">Set.Icc</span> <span class="n">0</span> <span class="n">1</span>) (<span class="n">0</span> : <span class="ty">ℝ</span>) <span class="n">2</span> := <span class="lean-hover" tabindex="0" data-lean-hover="Before
+`Icc a b` is the left-closed right-closed interval `[a, b]`. ">Set.Icc</span> <span class="n">0</span> <span class="n">1</span>) (<span class="n">0</span> : <span class="ty">ℝ</span>) <span class="n">2</span> := <span class="lean-hover" tabindex="0" data-lean-hover="Before
 
 ⊢ EnclosedOn Real.cos (Set.Icc 0 1) 0 2
 
@@ -333,9 +335,9 @@ After
 no goals"><span class="t">using</span></span> <span class="lean-hover" tabindex="0" data-lean-hover="cosineEnclosure : EnclosureCert ℝ (Set.Icc 0 1)" title="cosineEnclosure : EnclosureCert ℝ (Set.Icc 0 1)">cosineEnclosure</span></pre></div></div><div class="cell out" id="out-4"><span class="label">Out[4]=</span><div class="cell-body"><div class="msg ok"><p><span class="tick" aria-hidden="true">✓</span> Lean accepts the proof.</p></div></div></div></div></div></details><details class="ex-section" id="applications"><summary><h3>Applications <span class="count">(1)</span></h3></summary><div class="ex-body"><p>The enclosure as a step in an ordinary proof. Only the three standard axioms are used:</p>
 <div class="cells"><div class="cell in" id="in-5"><a class="label" href="#in-5">In[5]:=</a><div class="cell-body"><pre class="lean"><span class="k">theorem</span> <span class="lean-hover" tabindex="0" data-lean-hover="half_le_cos : ∀ (x : ℝ), 0 ≤ x → x ≤ 1 → 1 / 2 ≤ Real.cos x" title="half_le_cos : ∀ (x : ℝ), 0 ≤ x → x ≤ 1 → 1 / 2 ≤ Real.cos x">half_le_cos</span> (<span class="lean-hover" tabindex="0" data-lean-hover="x : ℝ" title="x : ℝ">x</span> : <span class="ty">ℝ</span>) (<span class="lean-hover" tabindex="0" data-lean-hover="h0 : 0 ≤ x" title="h0 : 0 ≤ x">h0</span> : <span class="n">0</span> ≤ <span class="lean-hover" tabindex="0" data-lean-hover="x : ℝ" title="x : ℝ">x</span>) (<span class="lean-hover" tabindex="0" data-lean-hover="h1 : x ≤ 1" title="h1 : x ≤ 1">h1</span> : <span class="lean-hover" tabindex="0" data-lean-hover="x : ℝ" title="x : ℝ">x</span> ≤ <span class="n">1</span>) : <span class="n">1</span> / <span class="n">2</span> ≤ <span class="lean-hover" tabindex="0" data-lean-hover="Real.cos : ℝ → ℝ
 
-The real cosine function, defined as the real part of the complex cosine" title="Real.cos : ℝ → ℝ
+The real cosine function, defined as the real part of the complex cosine " title="Real.cos : ℝ → ℝ
 
-The real cosine function, defined as the real part of the complex cosine">Real.cos</span> <span class="lean-hover" tabindex="0" data-lean-hover="x : ℝ" title="x : ℝ">x</span> := <span class="lean-hover" tabindex="0" data-lean-hover="Before
+The real cosine function, defined as the real part of the complex cosine ">Real.cos</span> <span class="lean-hover" tabindex="0" data-lean-hover="x : ℝ" title="x : ℝ">x</span> := <span class="lean-hover" tabindex="0" data-lean-hover="Before
 
 x : ℝ
 h0 : 0 ≤ x
@@ -392,13 +394,13 @@ Interval backends and validated numerical routines usually produce this first;
 it can then be projected to a bound, residual estimate, or midpoint
 approximation certificate.">EnclosedOn</span> <span class="lean-hover" tabindex="0" data-lean-hover="Real.cos : ℝ → ℝ
 
-The real cosine function, defined as the real part of the complex cosine" title="Real.cos : ℝ → ℝ
+The real cosine function, defined as the real part of the complex cosine " title="Real.cos : ℝ → ℝ
 
-The real cosine function, defined as the real part of the complex cosine">Real.cos</span> (<span class="lean-hover" tabindex="0" data-lean-hover="Set.Icc : {α : Type} → [Preorder α] → α → α → Set α
+The real cosine function, defined as the real part of the complex cosine ">Real.cos</span> (<span class="lean-hover" tabindex="0" data-lean-hover="Set.Icc : {α : Type} → [Preorder α] → α → α → Set α
 
-`Icc a b` is the left-closed right-closed interval $[a, b]$." title="Set.Icc : {α : Type} → [Preorder α] → α → α → Set α
+`Icc a b` is the left-closed right-closed interval `[a, b]`. " title="Set.Icc : {α : Type} → [Preorder α] → α → α → Set α
 
-`Icc a b` is the left-closed right-closed interval $[a, b]$.">Set.Icc</span> <span class="lean-hover" tabindex="0" data-lean-hover="Before
+`Icc a b` is the left-closed right-closed interval `[a, b]`. ">Set.Icc</span> <span class="lean-hover" tabindex="0" data-lean-hover="Before
 
 x : ℝ
 h0 : 0 ≤ x
@@ -643,8 +645,8 @@ After
 no goals"><span class="n">1</span></span>
 
 <span class="lean-hover" tabindex="0" data-lean-hover="Prints the axioms used by a declaration, directly or indirectly.
-Please consult [the reference manual](https://lean-lang.org/doc/reference/4.36.0/find/?domain=Verso.Genre.Manual.section&amp;name=validating-proofs) to understand the significance of the output." title="Prints the axioms used by a declaration, directly or indirectly.
-Please consult [the reference manual](https://lean-lang.org/doc/reference/4.36.0/find/?domain=Verso.Genre.Manual.section&amp;name=validating-proofs) to understand the significance of the output."><span class="k">#print</span></span> axioms <span class="lean-hover" tabindex="0" data-lean-hover="half_le_cos : ∀ (x : ℝ), 0 ≤ x → x ≤ 1 → 1 / 2 ≤ Real.cos x" title="half_le_cos : ∀ (x : ℝ), 0 ≤ x → x ≤ 1 → 1 / 2 ≤ Real.cos x">half_le_cos</span></pre></div></div><div class="cell out" id="out-5"><span class="label">Out[5]=</span><div class="cell-body"><div class="msg axioms"><p><code>half_le_cos</code> depends on the axioms <code>propext</code>, <code>Classical.choice</code>, <code>Quot.sound</code>.</p></div></div></div></div></div></details><details class="ex-section" id="properties-and-relations"><summary><h3>Properties and Relations <span class="count">(2)</span></h3></summary><div class="ex-body"><p><a class="sym" href="cega-query.html"><code class="lean"><span class="t">cega?</span></code></a> confirms the call, and names the route:</p>
+Please consult [the reference manual](https://lean-lang.org/doc/reference/4.37.0/find/?domain=Verso.Genre.Manual.section&amp;name=validating-proofs) to understand the significance of the output." title="Prints the axioms used by a declaration, directly or indirectly.
+Please consult [the reference manual](https://lean-lang.org/doc/reference/4.37.0/find/?domain=Verso.Genre.Manual.section&amp;name=validating-proofs) to understand the significance of the output."><span class="k">#print</span></span> axioms <span class="lean-hover" tabindex="0" data-lean-hover="half_le_cos : ∀ (x : ℝ), 0 ≤ x → x ≤ 1 → 1 / 2 ≤ Real.cos x" title="half_le_cos : ∀ (x : ℝ), 0 ≤ x → x ≤ 1 → 1 / 2 ≤ Real.cos x">half_le_cos</span></pre></div></div><div class="cell out" id="out-5"><span class="label">Out[5]=</span><div class="cell-body"><div class="msg axioms"><p><code>half_le_cos</code> depends on the axioms <code>propext</code>, <code>Classical.choice</code>, <code>Quot.sound</code>.</p></div></div></div></div></div></details><details class="ex-section" id="properties-and-relations"><summary><h3>Properties and Relations <span class="count">(2)</span></h3></summary><div class="ex-body"><p><a class="sym" href="cega-query.html"><code class="lean"><span class="t">cega?</span></code></a> confirms the call, and names the route:</p>
 <div class="cells"><div class="cell in" id="in-6"><a class="label" href="#in-6">In[6]:=</a><div class="cell-body"><pre class="lean"><span class="k">example</span> : <span class="lean-hover" tabindex="0" data-lean-hover="EnclosedOn : {α : Type} → (α → ℝ) → Set α → ℝ → ℝ → Prop
 
 A pointwise two-sided real enclosure over a domain.
@@ -659,13 +661,13 @@ Interval backends and validated numerical routines usually produce this first;
 it can then be projected to a bound, residual estimate, or midpoint
 approximation certificate.">EnclosedOn</span> <span class="lean-hover" tabindex="0" data-lean-hover="Real.cos : ℝ → ℝ
 
-The real cosine function, defined as the real part of the complex cosine" title="Real.cos : ℝ → ℝ
+The real cosine function, defined as the real part of the complex cosine " title="Real.cos : ℝ → ℝ
 
-The real cosine function, defined as the real part of the complex cosine">Real.cos</span> (<span class="lean-hover" tabindex="0" data-lean-hover="Set.Icc : {α : Type} → [Preorder α] → α → α → Set α
+The real cosine function, defined as the real part of the complex cosine ">Real.cos</span> (<span class="lean-hover" tabindex="0" data-lean-hover="Set.Icc : {α : Type} → [Preorder α] → α → α → Set α
 
-`Icc a b` is the left-closed right-closed interval $[a, b]$." title="Set.Icc : {α : Type} → [Preorder α] → α → α → Set α
+`Icc a b` is the left-closed right-closed interval `[a, b]`. " title="Set.Icc : {α : Type} → [Preorder α] → α → α → Set α
 
-`Icc a b` is the left-closed right-closed interval $[a, b]$.">Set.Icc</span> <span class="n">0</span> <span class="n">1</span>) (<span class="n">1</span> / <span class="n">2</span> : <span class="ty">ℝ</span>) <span class="n">1</span> := <span class="lean-hover" tabindex="0" data-lean-hover="Before
+`Icc a b` is the left-closed right-closed interval `[a, b]`. ">Set.Icc</span> <span class="n">0</span> <span class="n">1</span>) (<span class="n">1</span> / <span class="n">2</span> : <span class="ty">ℝ</span>) <span class="n">1</span> := <span class="lean-hover" tabindex="0" data-lean-hover="Before
 
 ⊢ EnclosedOn Real.cos (Set.Icc 0 1) (1 / 2) 1
 
@@ -736,13 +738,13 @@ Interval backends and validated numerical routines usually produce this first;
 it can then be projected to a bound, residual estimate, or midpoint
 approximation certificate.">EnclosedOn</span> <span class="lean-hover" tabindex="0" data-lean-hover="Real.cos : ℝ → ℝ
 
-The real cosine function, defined as the real part of the complex cosine" title="Real.cos : ℝ → ℝ
+The real cosine function, defined as the real part of the complex cosine " title="Real.cos : ℝ → ℝ
 
-The real cosine function, defined as the real part of the complex cosine">Real.cos</span> (<span class="lean-hover" tabindex="0" data-lean-hover="Set.Icc : {α : Type} → [Preorder α] → α → α → Set α
+The real cosine function, defined as the real part of the complex cosine ">Real.cos</span> (<span class="lean-hover" tabindex="0" data-lean-hover="Set.Icc : {α : Type} → [Preorder α] → α → α → Set α
 
-`Icc a b` is the left-closed right-closed interval $[a, b]$." title="Set.Icc : {α : Type} → [Preorder α] → α → α → Set α
+`Icc a b` is the left-closed right-closed interval `[a, b]`. " title="Set.Icc : {α : Type} → [Preorder α] → α → α → Set α
 
-`Icc a b` is the left-closed right-closed interval $[a, b]$.">Set.Icc</span> <span class="n">0</span> <span class="n">1</span>) (<span class="n">1</span> / <span class="n">2</span> : <span class="ty">ℝ</span>) <span class="n">1</span>) :
+`Icc a b` is the left-closed right-closed interval `[a, b]`. ">Set.Icc</span> <span class="n">0</span> <span class="n">1</span>) (<span class="n">1</span> / <span class="n">2</span> : <span class="ty">ℝ</span>) <span class="n">1</span>) :
     <span class="lean-hover" tabindex="0" data-lean-hover="EnclosedOn : {α : Type} → (α → ℝ) → Set α → ℝ → ℝ → Prop
 
 A pointwise two-sided real enclosure over a domain.
@@ -757,13 +759,13 @@ Interval backends and validated numerical routines usually produce this first;
 it can then be projected to a bound, residual estimate, or midpoint
 approximation certificate.">EnclosedOn</span> <span class="lean-hover" tabindex="0" data-lean-hover="Real.cos : ℝ → ℝ
 
-The real cosine function, defined as the real part of the complex cosine" title="Real.cos : ℝ → ℝ
+The real cosine function, defined as the real part of the complex cosine " title="Real.cos : ℝ → ℝ
 
-The real cosine function, defined as the real part of the complex cosine">Real.cos</span> (<span class="lean-hover" tabindex="0" data-lean-hover="Set.Icc : {α : Type} → [Preorder α] → α → α → Set α
+The real cosine function, defined as the real part of the complex cosine ">Real.cos</span> (<span class="lean-hover" tabindex="0" data-lean-hover="Set.Icc : {α : Type} → [Preorder α] → α → α → Set α
 
-`Icc a b` is the left-closed right-closed interval $[a, b]$." title="Set.Icc : {α : Type} → [Preorder α] → α → α → Set α
+`Icc a b` is the left-closed right-closed interval `[a, b]`. " title="Set.Icc : {α : Type} → [Preorder α] → α → α → Set α
 
-`Icc a b` is the left-closed right-closed interval $[a, b]$.">Set.Icc</span> <span class="n">0</span> <span class="n">1</span>) (<span class="n">1</span> / <span class="n">2</span> : <span class="ty">ℝ</span>) <span class="n">1</span> := <span class="lean-hover" tabindex="0" data-lean-hover="Before
+`Icc a b` is the left-closed right-closed interval `[a, b]`. ">Set.Icc</span> <span class="n">0</span> <span class="n">1</span>) (<span class="n">1</span> / <span class="n">2</span> : <span class="ty">ℝ</span>) <span class="n">1</span> := <span class="lean-hover" tabindex="0" data-lean-hover="Before
 
 h : EnclosedOn Real.cos (Set.Icc 0 1) (1 / 2) 1
 ⊢ EnclosedOn Real.cos (Set.Icc 0 1) (1 / 2) 1
@@ -832,13 +834,13 @@ Interval backends and validated numerical routines usually produce this first;
 it can then be projected to a bound, residual estimate, or midpoint
 approximation certificate.">EnclosedOn</span> <span class="lean-hover" tabindex="0" data-lean-hover="Real.cos : ℝ → ℝ
 
-The real cosine function, defined as the real part of the complex cosine" title="Real.cos : ℝ → ℝ
+The real cosine function, defined as the real part of the complex cosine " title="Real.cos : ℝ → ℝ
 
-The real cosine function, defined as the real part of the complex cosine">Real.cos</span> (<span class="lean-hover" tabindex="0" data-lean-hover="Set.Icc : {α : Type} → [Preorder α] → α → α → Set α
+The real cosine function, defined as the real part of the complex cosine ">Real.cos</span> (<span class="lean-hover" tabindex="0" data-lean-hover="Set.Icc : {α : Type} → [Preorder α] → α → α → Set α
 
-`Icc a b` is the left-closed right-closed interval $[a, b]$." title="Set.Icc : {α : Type} → [Preorder α] → α → α → Set α
+`Icc a b` is the left-closed right-closed interval `[a, b]`. " title="Set.Icc : {α : Type} → [Preorder α] → α → α → Set α
 
-`Icc a b` is the left-closed right-closed interval $[a, b]$.">Set.Icc</span> <span class="n">0</span> <span class="n">1</span>) (<span class="n">1</span> / <span class="n">2</span> : <span class="ty">ℝ</span>) (<span class="n">9</span> / <span class="n">10</span>) := <span class="lean-hover" tabindex="0" data-lean-hover="Before
+`Icc a b` is the left-closed right-closed interval `[a, b]`. ">Set.Icc</span> <span class="n">0</span> <span class="n">1</span>) (<span class="n">1</span> / <span class="n">2</span> : <span class="ty">ℝ</span>) (<span class="n">9</span> / <span class="n">10</span>) := <span class="lean-hover" tabindex="0" data-lean-hover="Before
 
 ⊢ EnclosedOn Real.cos (Set.Icc 0 1) (1 / 2) (9 / 10)
 

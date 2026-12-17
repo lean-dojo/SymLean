@@ -262,16 +262,16 @@ After
 no goals"><span class="t">cas</span></span>
 
 <span class="lean-hover" tabindex="0" data-lean-hover="Prints the axioms used by a declaration, directly or indirectly.
-Please consult [the reference manual](https://lean-lang.org/doc/reference/4.36.0/find/?domain=Verso.Genre.Manual.section&amp;name=validating-proofs) to understand the significance of the output." title="Prints the axioms used by a declaration, directly or indirectly.
-Please consult [the reference manual](https://lean-lang.org/doc/reference/4.36.0/find/?domain=Verso.Genre.Manual.section&amp;name=validating-proofs) to understand the significance of the output."><span class="k">#print</span></span> axioms <span class="lean-hover" tabindex="0" data-lean-hover="roots_cubic : ∃ x, x ^ 3 - 2 * x - 5 = 0 ∧ 2 &lt; x ∧ x &lt; 3" title="roots_cubic : ∃ x, x ^ 3 - 2 * x - 5 = 0 ∧ 2 &lt; x ∧ x &lt; 3">roots_cubic</span></pre></div></div><div class="cell out" id="out-13"><span class="label">Out[13]=</span><div class="cell-body"><div class="msg axioms"><p><code>roots_cubic</code> depends on the axioms <code>propext</code>, <code>Classical.choice</code>, <code>Quot.sound</code>.</p></div></div></div></div>
+Please consult [the reference manual](https://lean-lang.org/doc/reference/4.37.0/find/?domain=Verso.Genre.Manual.section&amp;name=validating-proofs) to understand the significance of the output." title="Prints the axioms used by a declaration, directly or indirectly.
+Please consult [the reference manual](https://lean-lang.org/doc/reference/4.37.0/find/?domain=Verso.Genre.Manual.section&amp;name=validating-proofs) to understand the significance of the output."><span class="k">#print</span></span> axioms <span class="lean-hover" tabindex="0" data-lean-hover="roots_cubic : ∃ x, x ^ 3 - 2 * x - 5 = 0 ∧ 2 &lt; x ∧ x &lt; 3" title="roots_cubic : ∃ x, x ^ 3 - 2 * x - 5 = 0 ∧ 2 &lt; x ∧ x &lt; 3">roots_cubic</span></pre></div></div><div class="cell out" id="out-13"><span class="label">Out[13]=</span><div class="cell-body"><div class="msg axioms"><p><code>roots_cubic</code> depends on the axioms <code>propext</code>, <code>Classical.choice</code>, <code>Quot.sound</code>.</p></div></div></div></div>
 <hr class="sep">
 <p>A count of real roots, for a polynomial over <span class="inline-math"><math alttext="\mathbb{Q}" xmlns="http://www.w3.org/1998/Math/MathML" display="inline"><mrow><mi>&#x0211A;</mi></mrow></math></span>:</p>
 <div class="cells"><div class="cell in" id="in-14"><a class="label" href="#in-14">In[14]:=</a><div class="cell-body"><pre class="lean"><span class="k">open</span> Polynomial <span class="k">in</span>
 <span class="k">example</span> : <span class="lean-hover" tabindex="0" data-lean-hover="Fintype.card : (α : Type) → [Fintype α] → ℕ
 
-`card α` is the number of elements in `α`, defined when `α` is a fintype." title="Fintype.card : (α : Type) → [Fintype α] → ℕ
+`card α` is the number of elements in `α`, defined when `α` is a fintype. " title="Fintype.card : (α : Type) → [Fintype α] → ℕ
 
-`card α` is the number of elements in `α`, defined when `α` is a fintype.">Fintype.card</span> ((<span class="lean-hover" tabindex="0" data-lean-hover="X : ℚ[X]" title="X : ℚ[X]">X</span> ^ <span class="n">5</span> - <span class="n">4</span> * <span class="lean-hover" tabindex="0" data-lean-hover="X : ℚ[X]" title="X : ℚ[X]">X</span> + <span class="n">2</span> : <span class="ty">ℚ</span>[X]).rootSet <span class="ty">ℝ</span>) = <span class="n">3</span> := <span class="lean-hover" tabindex="0" data-lean-hover="Before
+`card α` is the number of elements in `α`, defined when `α` is a fintype. ">Fintype.card</span> ((<span class="lean-hover" tabindex="0" data-lean-hover="X : ℚ[X]" title="X : ℚ[X]">X</span> ^ <span class="n">5</span> - <span class="n">4</span> * <span class="lean-hover" tabindex="0" data-lean-hover="X : ℚ[X]" title="X : ℚ[X]">X</span> + <span class="n">2</span> : <span class="ty">ℚ</span>[X]).rootSet <span class="ty">ℝ</span>) = <span class="n">3</span> := <span class="lean-hover" tabindex="0" data-lean-hover="Before
 
 ⊢ Fintype.card ↑((X ^ 5 - 4 * X + 2).rootSet ℝ) = 3
 

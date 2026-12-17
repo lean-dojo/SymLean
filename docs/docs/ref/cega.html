@@ -23,9 +23,9 @@
 <section class="examples" id="examples"><h2>Examples <span class="count">(28)</span><a class="anchor" href="#examples" aria-label="Link to this section">#</a></h2><details class="ex-section" id="basic-examples" open><summary><h3>Basic Examples <span class="count">(3)</span></h3></summary><div class="ex-body"><p>A bound on a box, from the hypotheses on <code class="lean">x</code>:</p>
 <div class="cells"><div class="cell in" id="in-1"><a class="label" href="#in-1">In[1]:=</a><div class="cell-body"><pre class="lean"><span class="k">example</span> (<span class="lean-hover" tabindex="0" data-lean-hover="x : ℝ" title="x : ℝ">x</span> : <span class="ty">ℝ</span>) (<span class="lean-hover" tabindex="0" data-lean-hover="h₀ : 0 ≤ x" title="h₀ : 0 ≤ x">h₀</span> : <span class="n">0</span> ≤ <span class="lean-hover" tabindex="0" data-lean-hover="x : ℝ" title="x : ℝ">x</span>) (<span class="lean-hover" tabindex="0" data-lean-hover="h₁ : x ≤ 1" title="h₁ : x ≤ 1">h₁</span> : <span class="lean-hover" tabindex="0" data-lean-hover="x : ℝ" title="x : ℝ">x</span> ≤ <span class="n">1</span>) : <span class="lean-hover" tabindex="0" data-lean-hover="Real.sin : ℝ → ℝ
 
-The real sine function, defined as the real part of the complex sine" title="Real.sin : ℝ → ℝ
+The real sine function, defined as the real part of the complex sine " title="Real.sin : ℝ → ℝ
 
-The real sine function, defined as the real part of the complex sine">Real.sin</span> <span class="lean-hover" tabindex="0" data-lean-hover="x : ℝ" title="x : ℝ">x</span> ≤ <span class="n">0.85</span> := <span class="lean-hover" tabindex="0" data-lean-hover="Before
+The real sine function, defined as the real part of the complex sine ">Real.sin</span> <span class="lean-hover" tabindex="0" data-lean-hover="x : ℝ" title="x : ℝ">x</span> ≤ <span class="n">0.85</span> := <span class="lean-hover" tabindex="0" data-lean-hover="Before
 
 x : ℝ
 h₀ : 0 ≤ x
@@ -63,9 +63,9 @@ no goals"><span class="t">cega</span></span></pre></div></div><div class="cell o
 <p>A bound on a constant:</p>
 <div class="cells"><div class="cell in" id="in-2"><a class="label" href="#in-2">In[2]:=</a><div class="cell-body"><pre class="lean"><span class="k">example</span> : <span class="lean-hover" tabindex="0" data-lean-hover="Real.exp : ℝ → ℝ
 
-The real exponential function, defined as the real part of the complex exponential" title="Real.exp : ℝ → ℝ
+The real exponential function, defined as the real part of the complex exponential " title="Real.exp : ℝ → ℝ
 
-The real exponential function, defined as the real part of the complex exponential">Real.exp</span> <span class="n">1</span> ≤ <span class="n">2.72</span> := <span class="lean-hover" tabindex="0" data-lean-hover="Before
+The real exponential function, defined as the real part of the complex exponential ">Real.exp</span> <span class="n">1</span> ≤ <span class="n">2.72</span> := <span class="lean-hover" tabindex="0" data-lean-hover="Before
 
 ⊢ Real.exp 1 ≤ 2.72
 
@@ -91,9 +91,9 @@ no goals"><span class="t">cega</span></span></pre></div></div><div class="cell o
 <p>A bound on an integral with no elementary antiderivative:</p>
 <div class="cells"><div class="cell in" id="in-3"><a class="label" href="#in-3">In[3]:=</a><div class="cell-body"><pre class="lean"><span class="k">example</span> : (∫ <span class="lean-hover" tabindex="0" data-lean-hover="x : ℝ" title="x : ℝ">x</span> <span class="k">in</span> (<span class="n">0</span> : <span class="ty">ℝ</span>)..<span class="n">1</span>, <span class="lean-hover" tabindex="0" data-lean-hover="Real.exp : ℝ → ℝ
 
-The real exponential function, defined as the real part of the complex exponential" title="Real.exp : ℝ → ℝ
+The real exponential function, defined as the real part of the complex exponential " title="Real.exp : ℝ → ℝ
 
-The real exponential function, defined as the real part of the complex exponential">Real.exp</span> (-<span class="lean-hover" tabindex="0" data-lean-hover="x : ℝ" title="x : ℝ">x</span> ^ <span class="n">2</span>)) ≤ <span class="n">3</span> / <span class="n">4</span> := <span class="lean-hover" tabindex="0" data-lean-hover="Before
+The real exponential function, defined as the real part of the complex exponential ">Real.exp</span> (-<span class="lean-hover" tabindex="0" data-lean-hover="x : ℝ" title="x : ℝ">x</span> ^ <span class="n">2</span>)) ≤ <span class="n">3</span> / <span class="n">4</span> := <span class="lean-hover" tabindex="0" data-lean-hover="Before
 
 ⊢ ∫ (x : ℝ) in 0..1, Real.exp (-x ^ 2) ≤ 3 / 4
 
@@ -151,9 +151,9 @@ After
 no goals"><span class="t">cega</span></span></pre></div></div><div class="cell out" id="out-4"><span class="label">Out[4]=</span><div class="cell-body"><div class="msg ok"><p><span class="tick" aria-hidden="true">✓</span> Lean accepts the proof.</p></div></div></div></div>
 <div class="cells"><div class="cell in" id="in-5"><a class="label" href="#in-5">In[5]:=</a><div class="cell-body"><pre class="lean"><span class="k">example</span> (<span class="lean-hover" tabindex="0" data-lean-hover="x : ℝ" title="x : ℝ">x</span> : <span class="ty">ℝ</span>) (<span class="lean-hover" tabindex="0" data-lean-hover="h0 : 0 ≤ x" title="h0 : 0 ≤ x">h0</span> : <span class="n">0</span> ≤ <span class="lean-hover" tabindex="0" data-lean-hover="x : ℝ" title="x : ℝ">x</span>) (<span class="lean-hover" tabindex="0" data-lean-hover="h1 : x ≤ 1" title="h1 : x ≤ 1">h1</span> : <span class="lean-hover" tabindex="0" data-lean-hover="x : ℝ" title="x : ℝ">x</span> ≤ <span class="n">1</span>) : <span class="lean-hover" tabindex="0" data-lean-hover="x : ℝ" title="x : ℝ">x</span> * (<span class="n">1</span> - <span class="lean-hover" tabindex="0" data-lean-hover="x : ℝ" title="x : ℝ">x</span>) ∈ <span class="lean-hover" tabindex="0" data-lean-hover="Set.Ioo : {α : Type} → [Preorder α] → α → α → Set α
 
-`Ioo a b` is the left-open right-open interval $(a, b)$." title="Set.Ioo : {α : Type} → [Preorder α] → α → α → Set α
+`Ioo a b` is the left-open right-open interval `(a, b)`. " title="Set.Ioo : {α : Type} → [Preorder α] → α → α → Set α
 
-`Ioo a b` is the left-open right-open interval $(a, b)$.">Set.Ioo</span> (-<span class="n">1</span> : <span class="ty">ℝ</span>) <span class="n">1</span> := <span class="lean-hover" tabindex="0" data-lean-hover="Before
+`Ioo a b` is the left-open right-open interval `(a, b)`. ">Set.Ioo</span> (-<span class="n">1</span> : <span class="ty">ℝ</span>) <span class="n">1</span> := <span class="lean-hover" tabindex="0" data-lean-hover="Before
 
 x : ℝ
 h0 : 0 ≤ x
@@ -192,13 +192,13 @@ no goals"><span class="t">cega</span></span></pre></div></div><div class="cell o
 <div class="cells"><div class="cell in" id="in-6"><a class="label" href="#in-6">In[6]:=</a><div class="cell-body"><pre class="lean"><span class="k">example</span> (<span class="lean-hover" tabindex="0" data-lean-hover="x : ℝ" title="x : ℝ">x</span> : <span class="ty">ℝ</span>) (<span class="lean-hover" tabindex="0" data-lean-hover="h0 : 0 ≤ x" title="h0 : 0 ≤ x">h0</span> : <span class="n">0</span> ≤ <span class="lean-hover" tabindex="0" data-lean-hover="x : ℝ" title="x : ℝ">x</span>) (<span class="lean-hover" tabindex="0" data-lean-hover="h1 : x ≤ 1" title="h1 : x ≤ 1">h1</span> : <span class="lean-hover" tabindex="0" data-lean-hover="x : ℝ" title="x : ℝ">x</span> ≤ <span class="n">1</span>) :
     <span class="n">0</span> ≤ <span class="lean-hover" tabindex="0" data-lean-hover="x : ℝ" title="x : ℝ">x</span> / (<span class="n">1</span> + <span class="lean-hover" tabindex="0" data-lean-hover="x : ℝ" title="x : ℝ">x</span>) ∧ <span class="lean-hover" tabindex="0" data-lean-hover="Real.exp : ℝ → ℝ
 
-The real exponential function, defined as the real part of the complex exponential" title="Real.exp : ℝ → ℝ
+The real exponential function, defined as the real part of the complex exponential " title="Real.exp : ℝ → ℝ
 
-The real exponential function, defined as the real part of the complex exponential">Real.exp</span> <span class="lean-hover" tabindex="0" data-lean-hover="x : ℝ" title="x : ℝ">x</span> ≤ <span class="n">3</span> ∧ |<span class="lean-hover" tabindex="0" data-lean-hover="Real.sin : ℝ → ℝ
+The real exponential function, defined as the real part of the complex exponential ">Real.exp</span> <span class="lean-hover" tabindex="0" data-lean-hover="x : ℝ" title="x : ℝ">x</span> ≤ <span class="n">3</span> ∧ |<span class="lean-hover" tabindex="0" data-lean-hover="Real.sin : ℝ → ℝ
 
-The real sine function, defined as the real part of the complex sine" title="Real.sin : ℝ → ℝ
+The real sine function, defined as the real part of the complex sine " title="Real.sin : ℝ → ℝ
 
-The real sine function, defined as the real part of the complex sine">Real.sin</span> <span class="lean-hover" tabindex="0" data-lean-hover="x : ℝ" title="x : ℝ">x</span>| &lt; <span class="n">1</span> := <span class="lean-hover" tabindex="0" data-lean-hover="Before
+The real sine function, defined as the real part of the complex sine ">Real.sin</span> <span class="lean-hover" tabindex="0" data-lean-hover="x : ℝ" title="x : ℝ">x</span>| &lt; <span class="n">1</span> := <span class="lean-hover" tabindex="0" data-lean-hover="Before
 
 x : ℝ
 h0 : 0 ≤ x
@@ -268,13 +268,13 @@ no goals"><span class="t">cega</span></span></pre></div></div><div class="cell o
 <p>A trigonometric polynomial needs no bounds on its variable. FloatLib’s <code class="lean">interval</code> bounds <span class="inline-math"><math alttext="\sin x + \tfrac{1}{2} \cos 2x" xmlns="http://www.w3.org/1998/Math/MathML" display="inline"><mrow><mi>sin</mi><mspace width="0.1667em"/><mi>x</mi><mo>&#x0002B;</mo><mstyle displaystyle="false" scriptlevel="0"><mfrac><mrow><mn>1</mn></mrow><mrow><mn>2</mn></mrow></mfrac></mstyle><mi>cos</mi><mspace width="0.1667em"/><mn>2</mn><mi>x</mi></mrow></math></span> by its coefficients, <span class="inline-math"><math alttext="1 + \tfrac{1}{2}" xmlns="http://www.w3.org/1998/Math/MathML" display="inline"><mrow><mn>1</mn><mo>&#x0002B;</mo><mstyle displaystyle="false" scriptlevel="0"><mfrac><mrow><mn>1</mn></mrow><mrow><mn>2</mn></mrow></mfrac></mstyle></mrow></math></span>:</p>
 <div class="cells"><div class="cell in" id="in-8"><a class="label" href="#in-8">In[8]:=</a><div class="cell-body"><pre class="lean"><span class="k">example</span> (<span class="lean-hover" tabindex="0" data-lean-hover="x : ℝ" title="x : ℝ">x</span> : <span class="ty">ℝ</span>) : <span class="lean-hover" tabindex="0" data-lean-hover="Real.sin : ℝ → ℝ
 
-The real sine function, defined as the real part of the complex sine" title="Real.sin : ℝ → ℝ
+The real sine function, defined as the real part of the complex sine " title="Real.sin : ℝ → ℝ
 
-The real sine function, defined as the real part of the complex sine">Real.sin</span> <span class="lean-hover" tabindex="0" data-lean-hover="x : ℝ" title="x : ℝ">x</span> + <span class="lean-hover" tabindex="0" data-lean-hover="Real.cos : ℝ → ℝ
+The real sine function, defined as the real part of the complex sine ">Real.sin</span> <span class="lean-hover" tabindex="0" data-lean-hover="x : ℝ" title="x : ℝ">x</span> + <span class="lean-hover" tabindex="0" data-lean-hover="Real.cos : ℝ → ℝ
 
-The real cosine function, defined as the real part of the complex cosine" title="Real.cos : ℝ → ℝ
+The real cosine function, defined as the real part of the complex cosine " title="Real.cos : ℝ → ℝ
 
-The real cosine function, defined as the real part of the complex cosine">Real.cos</span> (<span class="n">2</span> * <span class="lean-hover" tabindex="0" data-lean-hover="x : ℝ" title="x : ℝ">x</span>) / <span class="n">2</span> ≤ <span class="n">3</span> / <span class="n">2</span> := <span class="lean-hover" tabindex="0" data-lean-hover="Before
+The real cosine function, defined as the real part of the complex cosine ">Real.cos</span> (<span class="n">2</span> * <span class="lean-hover" tabindex="0" data-lean-hover="x : ℝ" title="x : ℝ">x</span>) / <span class="n">2</span> ≤ <span class="n">3</span> / <span class="n">2</span> := <span class="lean-hover" tabindex="0" data-lean-hover="Before
 
 x : ℝ
 ⊢ Real.sin x + Real.cos (2 * x) / 2 ≤ 3 / 2
@@ -304,9 +304,9 @@ no goals"><span class="t">cega</span></span></pre></div></div><div class="cell o
 <p>Integrals with the limits reversed, and with an integrand that has a corner:</p>
 <div class="cells"><div class="cell in" id="in-9"><a class="label" href="#in-9">In[9]:=</a><div class="cell-body"><pre class="lean"><span class="k">example</span> : (∫ <span class="lean-hover" tabindex="0" data-lean-hover="x : ℝ" title="x : ℝ">x</span> <span class="k">in</span> (<span class="n">1</span> : <span class="ty">ℝ</span>)..<span class="n">0</span>, <span class="lean-hover" tabindex="0" data-lean-hover="Real.exp : ℝ → ℝ
 
-The real exponential function, defined as the real part of the complex exponential" title="Real.exp : ℝ → ℝ
+The real exponential function, defined as the real part of the complex exponential " title="Real.exp : ℝ → ℝ
 
-The real exponential function, defined as the real part of the complex exponential">Real.exp</span> <span class="lean-hover" tabindex="0" data-lean-hover="x : ℝ" title="x : ℝ">x</span>) &lt; -<span class="n">1</span> := <span class="lean-hover" tabindex="0" data-lean-hover="Before
+The real exponential function, defined as the real part of the complex exponential ">Real.exp</span> <span class="lean-hover" tabindex="0" data-lean-hover="x : ℝ" title="x : ℝ">x</span>) &lt; -<span class="n">1</span> := <span class="lean-hover" tabindex="0" data-lean-hover="Before
 
 ⊢ ∫ (x : ℝ) in 1..0, Real.exp x &lt; -1
 
@@ -352,9 +352,9 @@ After
 no goals"><span class="t">cega</span></span></pre></div></div><div class="cell out" id="out-10"><span class="label">Out[10]=</span><div class="cell-body"><div class="msg ok"><p><span class="tick" aria-hidden="true">✓</span> Lean accepts the proof.</p></div></div></div></div></div></details><details class="ex-section" id="options"><summary><h3>Options <span class="count">(6)</span></h3></summary><div class="ex-body"><p><code class="lean">(panels := <span class="n">2</span>)</code> fixes the number of Simpson panels instead of doubling them:</p>
 <div class="cells"><div class="cell in" id="in-11"><a class="label" href="#in-11">In[11]:=</a><div class="cell-body"><pre class="lean"><span class="k">example</span> : |(∫ <span class="lean-hover" tabindex="0" data-lean-hover="x : ℝ" title="x : ℝ">x</span> <span class="k">in</span> (<span class="n">0</span> : <span class="ty">ℝ</span>)..<span class="n">1</span>, <span class="lean-hover" tabindex="0" data-lean-hover="Real.exp : ℝ → ℝ
 
-The real exponential function, defined as the real part of the complex exponential" title="Real.exp : ℝ → ℝ
+The real exponential function, defined as the real part of the complex exponential " title="Real.exp : ℝ → ℝ
 
-The real exponential function, defined as the real part of the complex exponential">Real.exp</span> <span class="lean-hover" tabindex="0" data-lean-hover="x : ℝ" title="x : ℝ">x</span>) - <span class="n">17182818</span> / <span class="n">10000000</span>| ≤ <span class="n">1</span> / <span class="n">10000</span> := <span class="lean-hover" tabindex="0" data-lean-hover="Before
+The real exponential function, defined as the real part of the complex exponential ">Real.exp</span> <span class="lean-hover" tabindex="0" data-lean-hover="x : ℝ" title="x : ℝ">x</span>) - <span class="n">17182818</span> / <span class="n">10000000</span>| ≤ <span class="n">1</span> / <span class="n">10000</span> := <span class="lean-hover" tabindex="0" data-lean-hover="Before
 
 ⊢ |(∫ (x : ℝ) in 0..1, Real.exp x) - 17182818 / 10000000| ≤ 1 / 10000
 
@@ -520,9 +520,9 @@ no goals">fast</span>]</pre></div></div><div class="cell out" id="out-13"><span 
 <p><code class="lean">[use_floats]</code> computes the same bound with binary64 floats, and <code class="lean">(arith := binary128)</code> with binary128:</p>
 <div class="cells"><div class="cell in" id="in-14"><a class="label" href="#in-14">In[14]:=</a><div class="cell-body"><pre class="lean"><span class="k">example</span> (<span class="lean-hover" tabindex="0" data-lean-hover="x : ℝ" title="x : ℝ">x</span> : <span class="ty">ℝ</span>) (<span class="lean-hover" tabindex="0" data-lean-hover="h₀ : 0 ≤ x" title="h₀ : 0 ≤ x">h₀</span> : <span class="n">0</span> ≤ <span class="lean-hover" tabindex="0" data-lean-hover="x : ℝ" title="x : ℝ">x</span>) (<span class="lean-hover" tabindex="0" data-lean-hover="h₁ : x ≤ 1" title="h₁ : x ≤ 1">h₁</span> : <span class="lean-hover" tabindex="0" data-lean-hover="x : ℝ" title="x : ℝ">x</span> ≤ <span class="n">1</span>) : <span class="lean-hover" tabindex="0" data-lean-hover="Real.exp : ℝ → ℝ
 
-The real exponential function, defined as the real part of the complex exponential" title="Real.exp : ℝ → ℝ
+The real exponential function, defined as the real part of the complex exponential " title="Real.exp : ℝ → ℝ
 
-The real exponential function, defined as the real part of the complex exponential">Real.exp</span> <span class="lean-hover" tabindex="0" data-lean-hover="x : ℝ" title="x : ℝ">x</span> ≤ <span class="n">2.72</span> := <span class="lean-hover" tabindex="0" data-lean-hover="Before
+The real exponential function, defined as the real part of the complex exponential ">Real.exp</span> <span class="lean-hover" tabindex="0" data-lean-hover="x : ℝ" title="x : ℝ">x</span> ≤ <span class="n">2.72</span> := <span class="lean-hover" tabindex="0" data-lean-hover="Before
 
 x : ℝ
 h₀ : 0 ≤ x
@@ -574,9 +574,9 @@ After
 no goals">use_floats</span>]</pre></div></div><div class="cell out" id="out-14"><span class="label">Out[14]=</span><div class="cell-body"><div class="msg ok"><p><span class="tick" aria-hidden="true">✓</span> Lean accepts the proof.</p></div></div></div></div>
 <div class="cells"><div class="cell in" id="in-15"><a class="label" href="#in-15">In[15]:=</a><div class="cell-body"><pre class="lean"><span class="k">example</span> (<span class="lean-hover" tabindex="0" data-lean-hover="x : ℝ" title="x : ℝ">x</span> : <span class="ty">ℝ</span>) (<span class="lean-hover" tabindex="0" data-lean-hover="h₀ : 0 ≤ x" title="h₀ : 0 ≤ x">h₀</span> : <span class="n">0</span> ≤ <span class="lean-hover" tabindex="0" data-lean-hover="x : ℝ" title="x : ℝ">x</span>) (<span class="lean-hover" tabindex="0" data-lean-hover="h₁ : x ≤ 1" title="h₁ : x ≤ 1">h₁</span> : <span class="lean-hover" tabindex="0" data-lean-hover="x : ℝ" title="x : ℝ">x</span> ≤ <span class="n">1</span>) : <span class="lean-hover" tabindex="0" data-lean-hover="Real.exp : ℝ → ℝ
 
-The real exponential function, defined as the real part of the complex exponential" title="Real.exp : ℝ → ℝ
+The real exponential function, defined as the real part of the complex exponential " title="Real.exp : ℝ → ℝ
 
-The real exponential function, defined as the real part of the complex exponential">Real.exp</span> <span class="lean-hover" tabindex="0" data-lean-hover="x : ℝ" title="x : ℝ">x</span> ≤ <span class="n">2.72</span> := <span class="lean-hover" tabindex="0" data-lean-hover="Before
+The real exponential function, defined as the real part of the complex exponential ">Real.exp</span> <span class="lean-hover" tabindex="0" data-lean-hover="x : ℝ" title="x : ℝ">x</span> ≤ <span class="n">2.72</span> := <span class="lean-hover" tabindex="0" data-lean-hover="Before
 
 x : ℝ
 h₀ : 0 ≤ x
@@ -646,9 +646,9 @@ no goals">binary128</span>)</pre></div></div><div class="cell out" id="out-15"><
 <p>With floats, <code class="lean">(depth := <span class="n">5</span>)</code> evaluates the sine on 32 pieces of <span class="inline-math"><math alttext="[0, 1]" xmlns="http://www.w3.org/1998/Math/MathML" display="inline"><mrow><mo stretchy="false">[</mo><mn>0</mn><mo>&#x0002C;</mo><mn>1</mn><mo stretchy="false">]</mo></mrow></math></span>:</p>
 <div class="cells"><div class="cell in" id="in-16"><a class="label" href="#in-16">In[16]:=</a><div class="cell-body"><pre class="lean"><span class="k">example</span> (<span class="lean-hover" tabindex="0" data-lean-hover="x : ℝ" title="x : ℝ">x</span> : <span class="ty">ℝ</span>) (<span class="lean-hover" tabindex="0" data-lean-hover="h₀ : 0 ≤ x" title="h₀ : 0 ≤ x">h₀</span> : <span class="n">0</span> ≤ <span class="lean-hover" tabindex="0" data-lean-hover="x : ℝ" title="x : ℝ">x</span>) (<span class="lean-hover" tabindex="0" data-lean-hover="h₁ : x ≤ 1" title="h₁ : x ≤ 1">h₁</span> : <span class="lean-hover" tabindex="0" data-lean-hover="x : ℝ" title="x : ℝ">x</span> ≤ <span class="n">1</span>) : <span class="lean-hover" tabindex="0" data-lean-hover="Real.sin : ℝ → ℝ
 
-The real sine function, defined as the real part of the complex sine" title="Real.sin : ℝ → ℝ
+The real sine function, defined as the real part of the complex sine " title="Real.sin : ℝ → ℝ
 
-The real sine function, defined as the real part of the complex sine">Real.sin</span> <span class="lean-hover" tabindex="0" data-lean-hover="x : ℝ" title="x : ℝ">x</span> ≤ <span class="n">0.85</span> := <span class="lean-hover" tabindex="0" data-lean-hover="Before
+The real sine function, defined as the real part of the complex sine ">Real.sin</span> <span class="lean-hover" tabindex="0" data-lean-hover="x : ℝ" title="x : ℝ">x</span> ≤ <span class="n">0.85</span> := <span class="lean-hover" tabindex="0" data-lean-hover="Before
 
 x : ℝ
 h₀ : 0 ≤ x
@@ -848,9 +848,9 @@ After
 no goals"><span class="n">4</span></span>]</pre></div></div><div class="cell out" id="out-18"><span class="label">Out[18]=</span><div class="cell-body"><div class="msg ok"><p><span class="tick" aria-hidden="true">✓</span> Lean accepts the proof.</p></div></div></div></div></div></details><details class="ex-section" id="applications"><summary><h3>Applications <span class="count">(2)</span></h3></summary><div class="ex-body"><p><code class="lean"><span class="t">cega</span></code> proves the numerical fact and <code class="lean"><span class="t">linarith</span></code> finishes. Only the three standard axioms are used:</p>
 <div class="cells"><div class="cell in" id="in-19"><a class="label" href="#in-19">In[19]:=</a><div class="cell-body"><pre class="lean"><span class="k">theorem</span> <span class="lean-hover" tabindex="0" data-lean-hover="cega_sin_lt_one : ∀ (x : ℝ), 0 ≤ x → x ≤ 1 → Real.sin x &lt; 1" title="cega_sin_lt_one : ∀ (x : ℝ), 0 ≤ x → x ≤ 1 → Real.sin x &lt; 1">cega_sin_lt_one</span> (<span class="lean-hover" tabindex="0" data-lean-hover="x : ℝ" title="x : ℝ">x</span> : <span class="ty">ℝ</span>) (<span class="lean-hover" tabindex="0" data-lean-hover="h₀ : 0 ≤ x" title="h₀ : 0 ≤ x">h₀</span> : <span class="n">0</span> ≤ <span class="lean-hover" tabindex="0" data-lean-hover="x : ℝ" title="x : ℝ">x</span>) (<span class="lean-hover" tabindex="0" data-lean-hover="h₁ : x ≤ 1" title="h₁ : x ≤ 1">h₁</span> : <span class="lean-hover" tabindex="0" data-lean-hover="x : ℝ" title="x : ℝ">x</span> ≤ <span class="n">1</span>) : <span class="lean-hover" tabindex="0" data-lean-hover="Real.sin : ℝ → ℝ
 
-The real sine function, defined as the real part of the complex sine" title="Real.sin : ℝ → ℝ
+The real sine function, defined as the real part of the complex sine " title="Real.sin : ℝ → ℝ
 
-The real sine function, defined as the real part of the complex sine">Real.sin</span> <span class="lean-hover" tabindex="0" data-lean-hover="x : ℝ" title="x : ℝ">x</span> &lt; <span class="n">1</span> := <span class="lean-hover" tabindex="0" data-lean-hover="Before
+The real sine function, defined as the real part of the complex sine ">Real.sin</span> <span class="lean-hover" tabindex="0" data-lean-hover="x : ℝ" title="x : ℝ">x</span> &lt; <span class="n">1</span> := <span class="lean-hover" tabindex="0" data-lean-hover="Before
 
 x : ℝ
 h₀ : 0 ≤ x
@@ -895,9 +895,9 @@ h₁ : x ≤ 1
 h : Real.sin x ≤ 17 / 20
 ⊢ Real.sin x &lt; 1"><span class="k">have</span></span> <span class="lean-hover" tabindex="0" data-lean-hover="h : Real.sin x ≤ 17 / 20" title="h : Real.sin x ≤ 17 / 20">h</span> : <span class="lean-hover" tabindex="0" data-lean-hover="Real.sin : ℝ → ℝ
 
-The real sine function, defined as the real part of the complex sine" title="Real.sin : ℝ → ℝ
+The real sine function, defined as the real part of the complex sine " title="Real.sin : ℝ → ℝ
 
-The real sine function, defined as the real part of the complex sine">Real.sin</span> <span class="lean-hover" tabindex="0" data-lean-hover="x : ℝ" title="x : ℝ">x</span> ≤ <span class="lean-hover" tabindex="0" data-lean-hover="Before
+The real sine function, defined as the real part of the complex sine ">Real.sin</span> <span class="lean-hover" tabindex="0" data-lean-hover="x : ℝ" title="x : ℝ">x</span> ≤ <span class="lean-hover" tabindex="0" data-lean-hover="Before
 
 x : ℝ
 h₀ : 0 ≤ x
@@ -1003,19 +1003,21 @@ After
 no goals"><span class="t">linarith</span></span>
 
 <span class="lean-hover" tabindex="0" data-lean-hover="Prints the axioms used by a declaration, directly or indirectly.
-Please consult [the reference manual](https://lean-lang.org/doc/reference/4.36.0/find/?domain=Verso.Genre.Manual.section&amp;name=validating-proofs) to understand the significance of the output." title="Prints the axioms used by a declaration, directly or indirectly.
-Please consult [the reference manual](https://lean-lang.org/doc/reference/4.36.0/find/?domain=Verso.Genre.Manual.section&amp;name=validating-proofs) to understand the significance of the output."><span class="k">#print</span></span> axioms <span class="lean-hover" tabindex="0" data-lean-hover="cega_sin_lt_one : ∀ (x : ℝ), 0 ≤ x → x ≤ 1 → Real.sin x &lt; 1" title="cega_sin_lt_one : ∀ (x : ℝ), 0 ≤ x → x ≤ 1 → Real.sin x &lt; 1">cega_sin_lt_one</span></pre></div></div><div class="cell out" id="out-19"><span class="label">Out[19]=</span><div class="cell-body"><div class="msg axioms"><p><code>cega_sin_lt_one</code> depends on the axioms <code>propext</code>, <code>Classical.choice</code>, <code>Quot.sound</code>.</p></div></div></div></div>
+Please consult [the reference manual](https://lean-lang.org/doc/reference/4.37.0/find/?domain=Verso.Genre.Manual.section&amp;name=validating-proofs) to understand the significance of the output." title="Prints the axioms used by a declaration, directly or indirectly.
+Please consult [the reference manual](https://lean-lang.org/doc/reference/4.37.0/find/?domain=Verso.Genre.Manual.section&amp;name=validating-proofs) to understand the significance of the output."><span class="k">#print</span></span> axioms <span class="lean-hover" tabindex="0" data-lean-hover="cega_sin_lt_one : ∀ (x : ℝ), 0 ≤ x → x ≤ 1 → Real.sin x &lt; 1" title="cega_sin_lt_one : ∀ (x : ℝ), 0 ≤ x → x ≤ 1 → Real.sin x &lt; 1">cega_sin_lt_one</span></pre></div></div><div class="cell out" id="out-19"><span class="label">Out[19]=</span><div class="cell-body"><div class="msg axioms"><p><code>cega_sin_lt_one</code> depends on the axioms <code>propext</code>, <code>Classical.choice</code>, <code>Quot.sound</code>.</p></div></div></div></div>
 <hr class="sep">
 <p>The digits that <a class="sym" href="N.html"><code class="lean">N</code></a> prints, as a bound:</p>
 <div class="cells"><div class="cell in" id="in-20"><a class="label" href="#in-20">In[20]:=</a><div class="cell-body"><pre class="lean"><span class="k">example</span> : <span class="lean-hover" tabindex="0" data-lean-hover="Real.sqrt : ℝ → ℝ
 
 The square root of a real number. This returns 0 for negative inputs.
 
-This has notation `√x`. Note that `√x⁻¹` is parsed as `√(x⁻¹)`." title="Real.sqrt : ℝ → ℝ
+This has notation `√x`. Note that `√x⁻¹` is parsed as `√(x⁻¹)`.
+" title="Real.sqrt : ℝ → ℝ
 
 The square root of a real number. This returns 0 for negative inputs.
 
-This has notation `√x`. Note that `√x⁻¹` is parsed as `√(x⁻¹)`.">Real.sqrt</span> <span class="n">2</span> ≤ <span class="n">1.415</span> := <span class="lean-hover" tabindex="0" data-lean-hover="Before
+This has notation `√x`. Note that `√x⁻¹` is parsed as `√(x⁻¹)`.
+">Real.sqrt</span> <span class="n">2</span> ≤ <span class="n">1.415</span> := <span class="lean-hover" tabindex="0" data-lean-hover="Before
 
 ⊢ √2 ≤ 1.415
 
@@ -1039,9 +1041,9 @@ After
 no goals"><span class="t">cega</span></span></pre></div></div><div class="cell out" id="out-20"><span class="label">Out[20]=</span><div class="cell-body"><div class="msg ok"><p><span class="tick" aria-hidden="true">✓</span> Lean accepts the proof.</p></div></div></div></div></div></details><details class="ex-section" id="properties-and-relations"><summary><h3>Properties and Relations <span class="count">(3)</span></h3></summary><div class="ex-body"><p><a class="sym" href="cega-query.html"><code class="lean"><span class="t">cega?</span></code></a> proves the goal and tells you the explicit query that did it:</p>
 <div class="cells"><div class="cell in" id="in-21"><a class="label" href="#in-21">In[21]:=</a><div class="cell-body"><pre class="lean"><span class="k">example</span> (<span class="lean-hover" tabindex="0" data-lean-hover="x : ℝ" title="x : ℝ">x</span> : <span class="ty">ℝ</span>) (<span class="lean-hover" tabindex="0" data-lean-hover="h₀ : 0 ≤ x" title="h₀ : 0 ≤ x">h₀</span> : <span class="n">0</span> ≤ <span class="lean-hover" tabindex="0" data-lean-hover="x : ℝ" title="x : ℝ">x</span>) (<span class="lean-hover" tabindex="0" data-lean-hover="h₁ : x ≤ 1" title="h₁ : x ≤ 1">h₁</span> : <span class="lean-hover" tabindex="0" data-lean-hover="x : ℝ" title="x : ℝ">x</span> ≤ <span class="n">1</span>) : <span class="lean-hover" tabindex="0" data-lean-hover="Real.sin : ℝ → ℝ
 
-The real sine function, defined as the real part of the complex sine" title="Real.sin : ℝ → ℝ
+The real sine function, defined as the real part of the complex sine " title="Real.sin : ℝ → ℝ
 
-The real sine function, defined as the real part of the complex sine">Real.sin</span> <span class="lean-hover" tabindex="0" data-lean-hover="x : ℝ" title="x : ℝ">x</span> ≤ <span class="n">0.85</span> := <span class="lean-hover" tabindex="0" data-lean-hover="Before
+The real sine function, defined as the real part of the complex sine ">Real.sin</span> <span class="lean-hover" tabindex="0" data-lean-hover="x : ℝ" title="x : ℝ">x</span> ≤ <span class="n">0.85</span> := <span class="lean-hover" tabindex="0" data-lean-hover="Before
 
 x : ℝ
 h₀ : 0 ≤ x
@@ -1104,9 +1106,9 @@ Exact certified output: [0, 286337738405724074564845076175058320435/340282366920
 <p><a class="sym" href="cas.html"><code class="lean"><span class="t">cas</span></code></a> tries the same box route on ordinary inequalities:</p>
 <div class="cells"><div class="cell in" id="in-23"><a class="label" href="#in-23">In[23]:=</a><div class="cell-body"><pre class="lean"><span class="k">example</span> (<span class="lean-hover" tabindex="0" data-lean-hover="x : ℝ" title="x : ℝ">x</span> : <span class="ty">ℝ</span>) (<span class="lean-hover" tabindex="0" data-lean-hover="h₀ : 0 ≤ x" title="h₀ : 0 ≤ x">h₀</span> : <span class="n">0</span> ≤ <span class="lean-hover" tabindex="0" data-lean-hover="x : ℝ" title="x : ℝ">x</span>) (<span class="lean-hover" tabindex="0" data-lean-hover="h₁ : x ≤ 1" title="h₁ : x ≤ 1">h₁</span> : <span class="lean-hover" tabindex="0" data-lean-hover="x : ℝ" title="x : ℝ">x</span> ≤ <span class="n">1</span>) : <span class="lean-hover" tabindex="0" data-lean-hover="Real.sin : ℝ → ℝ
 
-The real sine function, defined as the real part of the complex sine" title="Real.sin : ℝ → ℝ
+The real sine function, defined as the real part of the complex sine " title="Real.sin : ℝ → ℝ
 
-The real sine function, defined as the real part of the complex sine">Real.sin</span> <span class="lean-hover" tabindex="0" data-lean-hover="x : ℝ" title="x : ℝ">x</span> ≤ <span class="n">0.85</span> := <span class="lean-hover" tabindex="0" data-lean-hover="Before
+The real sine function, defined as the real part of the complex sine ">Real.sin</span> <span class="lean-hover" tabindex="0" data-lean-hover="x : ℝ" title="x : ℝ">x</span> ≤ <span class="n">0.85</span> := <span class="lean-hover" tabindex="0" data-lean-hover="Before
 
 x : ℝ
 h₀ : 0 ≤ x
@@ -1142,9 +1144,9 @@ After
 no goals"><span class="t">cas</span></span></pre></div></div><div class="cell out" id="out-23"><span class="label">Out[23]=</span><div class="cell-body"><div class="msg ok"><p><span class="tick" aria-hidden="true">✓</span> Lean accepts the proof.</p></div></div></div></div></div></details><details class="ex-section" id="possible-issues"><summary><h3>Possible Issues <span class="count">(7)</span></h3></summary><div class="ex-body"><p>A false bound is refused. Here <span class="inline-math"><math alttext="\sin 1 &gt; 0.84" xmlns="http://www.w3.org/1998/Math/MathML" display="inline"><mrow><mi>sin</mi><mspace width="0.1667em"/><mn>1</mn><mo>&#x0003E;</mo><mn>0.84</mn></mrow></math></span>:</p>
 <div class="cells"><div class="cell in" id="in-24"><a class="label" href="#in-24">In[24]:=</a><div class="cell-body"><pre class="lean"><span class="k">example</span> (<span class="lean-hover" tabindex="0" data-lean-hover="x : ℝ" title="x : ℝ">x</span> : <span class="ty">ℝ</span>) (<span class="lean-hover" tabindex="0" data-lean-hover="h₀ : 0 ≤ x" title="h₀ : 0 ≤ x">h₀</span> : <span class="n">0</span> ≤ <span class="lean-hover" tabindex="0" data-lean-hover="x : ℝ" title="x : ℝ">x</span>) (<span class="lean-hover" tabindex="0" data-lean-hover="h₁ : x ≤ 1" title="h₁ : x ≤ 1">h₁</span> : <span class="lean-hover" tabindex="0" data-lean-hover="x : ℝ" title="x : ℝ">x</span> ≤ <span class="n">1</span>) : <span class="lean-hover" tabindex="0" data-lean-hover="Real.sin : ℝ → ℝ
 
-The real sine function, defined as the real part of the complex sine" title="Real.sin : ℝ → ℝ
+The real sine function, defined as the real part of the complex sine " title="Real.sin : ℝ → ℝ
 
-The real sine function, defined as the real part of the complex sine">Real.sin</span> <span class="lean-hover" tabindex="0" data-lean-hover="x : ℝ" title="x : ℝ">x</span> ≤ <span class="n">0.8</span> := <span class="lean-hover" tabindex="0" data-lean-hover="Before
+The real sine function, defined as the real part of the complex sine ">Real.sin</span> <span class="lean-hover" tabindex="0" data-lean-hover="x : ℝ" title="x : ℝ">x</span> ≤ <span class="n">0.8</span> := <span class="lean-hover" tabindex="0" data-lean-hover="Before
 
 x : ℝ
 h₀ : 0 ≤ x
@@ -1254,9 +1256,9 @@ Bare `cega` proves an ordinary real inequality (`f x ≤ c`, `f x &lt; c`, `c �
 <p>Too few panels. The message gives the interval that the search proposes and the call to try next:</p>
 <div class="cells"><div class="cell in" id="in-26"><a class="label" href="#in-26">In[26]:=</a><div class="cell-body"><pre class="lean"><span class="k">example</span> : |(∫ <span class="lean-hover" tabindex="0" data-lean-hover="x : ℝ" title="x : ℝ">x</span> <span class="k">in</span> (<span class="n">0</span> : <span class="ty">ℝ</span>)..<span class="n">1</span>, <span class="lean-hover" tabindex="0" data-lean-hover="Real.exp : ℝ → ℝ
 
-The real exponential function, defined as the real part of the complex exponential" title="Real.exp : ℝ → ℝ
+The real exponential function, defined as the real part of the complex exponential " title="Real.exp : ℝ → ℝ
 
-The real exponential function, defined as the real part of the complex exponential">Real.exp</span> <span class="lean-hover" tabindex="0" data-lean-hover="x : ℝ" title="x : ℝ">x</span>) - <span class="n">17182818</span> / <span class="n">10000000</span>| ≤ <span class="n">1</span> / <span class="n">10000</span> := <span class="lean-hover" tabindex="0" data-lean-hover="Before
+The real exponential function, defined as the real part of the complex exponential ">Real.exp</span> <span class="lean-hover" tabindex="0" data-lean-hover="x : ℝ" title="x : ℝ">x</span>) - <span class="n">17182818</span> / <span class="n">10000000</span>| ≤ <span class="n">1</span> / <span class="n">10000</span> := <span class="lean-hover" tabindex="0" data-lean-hover="Before
 
 ⊢ |(∫ (x : ℝ) in 0..1, Real.exp x) - 17182818 / 10000000| ≤ 1 / 10000
 
@@ -1374,11 +1376,13 @@ Bare `cega` proves an ordinary real inequality (`f x ≤ c`, `f x &lt; c`, `c �
 
 The square root of a real number. This returns 0 for negative inputs.
 
-This has notation `√x`. Note that `√x⁻¹` is parsed as `√(x⁻¹)`." title="Real.sqrt : ℝ → ℝ
+This has notation `√x`. Note that `√x⁻¹` is parsed as `√(x⁻¹)`.
+" title="Real.sqrt : ℝ → ℝ
 
 The square root of a real number. This returns 0 for negative inputs.
 
-This has notation `√x`. Note that `√x⁻¹` is parsed as `√(x⁻¹)`.">Real.sqrt</span> <span class="n">2</span> ≤ <span class="n">1.41421356237309504880168872421</span> := <span class="lean-hover" tabindex="0" data-lean-hover="Before
+This has notation `√x`. Note that `√x⁻¹` is parsed as `√(x⁻¹)`.
+">Real.sqrt</span> <span class="n">2</span> ≤ <span class="n">1.41421356237309504880168872421</span> := <span class="lean-hover" tabindex="0" data-lean-hover="Before
 
 ⊢ √2 ≤ 1.41421356237309504880168872421
 
@@ -1631,9 +1635,9 @@ no goals"><span class="t">cega</span></span></pre></div></div><div class="cell o
 <p>The cosine on a short interval near 100:</p>
 <div class="cells"><div class="cell in" id="in-32"><a class="label" href="#in-32">In[32]:=</a><div class="cell-body"><pre class="lean"><span class="k">example</span> (<span class="lean-hover" tabindex="0" data-lean-hover="x : ℝ" title="x : ℝ">x</span> : <span class="ty">ℝ</span>) (<span class="lean-hover" tabindex="0" data-lean-hover="h0 : 100 ≤ x" title="h0 : 100 ≤ x">h0</span> : <span class="n">100</span> ≤ <span class="lean-hover" tabindex="0" data-lean-hover="x : ℝ" title="x : ℝ">x</span>) (<span class="lean-hover" tabindex="0" data-lean-hover="h1 : x ≤ 100001 / 1000" title="h1 : x ≤ 100001 / 1000">h1</span> : <span class="lean-hover" tabindex="0" data-lean-hover="x : ℝ" title="x : ℝ">x</span> ≤ <span class="n">100001</span> / <span class="n">1000</span>) : <span class="n">0.86</span> ≤ <span class="lean-hover" tabindex="0" data-lean-hover="Real.cos : ℝ → ℝ
 
-The real cosine function, defined as the real part of the complex cosine" title="Real.cos : ℝ → ℝ
+The real cosine function, defined as the real part of the complex cosine " title="Real.cos : ℝ → ℝ
 
-The real cosine function, defined as the real part of the complex cosine">Real.cos</span> <span class="lean-hover" tabindex="0" data-lean-hover="x : ℝ" title="x : ℝ">x</span> := <span class="lean-hover" tabindex="0" data-lean-hover="Before
+The real cosine function, defined as the real part of the complex cosine ">Real.cos</span> <span class="lean-hover" tabindex="0" data-lean-hover="x : ℝ" title="x : ℝ">x</span> := <span class="lean-hover" tabindex="0" data-lean-hover="Before
 
 x : ℝ
 h0 : 100 ≤ x

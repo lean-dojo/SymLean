@@ -76,8 +76,8 @@ After
 no goals"><span class="t">cas</span></span>
 
 <span class="lean-hover" tabindex="0" data-lean-hover="Prints the axioms used by a declaration, directly or indirectly.
-Please consult [the reference manual](https://lean-lang.org/doc/reference/4.36.0/find/?domain=Verso.Genre.Manual.section&amp;name=validating-proofs) to understand the significance of the output." title="Prints the axioms used by a declaration, directly or indirectly.
-Please consult [the reference manual](https://lean-lang.org/doc/reference/4.36.0/find/?domain=Verso.Genre.Manual.section&amp;name=validating-proofs) to understand the significance of the output."><span class="k">#print</span></span> axioms <span class="lean-hover" tabindex="0" data-lean-hover="charpoly_two : !![1, 2; 3, 4].charpoly = Polynomial.X ^ 2 - 5 * Polynomial.X - 2" title="charpoly_two : !![1, 2; 3, 4].charpoly = Polynomial.X ^ 2 - 5 * Polynomial.X - 2">charpoly_two</span></pre></div></div><div class="cell out" id="out-6"><span class="label">Out[6]=</span><div class="cell-body"><div class="msg axioms"><p><code>charpoly_two</code> depends on the axioms <code>propext</code>, <code>Classical.choice</code>, <code>Quot.sound</code>.</p></div></div></div></div>
+Please consult [the reference manual](https://lean-lang.org/doc/reference/4.37.0/find/?domain=Verso.Genre.Manual.section&amp;name=validating-proofs) to understand the significance of the output." title="Prints the axioms used by a declaration, directly or indirectly.
+Please consult [the reference manual](https://lean-lang.org/doc/reference/4.37.0/find/?domain=Verso.Genre.Manual.section&amp;name=validating-proofs) to understand the significance of the output."><span class="k">#print</span></span> axioms <span class="lean-hover" tabindex="0" data-lean-hover="charpoly_two : !![1, 2; 3, 4].charpoly = Polynomial.X ^ 2 - 5 * Polynomial.X - 2" title="charpoly_two : !![1, 2; 3, 4].charpoly = Polynomial.X ^ 2 - 5 * Polynomial.X - 2">charpoly_two</span></pre></div></div><div class="cell out" id="out-6"><span class="label">Out[6]=</span><div class="cell-body"><div class="msg axioms"><p><code>charpoly_two</code> depends on the axioms <code>propext</code>, <code>Classical.choice</code>, <code>Quot.sound</code>.</p></div></div></div></div>
 <hr class="sep">
 <p>With the theorem above, Mathlib’s Cayley-Hamilton theorem <code class="lean">Matrix.aeval_self_charpoly</code> says that the matrix is a root of the printed polynomial, <span class="inline-math"><math alttext="A^2 - 5 A - 2 I = 0" xmlns="http://www.w3.org/1998/Math/MathML" display="inline"><mrow><msup><mi>A</mi><mn>2</mn></msup><mo>&#x02212;</mo><mn>5</mn><mi>A</mi><mo>&#x02212;</mo><mn>2</mn><mi>I</mi><mo>&#x0003D;</mo><mn>0</mn></mrow></math></span>:</p>
 <div class="cells"><div class="cell in" id="in-7"><a class="label" href="#in-7">In[7]:=</a><div class="cell-body"><pre class="lean"><span class="k">example</span> : <span class="lean-hover" tabindex="0" data-lean-hover="Polynomial.aeval : {R A : Type} → [inst : CommSemiring R] → [inst_1 : Semiring A] → [inst_2 : Algebra R A] → A → Polynomial R →ₐ[R] A
@@ -85,25 +85,29 @@ Please consult [the reference manual](https://lean-lang.org/doc/reference/4.36.0
 Given a valuation `x` of the variable in an `R`-algebra `A`, `aeval R A x` is
 the unique `R`-algebra homomorphism from `R[X]` to `A` sending `X` to `x`.
 
-This is a stronger variant of the linear map `Polynomial.leval`." title="Polynomial.aeval : {R A : Type} → [inst : CommSemiring R] → [inst_1 : Semiring A] → [inst_2 : Algebra R A] → A → Polynomial R →ₐ[R] A
+This is a stronger variant of the linear map `Polynomial.leval`.
+" title="Polynomial.aeval : {R A : Type} → [inst : CommSemiring R] → [inst_1 : Semiring A] → [inst_2 : Algebra R A] → A → Polynomial R →ₐ[R] A
 
 Given a valuation `x` of the variable in an `R`-algebra `A`, `aeval R A x` is
 the unique `R`-algebra homomorphism from `R[X]` to `A` sending `X` to `x`.
 
-This is a stronger variant of the linear map `Polynomial.leval`.">Polynomial.aeval</span> !![(<span class="n">1</span> : <span class="ty">ℚ</span>), <span class="n">2</span>; <span class="n">3</span>, <span class="n">4</span>]
+This is a stronger variant of the linear map `Polynomial.leval`.
+">Polynomial.aeval</span> !![(<span class="n">1</span> : <span class="ty">ℚ</span>), <span class="n">2</span>; <span class="n">3</span>, <span class="n">4</span>]
     (<span class="lean-hover" tabindex="0" data-lean-hover="Polynomial.X : Polynomial ℚ" title="Polynomial.X : Polynomial ℚ">Polynomial.X</span> ^ <span class="n">2</span> - <span class="n">5</span> * <span class="lean-hover" tabindex="0" data-lean-hover="Polynomial.X : Polynomial ℚ" title="Polynomial.X : Polynomial ℚ">Polynomial.X</span> - <span class="n">2</span> : <span class="lean-hover" tabindex="0" data-lean-hover="Polynomial : (R : Type) → [Semiring R] → Type
 
 `Polynomial R` is the type of univariate polynomials over `R`,
 denoted as `R[X]` within the `Polynomial` namespace.
 
-Polynomials should be seen as (semi-)rings with the additional constructor `X`.
-The embedding from `R` is called `C`." title="Polynomial : (R : Type) → [Semiring R] → Type
+Polynomials should be seen as \(semi-\)rings with the additional constructor `X`.
+The embedding from `R` is called `C`.
+" title="Polynomial : (R : Type) → [Semiring R] → Type
 
 `Polynomial R` is the type of univariate polynomials over `R`,
 denoted as `R[X]` within the `Polynomial` namespace.
 
-Polynomials should be seen as (semi-)rings with the additional constructor `X`.
-The embedding from `R` is called `C`.">Polynomial</span> <span class="ty">ℚ</span>) = <span class="n">0</span> := <span class="lean-hover" tabindex="0" data-lean-hover="Before
+Polynomials should be seen as \(semi-\)rings with the additional constructor `X`.
+The embedding from `R` is called `C`.
+">Polynomial</span> <span class="ty">ℚ</span>) = <span class="n">0</span> := <span class="lean-hover" tabindex="0" data-lean-hover="Before
 
 ⊢ (Polynomial.aeval !![1, 2; 3, 4]) (Polynomial.X ^ 2 - 5 * Polynomial.X - 2) = 0
 

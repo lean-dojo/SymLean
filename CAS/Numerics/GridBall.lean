@@ -66,7 +66,7 @@ denominator, through every later step. We keep both, one for each purpose.
   pp. 179-208, <https://www.texmacs.org/joris/ball/ball-abs.html>. Section 3.1, (7), for the
   product of balls; Section 3.2 for a rounded center whose error bound is added to the radius,
   and for a flag that marks a possibly invalid ball.
-* Lean 4, release v4.36.0, <https://github.com/leanprover/lean4>. `type_checker::reduce_nat` in
+* Lean 4, release v4.37.0, <https://github.com/leanprover/lean4>. `type_checker::reduce_nat` in
   `src/kernel/type_checker.cpp` lists the natural-number operations the kernel evaluates on
   literals.
 -/

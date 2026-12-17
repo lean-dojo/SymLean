@@ -113,11 +113,13 @@ Guarantee: the kernel checked the certificate that the value minus the decimal i
 
 The square root of a real number. This returns 0 for negative inputs.
 
-This has notation `√x`. Note that `√x⁻¹` is parsed as `√(x⁻¹)`." title="Real.sqrt : ℝ → ℝ
+This has notation `√x`. Note that `√x⁻¹` is parsed as `√(x⁻¹)`.
+" title="Real.sqrt : ℝ → ℝ
 
 The square root of a real number. This returns 0 for negative inputs.
 
-This has notation `√x`. Note that `√x⁻¹` is parsed as `√(x⁻¹)`.">Real.sqrt</span> <span class="n">2</span> ≤ <span class="n">1.415</span> := <span class="lean-hover" tabindex="0" data-lean-hover="Before
+This has notation `√x`. Note that `√x⁻¹` is parsed as `√(x⁻¹)`.
+">Real.sqrt</span> <span class="n">2</span> ≤ <span class="n">1.415</span> := <span class="lean-hover" tabindex="0" data-lean-hover="Before
 
 ⊢ √2 ≤ 1.415
 
@@ -141,8 +143,8 @@ After
 no goals"><span class="t">cega</span></span>
 
 <span class="lean-hover" tabindex="0" data-lean-hover="Prints the axioms used by a declaration, directly or indirectly.
-Please consult [the reference manual](https://lean-lang.org/doc/reference/4.36.0/find/?domain=Verso.Genre.Manual.section&amp;name=validating-proofs) to understand the significance of the output." title="Prints the axioms used by a declaration, directly or indirectly.
-Please consult [the reference manual](https://lean-lang.org/doc/reference/4.36.0/find/?domain=Verso.Genre.Manual.section&amp;name=validating-proofs) to understand the significance of the output."><span class="k">#print</span></span> axioms <span class="lean-hover" tabindex="0" data-lean-hover="digits_sqrt_two : √2 ≤ 1.415" title="digits_sqrt_two : √2 ≤ 1.415">digits_sqrt_two</span></pre></div></div><div class="cell out" id="out-14"><span class="label">Out[14]=</span><div class="cell-body"><div class="msg axioms"><p><code>digits_sqrt_two</code> depends on the axioms <code>propext</code>, <code>Classical.choice</code>, <code>Quot.sound</code>.</p></div></div></div></div>
+Please consult [the reference manual](https://lean-lang.org/doc/reference/4.37.0/find/?domain=Verso.Genre.Manual.section&amp;name=validating-proofs) to understand the significance of the output." title="Prints the axioms used by a declaration, directly or indirectly.
+Please consult [the reference manual](https://lean-lang.org/doc/reference/4.37.0/find/?domain=Verso.Genre.Manual.section&amp;name=validating-proofs) to understand the significance of the output."><span class="k">#print</span></span> axioms <span class="lean-hover" tabindex="0" data-lean-hover="digits_sqrt_two : √2 ≤ 1.415" title="digits_sqrt_two : √2 ≤ 1.415">digits_sqrt_two</span></pre></div></div><div class="cell out" id="out-14"><span class="label">Out[14]=</span><div class="cell-body"><div class="msg axioms"><p><code>digits_sqrt_two</code> depends on the axioms <code>propext</code>, <code>Classical.choice</code>, <code>Quot.sound</code>.</p></div></div></div></div>
 <hr class="sep">
 <p>A constant from a closed form. Here is <span class="inline-math"><math alttext="\arctan \tfrac{1}{3} + \log 3 + \sqrt 5" xmlns="http://www.w3.org/1998/Math/MathML" display="inline"><mrow><mi>arctan</mi><mstyle displaystyle="false" scriptlevel="0"><mfrac><mrow><mn>1</mn></mrow><mrow><mn>3</mn></mrow></mfrac></mstyle><mo>&#x0002B;</mo><mi>log</mi><mspace width="0.1667em"/><mn>3</mn><mo>&#x0002B;</mo><msqrt><mn>5</mn></msqrt></mrow></math></span> to 40 digits:</p>
 <div class="cells"><div class="cell in" id="in-15"><a class="label" href="#in-15">In[15]:=</a><div class="cell-body"><pre class="lean"><span class="lean-hover" tabindex="0" data-lean-hover="`#cas [N d] e` prints the first `d` significant decimal digits of the closed real expression

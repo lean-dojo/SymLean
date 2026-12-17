@@ -42,9 +42,9 @@ and `q` in `ℚ[X]`."><span class="k">#cas</span></span> [<span class="m">polyno
 <div class="cells"><div class="cell in" id="in-5"><a class="label" href="#in-5">In[5]:=</a><div class="cell-body"><pre class="lean"><span class="k">open</span> Polynomial <span class="k">in</span>
 <span class="k">theorem</span> <span class="lean-hover" tabindex="0" data-lean-hover="gcd_of_quadratics : gcd (X ^ 2 - 1) (X ^ 2 - 2 * X + 1) = X - 1" title="gcd_of_quadratics : gcd (X ^ 2 - 1) (X ^ 2 - 2 * X + 1) = X - 1">gcd_of_quadratics</span> : <span class="lean-hover" tabindex="0" data-lean-hover="gcd : {α : Type} → {inst : CommMonoidWithZero α} → [self : GCDMonoid α] → α → α → α
 
-The greatest common divisor between two elements." title="gcd : {α : Type} → {inst : CommMonoidWithZero α} → [self : GCDMonoid α] → α → α → α
+The greatest common divisor between two elements. " title="gcd : {α : Type} → {inst : CommMonoidWithZero α} → [self : GCDMonoid α] → α → α → α
 
-The greatest common divisor between two elements.">gcd</span> (<span class="lean-hover" tabindex="0" data-lean-hover="X : ℚ[X]" title="X : ℚ[X]">X</span> ^ <span class="n">2</span> - <span class="n">1</span> : <span class="ty">ℚ</span>[X]) (<span class="lean-hover" tabindex="0" data-lean-hover="X : ℚ[X]" title="X : ℚ[X]">X</span> ^ <span class="n">2</span> - <span class="n">2</span> * <span class="lean-hover" tabindex="0" data-lean-hover="X : ℚ[X]" title="X : ℚ[X]">X</span> + <span class="n">1</span>) = <span class="lean-hover" tabindex="0" data-lean-hover="X : ℚ[X]" title="X : ℚ[X]">X</span> - <span class="n">1</span> := <span class="lean-hover" tabindex="0" data-lean-hover="Before
+The greatest common divisor between two elements. ">gcd</span> (<span class="lean-hover" tabindex="0" data-lean-hover="X : ℚ[X]" title="X : ℚ[X]">X</span> ^ <span class="n">2</span> - <span class="n">1</span> : <span class="ty">ℚ</span>[X]) (<span class="lean-hover" tabindex="0" data-lean-hover="X : ℚ[X]" title="X : ℚ[X]">X</span> ^ <span class="n">2</span> - <span class="n">2</span> * <span class="lean-hover" tabindex="0" data-lean-hover="X : ℚ[X]" title="X : ℚ[X]">X</span> + <span class="n">1</span>) = <span class="lean-hover" tabindex="0" data-lean-hover="X : ℚ[X]" title="X : ℚ[X]">X</span> - <span class="n">1</span> := <span class="lean-hover" tabindex="0" data-lean-hover="Before
 
 ⊢ gcd (X ^ 2 - 1) (X ^ 2 - 2 * X + 1) = X - 1
 
@@ -68,16 +68,16 @@ After
 no goals"><span class="t">cas</span></span>
 
 <span class="lean-hover" tabindex="0" data-lean-hover="Prints the axioms used by a declaration, directly or indirectly.
-Please consult [the reference manual](https://lean-lang.org/doc/reference/4.36.0/find/?domain=Verso.Genre.Manual.section&amp;name=validating-proofs) to understand the significance of the output." title="Prints the axioms used by a declaration, directly or indirectly.
-Please consult [the reference manual](https://lean-lang.org/doc/reference/4.36.0/find/?domain=Verso.Genre.Manual.section&amp;name=validating-proofs) to understand the significance of the output."><span class="k">#print</span></span> axioms <span class="lean-hover" tabindex="0" data-lean-hover="gcd_of_quadratics : gcd (Polynomial.X ^ 2 - 1) (Polynomial.X ^ 2 - 2 * Polynomial.X + 1) = Polynomial.X - 1" title="gcd_of_quadratics : gcd (Polynomial.X ^ 2 - 1) (Polynomial.X ^ 2 - 2 * Polynomial.X + 1) = Polynomial.X - 1">gcd_of_quadratics</span></pre></div></div><div class="cell out" id="out-5"><span class="label">Out[5]=</span><div class="cell-body"><div class="msg axioms"><p><code>gcd_of_quadratics</code> depends on the axioms <code>propext</code>, <code>Classical.choice</code>, <code>Quot.sound</code>.</p></div></div></div></div>
+Please consult [the reference manual](https://lean-lang.org/doc/reference/4.37.0/find/?domain=Verso.Genre.Manual.section&amp;name=validating-proofs) to understand the significance of the output." title="Prints the axioms used by a declaration, directly or indirectly.
+Please consult [the reference manual](https://lean-lang.org/doc/reference/4.37.0/find/?domain=Verso.Genre.Manual.section&amp;name=validating-proofs) to understand the significance of the output."><span class="k">#print</span></span> axioms <span class="lean-hover" tabindex="0" data-lean-hover="gcd_of_quadratics : gcd (Polynomial.X ^ 2 - 1) (Polynomial.X ^ 2 - 2 * Polynomial.X + 1) = Polynomial.X - 1" title="gcd_of_quadratics : gcd (Polynomial.X ^ 2 - 1) (Polynomial.X ^ 2 - 2 * Polynomial.X + 1) = Polynomial.X - 1">gcd_of_quadratics</span></pre></div></div><div class="cell out" id="out-5"><span class="label">Out[5]=</span><div class="cell-body"><div class="msg axioms"><p><code>gcd_of_quadratics</code> depends on the axioms <code>propext</code>, <code>Classical.choice</code>, <code>Quot.sound</code>.</p></div></div></div></div>
 <hr class="sep">
 <p>The tactic <code class="lean"><span class="t">cas</span></code> takes the equation either way round:</p>
 <div class="cells"><div class="cell in" id="in-6"><a class="label" href="#in-6">In[6]:=</a><div class="cell-body"><pre class="lean"><span class="k">open</span> Polynomial <span class="k">in</span>
 <span class="k">example</span> : <span class="lean-hover" tabindex="0" data-lean-hover="X : ℚ[X]" title="X : ℚ[X]">X</span> - <span class="n">1</span> = <span class="lean-hover" tabindex="0" data-lean-hover="gcd : {α : Type} → {inst : CommMonoidWithZero α} → [self : GCDMonoid α] → α → α → α
 
-The greatest common divisor between two elements." title="gcd : {α : Type} → {inst : CommMonoidWithZero α} → [self : GCDMonoid α] → α → α → α
+The greatest common divisor between two elements. " title="gcd : {α : Type} → {inst : CommMonoidWithZero α} → [self : GCDMonoid α] → α → α → α
 
-The greatest common divisor between two elements.">gcd</span> (<span class="lean-hover" tabindex="0" data-lean-hover="X : ℚ[X]" title="X : ℚ[X]">X</span> ^ <span class="n">2</span> - <span class="n">1</span> : <span class="ty">ℚ</span>[X]) (<span class="lean-hover" tabindex="0" data-lean-hover="X : ℚ[X]" title="X : ℚ[X]">X</span> ^ <span class="n">2</span> - <span class="n">2</span> * <span class="lean-hover" tabindex="0" data-lean-hover="X : ℚ[X]" title="X : ℚ[X]">X</span> + <span class="n">1</span>) := <span class="lean-hover" tabindex="0" data-lean-hover="Before
+The greatest common divisor between two elements. ">gcd</span> (<span class="lean-hover" tabindex="0" data-lean-hover="X : ℚ[X]" title="X : ℚ[X]">X</span> ^ <span class="n">2</span> - <span class="n">1</span> : <span class="ty">ℚ</span>[X]) (<span class="lean-hover" tabindex="0" data-lean-hover="X : ℚ[X]" title="X : ℚ[X]">X</span> ^ <span class="n">2</span> - <span class="n">2</span> * <span class="lean-hover" tabindex="0" data-lean-hover="X : ℚ[X]" title="X : ℚ[X]">X</span> + <span class="n">1</span>) := <span class="lean-hover" tabindex="0" data-lean-hover="Before
 
 ⊢ X - 1 = gcd (X ^ 2 - 1) (X ^ 2 - 2 * X + 1)
 
@@ -122,9 +122,9 @@ and `q` in `ℚ[X]`."><span class="k">#cas</span></span> [<span class="m">polyno
 <div class="cells"><div class="cell in" id="in-11"><a class="label" href="#in-11">In[11]:=</a><div class="cell-body"><pre class="lean"><span class="k">open</span> Polynomial <span class="k">in</span>
 <span class="k">example</span> : <span class="lean-hover" tabindex="0" data-lean-hover="gcd : {α : Type} → {inst : CommMonoidWithZero α} → [self : GCDMonoid α] → α → α → α
 
-The greatest common divisor between two elements." title="gcd : {α : Type} → {inst : CommMonoidWithZero α} → [self : GCDMonoid α] → α → α → α
+The greatest common divisor between two elements. " title="gcd : {α : Type} → {inst : CommMonoidWithZero α} → [self : GCDMonoid α] → α → α → α
 
-The greatest common divisor between two elements.">gcd</span> (<span class="lean-hover" tabindex="0" data-lean-hover="X : ℚ[X]" title="X : ℚ[X]">X</span> ^ <span class="n">2</span> - <span class="n">1</span> : <span class="ty">ℚ</span>[X]) (<span class="lean-hover" tabindex="0" data-lean-hover="X : ℚ[X]" title="X : ℚ[X]">X</span> - <span class="n">1</span>) = <span class="lean-hover" tabindex="0" data-lean-hover="X : ℚ[X]" title="X : ℚ[X]">X</span> + <span class="n">1</span> := <span class="lean-hover" tabindex="0" data-lean-hover="Before
+The greatest common divisor between two elements. ">gcd</span> (<span class="lean-hover" tabindex="0" data-lean-hover="X : ℚ[X]" title="X : ℚ[X]">X</span> ^ <span class="n">2</span> - <span class="n">1</span> : <span class="ty">ℚ</span>[X]) (<span class="lean-hover" tabindex="0" data-lean-hover="X : ℚ[X]" title="X : ℚ[X]">X</span> - <span class="n">1</span>) = <span class="lean-hover" tabindex="0" data-lean-hover="X : ℚ[X]" title="X : ℚ[X]">X</span> + <span class="n">1</span> := <span class="lean-hover" tabindex="0" data-lean-hover="Before
 
 ⊢ gcd (X ^ 2 - 1) (X - 1) = X + 1
 

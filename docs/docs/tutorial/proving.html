@@ -20,19 +20,19 @@
 <p>Mathlib’s <code class="lean">Real.log</code> is defined everywhere, with <span class="inline-math"><math alttext="\log x = \log \lvert x \rvert" xmlns="http://www.w3.org/1998/Math/MathML" display="inline"><mrow><mi>log</mi><mspace width="0.1667em"/><mi>x</mi><mo>&#x0003D;</mo><mi>log</mi><mo>&#x0007C;</mo><mi>x</mi><mo>&#x0007C;</mo></mrow></math></span> and <span class="inline-math"><math alttext="\log 0 = 0" xmlns="http://www.w3.org/1998/Math/MathML" display="inline"><mrow><mi>log</mi><mspace width="0.1667em"/><mn>0</mn><mo>&#x0003D;</mo><mn>0</mn></mrow></math></span>. So <span class="inline-math"><math alttext="\exp(\log x)" xmlns="http://www.w3.org/1998/Math/MathML" display="inline"><mrow><mi>exp</mi><mo stretchy="false">&#x00028;</mo><mi>log</mi><mspace width="0.1667em"/><mi>x</mi><mo stretchy="false">&#x00029;</mo></mrow></math></span> is <span class="inline-math"><math alttext="x" xmlns="http://www.w3.org/1998/Math/MathML" display="inline"><mrow><mi>x</mi></mrow></math></span>, <span class="inline-math"><math alttext="\lvert x \rvert" xmlns="http://www.w3.org/1998/Math/MathML" display="inline"><mrow><mo>&#x0007C;</mo><mi>x</mi><mo>&#x0007C;</mo></mrow></math></span> or <span class="inline-math"><math alttext="-x" xmlns="http://www.w3.org/1998/Math/MathML" display="inline"><mrow><mo>&#x02212;</mo><mi>x</mi></mrow></math></span>, depending on what you know about <span class="inline-math"><math alttext="x" xmlns="http://www.w3.org/1998/Math/MathML" display="inline"><mrow><mi>x</mi></mrow></math></span>, and <code class="lean"><span class="t">cas</span></code> proves whichever one your hypotheses support:</p>
 <div class="cells"><div class="cell in" id="in-1"><a class="label" href="#in-1">In[1]:=</a><div class="cell-body"><pre class="lean"><span class="k">example</span> (<span class="lean-hover" tabindex="0" data-lean-hover="x : ℝ" title="x : ℝ">x</span> : <span class="ty">ℝ</span>) (<span class="lean-hover" tabindex="0" data-lean-hover="hx : 0 &lt; x" title="hx : 0 &lt; x">hx</span> : <span class="n">0</span> &lt; <span class="lean-hover" tabindex="0" data-lean-hover="x : ℝ" title="x : ℝ">x</span>) : <span class="lean-hover" tabindex="0" data-lean-hover="Real.exp : ℝ → ℝ
 
-The real exponential function, defined as the real part of the complex exponential" title="Real.exp : ℝ → ℝ
+The real exponential function, defined as the real part of the complex exponential " title="Real.exp : ℝ → ℝ
 
-The real exponential function, defined as the real part of the complex exponential">Real.exp</span> (<span class="lean-hover" tabindex="0" data-lean-hover="Real.log : ℝ → ℝ
-
-The real logarithm function, equal to the inverse of the exponential for `x &gt; 0`,
-to `log |x|` for `x &lt; 0`, and to `0` for `0`. We use this unconventional extension to
-`(-∞, 0]` as it gives the formula `log (x * y) = log x + log y` for all nonzero `x` and `y`, and
-the derivative of `log` is `1/x` away from `0`." title="Real.log : ℝ → ℝ
+The real exponential function, defined as the real part of the complex exponential ">Real.exp</span> (<span class="lean-hover" tabindex="0" data-lean-hover="Real.log : ℝ → ℝ
 
 The real logarithm function, equal to the inverse of the exponential for `x &gt; 0`,
 to `log |x|` for `x &lt; 0`, and to `0` for `0`. We use this unconventional extension to
 `(-∞, 0]` as it gives the formula `log (x * y) = log x + log y` for all nonzero `x` and `y`, and
-the derivative of `log` is `1/x` away from `0`.">Real.log</span> <span class="lean-hover" tabindex="0" data-lean-hover="x : ℝ" title="x : ℝ">x</span>) = <span class="lean-hover" tabindex="0" data-lean-hover="x : ℝ" title="x : ℝ">x</span> := <span class="lean-hover" tabindex="0" data-lean-hover="Before
+the derivative of `log` is `1/x` away from `0`. " title="Real.log : ℝ → ℝ
+
+The real logarithm function, equal to the inverse of the exponential for `x &gt; 0`,
+to `log |x|` for `x &lt; 0`, and to `0` for `0`. We use this unconventional extension to
+`(-∞, 0]` as it gives the formula `log (x * y) = log x + log y` for all nonzero `x` and `y`, and
+the derivative of `log` is `1/x` away from `0`. ">Real.log</span> <span class="lean-hover" tabindex="0" data-lean-hover="x : ℝ" title="x : ℝ">x</span>) = <span class="lean-hover" tabindex="0" data-lean-hover="x : ℝ" title="x : ℝ">x</span> := <span class="lean-hover" tabindex="0" data-lean-hover="Before
 
 x : ℝ
 hx : 0 &lt; x
@@ -65,19 +65,19 @@ no goals"><span class="t">cas</span></span>
 
 <span class="k">example</span> (<span class="lean-hover" tabindex="0" data-lean-hover="x : ℝ" title="x : ℝ">x</span> : <span class="ty">ℝ</span>) (<span class="lean-hover" tabindex="0" data-lean-hover="hx : x ≠ 0" title="hx : x ≠ 0">hx</span> : <span class="lean-hover" tabindex="0" data-lean-hover="x : ℝ" title="x : ℝ">x</span> ≠ <span class="n">0</span>) : <span class="lean-hover" tabindex="0" data-lean-hover="Real.exp : ℝ → ℝ
 
-The real exponential function, defined as the real part of the complex exponential" title="Real.exp : ℝ → ℝ
+The real exponential function, defined as the real part of the complex exponential " title="Real.exp : ℝ → ℝ
 
-The real exponential function, defined as the real part of the complex exponential">Real.exp</span> (<span class="lean-hover" tabindex="0" data-lean-hover="Real.log : ℝ → ℝ
-
-The real logarithm function, equal to the inverse of the exponential for `x &gt; 0`,
-to `log |x|` for `x &lt; 0`, and to `0` for `0`. We use this unconventional extension to
-`(-∞, 0]` as it gives the formula `log (x * y) = log x + log y` for all nonzero `x` and `y`, and
-the derivative of `log` is `1/x` away from `0`." title="Real.log : ℝ → ℝ
+The real exponential function, defined as the real part of the complex exponential ">Real.exp</span> (<span class="lean-hover" tabindex="0" data-lean-hover="Real.log : ℝ → ℝ
 
 The real logarithm function, equal to the inverse of the exponential for `x &gt; 0`,
 to `log |x|` for `x &lt; 0`, and to `0` for `0`. We use this unconventional extension to
 `(-∞, 0]` as it gives the formula `log (x * y) = log x + log y` for all nonzero `x` and `y`, and
-the derivative of `log` is `1/x` away from `0`.">Real.log</span> <span class="lean-hover" tabindex="0" data-lean-hover="x : ℝ" title="x : ℝ">x</span>) = |<span class="lean-hover" tabindex="0" data-lean-hover="x : ℝ" title="x : ℝ">x</span>| := <span class="lean-hover" tabindex="0" data-lean-hover="Before
+the derivative of `log` is `1/x` away from `0`. " title="Real.log : ℝ → ℝ
+
+The real logarithm function, equal to the inverse of the exponential for `x &gt; 0`,
+to `log |x|` for `x &lt; 0`, and to `0` for `0`. We use this unconventional extension to
+`(-∞, 0]` as it gives the formula `log (x * y) = log x + log y` for all nonzero `x` and `y`, and
+the derivative of `log` is `1/x` away from `0`. ">Real.log</span> <span class="lean-hover" tabindex="0" data-lean-hover="x : ℝ" title="x : ℝ">x</span>) = |<span class="lean-hover" tabindex="0" data-lean-hover="x : ℝ" title="x : ℝ">x</span>| := <span class="lean-hover" tabindex="0" data-lean-hover="Before
 
 x : ℝ
 hx : x ≠ 0
@@ -110,19 +110,19 @@ no goals"><span class="t">cas</span></span>
 
 <span class="k">example</span> (<span class="lean-hover" tabindex="0" data-lean-hover="x : ℝ" title="x : ℝ">x</span> : <span class="ty">ℝ</span>) (<span class="lean-hover" tabindex="0" data-lean-hover="hx : x &lt; 0" title="hx : x &lt; 0">hx</span> : <span class="lean-hover" tabindex="0" data-lean-hover="x : ℝ" title="x : ℝ">x</span> &lt; <span class="n">0</span>) : <span class="lean-hover" tabindex="0" data-lean-hover="Real.exp : ℝ → ℝ
 
-The real exponential function, defined as the real part of the complex exponential" title="Real.exp : ℝ → ℝ
+The real exponential function, defined as the real part of the complex exponential " title="Real.exp : ℝ → ℝ
 
-The real exponential function, defined as the real part of the complex exponential">Real.exp</span> (<span class="lean-hover" tabindex="0" data-lean-hover="Real.log : ℝ → ℝ
-
-The real logarithm function, equal to the inverse of the exponential for `x &gt; 0`,
-to `log |x|` for `x &lt; 0`, and to `0` for `0`. We use this unconventional extension to
-`(-∞, 0]` as it gives the formula `log (x * y) = log x + log y` for all nonzero `x` and `y`, and
-the derivative of `log` is `1/x` away from `0`." title="Real.log : ℝ → ℝ
+The real exponential function, defined as the real part of the complex exponential ">Real.exp</span> (<span class="lean-hover" tabindex="0" data-lean-hover="Real.log : ℝ → ℝ
 
 The real logarithm function, equal to the inverse of the exponential for `x &gt; 0`,
 to `log |x|` for `x &lt; 0`, and to `0` for `0`. We use this unconventional extension to
 `(-∞, 0]` as it gives the formula `log (x * y) = log x + log y` for all nonzero `x` and `y`, and
-the derivative of `log` is `1/x` away from `0`.">Real.log</span> <span class="lean-hover" tabindex="0" data-lean-hover="x : ℝ" title="x : ℝ">x</span>) = -<span class="lean-hover" tabindex="0" data-lean-hover="x : ℝ" title="x : ℝ">x</span> := <span class="lean-hover" tabindex="0" data-lean-hover="Before
+the derivative of `log` is `1/x` away from `0`. " title="Real.log : ℝ → ℝ
+
+The real logarithm function, equal to the inverse of the exponential for `x &gt; 0`,
+to `log |x|` for `x &lt; 0`, and to `0` for `0`. We use this unconventional extension to
+`(-∞, 0]` as it gives the formula `log (x * y) = log x + log y` for all nonzero `x` and `y`, and
+the derivative of `log` is `1/x` away from `0`. ">Real.log</span> <span class="lean-hover" tabindex="0" data-lean-hover="x : ℝ" title="x : ℝ">x</span>) = -<span class="lean-hover" tabindex="0" data-lean-hover="x : ℝ" title="x : ℝ">x</span> := <span class="lean-hover" tabindex="0" data-lean-hover="Before
 
 x : ℝ
 hx : x &lt; 0
@@ -218,9 +218,9 @@ Guarantee: the listed solutions are distinct, each rational is a solution, each 
 <p>In the proof I state the derivative and let <code class="lean"><span class="t">cas</span></code> prove it, then show that it is positive by writing it as <span class="inline-math"><math alttext="3(x - 1)^2 + 1" xmlns="http://www.w3.org/1998/Math/MathML" display="inline"><mrow><mn>3</mn><mo stretchy="false">&#x00028;</mo><mi>x</mi><mo>&#x02212;</mo><mn>1</mn><msup><mo stretchy="false">&#x00029;</mo><mn>2</mn></msup><mo>&#x0002B;</mo><mn>1</mn></mrow></math></span>, an identity that <code class="lean"><span class="t">cas</span></code> proves too. And since a strictly monotone function is injective, the cubic takes no value twice:</p>
 <div class="cells"><div class="cell in" id="in-4"><a class="label" href="#in-4">In[4]:=</a><div class="cell-body"><pre class="lean"><span class="k">theorem</span> <span class="lean-hover" tabindex="0" data-lean-hover="cubic_strictMono : StrictMono fun x ↦ x ^ 3 - 3 * x ^ 2 + 4 * x" title="cubic_strictMono : StrictMono fun x ↦ x ^ 3 - 3 * x ^ 2 + 4 * x">cubic_strictMono</span> : <span class="lean-hover" tabindex="0" data-lean-hover="StrictMono : {α β : Type} → [Preorder α] → [Preorder β] → (α → β) → Prop
 
-A function `f` is strictly monotone if `a &lt; b` implies `f a &lt; f b`." title="StrictMono : {α β : Type} → [Preorder α] → [Preorder β] → (α → β) → Prop
+A function `f` is strictly monotone if `a &lt; b` implies `f a &lt; f b`. " title="StrictMono : {α β : Type} → [Preorder α] → [Preorder β] → (α → β) → Prop
 
-A function `f` is strictly monotone if `a &lt; b` implies `f a &lt; f b`.">StrictMono</span> (<span class="k">fun</span> <span class="lean-hover" tabindex="0" data-lean-hover="x : ℝ" title="x : ℝ">x</span> : <span class="ty">ℝ</span> ↦ <span class="lean-hover" tabindex="0" data-lean-hover="x : ℝ" title="x : ℝ">x</span> ^ <span class="n">3</span> - <span class="n">3</span> * <span class="lean-hover" tabindex="0" data-lean-hover="x : ℝ" title="x : ℝ">x</span> ^ <span class="n">2</span> + <span class="n">4</span> * <span class="lean-hover" tabindex="0" data-lean-hover="x : ℝ" title="x : ℝ">x</span>) := <span class="lean-hover" tabindex="0" data-lean-hover="Before
+A function `f` is strictly monotone if `a &lt; b` implies `f a &lt; f b`. ">StrictMono</span> (<span class="k">fun</span> <span class="lean-hover" tabindex="0" data-lean-hover="x : ℝ" title="x : ℝ">x</span> : <span class="ty">ℝ</span> ↦ <span class="lean-hover" tabindex="0" data-lean-hover="x : ℝ" title="x : ℝ">x</span> ^ <span class="n">3</span> - <span class="n">3</span> * <span class="lean-hover" tabindex="0" data-lean-hover="x : ℝ" title="x : ℝ">x</span> ^ <span class="n">2</span> + <span class="n">4</span> * <span class="lean-hover" tabindex="0" data-lean-hover="x : ℝ" title="x : ℝ">x</span>) := <span class="lean-hover" tabindex="0" data-lean-hover="Before
 
 ⊢ StrictMono fun x ↦ x ^ 3 - 3 * x ^ 2 + 4 * x
 
@@ -248,12 +248,12 @@ After
 Let `f : ℝ → ℝ` be a differentiable function. If `f&#x27;` is positive, then
 `f` is a strictly monotone function.
 Note that we don&#x27;t require differentiability explicitly as it already implied by the derivative
-being strictly positive." title="strictMono_of_deriv_pos : ∀ {f : ℝ → ℝ}, (∀ (x : ℝ), 0 &lt; deriv f x) → StrictMono f
+being strictly positive. " title="strictMono_of_deriv_pos : ∀ {f : ℝ → ℝ}, (∀ (x : ℝ), 0 &lt; deriv f x) → StrictMono f
 
 Let `f : ℝ → ℝ` be a differentiable function. If `f&#x27;` is positive, then
 `f` is a strictly monotone function.
 Note that we don&#x27;t require differentiability explicitly as it already implied by the derivative
-being strictly positive.">strictMono_of_deriv_pos</span>
+being strictly positive. ">strictMono_of_deriv_pos</span>
   <span class="lean-hover" tabindex="0" data-lean-hover="Before
 
 ⊢ ∀ (x : ℝ), 0 &lt; deriv (fun x ↦ x ^ 3 - 3 * x ^ 2 + 4 * x) x
@@ -693,8 +693,8 @@ no goals"><span class="t">cas</span></span>
   cubic_strictMono.injective <span class="lean-hover" tabindex="0" data-lean-hover="h : a ^ 3 - 3 * a ^ 2 + 4 * a = b ^ 3 - 3 * b ^ 2 + 4 * b" title="h : a ^ 3 - 3 * a ^ 2 + 4 * a = b ^ 3 - 3 * b ^ 2 + 4 * b">h</span>
 
 <span class="lean-hover" tabindex="0" data-lean-hover="Prints the axioms used by a declaration, directly or indirectly.
-Please consult [the reference manual](https://lean-lang.org/doc/reference/4.36.0/find/?domain=Verso.Genre.Manual.section&amp;name=validating-proofs) to understand the significance of the output." title="Prints the axioms used by a declaration, directly or indirectly.
-Please consult [the reference manual](https://lean-lang.org/doc/reference/4.36.0/find/?domain=Verso.Genre.Manual.section&amp;name=validating-proofs) to understand the significance of the output."><span class="k">#print</span></span> axioms <span class="lean-hover" tabindex="0" data-lean-hover="cubic_injective : ∀ (a b : ℝ), a ^ 3 - 3 * a ^ 2 + 4 * a = b ^ 3 - 3 * b ^ 2 + 4 * b → a = b" title="cubic_injective : ∀ (a b : ℝ), a ^ 3 - 3 * a ^ 2 + 4 * a = b ^ 3 - 3 * b ^ 2 + 4 * b → a = b">cubic_injective</span></pre></div></div><div class="cell out" id="out-4"><span class="label">Out[4]=</span><div class="cell-body"><div class="msg axioms"><p><code>cubic_injective</code> depends on the axioms <code>propext</code>, <code>Classical.choice</code>, <code>Quot.sound</code>.</p></div></div></div></div>
+Please consult [the reference manual](https://lean-lang.org/doc/reference/4.37.0/find/?domain=Verso.Genre.Manual.section&amp;name=validating-proofs) to understand the significance of the output." title="Prints the axioms used by a declaration, directly or indirectly.
+Please consult [the reference manual](https://lean-lang.org/doc/reference/4.37.0/find/?domain=Verso.Genre.Manual.section&amp;name=validating-proofs) to understand the significance of the output."><span class="k">#print</span></span> axioms <span class="lean-hover" tabindex="0" data-lean-hover="cubic_injective : ∀ (a b : ℝ), a ^ 3 - 3 * a ^ 2 + 4 * a = b ^ 3 - 3 * b ^ 2 + 4 * b → a = b" title="cubic_injective : ∀ (a b : ℝ), a ^ 3 - 3 * a ^ 2 + 4 * a = b ^ 3 - 3 * b ^ 2 + 4 * b → a = b">cubic_injective</span></pre></div></div><div class="cell out" id="out-4"><span class="label">Out[4]=</span><div class="cell-body"><div class="msg axioms"><p><code>cubic_injective</code> depends on the axioms <code>propext</code>, <code>Classical.choice</code>, <code>Quot.sound</code>.</p></div></div></div></div>
 <h2 id="conditions">Conditions from hypotheses<a class="anchor" href="#conditions" aria-label="Link to this section">#</a></h2>
 <p>When a rule needs a condition, you hand over the hypothesis that proves it with <code class="lean"><span class="t">using</span></code>. A logarithm of <span class="inline-math"><math alttext="-t" xmlns="http://www.w3.org/1998/Math/MathML" display="inline"><mrow><mo>&#x02212;</mo><mi>t</mi></mrow></math></span> needs <span class="inline-math"><math alttext="-t \ne 0" xmlns="http://www.w3.org/1998/Math/MathML" display="inline"><mrow><mo>&#x02212;</mo><mi>t</mi><mo>&#x02260;</mo><mn>0</mn></mrow></math></span>, which <span class="inline-math"><math alttext="x &lt; 0" xmlns="http://www.w3.org/1998/Math/MathML" display="inline"><mrow><mi>x</mi><mo>&#x0003C;</mo><mn>0</mn></mrow></math></span> gives, and <span class="inline-math"><math alttext="\int_a^b dt/t" xmlns="http://www.w3.org/1998/Math/MathML" display="inline"><mrow><msubsup><mo>&#x0222B;</mo><mi>a</mi><mi>b</mi></msubsup><mi>d</mi><mi>t</mi><mo>&#x0002F;</mo><mi>t</mi></mrow></math></span> needs <span class="inline-math"><math alttext="t \ne 0" xmlns="http://www.w3.org/1998/Math/MathML" display="inline"><mrow><mi>t</mi><mo>&#x02260;</mo><mn>0</mn></mrow></math></span> on the whole interval:</p>
 <div class="cells"><div class="cell in" id="in-5"><a class="label" href="#in-5">In[5]:=</a><div class="cell-body"><pre class="lean"><span class="k">example</span> (<span class="lean-hover" tabindex="0" data-lean-hover="x : ℝ" title="x : ℝ">x</span> : <span class="ty">ℝ</span>) (<span class="lean-hover" tabindex="0" data-lean-hover="hx : x &lt; 0" title="hx : x &lt; 0">hx</span> : <span class="lean-hover" tabindex="0" data-lean-hover="x : ℝ" title="x : ℝ">x</span> &lt; <span class="n">0</span>) : <span class="lean-hover" tabindex="0" data-lean-hover="deriv : {𝕜 : Type} →
@@ -716,12 +716,12 @@ If the derivative exists (i.e., `∃ f&#x27;, HasDerivAt f f&#x27; x`), then
 The real logarithm function, equal to the inverse of the exponential for `x &gt; 0`,
 to `log |x|` for `x &lt; 0`, and to `0` for `0`. We use this unconventional extension to
 `(-∞, 0]` as it gives the formula `log (x * y) = log x + log y` for all nonzero `x` and `y`, and
-the derivative of `log` is `1/x` away from `0`." title="Real.log : ℝ → ℝ
+the derivative of `log` is `1/x` away from `0`. " title="Real.log : ℝ → ℝ
 
 The real logarithm function, equal to the inverse of the exponential for `x &gt; 0`,
 to `log |x|` for `x &lt; 0`, and to `0` for `0`. We use this unconventional extension to
 `(-∞, 0]` as it gives the formula `log (x * y) = log x + log y` for all nonzero `x` and `y`, and
-the derivative of `log` is `1/x` away from `0`.">Real.log</span> (-<span class="lean-hover" tabindex="0" data-lean-hover="t : ℝ" title="t : ℝ">t</span>)) <span class="lean-hover" tabindex="0" data-lean-hover="x : ℝ" title="x : ℝ">x</span> = <span class="n">1</span> / <span class="lean-hover" tabindex="0" data-lean-hover="x : ℝ" title="x : ℝ">x</span> := <span class="lean-hover" tabindex="0" data-lean-hover="Before
+the derivative of `log` is `1/x` away from `0`. ">Real.log</span> (-<span class="lean-hover" tabindex="0" data-lean-hover="t : ℝ" title="t : ℝ">t</span>)) <span class="lean-hover" tabindex="0" data-lean-hover="x : ℝ" title="x : ℝ">x</span> = <span class="n">1</span> / <span class="lean-hover" tabindex="0" data-lean-hover="x : ℝ" title="x : ℝ">x</span> := <span class="lean-hover" tabindex="0" data-lean-hover="Before
 
 x : ℝ
 hx : x &lt; 0
@@ -770,32 +770,32 @@ no goals"><span class="t">using</span></span> <span class="lean-hover" tabindex=
 
 `uIcc a b` is the set of elements lying between `a` and `b`, with `a` and `b` included.
 Note that we define it more generally in a lattice as `Set.Icc (a ⊓ b) (a ⊔ b)`. In a product type,
-`uIcc` corresponds to the bounding box of the two elements." title="Set.uIcc : {α : Type} → [Lattice α] → α → α → Set α
+`uIcc` corresponds to the bounding box of the two elements. " title="Set.uIcc : {α : Type} → [Lattice α] → α → α → Set α
 
 `uIcc a b` is the set of elements lying between `a` and `b`, with `a` and `b` included.
 Note that we define it more generally in a lattice as `Set.Icc (a ⊓ b) (a ⊔ b)`. In a product type,
-`uIcc` corresponds to the bounding box of the two elements.">Set.uIcc</span> <span class="lean-hover" tabindex="0" data-lean-hover="a : ℝ" title="a : ℝ">a</span> <span class="lean-hover" tabindex="0" data-lean-hover="b : ℝ" title="b : ℝ">b</span>, <span class="lean-hover" tabindex="0" data-lean-hover="t : ℝ" title="t : ℝ">t</span> ≠ <span class="n">0</span>) :
+`uIcc` corresponds to the bounding box of the two elements. ">Set.uIcc</span> <span class="lean-hover" tabindex="0" data-lean-hover="a : ℝ" title="a : ℝ">a</span> <span class="lean-hover" tabindex="0" data-lean-hover="b : ℝ" title="b : ℝ">b</span>, <span class="lean-hover" tabindex="0" data-lean-hover="t : ℝ" title="t : ℝ">t</span> ≠ <span class="n">0</span>) :
     (∫ <span class="lean-hover" tabindex="0" data-lean-hover="t : ℝ" title="t : ℝ">t</span> <span class="k">in</span> a..b, <span class="n">1</span> / <span class="lean-hover" tabindex="0" data-lean-hover="t : ℝ" title="t : ℝ">t</span>) = <span class="lean-hover" tabindex="0" data-lean-hover="Real.log : ℝ → ℝ
 
 The real logarithm function, equal to the inverse of the exponential for `x &gt; 0`,
 to `log |x|` for `x &lt; 0`, and to `0` for `0`. We use this unconventional extension to
 `(-∞, 0]` as it gives the formula `log (x * y) = log x + log y` for all nonzero `x` and `y`, and
-the derivative of `log` is `1/x` away from `0`." title="Real.log : ℝ → ℝ
+the derivative of `log` is `1/x` away from `0`. " title="Real.log : ℝ → ℝ
 
 The real logarithm function, equal to the inverse of the exponential for `x &gt; 0`,
 to `log |x|` for `x &lt; 0`, and to `0` for `0`. We use this unconventional extension to
 `(-∞, 0]` as it gives the formula `log (x * y) = log x + log y` for all nonzero `x` and `y`, and
-the derivative of `log` is `1/x` away from `0`.">Real.log</span> <span class="lean-hover" tabindex="0" data-lean-hover="b : ℝ" title="b : ℝ">b</span> - <span class="lean-hover" tabindex="0" data-lean-hover="Real.log : ℝ → ℝ
+the derivative of `log` is `1/x` away from `0`. ">Real.log</span> <span class="lean-hover" tabindex="0" data-lean-hover="b : ℝ" title="b : ℝ">b</span> - <span class="lean-hover" tabindex="0" data-lean-hover="Real.log : ℝ → ℝ
 
 The real logarithm function, equal to the inverse of the exponential for `x &gt; 0`,
 to `log |x|` for `x &lt; 0`, and to `0` for `0`. We use this unconventional extension to
 `(-∞, 0]` as it gives the formula `log (x * y) = log x + log y` for all nonzero `x` and `y`, and
-the derivative of `log` is `1/x` away from `0`." title="Real.log : ℝ → ℝ
+the derivative of `log` is `1/x` away from `0`. " title="Real.log : ℝ → ℝ
 
 The real logarithm function, equal to the inverse of the exponential for `x &gt; 0`,
 to `log |x|` for `x &lt; 0`, and to `0` for `0`. We use this unconventional extension to
 `(-∞, 0]` as it gives the formula `log (x * y) = log x + log y` for all nonzero `x` and `y`, and
-the derivative of `log` is `1/x` away from `0`.">Real.log</span> <span class="lean-hover" tabindex="0" data-lean-hover="a : ℝ" title="a : ℝ">a</span> := <span class="lean-hover" tabindex="0" data-lean-hover="Before
+the derivative of `log` is `1/x` away from `0`. ">Real.log</span> <span class="lean-hover" tabindex="0" data-lean-hover="a : ℝ" title="a : ℝ">a</span> := <span class="lean-hover" tabindex="0" data-lean-hover="Before
 
 a b : ℝ
 hnonzero : ∀ t ∈ Set.uIcc a b, t ≠ 0
@@ -875,27 +875,7 @@ After
 x : ℝ
 ⊢ x / x = 1"><span class="t">cas</span></span></pre></div></div><div class="cell out" id="out-6"><span class="label">Out[6]=</span><div class="cell-body"><div class="msg error"><p class="sev">Error</p><pre>cas could not close this ordinary arithmetic goal.
 This goal contains branch-sensitive operations and may need nonzero denominator hypotheses. Put those facts in the local context; pass one explicit fact as `cas using h` when needed. The corresponding `#cas [simplify]` report shows the exact generated conditions. Detected candidate conditions: x ≠ 0.</pre><details class="more"><summary>The rest of the message</summary><pre>Polynomial equation route:
-  `grind` failed
-  case grind
-  x : ℝ
-  h : ¬x * x⁻¹ = 1
-  ⊢ False
-  [grind] Goal diagnostics
-    [facts] Asserted facts
-      [prop] ¬x * x⁻¹ = 1
-      [prop] if x = 0 then x⁻¹ = 0 else x * x⁻¹ = 1
-    [eqc] True propositions
-      [prop] if x = 0 then x⁻¹ = 0 else x * x⁻¹ = 1
-    [eqc] False propositions
-      [prop] x * x⁻¹ = 1
-    [eqc] Equivalence classes
-      [eqc] {1, (x * x⁻¹ - 1) * (x * x⁻¹ - 1)⁻¹}
-    [ring] Ring `ℝ`
-      [basis] Basis
-        [_] x * x⁻¹ * (x * x⁻¹ - 1)⁻¹ + -1 * (x * x⁻¹ - 1)⁻¹ + -1 = 0
-    [limits] Thresholds reached
-      [limit] maximum number of E-matching rounds has been reached, threshold: `(ematch := 0)`
-      [limit] maximum number of case-splits has been reached, threshold: `(splits := 0)`
+  `grobner` has failed after reaching the thresholds `(ematch := 0)` and `(branches := 0)`, use `+verbose` to obtain diagnostic information
 Checked identity route:
   cas could not prove the real analytic domain conditions.
   A denominator or logarithm argument may need to be nonzero, a square-root argument may need to be positive, or an inverse-trigonometric argument may need to avoid a branch endpoint. Supply the relevant ordinary hypothesis with `cas using h`.
@@ -923,9 +903,9 @@ to `b` with `d` places and proves that `c` is within `10 ^ (-d)` of the integral
 <div class="cells"><div class="cell in" id="in-9"><a class="label" href="#in-9">In[9]:=</a><div class="cell-body"><pre class="lean"><span class="k">theorem</span> <span class="lean-hover" tabindex="0" data-lean-hover="integral_estimate : (∫ (t : ℝ) in 0..1, 1 / (1 + t ^ 2)) + ∫ (x : ℝ) in 0..1, Real.exp (-x ^ 2) &lt; 1.54" title="integral_estimate : (∫ (t : ℝ) in 0..1, 1 / (1 + t ^ 2)) + ∫ (x : ℝ) in 0..1, Real.exp (-x ^ 2) &lt; 1.54">integral_estimate</span> :
     (∫ <span class="lean-hover" tabindex="0" data-lean-hover="t : ℝ" title="t : ℝ">t</span> <span class="k">in</span> (<span class="n">0</span> : <span class="ty">ℝ</span>)..<span class="n">1</span>, <span class="n">1</span> / (<span class="n">1</span> + <span class="lean-hover" tabindex="0" data-lean-hover="t : ℝ" title="t : ℝ">t</span> ^ <span class="n">2</span>)) + (∫ <span class="lean-hover" tabindex="0" data-lean-hover="x : ℝ" title="x : ℝ">x</span> <span class="k">in</span> (<span class="n">0</span> : <span class="ty">ℝ</span>)..<span class="n">1</span>, <span class="lean-hover" tabindex="0" data-lean-hover="Real.exp : ℝ → ℝ
 
-The real exponential function, defined as the real part of the complex exponential" title="Real.exp : ℝ → ℝ
+The real exponential function, defined as the real part of the complex exponential " title="Real.exp : ℝ → ℝ
 
-The real exponential function, defined as the real part of the complex exponential">Real.exp</span> (-<span class="lean-hover" tabindex="0" data-lean-hover="x : ℝ" title="x : ℝ">x</span> ^ <span class="n">2</span>)) &lt; <span class="n">1.54</span> := <span class="lean-hover" tabindex="0" data-lean-hover="Before
+The real exponential function, defined as the real part of the complex exponential ">Real.exp</span> (-<span class="lean-hover" tabindex="0" data-lean-hover="x : ℝ" title="x : ℝ">x</span> ^ <span class="n">2</span>)) &lt; <span class="n">1.54</span> := <span class="lean-hover" tabindex="0" data-lean-hover="Before
 
 ⊢ (∫ (t : ℝ) in 0..1, 1 / (1 + t ^ 2)) + ∫ (x : ℝ) in 0..1, Real.exp (-x ^ 2) &lt; 1.54
 
@@ -1187,9 +1167,9 @@ h₁ : ∫ (t : ℝ) in 0..1, 1 / (1 + t ^ 2) = Real.pi / 4
 h₂ : ∫ (x : ℝ) in 0..1, Real.exp (-x ^ 2) ≤ 3 / 4
 ⊢ (∫ (t : ℝ) in 0..1, 1 / (1 + t ^ 2)) + ∫ (x : ℝ) in 0..1, Real.exp (-x ^ 2) &lt; 1.54"><span class="n">1</span></span>, <span class="lean-hover" tabindex="0" data-lean-hover="Real.exp : ℝ → ℝ
 
-The real exponential function, defined as the real part of the complex exponential" title="Real.exp : ℝ → ℝ
+The real exponential function, defined as the real part of the complex exponential " title="Real.exp : ℝ → ℝ
 
-The real exponential function, defined as the real part of the complex exponential">Real.exp</span> (-<span class="lean-hover" tabindex="0" data-lean-hover="x : ℝ" title="x : ℝ">x</span> ^ <span class="lean-hover" tabindex="0" data-lean-hover="Before
+The real exponential function, defined as the real part of the complex exponential ">Real.exp</span> (-<span class="lean-hover" tabindex="0" data-lean-hover="x : ℝ" title="x : ℝ">x</span> ^ <span class="lean-hover" tabindex="0" data-lean-hover="Before
 
 h₁ : ∫ (t : ℝ) in 0..1, 1 / (1 + t ^ 2) = Real.pi / 4
 ⊢ (∫ (t : ℝ) in 0..1, 1 / (1 + t ^ 2)) + ∫ (x : ℝ) in 0..1, Real.exp (-x ^ 2) &lt; 1.54
@@ -1397,8 +1377,8 @@ After
 no goals"><span class="t">linarith</span></span>
 
 <span class="lean-hover" tabindex="0" data-lean-hover="Prints the axioms used by a declaration, directly or indirectly.
-Please consult [the reference manual](https://lean-lang.org/doc/reference/4.36.0/find/?domain=Verso.Genre.Manual.section&amp;name=validating-proofs) to understand the significance of the output." title="Prints the axioms used by a declaration, directly or indirectly.
-Please consult [the reference manual](https://lean-lang.org/doc/reference/4.36.0/find/?domain=Verso.Genre.Manual.section&amp;name=validating-proofs) to understand the significance of the output."><span class="k">#print</span></span> axioms <span class="lean-hover" tabindex="0" data-lean-hover="integral_estimate : (∫ (t : ℝ) in 0..1, 1 / (1 + t ^ 2)) + ∫ (x : ℝ) in 0..1, Real.exp (-x ^ 2) &lt; 1.54" title="integral_estimate : (∫ (t : ℝ) in 0..1, 1 / (1 + t ^ 2)) + ∫ (x : ℝ) in 0..1, Real.exp (-x ^ 2) &lt; 1.54">integral_estimate</span></pre></div></div><div class="cell out" id="out-9"><span class="label">Out[9]=</span><div class="cell-body"><div class="msg axioms"><p><code>integral_estimate</code> depends on the axioms <code>propext</code>, <code>Classical.choice</code>, <code>Quot.sound</code>.</p></div></div></div></div>
+Please consult [the reference manual](https://lean-lang.org/doc/reference/4.37.0/find/?domain=Verso.Genre.Manual.section&amp;name=validating-proofs) to understand the significance of the output." title="Prints the axioms used by a declaration, directly or indirectly.
+Please consult [the reference manual](https://lean-lang.org/doc/reference/4.37.0/find/?domain=Verso.Genre.Manual.section&amp;name=validating-proofs) to understand the significance of the output."><span class="k">#print</span></span> axioms <span class="lean-hover" tabindex="0" data-lean-hover="integral_estimate : (∫ (t : ℝ) in 0..1, 1 / (1 + t ^ 2)) + ∫ (x : ℝ) in 0..1, Real.exp (-x ^ 2) &lt; 1.54" title="integral_estimate : (∫ (t : ℝ) in 0..1, 1 / (1 + t ^ 2)) + ∫ (x : ℝ) in 0..1, Real.exp (-x ^ 2) &lt; 1.54">integral_estimate</span></pre></div></div><div class="cell out" id="out-9"><span class="label">Out[9]=</span><div class="cell-body"><div class="msg axioms"><p><code>integral_estimate</code> depends on the axioms <code>propext</code>, <code>Classical.choice</code>, <code>Quot.sound</code>.</p></div></div></div></div>
 <p>Behind the second <code class="lean"><span class="k">have</span></code>, <code class="lean"><span class="t">cega</span></code> encloses the Gaussian integral by Simpson’s rule, with the error on each panel bounded by the remainder (3.5.6) of <a class="ext" href="https://dlmf.nist.gov/3.5">DLMF §3.5</a>, and it doubles the number of panels until the enclosure proves <span class="inline-math"><math alttext="3/4" xmlns="http://www.w3.org/1998/Math/MathML" display="inline"><mrow><mn>3</mn><mo>&#x0002F;</mo><mn>4</mn></mrow></math></span>.</p>
 <h2 id="primitive">A primitive of my own<a class="anchor" href="#primitive" aria-label="Link to this section">#</a></h2>
 <p>When I already know a primitive, I hand it over, and <code class="lean"><span class="t">cas</span></code> checks it by differentiating. Here it is <span class="inline-math"><math alttext="F(t) = (\log t)^2/2" xmlns="http://www.w3.org/1998/Math/MathML" display="inline"><mrow><mi>F</mi><mo stretchy="false">&#x00028;</mo><mi>t</mi><mo stretchy="false">&#x00029;</mo><mo>&#x0003D;</mo><mo stretchy="false">&#x00028;</mo><mi>log</mi><mspace width="0.1667em"/><mi>t</mi><msup><mo stretchy="false">&#x00029;</mo><mn>2</mn></msup><mo>&#x0002F;</mo><mn>2</mn></mrow></math></span>:</p>
@@ -1406,42 +1386,42 @@ Please consult [the reference manual](https://lean-lang.org/doc/reference/4.36.0
 
 `uIcc a b` is the set of elements lying between `a` and `b`, with `a` and `b` included.
 Note that we define it more generally in a lattice as `Set.Icc (a ⊓ b) (a ⊔ b)`. In a product type,
-`uIcc` corresponds to the bounding box of the two elements." title="Set.uIcc : {α : Type} → [Lattice α] → α → α → Set α
+`uIcc` corresponds to the bounding box of the two elements. " title="Set.uIcc : {α : Type} → [Lattice α] → α → α → Set α
 
 `uIcc a b` is the set of elements lying between `a` and `b`, with `a` and `b` included.
 Note that we define it more generally in a lattice as `Set.Icc (a ⊓ b) (a ⊔ b)`. In a product type,
-`uIcc` corresponds to the bounding box of the two elements.">Set.uIcc</span> <span class="lean-hover" tabindex="0" data-lean-hover="a : ℝ" title="a : ℝ">a</span> <span class="lean-hover" tabindex="0" data-lean-hover="b : ℝ" title="b : ℝ">b</span>, <span class="lean-hover" tabindex="0" data-lean-hover="t : ℝ" title="t : ℝ">t</span> ≠ <span class="n">0</span>) :
+`uIcc` corresponds to the bounding box of the two elements. ">Set.uIcc</span> <span class="lean-hover" tabindex="0" data-lean-hover="a : ℝ" title="a : ℝ">a</span> <span class="lean-hover" tabindex="0" data-lean-hover="b : ℝ" title="b : ℝ">b</span>, <span class="lean-hover" tabindex="0" data-lean-hover="t : ℝ" title="t : ℝ">t</span> ≠ <span class="n">0</span>) :
     (∫ <span class="lean-hover" tabindex="0" data-lean-hover="t : ℝ" title="t : ℝ">t</span> <span class="k">in</span> a..b, <span class="lean-hover" tabindex="0" data-lean-hover="Real.log : ℝ → ℝ
 
 The real logarithm function, equal to the inverse of the exponential for `x &gt; 0`,
 to `log |x|` for `x &lt; 0`, and to `0` for `0`. We use this unconventional extension to
 `(-∞, 0]` as it gives the formula `log (x * y) = log x + log y` for all nonzero `x` and `y`, and
-the derivative of `log` is `1/x` away from `0`." title="Real.log : ℝ → ℝ
+the derivative of `log` is `1/x` away from `0`. " title="Real.log : ℝ → ℝ
 
 The real logarithm function, equal to the inverse of the exponential for `x &gt; 0`,
 to `log |x|` for `x &lt; 0`, and to `0` for `0`. We use this unconventional extension to
 `(-∞, 0]` as it gives the formula `log (x * y) = log x + log y` for all nonzero `x` and `y`, and
-the derivative of `log` is `1/x` away from `0`.">Real.log</span> <span class="lean-hover" tabindex="0" data-lean-hover="t : ℝ" title="t : ℝ">t</span> / <span class="lean-hover" tabindex="0" data-lean-hover="t : ℝ" title="t : ℝ">t</span>) = <span class="lean-hover" tabindex="0" data-lean-hover="Real.log : ℝ → ℝ
+the derivative of `log` is `1/x` away from `0`. ">Real.log</span> <span class="lean-hover" tabindex="0" data-lean-hover="t : ℝ" title="t : ℝ">t</span> / <span class="lean-hover" tabindex="0" data-lean-hover="t : ℝ" title="t : ℝ">t</span>) = <span class="lean-hover" tabindex="0" data-lean-hover="Real.log : ℝ → ℝ
 
 The real logarithm function, equal to the inverse of the exponential for `x &gt; 0`,
 to `log |x|` for `x &lt; 0`, and to `0` for `0`. We use this unconventional extension to
 `(-∞, 0]` as it gives the formula `log (x * y) = log x + log y` for all nonzero `x` and `y`, and
-the derivative of `log` is `1/x` away from `0`." title="Real.log : ℝ → ℝ
+the derivative of `log` is `1/x` away from `0`. " title="Real.log : ℝ → ℝ
 
 The real logarithm function, equal to the inverse of the exponential for `x &gt; 0`,
 to `log |x|` for `x &lt; 0`, and to `0` for `0`. We use this unconventional extension to
 `(-∞, 0]` as it gives the formula `log (x * y) = log x + log y` for all nonzero `x` and `y`, and
-the derivative of `log` is `1/x` away from `0`.">Real.log</span> <span class="lean-hover" tabindex="0" data-lean-hover="b : ℝ" title="b : ℝ">b</span> ^ <span class="n">2</span> / <span class="n">2</span> - <span class="lean-hover" tabindex="0" data-lean-hover="Real.log : ℝ → ℝ
+the derivative of `log` is `1/x` away from `0`. ">Real.log</span> <span class="lean-hover" tabindex="0" data-lean-hover="b : ℝ" title="b : ℝ">b</span> ^ <span class="n">2</span> / <span class="n">2</span> - <span class="lean-hover" tabindex="0" data-lean-hover="Real.log : ℝ → ℝ
 
 The real logarithm function, equal to the inverse of the exponential for `x &gt; 0`,
 to `log |x|` for `x &lt; 0`, and to `0` for `0`. We use this unconventional extension to
 `(-∞, 0]` as it gives the formula `log (x * y) = log x + log y` for all nonzero `x` and `y`, and
-the derivative of `log` is `1/x` away from `0`." title="Real.log : ℝ → ℝ
+the derivative of `log` is `1/x` away from `0`. " title="Real.log : ℝ → ℝ
 
 The real logarithm function, equal to the inverse of the exponential for `x &gt; 0`,
 to `log |x|` for `x &lt; 0`, and to `0` for `0`. We use this unconventional extension to
 `(-∞, 0]` as it gives the formula `log (x * y) = log x + log y` for all nonzero `x` and `y`, and
-the derivative of `log` is `1/x` away from `0`.">Real.log</span> <span class="lean-hover" tabindex="0" data-lean-hover="a : ℝ" title="a : ℝ">a</span> ^ <span class="n">2</span> / <span class="n">2</span> := <span class="lean-hover" tabindex="0" data-lean-hover="Before
+the derivative of `log` is `1/x` away from `0`. ">Real.log</span> <span class="lean-hover" tabindex="0" data-lean-hover="a : ℝ" title="a : ℝ">a</span> ^ <span class="n">2</span> / <span class="n">2</span> := <span class="lean-hover" tabindex="0" data-lean-hover="Before
 
 a b : ℝ
 h : ∀ t ∈ Set.uIcc a b, t ≠ 0
@@ -1549,12 +1529,12 @@ F : ℝ → ℝ := fun t ↦ Real.log t ^ 2 / 2
 The real logarithm function, equal to the inverse of the exponential for `x &gt; 0`,
 to `log |x|` for `x &lt; 0`, and to `0` for `0`. We use this unconventional extension to
 `(-∞, 0]` as it gives the formula `log (x * y) = log x + log y` for all nonzero `x` and `y`, and
-the derivative of `log` is `1/x` away from `0`." title="Real.log : ℝ → ℝ
+the derivative of `log` is `1/x` away from `0`. " title="Real.log : ℝ → ℝ
 
 The real logarithm function, equal to the inverse of the exponential for `x &gt; 0`,
 to `log |x|` for `x &lt; 0`, and to `0` for `0`. We use this unconventional extension to
 `(-∞, 0]` as it gives the formula `log (x * y) = log x + log y` for all nonzero `x` and `y`, and
-the derivative of `log` is `1/x` away from `0`.">Real.log</span> <span class="lean-hover" tabindex="0" data-lean-hover="t : ℝ" title="t : ℝ">t</span> ^ <span class="lean-hover" tabindex="0" data-lean-hover="Before
+the derivative of `log` is `1/x` away from `0`. ">Real.log</span> <span class="lean-hover" tabindex="0" data-lean-hover="t : ℝ" title="t : ℝ">t</span> ^ <span class="lean-hover" tabindex="0" data-lean-hover="Before
 
 a b : ℝ
 h : ∀ t ∈ Set.uIcc a b, t ≠ 0
@@ -1668,17 +1648,17 @@ no goals"><span class="t">using</span></span> <span class="lean-hover" tabindex=
 <p>Once a call works, keep the simplest one. <code class="lean"><span class="t">cas?</span></code> proves the goal as <code class="lean"><span class="t">cas</span></code> does and suggests the quieter call to keep in the source:</p>
 <div class="cells"><div class="cell in" id="in-11"><a class="label" href="#in-11">In[11]:=</a><div class="cell-body"><pre class="lean"><span class="k">example</span> (<span class="lean-hover" tabindex="0" data-lean-hover="x : ℝ" title="x : ℝ">x</span> : <span class="ty">ℝ</span>) : <span class="lean-hover" tabindex="0" data-lean-hover="Real.cos : ℝ → ℝ
 
-The real cosine function, defined as the real part of the complex cosine" title="Real.cos : ℝ → ℝ
+The real cosine function, defined as the real part of the complex cosine " title="Real.cos : ℝ → ℝ
 
-The real cosine function, defined as the real part of the complex cosine">Real.cos</span> (<span class="n">3</span> * <span class="lean-hover" tabindex="0" data-lean-hover="x : ℝ" title="x : ℝ">x</span>) = <span class="n">4</span> * <span class="lean-hover" tabindex="0" data-lean-hover="Real.cos : ℝ → ℝ
+The real cosine function, defined as the real part of the complex cosine ">Real.cos</span> (<span class="n">3</span> * <span class="lean-hover" tabindex="0" data-lean-hover="x : ℝ" title="x : ℝ">x</span>) = <span class="n">4</span> * <span class="lean-hover" tabindex="0" data-lean-hover="Real.cos : ℝ → ℝ
 
-The real cosine function, defined as the real part of the complex cosine" title="Real.cos : ℝ → ℝ
+The real cosine function, defined as the real part of the complex cosine " title="Real.cos : ℝ → ℝ
 
-The real cosine function, defined as the real part of the complex cosine">Real.cos</span> <span class="lean-hover" tabindex="0" data-lean-hover="x : ℝ" title="x : ℝ">x</span> ^ <span class="n">3</span> - <span class="n">3</span> * <span class="lean-hover" tabindex="0" data-lean-hover="Real.cos : ℝ → ℝ
+The real cosine function, defined as the real part of the complex cosine ">Real.cos</span> <span class="lean-hover" tabindex="0" data-lean-hover="x : ℝ" title="x : ℝ">x</span> ^ <span class="n">3</span> - <span class="n">3</span> * <span class="lean-hover" tabindex="0" data-lean-hover="Real.cos : ℝ → ℝ
 
-The real cosine function, defined as the real part of the complex cosine" title="Real.cos : ℝ → ℝ
+The real cosine function, defined as the real part of the complex cosine " title="Real.cos : ℝ → ℝ
 
-The real cosine function, defined as the real part of the complex cosine">Real.cos</span> <span class="lean-hover" tabindex="0" data-lean-hover="x : ℝ" title="x : ℝ">x</span> := <span class="lean-hover" tabindex="0" data-lean-hover="Before
+The real cosine function, defined as the real part of the complex cosine ">Real.cos</span> <span class="lean-hover" tabindex="0" data-lean-hover="x : ℝ" title="x : ℝ">x</span> := <span class="lean-hover" tabindex="0" data-lean-hover="Before
 
 x : ℝ
 ⊢ Real.cos (3 * x) = 4 * Real.cos x ^ 3 - 3 * Real.cos x

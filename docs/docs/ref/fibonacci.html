@@ -36,13 +36,15 @@ Implementation of the Fibonacci sequence satisfying
 `fib 0 = 0, fib 1 = 1, fib (n + 2) = fib n + fib (n + 1)`.
 
 *Note:* We use a stream iterator for better performance when compared to the naive recursive
-implementation." title="Nat.fib : ℕ → ℕ
+implementation.
+" title="Nat.fib : ℕ → ℕ
 
 Implementation of the Fibonacci sequence satisfying
 `fib 0 = 0, fib 1 = 1, fib (n + 2) = fib n + fib (n + 1)`.
 
 *Note:* We use a stream iterator for better performance when compared to the naive recursive
-implementation.">Nat.fib</span> <span class="n">20</span> = <span class="n">6765</span> := <span class="lean-hover" tabindex="0" data-lean-hover="Before
+implementation.
+">Nat.fib</span> <span class="n">20</span> = <span class="n">6765</span> := <span class="lean-hover" tabindex="0" data-lean-hover="Before
 
 ⊢ Nat.fib 20 = 6765
 
@@ -66,8 +68,8 @@ After
 no goals"><span class="t">cas</span></span>
 
 <span class="lean-hover" tabindex="0" data-lean-hover="Prints the axioms used by a declaration, directly or indirectly.
-Please consult [the reference manual](https://lean-lang.org/doc/reference/4.36.0/find/?domain=Verso.Genre.Manual.section&amp;name=validating-proofs) to understand the significance of the output." title="Prints the axioms used by a declaration, directly or indirectly.
-Please consult [the reference manual](https://lean-lang.org/doc/reference/4.36.0/find/?domain=Verso.Genre.Manual.section&amp;name=validating-proofs) to understand the significance of the output."><span class="k">#print</span></span> axioms <span class="lean-hover" tabindex="0" data-lean-hover="fib_twenty : Nat.fib 20 = 6765" title="fib_twenty : Nat.fib 20 = 6765">fib_twenty</span></pre></div></div><div class="cell out" id="out-3"><span class="label">Out[3]=</span><div class="cell-body"><div class="msg axioms"><p><code>fib_twenty</code> depends on no axioms.</p></div></div></div></div></div></details><details class="ex-section" id="properties-and-relations"><summary><h3>Properties and Relations <span class="count">(2)</span></h3></summary><div class="ex-body"><p><a class="sym" href="rsolve.html"><code class="lean">rsolve</code></a> solves the recurrence with the same initial values, and the closed form is Binet’s formula:</p>
+Please consult [the reference manual](https://lean-lang.org/doc/reference/4.37.0/find/?domain=Verso.Genre.Manual.section&amp;name=validating-proofs) to understand the significance of the output." title="Prints the axioms used by a declaration, directly or indirectly.
+Please consult [the reference manual](https://lean-lang.org/doc/reference/4.37.0/find/?domain=Verso.Genre.Manual.section&amp;name=validating-proofs) to understand the significance of the output."><span class="k">#print</span></span> axioms <span class="lean-hover" tabindex="0" data-lean-hover="fib_twenty : Nat.fib 20 = 6765" title="fib_twenty : Nat.fib 20 = 6765">fib_twenty</span></pre></div></div><div class="cell out" id="out-3"><span class="label">Out[3]=</span><div class="cell-body"><div class="msg axioms"><p><code>fib_twenty</code> depends on no axioms.</p></div></div></div></div></div></details><details class="ex-section" id="properties-and-relations"><summary><h3>Properties and Relations <span class="count">(2)</span></h3></summary><div class="ex-body"><p><a class="sym" href="rsolve.html"><code class="lean">rsolve</code></a> solves the recurrence with the same initial values, and the closed form is Binet’s formula:</p>
 <div class="cells"><div class="cell in" id="in-4"><a class="label" href="#in-4">In[4]:=</a><div class="cell-body"><pre class="lean"><span class="lean-hover" tabindex="0" data-lean-hover="`#cas [rsolve a n] eq` solves the linear recurrence `eq` with constant rational coefficients for
 the sequence `a`, and `#cas [rsolve a n, a 0 = v₀, …] eq` gives the solution with those initial
 values." title="`#cas [rsolve a n] eq` solves the linear recurrence `eq` with constant rational coefficients for

@@ -493,7 +493,7 @@ def withRemainingKernelBudget {α : Type} (task : String) (action : Nat → Meta
 
 /-- Whether an error raised by `addDecl` reports a kernel deterministic timeout. `addDecl` turns
 the kernel's structured exception into an ordinary error, so its rendered text is the only
-evidence left; this reads its first words, as printed by Lean v4.36 (`Lean/Message.lean`). -/
+evidence left; this reads its first words, as printed by Lean v4.37 (`Lean/Message.lean`). -/
 def isKernelTimeout (error : Exception) : MetaM Bool :=
   return (← error.toMessageData.toString).startsWith "(kernel) deterministic timeout"
 

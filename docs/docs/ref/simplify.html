@@ -152,8 +152,8 @@ After
 no goals"><span class="t">cas</span></span>
 
 <span class="lean-hover" tabindex="0" data-lean-hover="Prints the axioms used by a declaration, directly or indirectly.
-Please consult [the reference manual](https://lean-lang.org/doc/reference/4.36.0/find/?domain=Verso.Genre.Manual.section&amp;name=validating-proofs) to understand the significance of the output." title="Prints the axioms used by a declaration, directly or indirectly.
-Please consult [the reference manual](https://lean-lang.org/doc/reference/4.36.0/find/?domain=Verso.Genre.Manual.section&amp;name=validating-proofs) to understand the significance of the output."><span class="k">#print</span></span> axioms <span class="lean-hover" tabindex="0" data-lean-hover="quartic_over_quadratic : ∀ (x : ℝ), x ^ 2 - 1 ≠ 0 → (x ^ 4 - 1) / (x ^ 2 - 1) = x ^ 2 + 1" title="quartic_over_quadratic : ∀ (x : ℝ), x ^ 2 - 1 ≠ 0 → (x ^ 4 - 1) / (x ^ 2 - 1) = x ^ 2 + 1">quartic_over_quadratic</span></pre></div></div><div class="cell out" id="out-9"><span class="label">Out[9]=</span><div class="cell-body"><div class="msg axioms"><p><code>quartic_over_quadratic</code> depends on the axioms <code>propext</code>, <code>Classical.choice</code>, <code>Quot.sound</code>.</p></div></div></div></div>
+Please consult [the reference manual](https://lean-lang.org/doc/reference/4.37.0/find/?domain=Verso.Genre.Manual.section&amp;name=validating-proofs) to understand the significance of the output." title="Prints the axioms used by a declaration, directly or indirectly.
+Please consult [the reference manual](https://lean-lang.org/doc/reference/4.37.0/find/?domain=Verso.Genre.Manual.section&amp;name=validating-proofs) to understand the significance of the output."><span class="k">#print</span></span> axioms <span class="lean-hover" tabindex="0" data-lean-hover="quartic_over_quadratic : ∀ (x : ℝ), x ^ 2 - 1 ≠ 0 → (x ^ 4 - 1) / (x ^ 2 - 1) = x ^ 2 + 1" title="quartic_over_quadratic : ∀ (x : ℝ), x ^ 2 - 1 ≠ 0 → (x ^ 4 - 1) / (x ^ 2 - 1) = x ^ 2 + 1">quartic_over_quadratic</span></pre></div></div><div class="cell out" id="out-9"><span class="label">Out[9]=</span><div class="cell-body"><div class="msg axioms"><p><code>quartic_over_quadratic</code> depends on the axioms <code>propext</code>, <code>Classical.choice</code>, <code>Quot.sound</code>.</p></div></div></div></div>
 <hr class="sep">
 <p>A quotient under a square root. One hypothesis is enough for the cancellation:</p>
 <div class="cells"><div class="cell in" id="in-10"><a class="label" href="#in-10">In[10]:=</a><div class="cell-body"><pre class="lean"><span class="k">example</span> (<span class="lean-hover" tabindex="0" data-lean-hover="x : ℝ" title="x : ℝ">x</span> <span class="lean-hover" tabindex="0" data-lean-hover="y : ℝ" title="y : ℝ">y</span> : <span class="ty">ℝ</span>) (<span class="lean-hover" tabindex="0" data-lean-hover="h : x ^ 2 - y ^ 2 ≠ 0" title="h : x ^ 2 - y ^ 2 ≠ 0">h</span> : <span class="lean-hover" tabindex="0" data-lean-hover="x : ℝ" title="x : ℝ">x</span> ^ <span class="n">2</span> - <span class="lean-hover" tabindex="0" data-lean-hover="y : ℝ" title="y : ℝ">y</span> ^ <span class="n">2</span> ≠ <span class="n">0</span>) :
@@ -161,19 +161,23 @@ Please consult [the reference manual](https://lean-lang.org/doc/reference/4.36.0
 
 The square root of a real number. This returns 0 for negative inputs.
 
-This has notation `√x`. Note that `√x⁻¹` is parsed as `√(x⁻¹)`." title="Real.sqrt : ℝ → ℝ
+This has notation `√x`. Note that `√x⁻¹` is parsed as `√(x⁻¹)`.
+" title="Real.sqrt : ℝ → ℝ
 
 The square root of a real number. This returns 0 for negative inputs.
 
-This has notation `√x`. Note that `√x⁻¹` is parsed as `√(x⁻¹)`.">Real.sqrt</span> ((<span class="lean-hover" tabindex="0" data-lean-hover="x : ℝ" title="x : ℝ">x</span> ^ <span class="n">4</span> - <span class="lean-hover" tabindex="0" data-lean-hover="y : ℝ" title="y : ℝ">y</span> ^ <span class="n">4</span>) / (<span class="lean-hover" tabindex="0" data-lean-hover="x : ℝ" title="x : ℝ">x</span> ^ <span class="n">2</span> - <span class="lean-hover" tabindex="0" data-lean-hover="y : ℝ" title="y : ℝ">y</span> ^ <span class="n">2</span>)) = <span class="lean-hover" tabindex="0" data-lean-hover="Real.sqrt : ℝ → ℝ
+This has notation `√x`. Note that `√x⁻¹` is parsed as `√(x⁻¹)`.
+">Real.sqrt</span> ((<span class="lean-hover" tabindex="0" data-lean-hover="x : ℝ" title="x : ℝ">x</span> ^ <span class="n">4</span> - <span class="lean-hover" tabindex="0" data-lean-hover="y : ℝ" title="y : ℝ">y</span> ^ <span class="n">4</span>) / (<span class="lean-hover" tabindex="0" data-lean-hover="x : ℝ" title="x : ℝ">x</span> ^ <span class="n">2</span> - <span class="lean-hover" tabindex="0" data-lean-hover="y : ℝ" title="y : ℝ">y</span> ^ <span class="n">2</span>)) = <span class="lean-hover" tabindex="0" data-lean-hover="Real.sqrt : ℝ → ℝ
 
 The square root of a real number. This returns 0 for negative inputs.
 
-This has notation `√x`. Note that `√x⁻¹` is parsed as `√(x⁻¹)`." title="Real.sqrt : ℝ → ℝ
+This has notation `√x`. Note that `√x⁻¹` is parsed as `√(x⁻¹)`.
+" title="Real.sqrt : ℝ → ℝ
 
 The square root of a real number. This returns 0 for negative inputs.
 
-This has notation `√x`. Note that `√x⁻¹` is parsed as `√(x⁻¹)`.">Real.sqrt</span> (<span class="lean-hover" tabindex="0" data-lean-hover="x : ℝ" title="x : ℝ">x</span> ^ <span class="n">2</span> + <span class="lean-hover" tabindex="0" data-lean-hover="y : ℝ" title="y : ℝ">y</span> ^ <span class="n">2</span>) := <span class="lean-hover" tabindex="0" data-lean-hover="Before
+This has notation `√x`. Note that `√x⁻¹` is parsed as `√(x⁻¹)`.
+">Real.sqrt</span> (<span class="lean-hover" tabindex="0" data-lean-hover="x : ℝ" title="x : ℝ">x</span> ^ <span class="n">2</span> + <span class="lean-hover" tabindex="0" data-lean-hover="y : ℝ" title="y : ℝ">y</span> ^ <span class="n">2</span>) := <span class="lean-hover" tabindex="0" data-lean-hover="Before
 
 x y : ℝ
 h : x ^ 2 - y ^ 2 ≠ 0
@@ -207,21 +211,21 @@ no goals"><span class="t">cas</span></span></pre></div></div><div class="cell ou
 <p>The tangent example, with its condition as a hypothesis:</p>
 <div class="cells"><div class="cell in" id="in-11"><a class="label" href="#in-11">In[11]:=</a><div class="cell-body"><pre class="lean"><span class="k">example</span> (<span class="lean-hover" tabindex="0" data-lean-hover="x : ℝ" title="x : ℝ">x</span> : <span class="ty">ℝ</span>) (<span class="lean-hover" tabindex="0" data-lean-hover="h : Real.cos x ≠ 0" title="h : Real.cos x ≠ 0">h</span> : <span class="lean-hover" tabindex="0" data-lean-hover="Real.cos : ℝ → ℝ
 
-The real cosine function, defined as the real part of the complex cosine" title="Real.cos : ℝ → ℝ
+The real cosine function, defined as the real part of the complex cosine " title="Real.cos : ℝ → ℝ
 
-The real cosine function, defined as the real part of the complex cosine">Real.cos</span> <span class="lean-hover" tabindex="0" data-lean-hover="x : ℝ" title="x : ℝ">x</span> ≠ <span class="n">0</span>) : <span class="lean-hover" tabindex="0" data-lean-hover="Real.tan : ℝ → ℝ
+The real cosine function, defined as the real part of the complex cosine ">Real.cos</span> <span class="lean-hover" tabindex="0" data-lean-hover="x : ℝ" title="x : ℝ">x</span> ≠ <span class="n">0</span>) : <span class="lean-hover" tabindex="0" data-lean-hover="Real.tan : ℝ → ℝ
 
-The real tangent function, defined as the real part of the complex tangent" title="Real.tan : ℝ → ℝ
+The real tangent function, defined as the real part of the complex tangent " title="Real.tan : ℝ → ℝ
 
-The real tangent function, defined as the real part of the complex tangent">Real.tan</span> <span class="lean-hover" tabindex="0" data-lean-hover="x : ℝ" title="x : ℝ">x</span> * <span class="lean-hover" tabindex="0" data-lean-hover="Real.cos : ℝ → ℝ
+The real tangent function, defined as the real part of the complex tangent ">Real.tan</span> <span class="lean-hover" tabindex="0" data-lean-hover="x : ℝ" title="x : ℝ">x</span> * <span class="lean-hover" tabindex="0" data-lean-hover="Real.cos : ℝ → ℝ
 
-The real cosine function, defined as the real part of the complex cosine" title="Real.cos : ℝ → ℝ
+The real cosine function, defined as the real part of the complex cosine " title="Real.cos : ℝ → ℝ
 
-The real cosine function, defined as the real part of the complex cosine">Real.cos</span> <span class="lean-hover" tabindex="0" data-lean-hover="x : ℝ" title="x : ℝ">x</span> = <span class="lean-hover" tabindex="0" data-lean-hover="Real.sin : ℝ → ℝ
+The real cosine function, defined as the real part of the complex cosine ">Real.cos</span> <span class="lean-hover" tabindex="0" data-lean-hover="x : ℝ" title="x : ℝ">x</span> = <span class="lean-hover" tabindex="0" data-lean-hover="Real.sin : ℝ → ℝ
 
-The real sine function, defined as the real part of the complex sine" title="Real.sin : ℝ → ℝ
+The real sine function, defined as the real part of the complex sine " title="Real.sin : ℝ → ℝ
 
-The real sine function, defined as the real part of the complex sine">Real.sin</span> <span class="lean-hover" tabindex="0" data-lean-hover="x : ℝ" title="x : ℝ">x</span> := <span class="lean-hover" tabindex="0" data-lean-hover="Before
+The real sine function, defined as the real part of the complex sine ">Real.sin</span> <span class="lean-hover" tabindex="0" data-lean-hover="x : ℝ" title="x : ℝ">x</span> := <span class="lean-hover" tabindex="0" data-lean-hover="Before
 
 x : ℝ
 h : Real.cos x ≠ 0

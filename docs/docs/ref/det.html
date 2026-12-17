@@ -46,14 +46,20 @@ it."><span class="k">#cas</span></span> [<span class="m">det</span>] !![<span cl
 The determinant of a matrix given by the Leibniz formula.
 
 This is available in bundled forms as:
+
 * `Matrix.detMonoidHom`
-* `Matrix.detRowAlternating`" title="Matrix.det : {n : Type} → [DecidableEq n] → [Fintype n] → {R : Type} → [CommRing R] → Matrix n n R → R
+
+* `Matrix.detRowAlternating`
+" title="Matrix.det : {n : Type} → [DecidableEq n] → [Fintype n] → {R : Type} → [CommRing R] → Matrix n n R → R
 
 The determinant of a matrix given by the Leibniz formula.
 
 This is available in bundled forms as:
+
 * `Matrix.detMonoidHom`
-* `Matrix.detRowAlternating`">Matrix.det</span> !![(<span class="n">1</span> : <span class="ty">ℚ</span>), <span class="n">2</span>, <span class="n">3</span>; <span class="n">4</span>, <span class="n">5</span>, <span class="n">6</span>; <span class="n">7</span>, <span class="n">8</span>, <span class="n">10</span>] = -<span class="n">3</span> := <span class="lean-hover" tabindex="0" data-lean-hover="Before
+
+* `Matrix.detRowAlternating`
+">Matrix.det</span> !![(<span class="n">1</span> : <span class="ty">ℚ</span>), <span class="n">2</span>, <span class="n">3</span>; <span class="n">4</span>, <span class="n">5</span>, <span class="n">6</span>; <span class="n">7</span>, <span class="n">8</span>, <span class="n">10</span>] = -<span class="n">3</span> := <span class="lean-hover" tabindex="0" data-lean-hover="Before
 
 ⊢ !![1, 2, 3; 4, 5, 6; 7, 8, 10].det = -3
 
@@ -77,8 +83,8 @@ After
 no goals"><span class="t">cas</span></span>
 
 <span class="lean-hover" tabindex="0" data-lean-hover="Prints the axioms used by a declaration, directly or indirectly.
-Please consult [the reference manual](https://lean-lang.org/doc/reference/4.36.0/find/?domain=Verso.Genre.Manual.section&amp;name=validating-proofs) to understand the significance of the output." title="Prints the axioms used by a declaration, directly or indirectly.
-Please consult [the reference manual](https://lean-lang.org/doc/reference/4.36.0/find/?domain=Verso.Genre.Manual.section&amp;name=validating-proofs) to understand the significance of the output."><span class="k">#print</span></span> axioms <span class="lean-hover" tabindex="0" data-lean-hover="det_three : !![1, 2, 3; 4, 5, 6; 7, 8, 10].det = -3" title="det_three : !![1, 2, 3; 4, 5, 6; 7, 8, 10].det = -3">det_three</span></pre></div></div><div class="cell out" id="out-6"><span class="label">Out[6]=</span><div class="cell-body"><div class="msg axioms"><p><code>det_three</code> depends on the axioms <code>propext</code>, <code>Classical.choice</code>, <code>Quot.sound</code>.</p></div></div></div></div>
+Please consult [the reference manual](https://lean-lang.org/doc/reference/4.37.0/find/?domain=Verso.Genre.Manual.section&amp;name=validating-proofs) to understand the significance of the output." title="Prints the axioms used by a declaration, directly or indirectly.
+Please consult [the reference manual](https://lean-lang.org/doc/reference/4.37.0/find/?domain=Verso.Genre.Manual.section&amp;name=validating-proofs) to understand the significance of the output."><span class="k">#print</span></span> axioms <span class="lean-hover" tabindex="0" data-lean-hover="det_three : !![1, 2, 3; 4, 5, 6; 7, 8, 10].det = -3" title="det_three : !![1, 2, 3; 4, 5, 6; 7, 8, 10].det = -3">det_three</span></pre></div></div><div class="cell out" id="out-6"><span class="label">Out[6]=</span><div class="cell-body"><div class="msg axioms"><p><code>det_three</code> depends on the axioms <code>propext</code>, <code>Classical.choice</code>, <code>Quot.sound</code>.</p></div></div></div></div>
 <hr class="sep">
 <p>In a proof, <code class="lean"><span class="t">cas</span></code> also evaluates a determinant with variables. The Vandermonde determinant becomes a polynomial identity:</p>
 <div class="cells"><div class="cell in" id="in-7"><a class="label" href="#in-7">In[7]:=</a><div class="cell-body"><pre class="lean"><span class="k">example</span> (<span class="lean-hover" tabindex="0" data-lean-hover="a : ℝ" title="a : ℝ">a</span> <span class="lean-hover" tabindex="0" data-lean-hover="b : ℝ" title="b : ℝ">b</span> <span class="lean-hover" tabindex="0" data-lean-hover="c : ℝ" title="c : ℝ">c</span> : <span class="ty">ℝ</span>) :
@@ -87,14 +93,20 @@ Please consult [the reference manual](https://lean-lang.org/doc/reference/4.36.0
 The determinant of a matrix given by the Leibniz formula.
 
 This is available in bundled forms as:
+
 * `Matrix.detMonoidHom`
-* `Matrix.detRowAlternating`" title="Matrix.det : {n : Type} → [DecidableEq n] → [Fintype n] → {R : Type} → [CommRing R] → Matrix n n R → R
+
+* `Matrix.detRowAlternating`
+" title="Matrix.det : {n : Type} → [DecidableEq n] → [Fintype n] → {R : Type} → [CommRing R] → Matrix n n R → R
 
 The determinant of a matrix given by the Leibniz formula.
 
 This is available in bundled forms as:
+
 * `Matrix.detMonoidHom`
-* `Matrix.detRowAlternating`">Matrix.det</span> !![<span class="n">1</span>, <span class="lean-hover" tabindex="0" data-lean-hover="a : ℝ" title="a : ℝ">a</span>, <span class="lean-hover" tabindex="0" data-lean-hover="a : ℝ" title="a : ℝ">a</span> ^ <span class="n">2</span>; <span class="n">1</span>, <span class="lean-hover" tabindex="0" data-lean-hover="b : ℝ" title="b : ℝ">b</span>, <span class="lean-hover" tabindex="0" data-lean-hover="b : ℝ" title="b : ℝ">b</span> ^ <span class="n">2</span>; <span class="n">1</span>, <span class="lean-hover" tabindex="0" data-lean-hover="c : ℝ" title="c : ℝ">c</span>, <span class="lean-hover" tabindex="0" data-lean-hover="c : ℝ" title="c : ℝ">c</span> ^ <span class="n">2</span>] = (<span class="lean-hover" tabindex="0" data-lean-hover="b : ℝ" title="b : ℝ">b</span> - <span class="lean-hover" tabindex="0" data-lean-hover="a : ℝ" title="a : ℝ">a</span>) * (<span class="lean-hover" tabindex="0" data-lean-hover="c : ℝ" title="c : ℝ">c</span> - <span class="lean-hover" tabindex="0" data-lean-hover="a : ℝ" title="a : ℝ">a</span>) * (<span class="lean-hover" tabindex="0" data-lean-hover="c : ℝ" title="c : ℝ">c</span> - <span class="lean-hover" tabindex="0" data-lean-hover="b : ℝ" title="b : ℝ">b</span>) := <span class="lean-hover" tabindex="0" data-lean-hover="Before
+
+* `Matrix.detRowAlternating`
+">Matrix.det</span> !![<span class="n">1</span>, <span class="lean-hover" tabindex="0" data-lean-hover="a : ℝ" title="a : ℝ">a</span>, <span class="lean-hover" tabindex="0" data-lean-hover="a : ℝ" title="a : ℝ">a</span> ^ <span class="n">2</span>; <span class="n">1</span>, <span class="lean-hover" tabindex="0" data-lean-hover="b : ℝ" title="b : ℝ">b</span>, <span class="lean-hover" tabindex="0" data-lean-hover="b : ℝ" title="b : ℝ">b</span> ^ <span class="n">2</span>; <span class="n">1</span>, <span class="lean-hover" tabindex="0" data-lean-hover="c : ℝ" title="c : ℝ">c</span>, <span class="lean-hover" tabindex="0" data-lean-hover="c : ℝ" title="c : ℝ">c</span> ^ <span class="n">2</span>] = (<span class="lean-hover" tabindex="0" data-lean-hover="b : ℝ" title="b : ℝ">b</span> - <span class="lean-hover" tabindex="0" data-lean-hover="a : ℝ" title="a : ℝ">a</span>) * (<span class="lean-hover" tabindex="0" data-lean-hover="c : ℝ" title="c : ℝ">c</span> - <span class="lean-hover" tabindex="0" data-lean-hover="a : ℝ" title="a : ℝ">a</span>) * (<span class="lean-hover" tabindex="0" data-lean-hover="c : ℝ" title="c : ℝ">c</span> - <span class="lean-hover" tabindex="0" data-lean-hover="b : ℝ" title="b : ℝ">b</span>) := <span class="lean-hover" tabindex="0" data-lean-hover="Before
 
 a b c : ℝ
 ⊢ !![1, a, a ^ 2; 1, b, b ^ 2; 1, c, c ^ 2].det = (b - a) * (c - a) * (c - b)
@@ -127,14 +139,20 @@ no goals"><span class="t">cas</span></span></pre></div></div><div class="cell ou
 The determinant of a matrix given by the Leibniz formula.
 
 This is available in bundled forms as:
+
 * `Matrix.detMonoidHom`
-* `Matrix.detRowAlternating`" title="Matrix.det : {n : Type} → [DecidableEq n] → [Fintype n] → {R : Type} → [CommRing R] → Matrix n n R → R
+
+* `Matrix.detRowAlternating`
+" title="Matrix.det : {n : Type} → [DecidableEq n] → [Fintype n] → {R : Type} → [CommRing R] → Matrix n n R → R
 
 The determinant of a matrix given by the Leibniz formula.
 
 This is available in bundled forms as:
+
 * `Matrix.detMonoidHom`
-* `Matrix.detRowAlternating`">Matrix.det</span> !![(-<span class="n">1</span> : <span class="ty">ℤ</span>), -<span class="n">1</span>, -<span class="n">2</span>, <span class="n">3</span>, <span class="n">0</span>; -<span class="n">2</span>, <span class="n">4</span>, <span class="n">0</span>, -<span class="n">5</span>, <span class="n">1</span>; -<span class="n">4</span>, <span class="n">1</span>, -<span class="n">2</span>, -<span class="n">1</span>, <span class="n">0</span>;
+
+* `Matrix.detRowAlternating`
+">Matrix.det</span> !![(-<span class="n">1</span> : <span class="ty">ℤ</span>), -<span class="n">1</span>, -<span class="n">2</span>, <span class="n">3</span>, <span class="n">0</span>; -<span class="n">2</span>, <span class="n">4</span>, <span class="n">0</span>, -<span class="n">5</span>, <span class="n">1</span>; -<span class="n">4</span>, <span class="n">1</span>, -<span class="n">2</span>, -<span class="n">1</span>, <span class="n">0</span>;
     -<span class="n">1</span>, <span class="n">4</span>, -<span class="n">1</span>, <span class="n">4</span>, <span class="n">0</span>; -<span class="n">5</span>, <span class="n">4</span>, <span class="n">1</span>, -<span class="n">5</span>, -<span class="n">3</span>] = <span class="n">228</span> := <span class="lean-hover" tabindex="0" data-lean-hover="Before
 
 ⊢ !![-1, -1, -2, 3, 0; -2, 4, 0, -5, 1; -4, 1, -2, -1, 0; -1, 4, -1, 4, 0; -5, 4, 1, -5, -3].det = 228
@@ -182,14 +200,20 @@ it."><span class="k">#cas</span></span> [<span class="m">det</span>] !![x, <span
 The determinant of a matrix given by the Leibniz formula.
 
 This is available in bundled forms as:
+
 * `Matrix.detMonoidHom`
-* `Matrix.detRowAlternating`" title="Matrix.det : {n : Type} → [DecidableEq n] → [Fintype n] → {R : Type} → [CommRing R] → Matrix n n R → R
+
+* `Matrix.detRowAlternating`
+" title="Matrix.det : {n : Type} → [DecidableEq n] → [Fintype n] → {R : Type} → [CommRing R] → Matrix n n R → R
 
 The determinant of a matrix given by the Leibniz formula.
 
 This is available in bundled forms as:
+
 * `Matrix.detMonoidHom`
-* `Matrix.detRowAlternating`">Matrix.det</span> !![(<span class="n">2</span> : <span class="ty">ℤ</span>), <span class="n">1</span>, <span class="n">1</span>; <span class="n">1</span>, <span class="n">2</span>, <span class="n">1</span>; <span class="n">1</span>, <span class="n">1</span>, <span class="n">2</span>] = <span class="n">5</span> := <span class="lean-hover" tabindex="0" data-lean-hover="Before
+
+* `Matrix.detRowAlternating`
+">Matrix.det</span> !![(<span class="n">2</span> : <span class="ty">ℤ</span>), <span class="n">1</span>, <span class="n">1</span>; <span class="n">1</span>, <span class="n">2</span>, <span class="n">1</span>; <span class="n">1</span>, <span class="n">1</span>, <span class="n">2</span>] = <span class="n">5</span> := <span class="lean-hover" tabindex="0" data-lean-hover="Before
 
 ⊢ !![2, 1, 1; 1, 2, 1; 1, 1, 2].det = 5
 
@@ -218,14 +242,7 @@ After
   4 = 5
 which is false, so the stated value is not the determinant.
 cas could not prove this arithmetic relation. The statement may be false, or it may lie outside the supported normalization and arithmetic fragment</pre><details class="more"><summary>The rest of the message</summary><pre>Polynomial equation route:
-  `grind` failed
-  case grind
-  ⊢ False
-  [grind] Goal diagnostics
-    [facts] Asserted facts
-    [limits] Thresholds reached
-      [limit] maximum number of E-matching rounds has been reached, threshold: `(ematch := 0)`
-      [limit] maximum number of case-splits has been reached, threshold: `(splits := 0)`
+  `grobner` has failed after reaching the thresholds `(ematch := 0)` and `(branches := 0)`, use `+verbose` to obtain diagnostic information
 Checked identity route:
   cas proves checked identities between real numbers; this equality is in
     ℤ

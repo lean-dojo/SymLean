@@ -141,7 +141,7 @@ checkers of v4.37.0-rc2 or later. Once Lean's `Nat.repr` is fast, the export won
   and `twoStageRow_eq_fast`. They are kernel-proved equations that only compiled code uses, so they
   matter only in the fast profile, in `#eval` and in a run over files.
 - Constructor indices `T.ctorIdx`, each implemented by the unsafe definition `T.ctorIdx._impl` that
-  Lean 4.36 generates for an inductive type with several constructors and that reads the
+  Lean 4.37 generates for an inductive type with several constructors and that reads the
   constructor's tag. Compiled code and `#eval` trust this tag read, which no theorem relates to
   `T.ctorIdx`, while the kernel uses the logical definition. `scripts/audit.sh` checks the name,
   the type and the body of each pair.

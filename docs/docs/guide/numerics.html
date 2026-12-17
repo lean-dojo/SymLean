@@ -43,13 +43,13 @@ Guarantee: the kernel checked the certificate against FloatLib&#x27;s rounding i
 <p>The same arithmetic proves bounds inside a proof. A bound like the one below is obvious from a plot and tedious to prove by hand. Here <code class="lean"><span class="t">cega</span></code> reads the box <span class="inline-math"><math alttext="[0, 1]" xmlns="http://www.w3.org/1998/Math/MathML" display="inline"><mrow><mo stretchy="false">[</mo><mn>0</mn><mo>&#x0002C;</mo><mn>1</mn><mo stretchy="false">]</mo></mrow></math></span> from the hypothesis and proves <span class="inline-math"><math alttext="e^x \le 2.72" xmlns="http://www.w3.org/1998/Math/MathML" display="inline"><mrow><msup><mi>e</mi><mi>x</mi></msup><mo>&#x02264;</mo><mn>2.72</mn></mrow></math></span> on it, which is tight, since <span class="inline-math"><math alttext="e \approx 2.71828" xmlns="http://www.w3.org/1998/Math/MathML" display="inline"><mrow><mi>e</mi><mo>&#x02248;</mo><mn>2.71828</mn></mrow></math></span>:</p>
 <div class="cells"><div class="cell in" id="in-5"><a class="label" href="#in-5">In[5]:=</a><div class="cell-body"><pre class="lean"><span class="k">example</span> (<span class="lean-hover" tabindex="0" data-lean-hover="x : ℝ" title="x : ℝ">x</span> : <span class="ty">ℝ</span>) (<span class="lean-hover" tabindex="0" data-lean-hover="hx : x ∈ Set.Icc 0 1" title="hx : x ∈ Set.Icc 0 1">hx</span> : <span class="lean-hover" tabindex="0" data-lean-hover="x : ℝ" title="x : ℝ">x</span> ∈ <span class="lean-hover" tabindex="0" data-lean-hover="Set.Icc : {α : Type} → [Preorder α] → α → α → Set α
 
-`Icc a b` is the left-closed right-closed interval $[a, b]$." title="Set.Icc : {α : Type} → [Preorder α] → α → α → Set α
+`Icc a b` is the left-closed right-closed interval `[a, b]`. " title="Set.Icc : {α : Type} → [Preorder α] → α → α → Set α
 
-`Icc a b` is the left-closed right-closed interval $[a, b]$.">Set.Icc</span> (<span class="n">0</span> : <span class="ty">ℝ</span>) <span class="n">1</span>) : <span class="lean-hover" tabindex="0" data-lean-hover="Real.exp : ℝ → ℝ
+`Icc a b` is the left-closed right-closed interval `[a, b]`. ">Set.Icc</span> (<span class="n">0</span> : <span class="ty">ℝ</span>) <span class="n">1</span>) : <span class="lean-hover" tabindex="0" data-lean-hover="Real.exp : ℝ → ℝ
 
-The real exponential function, defined as the real part of the complex exponential" title="Real.exp : ℝ → ℝ
+The real exponential function, defined as the real part of the complex exponential " title="Real.exp : ℝ → ℝ
 
-The real exponential function, defined as the real part of the complex exponential">Real.exp</span> <span class="lean-hover" tabindex="0" data-lean-hover="x : ℝ" title="x : ℝ">x</span> ≤ <span class="n">2.72</span> := <span class="lean-hover" tabindex="0" data-lean-hover="Before
+The real exponential function, defined as the real part of the complex exponential ">Real.exp</span> <span class="lean-hover" tabindex="0" data-lean-hover="x : ℝ" title="x : ℝ">x</span> ≤ <span class="n">2.72</span> := <span class="lean-hover" tabindex="0" data-lean-hover="Before
 
 x : ℝ
 hx : x ∈ Set.Icc 0 1

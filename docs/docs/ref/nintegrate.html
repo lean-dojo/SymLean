@@ -56,9 +56,9 @@ to `b` with `d` places and proves that `c` is within `10 ^ (-d)` of the integral
 <div class="cells"><div class="cell in" id="in-10"><a class="label" href="#in-10">In[10]:=</a><div class="cell-body"><pre class="lean"><span class="k">theorem</span> <span class="lean-hover" tabindex="0" data-lean-hover="nintegrate_gauss : |(∫ (x : ℝ) in 0..1, Real.exp (-x ^ 2)) - 746824 / 10 ^ 6| ≤ 1 / 10 ^ 6" title="nintegrate_gauss : |(∫ (x : ℝ) in 0..1, Real.exp (-x ^ 2)) - 746824 / 10 ^ 6| ≤ 1 / 10 ^ 6">nintegrate_gauss</span> :
     |(∫ <span class="lean-hover" tabindex="0" data-lean-hover="x : ℝ" title="x : ℝ">x</span> <span class="k">in</span> (<span class="n">0</span> : <span class="ty">ℝ</span>)..<span class="n">1</span>, <span class="lean-hover" tabindex="0" data-lean-hover="Real.exp : ℝ → ℝ
 
-The real exponential function, defined as the real part of the complex exponential" title="Real.exp : ℝ → ℝ
+The real exponential function, defined as the real part of the complex exponential " title="Real.exp : ℝ → ℝ
 
-The real exponential function, defined as the real part of the complex exponential">Real.exp</span> (-<span class="lean-hover" tabindex="0" data-lean-hover="x : ℝ" title="x : ℝ">x</span> ^ <span class="n">2</span>)) - <span class="n">746824</span> / <span class="n">10</span> ^ <span class="n">6</span>| ≤ <span class="n">1</span> / <span class="n">10</span> ^ <span class="n">6</span> := <span class="lean-hover" tabindex="0" data-lean-hover="Before
+The real exponential function, defined as the real part of the complex exponential ">Real.exp</span> (-<span class="lean-hover" tabindex="0" data-lean-hover="x : ℝ" title="x : ℝ">x</span> ^ <span class="n">2</span>)) - <span class="n">746824</span> / <span class="n">10</span> ^ <span class="n">6</span>| ≤ <span class="n">1</span> / <span class="n">10</span> ^ <span class="n">6</span> := <span class="lean-hover" tabindex="0" data-lean-hover="Before
 
 ⊢ |(∫ (x : ℝ) in 0..1, Real.exp (-x ^ 2)) - 746824 / 10 ^ 6| ≤ 1 / 10 ^ 6
 
@@ -82,15 +82,15 @@ After
 no goals"><span class="t">cega</span></span>
 
 <span class="lean-hover" tabindex="0" data-lean-hover="Prints the axioms used by a declaration, directly or indirectly.
-Please consult [the reference manual](https://lean-lang.org/doc/reference/4.36.0/find/?domain=Verso.Genre.Manual.section&amp;name=validating-proofs) to understand the significance of the output." title="Prints the axioms used by a declaration, directly or indirectly.
-Please consult [the reference manual](https://lean-lang.org/doc/reference/4.36.0/find/?domain=Verso.Genre.Manual.section&amp;name=validating-proofs) to understand the significance of the output."><span class="k">#print</span></span> axioms <span class="lean-hover" tabindex="0" data-lean-hover="nintegrate_gauss : |(∫ (x : ℝ) in 0..1, Real.exp (-x ^ 2)) - 746824 / 10 ^ 6| ≤ 1 / 10 ^ 6" title="nintegrate_gauss : |(∫ (x : ℝ) in 0..1, Real.exp (-x ^ 2)) - 746824 / 10 ^ 6| ≤ 1 / 10 ^ 6">nintegrate_gauss</span></pre></div></div><div class="cell out" id="out-10"><span class="label">Out[10]=</span><div class="cell-body"><div class="msg axioms"><p><code>nintegrate_gauss</code> depends on the axioms <code>propext</code>, <code>Classical.choice</code>, <code>Quot.sound</code>.</p></div></div></div></div>
+Please consult [the reference manual](https://lean-lang.org/doc/reference/4.37.0/find/?domain=Verso.Genre.Manual.section&amp;name=validating-proofs) to understand the significance of the output." title="Prints the axioms used by a declaration, directly or indirectly.
+Please consult [the reference manual](https://lean-lang.org/doc/reference/4.37.0/find/?domain=Verso.Genre.Manual.section&amp;name=validating-proofs) to understand the significance of the output."><span class="k">#print</span></span> axioms <span class="lean-hover" tabindex="0" data-lean-hover="nintegrate_gauss : |(∫ (x : ℝ) in 0..1, Real.exp (-x ^ 2)) - 746824 / 10 ^ 6| ≤ 1 / 10 ^ 6" title="nintegrate_gauss : |(∫ (x : ℝ) in 0..1, Real.exp (-x ^ 2)) - 746824 / 10 ^ 6| ≤ 1 / 10 ^ 6">nintegrate_gauss</span></pre></div></div><div class="cell out" id="out-10"><span class="label">Out[10]=</span><div class="cell-body"><div class="msg axioms"><p><code>nintegrate_gauss</code> depends on the axioms <code>propext</code>, <code>Classical.choice</code>, <code>Quot.sound</code>.</p></div></div></div></div>
 <hr class="sep">
 <p>A one-sided bound is often all a proof needs:</p>
 <div class="cells"><div class="cell in" id="in-11"><a class="label" href="#in-11">In[11]:=</a><div class="cell-body"><pre class="lean"><span class="k">example</span> : (∫ <span class="lean-hover" tabindex="0" data-lean-hover="x : ℝ" title="x : ℝ">x</span> <span class="k">in</span> (<span class="n">0</span> : <span class="ty">ℝ</span>)..<span class="n">1</span>, <span class="lean-hover" tabindex="0" data-lean-hover="Real.exp : ℝ → ℝ
 
-The real exponential function, defined as the real part of the complex exponential" title="Real.exp : ℝ → ℝ
+The real exponential function, defined as the real part of the complex exponential " title="Real.exp : ℝ → ℝ
 
-The real exponential function, defined as the real part of the complex exponential">Real.exp</span> (-<span class="lean-hover" tabindex="0" data-lean-hover="x : ℝ" title="x : ℝ">x</span> ^ <span class="n">2</span>)) ≤ <span class="n">3</span> / <span class="n">4</span> := <span class="lean-hover" tabindex="0" data-lean-hover="Before
+The real exponential function, defined as the real part of the complex exponential ">Real.exp</span> (-<span class="lean-hover" tabindex="0" data-lean-hover="x : ℝ" title="x : ℝ">x</span> ^ <span class="n">2</span>)) ≤ <span class="n">3</span> / <span class="n">4</span> := <span class="lean-hover" tabindex="0" data-lean-hover="Before
 
 ⊢ ∫ (x : ℝ) in 0..1, Real.exp (-x ^ 2) ≤ 3 / 4
 

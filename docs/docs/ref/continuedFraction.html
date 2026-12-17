@@ -67,8 +67,8 @@ After
 no goals"><span class="t">cas</span></span>
 
 <span class="lean-hover" tabindex="0" data-lean-hover="Prints the axioms used by a declaration, directly or indirectly.
-Please consult [the reference manual](https://lean-lang.org/doc/reference/4.36.0/find/?domain=Verso.Genre.Manual.section&amp;name=validating-proofs) to understand the significance of the output." title="Prints the axioms used by a declaration, directly or indirectly.
-Please consult [the reference manual](https://lean-lang.org/doc/reference/4.36.0/find/?domain=Verso.Genre.Manual.section&amp;name=validating-proofs) to understand the significance of the output."><span class="k">#print</span></span> axioms <span class="lean-hover" tabindex="0" data-lean-hover="continued_fraction_415_93 : 415 / 93 = 4 + 1 / (2 + 1 / (6 + 1 / 7))" title="continued_fraction_415_93 : 415 / 93 = 4 + 1 / (2 + 1 / (6 + 1 / 7))">continued_fraction_415_93</span></pre></div></div><div class="cell out" id="out-6"><span class="label">Out[6]=</span><div class="cell-body"><div class="msg axioms"><p><code>continued_fraction_415_93</code> depends on the axioms <code>propext</code>, <code>Classical.choice</code>, <code>Quot.sound</code>.</p></div></div></div></div>
+Please consult [the reference manual](https://lean-lang.org/doc/reference/4.37.0/find/?domain=Verso.Genre.Manual.section&amp;name=validating-proofs) to understand the significance of the output." title="Prints the axioms used by a declaration, directly or indirectly.
+Please consult [the reference manual](https://lean-lang.org/doc/reference/4.37.0/find/?domain=Verso.Genre.Manual.section&amp;name=validating-proofs) to understand the significance of the output."><span class="k">#print</span></span> axioms <span class="lean-hover" tabindex="0" data-lean-hover="continued_fraction_415_93 : 415 / 93 = 4 + 1 / (2 + 1 / (6 + 1 / 7))" title="continued_fraction_415_93 : 415 / 93 = 4 + 1 / (2 + 1 / (6 + 1 / 7))">continued_fraction_415_93</span></pre></div></div><div class="cell out" id="out-6"><span class="label">Out[6]=</span><div class="cell-body"><div class="msg axioms"><p><code>continued_fraction_415_93</code> depends on the axioms <code>propext</code>, <code>Classical.choice</code>, <code>Quot.sound</code>.</p></div></div></div></div>
 <hr class="sep">
 <p>A tropical year is about 365.24219 days. The convergents <span class="inline-math"><math alttext="\tfrac{1}{4}" xmlns="http://www.w3.org/1998/Math/MathML" display="inline"><mrow><mstyle displaystyle="false" scriptlevel="0"><mfrac><mrow><mn>1</mn></mrow><mrow><mn>4</mn></mrow></mfrac></mstyle></mrow></math></span>, <span class="inline-math"><math alttext="\tfrac{7}{29}" xmlns="http://www.w3.org/1998/Math/MathML" display="inline"><mrow><mstyle displaystyle="false" scriptlevel="0"><mfrac><mrow><mn>7</mn></mrow><mrow><mn>29</mn></mrow></mfrac></mstyle></mrow></math></span> and <span class="inline-math"><math alttext="\tfrac{8}{33}" xmlns="http://www.w3.org/1998/Math/MathML" display="inline"><mrow><mstyle displaystyle="false" scriptlevel="0"><mfrac><mrow><mn>8</mn></mrow><mrow><mn>33</mn></mrow></mfrac></mstyle></mrow></math></span> of its fractional part are leap year rules: one leap day in 4 years for the Julian calendar, and 8 in 33 for Omar Khayyam’s:</p>
 <div class="cells"><div class="cell in" id="in-7"><a class="label" href="#in-7">In[7]:=</a><div class="cell-body"><pre class="lean"><span class="lean-hover" tabindex="0" data-lean-hover="`#cas [continuedFraction] q` computes the finite continued fraction `[a₀; a₁, …, aₖ]` of a
@@ -272,17 +272,17 @@ rational number `q` and proves it."><span class="k">#cas</span></span> [<span cl
                                                                                                       ⋯)))))))))))))))))))))))) ∧
   (∀
       a ∈
-        <span class="k">let</span> y :=
-          <span class="k">let</span> y :=
-            <span class="k">let</span> y := [<span class="n">1</span>, <span class="n">7</span>, <span class="n">4</span>, <span class="n">1</span>, <span class="n">8</span>];
-            <span class="n">2</span> :: <span class="n">1</span> :: <span class="n">1</span> :: <span class="n">2</span> :: <span class="n">1</span> :: y;
-          <span class="k">let</span> y := <span class="n">3</span> :: <span class="n">1</span> :: <span class="n">2</span> :: <span class="n">2</span> :: <span class="n">1</span> :: y;
-          <span class="n">1</span> :: <span class="n">10</span> :: <span class="n">2</span> :: <span class="n">1</span> :: y;
-        <span class="k">let</span> y :=
-          <span class="k">let</span> y := <span class="n">10</span> :: <span class="n">1</span> :: <span class="n">1</span> :: <span class="n">12</span> :: <span class="n">1</span> :: y;
-          <span class="n">1</span> :: <span class="n">8</span> :: <span class="n">1</span> :: <span class="n">1</span> :: y;
-        <span class="k">let</span> y := <span class="n">4</span> :: <span class="n">1</span> :: <span class="n">1</span> :: <span class="n">6</span> :: <span class="n">1</span> :: y;
-        <span class="n">1</span> :: <span class="n">2</span> :: <span class="n">1</span> :: <span class="n">1</span> :: y,
+        <span class="k">let</span> x :=
+          <span class="k">let</span> x :=
+            <span class="k">let</span> x := [<span class="n">1</span>, <span class="n">7</span>, <span class="n">4</span>, <span class="n">1</span>, <span class="n">8</span>];
+            <span class="n">2</span> :: <span class="n">1</span> :: <span class="n">1</span> :: <span class="n">2</span> :: <span class="n">1</span> :: x;
+          <span class="k">let</span> x := <span class="n">3</span> :: <span class="n">1</span> :: <span class="n">2</span> :: <span class="n">2</span> :: <span class="n">1</span> :: x;
+          <span class="n">1</span> :: <span class="n">10</span> :: <span class="n">2</span> :: <span class="n">1</span> :: x;
+        <span class="k">let</span> x :=
+          <span class="k">let</span> x := <span class="n">10</span> :: <span class="n">1</span> :: <span class="n">1</span> :: <span class="n">12</span> :: <span class="n">1</span> :: x;
+          <span class="n">1</span> :: <span class="n">8</span> :: <span class="n">1</span> :: <span class="n">1</span> :: x;
+        <span class="k">let</span> x := <span class="n">4</span> :: <span class="n">1</span> :: <span class="n">1</span> :: <span class="n">6</span> :: <span class="n">1</span> :: x;
+        <span class="n">1</span> :: <span class="n">2</span> :: <span class="n">1</span> :: <span class="n">1</span> :: x,
       <span class="n">1</span> ≤ a) ∧
     <span class="n">2</span> ≤ <span class="n">8</span></pre></div><details class="cert"><summary>The certificate: 1 checked step</summary><ol class="steps"><li><p class="step-title">Value of the continued fraction</p><pre class="lean"><span class="n">543656365691809</span> / <span class="n">200000000000000</span> =
     <span class="n">2</span> +
@@ -337,17 +337,17 @@ rational number `q` and proves it."><span class="k">#cas</span></span> [<span cl
                                                                                                       ⋯)))))))))))))))))))))))) ∧
   (∀
       a ∈
-        <span class="k">let</span> y :=
-          <span class="k">let</span> y :=
-            <span class="k">let</span> y := [<span class="n">1</span>, <span class="n">7</span>, <span class="n">4</span>, <span class="n">1</span>, <span class="n">8</span>];
-            <span class="n">2</span> :: <span class="n">1</span> :: <span class="n">1</span> :: <span class="n">2</span> :: <span class="n">1</span> :: y;
-          <span class="k">let</span> y := <span class="n">3</span> :: <span class="n">1</span> :: <span class="n">2</span> :: <span class="n">2</span> :: <span class="n">1</span> :: y;
-          <span class="n">1</span> :: <span class="n">10</span> :: <span class="n">2</span> :: <span class="n">1</span> :: y;
-        <span class="k">let</span> y :=
-          <span class="k">let</span> y := <span class="n">10</span> :: <span class="n">1</span> :: <span class="n">1</span> :: <span class="n">12</span> :: <span class="n">1</span> :: y;
-          <span class="n">1</span> :: <span class="n">8</span> :: <span class="n">1</span> :: <span class="n">1</span> :: y;
-        <span class="k">let</span> y := <span class="n">4</span> :: <span class="n">1</span> :: <span class="n">1</span> :: <span class="n">6</span> :: <span class="n">1</span> :: y;
-        <span class="n">1</span> :: <span class="n">2</span> :: <span class="n">1</span> :: <span class="n">1</span> :: y,
+        <span class="k">let</span> x :=
+          <span class="k">let</span> x :=
+            <span class="k">let</span> x := [<span class="n">1</span>, <span class="n">7</span>, <span class="n">4</span>, <span class="n">1</span>, <span class="n">8</span>];
+            <span class="n">2</span> :: <span class="n">1</span> :: <span class="n">1</span> :: <span class="n">2</span> :: <span class="n">1</span> :: x;
+          <span class="k">let</span> x := <span class="n">3</span> :: <span class="n">1</span> :: <span class="n">2</span> :: <span class="n">2</span> :: <span class="n">1</span> :: x;
+          <span class="n">1</span> :: <span class="n">10</span> :: <span class="n">2</span> :: <span class="n">1</span> :: x;
+        <span class="k">let</span> x :=
+          <span class="k">let</span> x := <span class="n">10</span> :: <span class="n">1</span> :: <span class="n">1</span> :: <span class="n">12</span> :: <span class="n">1</span> :: x;
+          <span class="n">1</span> :: <span class="n">8</span> :: <span class="n">1</span> :: <span class="n">1</span> :: x;
+        <span class="k">let</span> x := <span class="n">4</span> :: <span class="n">1</span> :: <span class="n">1</span> :: <span class="n">6</span> :: <span class="n">1</span> :: x;
+        <span class="n">1</span> :: <span class="n">2</span> :: <span class="n">1</span> :: <span class="n">1</span> :: x,
       <span class="n">1</span> ≤ a) ∧
     <span class="n">2</span> ≤ <span class="n">8</span></pre><p class="step-meta"><span class="badge kernel">Checked by Lean’s kernel</span></p></li></ol></details></div></div></div></div></div></details></section><section class="see-also" id="see-also"><h2>See Also</h2><p class="sym-row"><a class="sym" href="fromContinuedFraction.html"><code class="lean">fromContinuedFraction</code></a> <span class="dot">·</span> <a class="sym" href="extendedGCD.html"><code class="lean">extendedGCD</code></a> <span class="dot">·</span> <a class="sym" href="N.html"><code class="lean">N</code></a> <span class="dot">·</span> <a class="sym" href="integerDigits.html"><code class="lean">integerDigits</code></a></p></section><section class="related" id="related-guides"><h2>Related Guides</h2><ul><li><a href="../guide/number-theory.html">Number theory</a></li></ul></section><section class="related" id="tutorials"><h2>Tutorials</h2><ul><li><a href="../tutorial/proving.html">Proving with <code class="lean"><span class="t">cas</span></code></a></li></ul></section></main></div>
 <script defer src="../../static/site.js"></script>

@@ -49,10 +49,10 @@ positive definite and proves the answer."><span class="k">#cas</span></span> [<s
 <div class="cells"><div class="cell in" id="in-7"><a class="label" href="#in-7">In[7]:=</a><div class="cell-body"><pre class="lean"><span class="k">theorem</span> <span class="lean-hover" tabindex="0" data-lean-hover="posDef_det_pos : !![2, 1; 1, 2].PosDef → 0 &lt; !![2, 1; 1, 2].det" title="posDef_det_pos : !![2, 1; 1, 2].PosDef → 0 &lt; !![2, 1; 1, 2].det">posDef_det_pos</span> (<span class="lean-hover" tabindex="0" data-lean-hover="h : !![2, 1; 1, 2].PosDef" title="h : !![2, 1; 1, 2].PosDef">h</span> : (!![<span class="n">2</span>, <span class="n">1</span>; <span class="n">1</span>, <span class="n">2</span>] : <span class="lean-hover" tabindex="0" data-lean-hover="Matrix : Type → Type → Type → Type
 
 `Matrix m n R` is the type of matrices with entries in `R`, whose rows are indexed by `m`
-and whose columns are indexed by `n`." title="Matrix : Type → Type → Type → Type
+and whose columns are indexed by `n`. " title="Matrix : Type → Type → Type → Type
 
 `Matrix m n R` is the type of matrices with entries in `R`, whose rows are indexed by `m`
-and whose columns are indexed by `n`.">Matrix</span> (<span class="lean-hover" tabindex="0" data-lean-hover="Fin : ℕ → Type
+and whose columns are indexed by `n`. ">Matrix</span> (<span class="lean-hover" tabindex="0" data-lean-hover="Fin : ℕ → Type
 
 Natural numbers less than some upper bound.
 
@@ -76,10 +76,10 @@ canonical type with `n` elements.">Fin</span> <span class="n">2</span>) <span cl
     <span class="n">0</span> &lt; (!![<span class="n">2</span>, <span class="n">1</span>; <span class="n">1</span>, <span class="n">2</span>] : <span class="lean-hover" tabindex="0" data-lean-hover="Matrix : Type → Type → Type → Type
 
 `Matrix m n R` is the type of matrices with entries in `R`, whose rows are indexed by `m`
-and whose columns are indexed by `n`." title="Matrix : Type → Type → Type → Type
+and whose columns are indexed by `n`. " title="Matrix : Type → Type → Type → Type
 
 `Matrix m n R` is the type of matrices with entries in `R`, whose rows are indexed by `m`
-and whose columns are indexed by `n`.">Matrix</span> (<span class="lean-hover" tabindex="0" data-lean-hover="Fin : ℕ → Type
+and whose columns are indexed by `n`. ">Matrix</span> (<span class="lean-hover" tabindex="0" data-lean-hover="Fin : ℕ → Type
 
 Natural numbers less than some upper bound.
 
@@ -103,8 +103,8 @@ canonical type with `n` elements.">Fin</span> <span class="n">2</span>) <span cl
   <span class="lean-hover" tabindex="0" data-lean-hover="h.det_pos : 0 &lt; !![2, 1; 1, 2].det" title="h.det_pos : 0 &lt; !![2, 1; 1, 2].det">h.det_pos</span>
 
 <span class="lean-hover" tabindex="0" data-lean-hover="Prints the axioms used by a declaration, directly or indirectly.
-Please consult [the reference manual](https://lean-lang.org/doc/reference/4.36.0/find/?domain=Verso.Genre.Manual.section&amp;name=validating-proofs) to understand the significance of the output." title="Prints the axioms used by a declaration, directly or indirectly.
-Please consult [the reference manual](https://lean-lang.org/doc/reference/4.36.0/find/?domain=Verso.Genre.Manual.section&amp;name=validating-proofs) to understand the significance of the output."><span class="k">#print</span></span> axioms <span class="lean-hover" tabindex="0" data-lean-hover="posDef_det_pos : !![2, 1; 1, 2].PosDef → 0 &lt; !![2, 1; 1, 2].det" title="posDef_det_pos : !![2, 1; 1, 2].PosDef → 0 &lt; !![2, 1; 1, 2].det">posDef_det_pos</span></pre></div></div><div class="cell out" id="out-7"><span class="label">Out[7]=</span><div class="cell-body"><div class="msg axioms"><p><code>posDef_det_pos</code> depends on the axioms <code>propext</code>, <code>Classical.choice</code>, <code>Quot.sound</code>.</p></div></div></div></div>
+Please consult [the reference manual](https://lean-lang.org/doc/reference/4.37.0/find/?domain=Verso.Genre.Manual.section&amp;name=validating-proofs) to understand the significance of the output." title="Prints the axioms used by a declaration, directly or indirectly.
+Please consult [the reference manual](https://lean-lang.org/doc/reference/4.37.0/find/?domain=Verso.Genre.Manual.section&amp;name=validating-proofs) to understand the significance of the output."><span class="k">#print</span></span> axioms <span class="lean-hover" tabindex="0" data-lean-hover="posDef_det_pos : !![2, 1; 1, 2].PosDef → 0 &lt; !![2, 1; 1, 2].det" title="posDef_det_pos : !![2, 1; 1, 2].PosDef → 0 &lt; !![2, 1; 1, 2].det">posDef_det_pos</span></pre></div></div><div class="cell out" id="out-7"><span class="label">Out[7]=</span><div class="cell-body"><div class="msg axioms"><p><code>posDef_det_pos</code> depends on the axioms <code>propext</code>, <code>Classical.choice</code>, <code>Quot.sound</code>.</p></div></div></div></div>
 <hr class="sep">
 <p>The quadratic form <span class="inline-math"><math alttext="f(x, y, z) = 2 x^2 + \tfrac{3}{2} y^2 + z^2 + x y + y z" xmlns="http://www.w3.org/1998/Math/MathML" display="inline"><mrow><mi>f</mi><mo stretchy="false">&#x00028;</mo><mi>x</mi><mo>&#x0002C;</mo><mi>y</mi><mo>&#x0002C;</mo><mi>z</mi><mo stretchy="false">&#x00029;</mo><mo>&#x0003D;</mo><mn>2</mn><msup><mi>x</mi><mn>2</mn></msup><mo>&#x0002B;</mo><mstyle displaystyle="false" scriptlevel="0"><mfrac><mrow><mn>3</mn></mrow><mrow><mn>2</mn></mrow></mfrac></mstyle><msup><mi>y</mi><mn>2</mn></msup><mo>&#x0002B;</mo><msup><mi>z</mi><mn>2</mn></msup><mo>&#x0002B;</mo><mi>x</mi><mi>y</mi><mo>&#x0002B;</mo><mi>y</mi><mi>z</mi></mrow></math></span> has this Hessian. It is positive definite, so <span class="inline-math"><math alttext="f" xmlns="http://www.w3.org/1998/Math/MathML" display="inline"><mrow><mi>f</mi></mrow></math></span> is positive away from 0 and has a strict minimum there:</p>
 <div class="cells"><div class="cell in" id="in-8"><a class="label" href="#in-8">In[8]:=</a><div class="cell-body"><pre class="lean"><span class="lean-hover" tabindex="0" data-lean-hover="`#cas [positiveDefinite] A` decides whether a square matrix `A` with rational entries is

@@ -9,7 +9,7 @@ Let’s start with a few calculations and then use one of them in a proof. Every
 
 ## Setting up {#setup}
 
-SymLean builds with Lean 4.36.0 and Mathlib v4.36.0. In a project on the same toolchain, add it to `lakefile.lean`:
+SymLean builds with Lean 4.37.0 and Mathlib v4.37.0. In a project on the same toolchain, add it to `lakefile.lean`:
 
 ```
 require SymLean from git "https://github.com/lean-dojo/SymLean.git" @ "main"

@@ -52,9 +52,9 @@ Lean checked the suggested replacement against the original goal. Selected route
 <p>A bound on a box. The route was the box route of <a class="sym" href="cega.html"><code class="lean"><span class="t">cega</span></code></a>, and FloatLib’s check proved the bound, so the suggestion is bare <code class="lean"><span class="t">cega</span></code>:</p>
 <div class="cells"><div class="cell in" id="in-2"><a class="label" href="#in-2">In[2]:=</a><div class="cell-body"><pre class="lean"><span class="k">example</span> (<span class="lean-hover" tabindex="0" data-lean-hover="x : ℝ" title="x : ℝ">x</span> : <span class="ty">ℝ</span>) (<span class="lean-hover" tabindex="0" data-lean-hover="h₀ : 0 ≤ x" title="h₀ : 0 ≤ x">h₀</span> : <span class="n">0</span> ≤ <span class="lean-hover" tabindex="0" data-lean-hover="x : ℝ" title="x : ℝ">x</span>) (<span class="lean-hover" tabindex="0" data-lean-hover="h₁ : x ≤ 1" title="h₁ : x ≤ 1">h₁</span> : <span class="lean-hover" tabindex="0" data-lean-hover="x : ℝ" title="x : ℝ">x</span> ≤ <span class="n">1</span>) : <span class="lean-hover" tabindex="0" data-lean-hover="Real.exp : ℝ → ℝ
 
-The real exponential function, defined as the real part of the complex exponential" title="Real.exp : ℝ → ℝ
+The real exponential function, defined as the real part of the complex exponential " title="Real.exp : ℝ → ℝ
 
-The real exponential function, defined as the real part of the complex exponential">Real.exp</span> <span class="lean-hover" tabindex="0" data-lean-hover="x : ℝ" title="x : ℝ">x</span> ≤ <span class="n">3</span> := <span class="lean-hover" tabindex="0" data-lean-hover="Before
+The real exponential function, defined as the real part of the complex exponential ">Real.exp</span> <span class="lean-hover" tabindex="0" data-lean-hover="x : ℝ" title="x : ℝ">x</span> ≤ <span class="n">3</span> := <span class="lean-hover" tabindex="0" data-lean-hover="Before
 
 x : ℝ
 h₀ : 0 ≤ x
@@ -94,9 +94,9 @@ Lean checked the suggested replacement against the original goal. Selected route
 <p>A definite integral, by a search for an antiderivative:</p>
 <div class="cells"><div class="cell in" id="in-3"><a class="label" href="#in-3">In[3]:=</a><div class="cell-body"><pre class="lean"><span class="k">example</span> : (∫ <span class="lean-hover" tabindex="0" data-lean-hover="x : ℝ" title="x : ℝ">x</span> <span class="k">in</span> (<span class="n">0</span> : <span class="ty">ℝ</span>)..<span class="n">1</span>, <span class="lean-hover" tabindex="0" data-lean-hover="x : ℝ" title="x : ℝ">x</span> * <span class="lean-hover" tabindex="0" data-lean-hover="Real.exp : ℝ → ℝ
 
-The real exponential function, defined as the real part of the complex exponential" title="Real.exp : ℝ → ℝ
+The real exponential function, defined as the real part of the complex exponential " title="Real.exp : ℝ → ℝ
 
-The real exponential function, defined as the real part of the complex exponential">Real.exp</span> <span class="lean-hover" tabindex="0" data-lean-hover="x : ℝ" title="x : ℝ">x</span>) = <span class="n">1</span> := <span class="lean-hover" tabindex="0" data-lean-hover="Before
+The real exponential function, defined as the real part of the complex exponential ">Real.exp</span> <span class="lean-hover" tabindex="0" data-lean-hover="x : ℝ" title="x : ℝ">x</span>) = <span class="n">1</span> := <span class="lean-hover" tabindex="0" data-lean-hover="Before
 
 ⊢ ∫ (x : ℝ) in 0..1, x * Real.exp x = 1
 
@@ -337,42 +337,42 @@ Lean checked the suggested replacement against the original goal. Selected route
 
 `uIcc a b` is the set of elements lying between `a` and `b`, with `a` and `b` included.
 Note that we define it more generally in a lattice as `Set.Icc (a ⊓ b) (a ⊔ b)`. In a product type,
-`uIcc` corresponds to the bounding box of the two elements." title="Set.uIcc : {α : Type} → [Lattice α] → α → α → Set α
+`uIcc` corresponds to the bounding box of the two elements. " title="Set.uIcc : {α : Type} → [Lattice α] → α → α → Set α
 
 `uIcc a b` is the set of elements lying between `a` and `b`, with `a` and `b` included.
 Note that we define it more generally in a lattice as `Set.Icc (a ⊓ b) (a ⊔ b)`. In a product type,
-`uIcc` corresponds to the bounding box of the two elements.">Set.uIcc</span> <span class="lean-hover" tabindex="0" data-lean-hover="a : ℝ" title="a : ℝ">a</span> <span class="lean-hover" tabindex="0" data-lean-hover="b : ℝ" title="b : ℝ">b</span>, <span class="lean-hover" tabindex="0" data-lean-hover="t : ℝ" title="t : ℝ">t</span> ≠ <span class="n">0</span>) :
+`uIcc` corresponds to the bounding box of the two elements. ">Set.uIcc</span> <span class="lean-hover" tabindex="0" data-lean-hover="a : ℝ" title="a : ℝ">a</span> <span class="lean-hover" tabindex="0" data-lean-hover="b : ℝ" title="b : ℝ">b</span>, <span class="lean-hover" tabindex="0" data-lean-hover="t : ℝ" title="t : ℝ">t</span> ≠ <span class="n">0</span>) :
     (∫ <span class="lean-hover" tabindex="0" data-lean-hover="t : ℝ" title="t : ℝ">t</span> <span class="k">in</span> a..b, <span class="lean-hover" tabindex="0" data-lean-hover="Real.log : ℝ → ℝ
 
 The real logarithm function, equal to the inverse of the exponential for `x &gt; 0`,
 to `log |x|` for `x &lt; 0`, and to `0` for `0`. We use this unconventional extension to
 `(-∞, 0]` as it gives the formula `log (x * y) = log x + log y` for all nonzero `x` and `y`, and
-the derivative of `log` is `1/x` away from `0`." title="Real.log : ℝ → ℝ
+the derivative of `log` is `1/x` away from `0`. " title="Real.log : ℝ → ℝ
 
 The real logarithm function, equal to the inverse of the exponential for `x &gt; 0`,
 to `log |x|` for `x &lt; 0`, and to `0` for `0`. We use this unconventional extension to
 `(-∞, 0]` as it gives the formula `log (x * y) = log x + log y` for all nonzero `x` and `y`, and
-the derivative of `log` is `1/x` away from `0`.">Real.log</span> <span class="lean-hover" tabindex="0" data-lean-hover="t : ℝ" title="t : ℝ">t</span> / <span class="lean-hover" tabindex="0" data-lean-hover="t : ℝ" title="t : ℝ">t</span>) = <span class="lean-hover" tabindex="0" data-lean-hover="Real.log : ℝ → ℝ
+the derivative of `log` is `1/x` away from `0`. ">Real.log</span> <span class="lean-hover" tabindex="0" data-lean-hover="t : ℝ" title="t : ℝ">t</span> / <span class="lean-hover" tabindex="0" data-lean-hover="t : ℝ" title="t : ℝ">t</span>) = <span class="lean-hover" tabindex="0" data-lean-hover="Real.log : ℝ → ℝ
 
 The real logarithm function, equal to the inverse of the exponential for `x &gt; 0`,
 to `log |x|` for `x &lt; 0`, and to `0` for `0`. We use this unconventional extension to
 `(-∞, 0]` as it gives the formula `log (x * y) = log x + log y` for all nonzero `x` and `y`, and
-the derivative of `log` is `1/x` away from `0`." title="Real.log : ℝ → ℝ
+the derivative of `log` is `1/x` away from `0`. " title="Real.log : ℝ → ℝ
 
 The real logarithm function, equal to the inverse of the exponential for `x &gt; 0`,
 to `log |x|` for `x &lt; 0`, and to `0` for `0`. We use this unconventional extension to
 `(-∞, 0]` as it gives the formula `log (x * y) = log x + log y` for all nonzero `x` and `y`, and
-the derivative of `log` is `1/x` away from `0`.">Real.log</span> <span class="lean-hover" tabindex="0" data-lean-hover="b : ℝ" title="b : ℝ">b</span> ^ <span class="n">2</span> / <span class="n">2</span> - <span class="lean-hover" tabindex="0" data-lean-hover="Real.log : ℝ → ℝ
+the derivative of `log` is `1/x` away from `0`. ">Real.log</span> <span class="lean-hover" tabindex="0" data-lean-hover="b : ℝ" title="b : ℝ">b</span> ^ <span class="n">2</span> / <span class="n">2</span> - <span class="lean-hover" tabindex="0" data-lean-hover="Real.log : ℝ → ℝ
 
 The real logarithm function, equal to the inverse of the exponential for `x &gt; 0`,
 to `log |x|` for `x &lt; 0`, and to `0` for `0`. We use this unconventional extension to
 `(-∞, 0]` as it gives the formula `log (x * y) = log x + log y` for all nonzero `x` and `y`, and
-the derivative of `log` is `1/x` away from `0`." title="Real.log : ℝ → ℝ
+the derivative of `log` is `1/x` away from `0`. " title="Real.log : ℝ → ℝ
 
 The real logarithm function, equal to the inverse of the exponential for `x &gt; 0`,
 to `log |x|` for `x &lt; 0`, and to `0` for `0`. We use this unconventional extension to
 `(-∞, 0]` as it gives the formula `log (x * y) = log x + log y` for all nonzero `x` and `y`, and
-the derivative of `log` is `1/x` away from `0`.">Real.log</span> <span class="lean-hover" tabindex="0" data-lean-hover="a : ℝ" title="a : ℝ">a</span> ^ <span class="n">2</span> / <span class="n">2</span> := <span class="lean-hover" tabindex="0" data-lean-hover="Before
+the derivative of `log` is `1/x` away from `0`. ">Real.log</span> <span class="lean-hover" tabindex="0" data-lean-hover="a : ℝ" title="a : ℝ">a</span> ^ <span class="n">2</span> / <span class="n">2</span> := <span class="lean-hover" tabindex="0" data-lean-hover="Before
 
 a b : ℝ
 h : ∀ t ∈ Set.uIcc a b, t ≠ 0
@@ -448,12 +448,12 @@ no goals"><span class="k">fun</span></span> <span class="lean-hover" tabindex="0
 The real logarithm function, equal to the inverse of the exponential for `x &gt; 0`,
 to `log |x|` for `x &lt; 0`, and to `0` for `0`. We use this unconventional extension to
 `(-∞, 0]` as it gives the formula `log (x * y) = log x + log y` for all nonzero `x` and `y`, and
-the derivative of `log` is `1/x` away from `0`." title="Real.log : ℝ → ℝ
+the derivative of `log` is `1/x` away from `0`. " title="Real.log : ℝ → ℝ
 
 The real logarithm function, equal to the inverse of the exponential for `x &gt; 0`,
 to `log |x|` for `x &lt; 0`, and to `0` for `0`. We use this unconventional extension to
 `(-∞, 0]` as it gives the formula `log (x * y) = log x + log y` for all nonzero `x` and `y`, and
-the derivative of `log` is `1/x` away from `0`.">Real.log</span> <span class="lean-hover" tabindex="0" data-lean-hover="t : ℝ" title="t : ℝ">t</span> ^ <span class="lean-hover" tabindex="0" data-lean-hover="Before
+the derivative of `log` is `1/x` away from `0`. ">Real.log</span> <span class="lean-hover" tabindex="0" data-lean-hover="t : ℝ" title="t : ℝ">t</span> ^ <span class="lean-hover" tabindex="0" data-lean-hover="Before
 
 a b : ℝ
 h : ∀ t ∈ Set.uIcc a b, t ≠ 0
@@ -501,13 +501,13 @@ Lean checked the suggested replacement against the original goal. Selected route
 <div class="cells"><div class="cell in" id="in-9"><a class="label" href="#in-9">In[9]:=</a><div class="cell-body"><pre class="lean"><span class="k">set_option</span> cas.verbose true <span class="k">in</span>
 <span class="k">example</span> (<span class="lean-hover" tabindex="0" data-lean-hover="x : ℝ" title="x : ℝ">x</span> : <span class="ty">ℝ</span>) : <span class="lean-hover" tabindex="0" data-lean-hover="Real.sin : ℝ → ℝ
 
-The real sine function, defined as the real part of the complex sine" title="Real.sin : ℝ → ℝ
+The real sine function, defined as the real part of the complex sine " title="Real.sin : ℝ → ℝ
 
-The real sine function, defined as the real part of the complex sine">Real.sin</span> <span class="lean-hover" tabindex="0" data-lean-hover="x : ℝ" title="x : ℝ">x</span> ^ <span class="n">2</span> + <span class="lean-hover" tabindex="0" data-lean-hover="Real.cos : ℝ → ℝ
+The real sine function, defined as the real part of the complex sine ">Real.sin</span> <span class="lean-hover" tabindex="0" data-lean-hover="x : ℝ" title="x : ℝ">x</span> ^ <span class="n">2</span> + <span class="lean-hover" tabindex="0" data-lean-hover="Real.cos : ℝ → ℝ
 
-The real cosine function, defined as the real part of the complex cosine" title="Real.cos : ℝ → ℝ
+The real cosine function, defined as the real part of the complex cosine " title="Real.cos : ℝ → ℝ
 
-The real cosine function, defined as the real part of the complex cosine">Real.cos</span> <span class="lean-hover" tabindex="0" data-lean-hover="x : ℝ" title="x : ℝ">x</span> ^ <span class="n">2</span> = <span class="n">1</span> := <span class="lean-hover" tabindex="0" data-lean-hover="Before
+The real cosine function, defined as the real part of the complex cosine ">Real.cos</span> <span class="lean-hover" tabindex="0" data-lean-hover="x : ℝ" title="x : ℝ">x</span> ^ <span class="n">2</span> = <span class="n">1</span> := <span class="lean-hover" tabindex="0" data-lean-hover="Before
 
 x : ℝ
 ⊢ Real.sin x ^ 2 + Real.cos x ^ 2 = 1
@@ -543,9 +543,9 @@ no goals"><span class="t">cas?</span></span></pre></div></div><div class="cell o
     [CAS.explanation.plannerStep] CAS route: ordinary Lean simplification/arithmetic: selected</pre></div></div></div></div></div></details><details class="ex-section" id="applications"><summary><h3>Applications <span class="count">(1)</span></h3></summary><div class="ex-body"><p>The suggested call replaces <code class="lean"><span class="t">cas?</span></code>, and the theorem keeps it. Only the three standard axioms are used:</p>
 <div class="cells"><div class="cell in" id="in-10"><a class="label" href="#in-10">In[10]:=</a><div class="cell-body"><pre class="lean"><span class="k">theorem</span> <span class="lean-hover" tabindex="0" data-lean-hover="exp_le_three : ∀ (x : ℝ), 0 ≤ x → x ≤ 1 → Real.exp x ≤ 3" title="exp_le_three : ∀ (x : ℝ), 0 ≤ x → x ≤ 1 → Real.exp x ≤ 3">exp_le_three</span> (<span class="lean-hover" tabindex="0" data-lean-hover="x : ℝ" title="x : ℝ">x</span> : <span class="ty">ℝ</span>) (<span class="lean-hover" tabindex="0" data-lean-hover="h₀ : 0 ≤ x" title="h₀ : 0 ≤ x">h₀</span> : <span class="n">0</span> ≤ <span class="lean-hover" tabindex="0" data-lean-hover="x : ℝ" title="x : ℝ">x</span>) (<span class="lean-hover" tabindex="0" data-lean-hover="h₁ : x ≤ 1" title="h₁ : x ≤ 1">h₁</span> : <span class="lean-hover" tabindex="0" data-lean-hover="x : ℝ" title="x : ℝ">x</span> ≤ <span class="n">1</span>) : <span class="lean-hover" tabindex="0" data-lean-hover="Real.exp : ℝ → ℝ
 
-The real exponential function, defined as the real part of the complex exponential" title="Real.exp : ℝ → ℝ
+The real exponential function, defined as the real part of the complex exponential " title="Real.exp : ℝ → ℝ
 
-The real exponential function, defined as the real part of the complex exponential">Real.exp</span> <span class="lean-hover" tabindex="0" data-lean-hover="x : ℝ" title="x : ℝ">x</span> ≤ <span class="n">3</span> := <span class="lean-hover" tabindex="0" data-lean-hover="Before
+The real exponential function, defined as the real part of the complex exponential ">Real.exp</span> <span class="lean-hover" tabindex="0" data-lean-hover="x : ℝ" title="x : ℝ">x</span> ≤ <span class="n">3</span> := <span class="lean-hover" tabindex="0" data-lean-hover="Before
 
 x : ℝ
 h₀ : 0 ≤ x
@@ -581,13 +581,13 @@ After
 no goals"><span class="t">cega</span></span>
 
 <span class="lean-hover" tabindex="0" data-lean-hover="Prints the axioms used by a declaration, directly or indirectly.
-Please consult [the reference manual](https://lean-lang.org/doc/reference/4.36.0/find/?domain=Verso.Genre.Manual.section&amp;name=validating-proofs) to understand the significance of the output." title="Prints the axioms used by a declaration, directly or indirectly.
-Please consult [the reference manual](https://lean-lang.org/doc/reference/4.36.0/find/?domain=Verso.Genre.Manual.section&amp;name=validating-proofs) to understand the significance of the output."><span class="k">#print</span></span> axioms <span class="lean-hover" tabindex="0" data-lean-hover="exp_le_three : ∀ (x : ℝ), 0 ≤ x → x ≤ 1 → Real.exp x ≤ 3" title="exp_le_three : ∀ (x : ℝ), 0 ≤ x → x ≤ 1 → Real.exp x ≤ 3">exp_le_three</span></pre></div></div><div class="cell out" id="out-10"><span class="label">Out[10]=</span><div class="cell-body"><div class="msg axioms"><p><code>exp_le_three</code> depends on the axioms <code>propext</code>, <code>Classical.choice</code>, <code>Quot.sound</code>.</p></div></div></div></div></div></details><details class="ex-section" id="properties-and-relations"><summary><h3>Properties and Relations <span class="count">(2)</span></h3></summary><div class="ex-body"><p><a class="sym" href="cega-query.html"><code class="lean"><span class="t">cega?</span></code></a> does the same for <a class="sym" href="cega.html"><code class="lean"><span class="t">cega</span></code></a>:</p>
+Please consult [the reference manual](https://lean-lang.org/doc/reference/4.37.0/find/?domain=Verso.Genre.Manual.section&amp;name=validating-proofs) to understand the significance of the output." title="Prints the axioms used by a declaration, directly or indirectly.
+Please consult [the reference manual](https://lean-lang.org/doc/reference/4.37.0/find/?domain=Verso.Genre.Manual.section&amp;name=validating-proofs) to understand the significance of the output."><span class="k">#print</span></span> axioms <span class="lean-hover" tabindex="0" data-lean-hover="exp_le_three : ∀ (x : ℝ), 0 ≤ x → x ≤ 1 → Real.exp x ≤ 3" title="exp_le_three : ∀ (x : ℝ), 0 ≤ x → x ≤ 1 → Real.exp x ≤ 3">exp_le_three</span></pre></div></div><div class="cell out" id="out-10"><span class="label">Out[10]=</span><div class="cell-body"><div class="msg axioms"><p><code>exp_le_three</code> depends on the axioms <code>propext</code>, <code>Classical.choice</code>, <code>Quot.sound</code>.</p></div></div></div></div></div></details><details class="ex-section" id="properties-and-relations"><summary><h3>Properties and Relations <span class="count">(2)</span></h3></summary><div class="ex-body"><p><a class="sym" href="cega-query.html"><code class="lean"><span class="t">cega?</span></code></a> does the same for <a class="sym" href="cega.html"><code class="lean"><span class="t">cega</span></code></a>:</p>
 <div class="cells"><div class="cell in" id="in-11"><a class="label" href="#in-11">In[11]:=</a><div class="cell-body"><pre class="lean"><span class="k">example</span> (<span class="lean-hover" tabindex="0" data-lean-hover="x : ℝ" title="x : ℝ">x</span> : <span class="ty">ℝ</span>) (<span class="lean-hover" tabindex="0" data-lean-hover="h₀ : 0 ≤ x" title="h₀ : 0 ≤ x">h₀</span> : <span class="n">0</span> ≤ <span class="lean-hover" tabindex="0" data-lean-hover="x : ℝ" title="x : ℝ">x</span>) (<span class="lean-hover" tabindex="0" data-lean-hover="h₁ : x ≤ 1" title="h₁ : x ≤ 1">h₁</span> : <span class="lean-hover" tabindex="0" data-lean-hover="x : ℝ" title="x : ℝ">x</span> ≤ <span class="n">1</span>) : <span class="lean-hover" tabindex="0" data-lean-hover="Real.sin : ℝ → ℝ
 
-The real sine function, defined as the real part of the complex sine" title="Real.sin : ℝ → ℝ
+The real sine function, defined as the real part of the complex sine " title="Real.sin : ℝ → ℝ
 
-The real sine function, defined as the real part of the complex sine">Real.sin</span> <span class="lean-hover" tabindex="0" data-lean-hover="x : ℝ" title="x : ℝ">x</span> ≤ <span class="n">0.85</span> := <span class="lean-hover" tabindex="0" data-lean-hover="Before
+The real sine function, defined as the real part of the complex sine ">Real.sin</span> <span class="lean-hover" tabindex="0" data-lean-hover="x : ℝ" title="x : ℝ">x</span> ≤ <span class="n">0.85</span> := <span class="lean-hover" tabindex="0" data-lean-hover="Before
 
 x : ℝ
 h₀ : 0 ≤ x
@@ -630,15 +630,15 @@ Lean checked the suggested replacement against the original goal. Selected route
 
 `Filter.Tendsto` is the generic &quot;limit of a function&quot; predicate.
 `Tendsto f l₁ l₂` asserts that for every `l₂` neighborhood `a`,
-the `f`-preimage of `a` is an `l₁` neighborhood." title="Tendsto : {α β : Type} → (α → β) → Filter α → Filter β → Prop
+the `f`-preimage of `a` is an `l₁` neighborhood. " title="Tendsto : {α β : Type} → (α → β) → Filter α → Filter β → Prop
 
 `Filter.Tendsto` is the generic &quot;limit of a function&quot; predicate.
 `Tendsto f l₁ l₂` asserts that for every `l₂` neighborhood `a`,
-the `f`-preimage of `a` is an `l₁` neighborhood.">Tendsto</span> (<span class="k">fun</span> <span class="lean-hover" tabindex="0" data-lean-hover="x : ℝ" title="x : ℝ">x</span> : <span class="ty">ℝ</span> ↦ <span class="lean-hover" tabindex="0" data-lean-hover="Real.sin : ℝ → ℝ
+the `f`-preimage of `a` is an `l₁` neighborhood. ">Tendsto</span> (<span class="k">fun</span> <span class="lean-hover" tabindex="0" data-lean-hover="x : ℝ" title="x : ℝ">x</span> : <span class="ty">ℝ</span> ↦ <span class="lean-hover" tabindex="0" data-lean-hover="Real.sin : ℝ → ℝ
 
-The real sine function, defined as the real part of the complex sine" title="Real.sin : ℝ → ℝ
+The real sine function, defined as the real part of the complex sine " title="Real.sin : ℝ → ℝ
 
-The real sine function, defined as the real part of the complex sine">Real.sin</span> <span class="lean-hover" tabindex="0" data-lean-hover="x : ℝ" title="x : ℝ">x</span> / <span class="lean-hover" tabindex="0" data-lean-hover="x : ℝ" title="x : ℝ">x</span>) (𝓝[≠] <span class="n">0</span>) (𝓝 <span class="n">1</span>) := <span class="lean-hover" tabindex="0" data-lean-hover="Before
+The real sine function, defined as the real part of the complex sine ">Real.sin</span> <span class="lean-hover" tabindex="0" data-lean-hover="x : ℝ" title="x : ℝ">x</span> / <span class="lean-hover" tabindex="0" data-lean-hover="x : ℝ" title="x : ℝ">x</span>) (𝓝[≠] <span class="n">0</span>) (𝓝 <span class="n">1</span>) := <span class="lean-hover" tabindex="0" data-lean-hover="Before
 
 ⊢ Tendsto (fun x ↦ Real.sin x / x) (𝓝[≠] 0) (𝓝 1)
 
@@ -664,13 +664,13 @@ no goals"><span class="t">cas?</span></span></pre></div></div><div class="cell o
 Lean checked the suggested replacement against the original goal. Selected route: CAS route: <span class="k">theorem</span> of a <span class="k">#cas</span> command.</pre></div></div></div></div></div></details><details class="ex-section" id="possible-issues"><summary><h3>Possible Issues <span class="count">(2)</span></h3></summary><div class="ex-body"><p><code class="lean"><span class="t">cas?</span></code> fails where <code class="lean"><span class="t">cas</span></code> fails, with the message of <code class="lean"><span class="t">cas</span></code>:</p>
 <div class="cells"><div class="cell in" id="in-13"><a class="label" href="#in-13">In[13]:=</a><div class="cell-body"><pre class="lean"><span class="k">example</span> (<span class="lean-hover" tabindex="0" data-lean-hover="x : ℝ" title="x : ℝ">x</span> : <span class="ty">ℝ</span>) : <span class="lean-hover" tabindex="0" data-lean-hover="Real.sin : ℝ → ℝ
 
-The real sine function, defined as the real part of the complex sine" title="Real.sin : ℝ → ℝ
+The real sine function, defined as the real part of the complex sine " title="Real.sin : ℝ → ℝ
 
-The real sine function, defined as the real part of the complex sine">Real.sin</span> <span class="lean-hover" tabindex="0" data-lean-hover="x : ℝ" title="x : ℝ">x</span> ^ <span class="n">2</span> + <span class="lean-hover" tabindex="0" data-lean-hover="Real.cos : ℝ → ℝ
+The real sine function, defined as the real part of the complex sine ">Real.sin</span> <span class="lean-hover" tabindex="0" data-lean-hover="x : ℝ" title="x : ℝ">x</span> ^ <span class="n">2</span> + <span class="lean-hover" tabindex="0" data-lean-hover="Real.cos : ℝ → ℝ
 
-The real cosine function, defined as the real part of the complex cosine" title="Real.cos : ℝ → ℝ
+The real cosine function, defined as the real part of the complex cosine " title="Real.cos : ℝ → ℝ
 
-The real cosine function, defined as the real part of the complex cosine">Real.cos</span> <span class="lean-hover" tabindex="0" data-lean-hover="x : ℝ" title="x : ℝ">x</span> ^ <span class="n">2</span> = <span class="n">2</span> := <span class="lean-hover" tabindex="0" data-lean-hover="Before
+The real cosine function, defined as the real part of the complex cosine ">Real.cos</span> <span class="lean-hover" tabindex="0" data-lean-hover="x : ℝ" title="x : ℝ">x</span> ^ <span class="n">2</span> = <span class="n">2</span> := <span class="lean-hover" tabindex="0" data-lean-hover="Before
 
 x : ℝ
 ⊢ Real.sin x ^ 2 + Real.cos x ^ 2 = 2
@@ -704,31 +704,7 @@ After
 
 x : ℝ
 ⊢ Real.sin x ^ 2 + Real.cos x ^ 2 = 2"><span class="t">cas?</span></span></pre></div></div><div class="cell out" id="out-13"><span class="label">Out[13]=</span><div class="cell-body"><div class="msg error"><p class="sev">Error</p><pre>cas could not prove this arithmetic relation. The statement may be false, or it may lie outside the supported normalization and arithmetic fragment</pre><details class="more"><summary>The rest of the message</summary><pre>Polynomial equation route:
-  `grind` failed
-  case grind
-  x : ℝ
-  h : ¬Real.sin x ^ 2 + Real.cos x ^ 2 = 2
-  ⊢ False
-  [grind] Goal diagnostics
-    [facts] Asserted facts
-      [prop] ¬Real.sin x ^ 2 + Real.cos x ^ 2 = 2
-    [eqc] False propositions
-      [prop] Real.sin x ^ 2 + Real.cos x ^ 2 = 2
-    [eqc] Equivalence classes
-      [eqc] {1, (Real.sin x ^ 2 + Real.cos x ^ 2 - 2) * (Real.sin x ^ 2 + Real.cos x ^ 2 - 2)⁻¹}
-    [ematch] E-matching patterns
-      [thm] Nat.pow_pos: [@HPow.hPow `[ℕ] `[ℕ] `[ℕ] `[instHPow] #2 #1]
-      [thm] Nat.div_pow_of_pos: [@HPow.hPow `[ℕ] `[ℕ] `[ℕ] `[instHPow] #2 #1]
-    [ring] Ring `ℝ`
-      [basis] Basis
-        [_] Real.sin x ^ 2 * (Real.sin x ^ 2 + Real.cos x ^ 2 - 2)⁻¹ +
-                    Real.cos x ^ 2 * (Real.sin x ^ 2 + Real.cos x ^ 2 - 2)⁻¹ +
-                  -2 * (Real.sin x ^ 2 + Real.cos x ^ 2 - 2)⁻¹ +
-                -1 =
-              0
-    [limits] Thresholds reached
-      [limit] maximum number of E-matching rounds has been reached, threshold: `(ematch := 0)`
-      [limit] maximum number of case-splits has been reached, threshold: `(splits := 0)`
+  `grobner` has failed after reaching the thresholds `(ematch := 0)` and `(branches := 0)`, use `+verbose` to obtain diagnostic information
 Checked identity route:
   cas could not identify the two sides: the checked normalizer does not reduce their difference to zero.
   Normalized difference:
@@ -844,43 +820,43 @@ x : ℝ
 
 `uIcc a b` is the set of elements lying between `a` and `b`, with `a` and `b` included.
 Note that we define it more generally in a lattice as `Set.Icc (a ⊓ b) (a ⊔ b)`. In a product type,
-`uIcc` corresponds to the bounding box of the two elements." title="Set.uIcc : {α : Type} → [Lattice α] → α → α → Set α
+`uIcc` corresponds to the bounding box of the two elements. " title="Set.uIcc : {α : Type} → [Lattice α] → α → α → Set α
 
 `uIcc a b` is the set of elements lying between `a` and `b`, with `a` and `b` included.
 Note that we define it more generally in a lattice as `Set.Icc (a ⊓ b) (a ⊔ b)`. In a product type,
-`uIcc` corresponds to the bounding box of the two elements.">Set.uIcc</span> <span class="lean-hover" tabindex="0" data-lean-hover="a : ℝ" title="a : ℝ">a</span> <span class="lean-hover" tabindex="0" data-lean-hover="b : ℝ" title="b : ℝ">b</span>, <span class="lean-hover" tabindex="0" data-lean-hover="t : ℝ" title="t : ℝ">t</span> ≠ <span class="n">0</span>) :
+`uIcc` corresponds to the bounding box of the two elements. ">Set.uIcc</span> <span class="lean-hover" tabindex="0" data-lean-hover="a : ℝ" title="a : ℝ">a</span> <span class="lean-hover" tabindex="0" data-lean-hover="b : ℝ" title="b : ℝ">b</span>, <span class="lean-hover" tabindex="0" data-lean-hover="t : ℝ" title="t : ℝ">t</span> ≠ <span class="n">0</span>) :
     (∫ <span class="lean-hover" tabindex="0" data-lean-hover="t : ℝ" title="t : ℝ">t</span> <span class="k">in</span> a..b, <span class="lean-hover" tabindex="0" data-lean-hover="Real.log : ℝ → ℝ
 
 The real logarithm function, equal to the inverse of the exponential for `x &gt; 0`,
 to `log |x|` for `x &lt; 0`, and to `0` for `0`. We use this unconventional extension to
 `(-∞, 0]` as it gives the formula `log (x * y) = log x + log y` for all nonzero `x` and `y`, and
-the derivative of `log` is `1/x` away from `0`." title="Real.log : ℝ → ℝ
+the derivative of `log` is `1/x` away from `0`. " title="Real.log : ℝ → ℝ
 
 The real logarithm function, equal to the inverse of the exponential for `x &gt; 0`,
 to `log |x|` for `x &lt; 0`, and to `0` for `0`. We use this unconventional extension to
 `(-∞, 0]` as it gives the formula `log (x * y) = log x + log y` for all nonzero `x` and `y`, and
-the derivative of `log` is `1/x` away from `0`.">Real.log</span> <span class="lean-hover" tabindex="0" data-lean-hover="t : ℝ" title="t : ℝ">t</span> / <span class="lean-hover" tabindex="0" data-lean-hover="t : ℝ" title="t : ℝ">t</span>) =
+the derivative of `log` is `1/x` away from `0`. ">Real.log</span> <span class="lean-hover" tabindex="0" data-lean-hover="t : ℝ" title="t : ℝ">t</span> / <span class="lean-hover" tabindex="0" data-lean-hover="t : ℝ" title="t : ℝ">t</span>) =
       <span class="lean-hover" tabindex="0" data-lean-hover="Real.log : ℝ → ℝ
 
 The real logarithm function, equal to the inverse of the exponential for `x &gt; 0`,
 to `log |x|` for `x &lt; 0`, and to `0` for `0`. We use this unconventional extension to
 `(-∞, 0]` as it gives the formula `log (x * y) = log x + log y` for all nonzero `x` and `y`, and
-the derivative of `log` is `1/x` away from `0`." title="Real.log : ℝ → ℝ
+the derivative of `log` is `1/x` away from `0`. " title="Real.log : ℝ → ℝ
 
 The real logarithm function, equal to the inverse of the exponential for `x &gt; 0`,
 to `log |x|` for `x &lt; 0`, and to `0` for `0`. We use this unconventional extension to
 `(-∞, 0]` as it gives the formula `log (x * y) = log x + log y` for all nonzero `x` and `y`, and
-the derivative of `log` is `1/x` away from `0`.">Real.log</span> <span class="lean-hover" tabindex="0" data-lean-hover="b : ℝ" title="b : ℝ">b</span> ^ <span class="n">2</span> / <span class="n">2</span> - <span class="lean-hover" tabindex="0" data-lean-hover="Real.log : ℝ → ℝ
+the derivative of `log` is `1/x` away from `0`. ">Real.log</span> <span class="lean-hover" tabindex="0" data-lean-hover="b : ℝ" title="b : ℝ">b</span> ^ <span class="n">2</span> / <span class="n">2</span> - <span class="lean-hover" tabindex="0" data-lean-hover="Real.log : ℝ → ℝ
 
 The real logarithm function, equal to the inverse of the exponential for `x &gt; 0`,
 to `log |x|` for `x &lt; 0`, and to `0` for `0`. We use this unconventional extension to
 `(-∞, 0]` as it gives the formula `log (x * y) = log x + log y` for all nonzero `x` and `y`, and
-the derivative of `log` is `1/x` away from `0`." title="Real.log : ℝ → ℝ
+the derivative of `log` is `1/x` away from `0`. " title="Real.log : ℝ → ℝ
 
 The real logarithm function, equal to the inverse of the exponential for `x &gt; 0`,
 to `log |x|` for `x &lt; 0`, and to `0` for `0`. We use this unconventional extension to
 `(-∞, 0]` as it gives the formula `log (x * y) = log x + log y` for all nonzero `x` and `y`, and
-the derivative of `log` is `1/x` away from `0`.">Real.log</span> <span class="lean-hover" tabindex="0" data-lean-hover="a : ℝ" title="a : ℝ">a</span> ^ <span class="n">2</span> / <span class="n">2</span> := <span class="lean-hover" tabindex="0" data-lean-hover="Before
+the derivative of `log` is `1/x` away from `0`. ">Real.log</span> <span class="lean-hover" tabindex="0" data-lean-hover="a : ℝ" title="a : ℝ">a</span> ^ <span class="n">2</span> / <span class="n">2</span> := <span class="lean-hover" tabindex="0" data-lean-hover="Before
 
 a b : ℝ
 h : ∀ t ∈ Set.uIcc a b, t ≠ 0

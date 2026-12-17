@@ -79,9 +79,9 @@ decimal places, and proves that an interval around the printed value, of half-wi
 Unique root in [1.414213562373095048801688724209, 1.414213562373095048801688724211], within 10^-30 of 1.414213562373095048801688724210: endpoint signs and a derivative of one sign, checked by the kernel</pre></li></ul></details></div></div></div></div></div></details><details class="ex-section" id="applications"><summary><h3>Applications <span class="count">(2)</span></h3></summary><div class="ex-body"><p>Bounds on the root in a proof. <code class="lean"><span class="t">cas</span></code> proves them, and only the three standard axioms are used:</p>
 <div class="cells"><div class="cell in" id="in-8"><a class="label" href="#in-8">In[8]:=</a><div class="cell-body"><pre class="lean"><span class="k">theorem</span> <span class="lean-hover" tabindex="0" data-lean-hover="findRoot_cos : ∃ x, Real.cos x = x ∧ 0.739 &lt; x ∧ x &lt; 0.74" title="findRoot_cos : ∃ x, Real.cos x = x ∧ 0.739 &lt; x ∧ x &lt; 0.74">findRoot_cos</span> : ∃ <span class="lean-hover" tabindex="0" data-lean-hover="x : ℝ" title="x : ℝ">x</span> : <span class="ty">ℝ</span>, <span class="lean-hover" tabindex="0" data-lean-hover="Real.cos : ℝ → ℝ
 
-The real cosine function, defined as the real part of the complex cosine" title="Real.cos : ℝ → ℝ
+The real cosine function, defined as the real part of the complex cosine " title="Real.cos : ℝ → ℝ
 
-The real cosine function, defined as the real part of the complex cosine">Real.cos</span> <span class="lean-hover" tabindex="0" data-lean-hover="x : ℝ" title="x : ℝ">x</span> = <span class="lean-hover" tabindex="0" data-lean-hover="x : ℝ" title="x : ℝ">x</span> ∧ <span class="n">0.739</span> &lt; <span class="lean-hover" tabindex="0" data-lean-hover="x : ℝ" title="x : ℝ">x</span> ∧ <span class="lean-hover" tabindex="0" data-lean-hover="x : ℝ" title="x : ℝ">x</span> &lt; <span class="n">0.74</span> := <span class="lean-hover" tabindex="0" data-lean-hover="Before
+The real cosine function, defined as the real part of the complex cosine ">Real.cos</span> <span class="lean-hover" tabindex="0" data-lean-hover="x : ℝ" title="x : ℝ">x</span> = <span class="lean-hover" tabindex="0" data-lean-hover="x : ℝ" title="x : ℝ">x</span> ∧ <span class="n">0.739</span> &lt; <span class="lean-hover" tabindex="0" data-lean-hover="x : ℝ" title="x : ℝ">x</span> ∧ <span class="lean-hover" tabindex="0" data-lean-hover="x : ℝ" title="x : ℝ">x</span> &lt; <span class="n">0.74</span> := <span class="lean-hover" tabindex="0" data-lean-hover="Before
 
 ⊢ ∃ x, Real.cos x = x ∧ 0.739 &lt; x ∧ x &lt; 0.74
 
@@ -105,19 +105,19 @@ After
 no goals"><span class="t">cas</span></span>
 
 <span class="lean-hover" tabindex="0" data-lean-hover="Prints the axioms used by a declaration, directly or indirectly.
-Please consult [the reference manual](https://lean-lang.org/doc/reference/4.36.0/find/?domain=Verso.Genre.Manual.section&amp;name=validating-proofs) to understand the significance of the output." title="Prints the axioms used by a declaration, directly or indirectly.
-Please consult [the reference manual](https://lean-lang.org/doc/reference/4.36.0/find/?domain=Verso.Genre.Manual.section&amp;name=validating-proofs) to understand the significance of the output."><span class="k">#print</span></span> axioms <span class="lean-hover" tabindex="0" data-lean-hover="findRoot_cos : ∃ x, Real.cos x = x ∧ 0.739 &lt; x ∧ x &lt; 0.74" title="findRoot_cos : ∃ x, Real.cos x = x ∧ 0.739 &lt; x ∧ x &lt; 0.74">findRoot_cos</span></pre></div></div><div class="cell out" id="out-8"><span class="label">Out[8]=</span><div class="cell-body"><div class="msg axioms"><p><code>findRoot_cos</code> depends on the axioms <code>propext</code>, <code>Classical.choice</code>, <code>Quot.sound</code>.</p></div></div></div></div>
+Please consult [the reference manual](https://lean-lang.org/doc/reference/4.37.0/find/?domain=Verso.Genre.Manual.section&amp;name=validating-proofs) to understand the significance of the output." title="Prints the axioms used by a declaration, directly or indirectly.
+Please consult [the reference manual](https://lean-lang.org/doc/reference/4.37.0/find/?domain=Verso.Genre.Manual.section&amp;name=validating-proofs) to understand the significance of the output."><span class="k">#print</span></span> axioms <span class="lean-hover" tabindex="0" data-lean-hover="findRoot_cos : ∃ x, Real.cos x = x ∧ 0.739 &lt; x ∧ x &lt; 0.74" title="findRoot_cos : ∃ x, Real.cos x = x ∧ 0.739 &lt; x ∧ x &lt; 0.74">findRoot_cos</span></pre></div></div><div class="cell out" id="out-8"><span class="label">Out[8]=</span><div class="cell-body"><div class="msg axioms"><p><code>findRoot_cos</code> depends on the axioms <code>propext</code>, <code>Classical.choice</code>, <code>Quot.sound</code>.</p></div></div></div></div>
 <hr class="sep">
 <p>Uniqueness on the whole interval needs a derivative of one sign on it, and <span class="inline-math"><math alttext="-\sin x - 1 &lt; 0" xmlns="http://www.w3.org/1998/Math/MathML" display="inline"><mrow><mo>&#x02212;</mo><mi>sin</mi><mspace width="0.1667em"/><mi>x</mi><mo>&#x02212;</mo><mn>1</mn><mo>&#x0003C;</mo><mn>0</mn></mrow></math></span> on <span class="inline-math"><math alttext="[0, 1]" xmlns="http://www.w3.org/1998/Math/MathML" display="inline"><mrow><mo stretchy="false">[</mo><mn>0</mn><mo>&#x0002C;</mo><mn>1</mn><mo stretchy="false">]</mo></mrow></math></span>:</p>
 <div class="cells"><div class="cell in" id="in-9"><a class="label" href="#in-9">In[9]:=</a><div class="cell-body"><pre class="lean"><span class="k">example</span> : ∃! <span class="lean-hover" tabindex="0" data-lean-hover="x : ℝ" title="x : ℝ">x</span> : <span class="ty">ℝ</span>, <span class="lean-hover" tabindex="0" data-lean-hover="x : ℝ" title="x : ℝ">x</span> ∈ <span class="lean-hover" tabindex="0" data-lean-hover="Set.Icc : {α : Type} → [Preorder α] → α → α → Set α
 
-`Icc a b` is the left-closed right-closed interval $[a, b]$." title="Set.Icc : {α : Type} → [Preorder α] → α → α → Set α
+`Icc a b` is the left-closed right-closed interval `[a, b]`. " title="Set.Icc : {α : Type} → [Preorder α] → α → α → Set α
 
-`Icc a b` is the left-closed right-closed interval $[a, b]$.">Set.Icc</span> (<span class="n">0</span> : <span class="ty">ℝ</span>) <span class="n">1</span> ∧ <span class="lean-hover" tabindex="0" data-lean-hover="Real.cos : ℝ → ℝ
+`Icc a b` is the left-closed right-closed interval `[a, b]`. ">Set.Icc</span> (<span class="n">0</span> : <span class="ty">ℝ</span>) <span class="n">1</span> ∧ <span class="lean-hover" tabindex="0" data-lean-hover="Real.cos : ℝ → ℝ
 
-The real cosine function, defined as the real part of the complex cosine" title="Real.cos : ℝ → ℝ
+The real cosine function, defined as the real part of the complex cosine " title="Real.cos : ℝ → ℝ
 
-The real cosine function, defined as the real part of the complex cosine">Real.cos</span> <span class="lean-hover" tabindex="0" data-lean-hover="x : ℝ" title="x : ℝ">x</span> = <span class="lean-hover" tabindex="0" data-lean-hover="x : ℝ" title="x : ℝ">x</span> := <span class="lean-hover" tabindex="0" data-lean-hover="Before
+The real cosine function, defined as the real part of the complex cosine ">Real.cos</span> <span class="lean-hover" tabindex="0" data-lean-hover="x : ℝ" title="x : ℝ">x</span> = <span class="lean-hover" tabindex="0" data-lean-hover="x : ℝ" title="x : ℝ">x</span> := <span class="lean-hover" tabindex="0" data-lean-hover="Before
 
 ⊢ ∃! x, x ∈ Set.Icc 0 1 ∧ Real.cos x = x
 
@@ -207,13 +207,13 @@ Unique root in [0.5671432903, 0.5671432905], within 10^-10 of 0.5671432904: endp
 <p>The same root as a goal:</p>
 <div class="cells"><div class="cell in" id="in-15"><a class="label" href="#in-15">In[15]:=</a><div class="cell-body"><pre class="lean"><span class="k">example</span> : ∃ <span class="lean-hover" tabindex="0" data-lean-hover="x : ℝ" title="x : ℝ">x</span> ∈ <span class="lean-hover" tabindex="0" data-lean-hover="Set.Icc : {α : Type} → [Preorder α] → α → α → Set α
 
-`Icc a b` is the left-closed right-closed interval $[a, b]$." title="Set.Icc : {α : Type} → [Preorder α] → α → α → Set α
+`Icc a b` is the left-closed right-closed interval `[a, b]`. " title="Set.Icc : {α : Type} → [Preorder α] → α → α → Set α
 
-`Icc a b` is the left-closed right-closed interval $[a, b]$.">Set.Icc</span> (<span class="n">0</span> : <span class="ty">ℝ</span>) <span class="n">1</span>, <span class="lean-hover" tabindex="0" data-lean-hover="x : ℝ" title="x : ℝ">x</span> * <span class="lean-hover" tabindex="0" data-lean-hover="Real.exp : ℝ → ℝ
+`Icc a b` is the left-closed right-closed interval `[a, b]`. ">Set.Icc</span> (<span class="n">0</span> : <span class="ty">ℝ</span>) <span class="n">1</span>, <span class="lean-hover" tabindex="0" data-lean-hover="x : ℝ" title="x : ℝ">x</span> * <span class="lean-hover" tabindex="0" data-lean-hover="Real.exp : ℝ → ℝ
 
-The real exponential function, defined as the real part of the complex exponential" title="Real.exp : ℝ → ℝ
+The real exponential function, defined as the real part of the complex exponential " title="Real.exp : ℝ → ℝ
 
-The real exponential function, defined as the real part of the complex exponential">Real.exp</span> <span class="lean-hover" tabindex="0" data-lean-hover="x : ℝ" title="x : ℝ">x</span> = <span class="n">1</span> := <span class="lean-hover" tabindex="0" data-lean-hover="Before
+The real exponential function, defined as the real part of the complex exponential ">Real.exp</span> <span class="lean-hover" tabindex="0" data-lean-hover="x : ℝ" title="x : ℝ">x</span> = <span class="n">1</span> := <span class="lean-hover" tabindex="0" data-lean-hover="Before
 
 ⊢ ∃ x ∈ Set.Icc 0 1, x * Real.exp x = 1
 
