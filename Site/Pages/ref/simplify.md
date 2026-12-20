@@ -73,6 +73,14 @@ Real powers of one base are combined, for a positive base:
 
 ---
 
+A square factor of the numbers under a root comes out, so these roots combine. No condition is needed: where $x < 0$ every root here is $0$:
+
+```lean
+#cas [simplify] (sqrt (8 * x) + sqrt (2 * x))
+```
+
+---
+
 A division does not always need a condition. Where $\cos x = 0$ both sides are $0$, so this identity holds for every $x$:
 
 ```lean
