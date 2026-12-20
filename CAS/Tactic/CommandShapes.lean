@@ -22,7 +22,9 @@ of bare `cas` builds with the algebra, matrix and number theory commands
 `Polynomial.natDegree`, `Inv.inv`, `Matrix.rank`, `Matrix.charpoly`, `Matrix.transpose`,
 `Matrix.trace`, `Matrix.mulVec`, `Real.Gamma`, `jacobiSym`, a finite sum or product, a modular
 power `a ^ b % m`, a coefficient `p.coeff n`, or a quotient or remainder `p / q`, `p % q` of
-polynomials, also under universal quantifiers. `ExactTactic` tries that route for these shapes in
+polynomials, also under universal quantifiers; and the Jordan normal form of
+`#cas [jordanForm]`, also with `P` and `J` existentially quantified (`isJordanStatement`).
+`ExactTactic` tries that route for these shapes in
 its `algebraStatement` stage, after the determinant stage and the routes of higher priority but
 before its arithmetic routes would expand, for example, a modular power with a huge exponent. A
 refutation by that route or by a registered route ends the search: `refute` says that the goal is
@@ -72,12 +74,34 @@ def isAlgebraSide (e : Expr) : Bool :=
   algebraHeads.any (e.isAppOf ·) || isModularPower e || isPolynomialCoeff e ||
     isPolynomialDivision e
 
+/-- Whether the proposition has the shape of the theorem of `#cas [jordanForm]`,
+`A = P * J * P⁻¹ ∧ IsUnit P ∧ J.BlockTriangular id ∧ …`, possibly with `P` and `J` existentially
+quantified, as in `∃ P J, A = P * J * P⁻¹ ∧ …`. -/
+partial def isJordanStatement (target : Expr) : Bool :=
+  let target := target.consumeMData
+  if target.isAppOfArity `Exists 2 then
+    match target.appArg!.consumeMData with
+    | .lam _ _ body _ => isJordanStatement body
+    | _ => false
+  else if !target.isAppOfArity `And 2 then false
+  else
+    let eqPart := (target.getArg! 0).consumeMData
+    let rest := (target.getArg! 1).consumeMData
+    if !eqPart.isAppOfArity `Eq 3 || !rest.isAppOfArity `And 2 then false
+    else
+      let unitPart := (rest.getArg! 0).consumeMData
+      let rest2 := (rest.getArg! 1).consumeMData
+      unitPart.isAppOf `IsUnit && rest2.isAppOfArity `And 2 &&
+        (rest2.getArg! 0).consumeMData.isAppOf `Matrix.BlockTriangular
+
 /-- Whether the proposition is a goal of the algebra route: an equation with a side that
 `isAlgebraSide` accepts, or such an equation under universal quantifiers (the finite sums and
-products over `Finset.range (n + c)` or `Finset.Icc 1 n`). -/
+products over `Finset.range (n + c)` or `Finset.Icc 1 n`), or a Jordan normal form
+(`isJordanStatement`). -/
 partial def isAlgebraStatement (target : Expr) : Bool :=
   let target := target.consumeMData
-  if let .forallE _ _ body _ := target then
+  if isJordanStatement target then true
+  else if let .forallE _ _ body _ := target then
     isAlgebraStatement body
   else match target.eq? with
     | some (_, lhs, rhs) => isAlgebraSide lhs || isAlgebraSide rhs

@@ -9,6 +9,7 @@ module
 public import CAS.Command.Algebra.PolynomialAlgebra
 public import CAS.Command.Gamma
 public import CAS.Command.LinearAlgebra.Eigen
+public import CAS.Command.LinearAlgebra.Jordan
 public import CAS.Command.NumberTheory.Modular
 public import CAS.Command.Product
 public import CAS.NumberTheory.Jacobi
@@ -32,6 +33,8 @@ goal:
   `A.rank = r` over a field; `A.charpoly = p` over `ℚ`; and equations between closed matrix
   expressions (transposes, traces, powers, products), by kernel evaluation over `ℤ`, `ℚ` and
   `ZMod n` and entry by entry with `norm_num` over other rings;
+* Jordan normal forms of a literal matrix over `ℚ`, as `#cas [jordanForm]` states them, with
+  literal `P` and `J` or with `∃ P J`, which `jordanDecompose` computes (`closeJordan`);
 * for natural numbers: `a ^ b % m = r` (repeated squaring, whose cost grows with the number of
   digits of the exponent);
 * `a⁻¹ = b` in `ZMod m` for a unit `a`, from `a * b = 1` evaluated by the kernel, and
@@ -377,6 +380,89 @@ def closeMatrix (lhs rhs : Expr) : TacticM Bool := do
     return true
   return false
 
+/-- Replace the main goal `∃ x₁ … xₖ, P x₁ … xₖ` by `P ?x₁ … ?xₖ` for fresh metavariables, which
+it returns; a goal without `∃` stays as it is. -/
+partial def introduceWitnesses (acc : Array Expr := #[]) : TacticM (Array Expr) := do
+  let goal ← getMainGoal
+  let target := (← instantiateMVars (← goal.getType)).consumeMData
+  unless target.isAppOfArity ``Exists 2 do return acc
+  let α := target.getArg! 0
+  let p := target.getArg! 1
+  let witness ← mkFreshExprMVar α
+  let next ← mkFreshExprSyntheticOpaqueMVar (p.beta #[witness]).headBeta
+  goal.assign (mkApp4 (mkConst ``Exists.intro target.getAppFn.constLevels!) α p witness next)
+  replaceMainGoal [next.mvarId!]
+  introduceWitnesses (acc.push witness)
+
+/-- The Jordan normal form statement of `#cas [jordanForm]` for a matrix literal `A` over `ℚ`,
+the goals that `CAS.Tactic.CommandShapes.isJordanStatement` recognizes. Literal `P` and `J` are
+checked as stated; existentially quantified `P` and `J` are computed by
+`LinearAlgebra.jordanDecompose`. Both are proved by `LinearAlgebra.jordanTactic`. -/
+def closeJordan (target : Expr) : TacticM Bool := do
+  unless CAS.Tactic.CommandShapes.isJordanStatement target do return false
+  let saved ← saveState
+  try
+    let witnesses ← introduceWitnesses
+    let body := (← instantiateMVars (← getMainTarget)).consumeMData
+    let some (_, At, right) := (body.getArg! 0).consumeMData.eq?
+      | throwError "cas Jordan normal form: expected an equation `A = P * J * P⁻¹`"
+    let right := right.consumeMData
+    unless right.isAppOfArity ``HMul.hMul 6 do
+      throwError "cas Jordan normal form: expected `P * J * P⁻¹`"
+    let pj := (right.getArg! 4).consumeMData
+    unless pj.isAppOfArity ``HMul.hMul 6 do
+      throwError "cas Jordan normal form: expected `P * J * P⁻¹`"
+    let Pt := (pj.getArg! 4).consumeMData
+    let Jt := (pj.getArg! 5).consumeMData
+    let unassigned ← witnesses.filterM fun w => return !(← w.mvarId!.isAssigned)
+    if unassigned.isEmpty then
+      let (some A, some P, some J) ← (do
+        return (← matrixLiteral? At, ← matrixLiteral? Pt, ← matrixLiteral? Jt))
+        | throwError "cas Jordan normal form: expected literal rational matrices"
+      let n := A.rows
+      unless [A.cols, P.rows, P.cols, J.rows, J.cols].all (· == n) do
+        throwError "cas Jordan normal form: matrices must be square of the same size"
+      let some Q := P.inverse?
+        | refute m!"cas: P = {P.text} is not invertible"
+      unless P.mul (J.mul Q) == A do
+        refute m!"cas: P * J * P⁻¹ is {(P.mul (J.mul Q)).text}, not {A.text}"
+      let upper := (List.range n).all fun i =>
+        (List.range i).all fun j => J.get i j = 0
+      unless upper do refute m!"cas: J = {J.text} is not upper triangular"
+      let superZero := (List.range n).all fun i =>
+        (List.range n).all fun j => !(i + 1 < j) || J.get i j = 0
+      unless superZero do
+        refute m!"cas: J = {J.text} has a nonzero entry above the superdiagonal"
+      let superOk := (List.range (n - 1)).all fun i =>
+        let e := J.get i (i + 1)
+        e = 0 || (e = 1 && J.get i i = J.get (i + 1) (i + 1))
+      unless superOk do refute m!"cas: J = {J.text} is not in Jordan normal form"
+      closeWith "Jordan normal form" (← LinearAlgebra.jordanTactic P Q n)
+      return true
+    let some A ← matrixLiteral? At
+      | throwError "cas Jordan normal form: the matrix is not a literal with rational entries"
+    unless A.rows = A.cols do throwError "cas Jordan normal form: the matrix must be square"
+    let n := A.rows
+    let (P, Q, J, _) ← match ← LinearAlgebra.jordanDecompose A with
+      | .ok res => pure res
+      | .error msg => throwError "cas Jordan normal form: {msg}"
+    let assign (e : Expr) (stx : TSyntax `term) : TacticM Unit := do
+      let e := (← instantiateMVars e).consumeMData
+      unless e.isMVar do return
+      let value ← Term.elabTermAndSynthesize stx (← inferType e)
+      unless ← isDefEq e value do
+        throwError "cas Jordan normal form: could not instantiate a factor"
+    assign Pt (← LinearAlgebra.matrixTerm P n n)
+    assign Jt (← LinearAlgebra.matrixTerm J n n)
+    for w in witnesses do
+      unless ← w.mvarId!.isAssigned do
+        throwError "cas Jordan normal form: a quantified variable is not in the statement"
+    closeWith "Jordan normal form" (← LinearAlgebra.jordanTactic P Q n)
+    return true
+  catch error =>
+    saved.restore
+    throw error
+
 /-- `a ^ b % m = r` for natural numbers, by repeated squaring; `a⁻¹ = b` in `ZMod m` for a unit
 `a`, by `ZMod.inv_eq_of_mul_eq_one` with `a * b = 1` decided by the kernel; and `jacobiSym a n = j`
 for odd `n`, by `CAS.NumberTheory.Jacobi.jacobiSym_eq_of_loop`. -/
@@ -517,6 +603,7 @@ def closeOriented : TacticM Unit := withMainContext do
   let target := (← instantiateMVars (← getMainTarget)).consumeMData
   if ← closeNumber target then return
   if ← closeSumOrProduct target then return
+  if ← closeJordan target then return
   let some (_, lhs, rhs) := target.eq? | throwError "cas: no algebra command states this goal"
   if ← closePolynomial lhs rhs then return
   if ← closeMatrix lhs rhs then return

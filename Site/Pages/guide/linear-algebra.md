@@ -27,6 +27,7 @@ You write matrices with rational entries in Mathlib’s own notation, such as `!
 - characteristicPolynomial
 - eigenvalues
 - eigenvectors
+- jordanForm
 ### Symmetric matrices
 - positiveDefinite
 - eigenvalueBounds
