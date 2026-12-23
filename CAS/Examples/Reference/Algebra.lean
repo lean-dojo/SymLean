@@ -68,6 +68,12 @@ Conditions: a > 0
 #cas [simplify] (a ^ p * a * sqrt a / a ^ q)
 
 /--
+Output (scalar ℝ): 3*sqrt(2*x)
+-/
+#guard_msgs (whitespace := lax, substring := true) in
+#cas [simplify] (sqrt (8 * x) + sqrt (2 * x))
+
+/--
 Output (scalar ℝ): 1
 Conditions: 1/(1/x + 1/(1 - x)) - 1 ≠ 0
 -/

@@ -293,7 +293,7 @@ example (x y t : ℝ) : (x - y) / t = (x - y) / t := by
   fail_if_success have : |(x - y) / t| = |x - y| / t := by cas
   rfl
 
-/-! ### Pythagorean identity and roots of perfect squares
+/-! ### Pythagorean identity and numeral factors of roots
 
 Two unconditional passes of the side-conditioned normalizer close the identities below on the
 checked identity route. `pythagorean` replaces every pair of cosine factors and every power
@@ -302,7 +302,9 @@ difference of the two sides, so the polynomial normalizer sees an identity in th
 `sin u`; denominators, radicands, logarithm arguments, and real powers keep their shape.
 `sqrt-numeral` replaces `√n` by the numeral `k` once the kernel has checked `k * k = n`
 (`Real.sqrt_mul_self`), for natural, integer, and rational radicands and quotients of two
-literals. Neither pass records a condition. -/
+literals. Otherwise it takes the largest square factor `k * k` of the radicand's numeric content
+out of the root, once every coefficient is divisible by `k * k` (`Real.sqrt_mul`). Neither pass
+records a condition. -/
 
 /-- The textbook orientation of the Pythagorean identity. -/
 example (x : ℝ) : Real.cos x ^ 2 = 1 - Real.sin x ^ 2 := by
@@ -358,6 +360,23 @@ example : Real.sqrt (1 / 4) = 1 / 2 := by
 /-- A radicand that is not a perfect square is left alone; its square still cancels through the
 square-root square identities. -/
 example : Real.sqrt 2 * Real.sqrt 2 = 2 := by
+  cas
+
+/-- The square factor of a numeral comes out of its root, for natural and rational radicands. -/
+example : Real.sqrt 72 = 6 * Real.sqrt 2 := by
+  cas
+
+example : Real.sqrt (8 / 3) = 2 * Real.sqrt (2 / 3) := by
+  cas
+
+/-- So does the square factor of a radicand's numeric content, for every real `x`: where `x < 0`
+both sides are `0`. -/
+example (x : ℝ) : Real.sqrt (4 * x) = 2 * Real.sqrt x := by
+  cas
+
+/-- The numeric content of a sum is the gcd of its coefficients, here `4`. -/
+example (x a v : ℝ) :
+    Real.sqrt (8 * x * a + 4 * v ^ 2) = 2 * Real.sqrt (2 * x * a + v ^ 2) := by
   cas
 
 end CAS.Examples.Basic
