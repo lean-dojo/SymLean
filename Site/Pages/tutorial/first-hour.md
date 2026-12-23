@@ -119,4 +119,4 @@ example (x : ℝ) (hx : 0 < x) : Real.exp (Real.log x) = x := by
   cas
 ```
 
-A refusal says only that no route of SymLean found a proof. It never adds an assumption or changes the statement, and I find that reassuring, because what you see in the file is what was proved. The reference page of each mode shows, under Possible Issues, the ways it can fail and the messages Lean prints. When you’re ready for longer proofs, [[proving|Proving with `cas`]] is the next tutorial.
+A refusal says only that no route of SymLean found a proof, unless it says that the goal is false: then `cas` proved another value, or the opposite relation between two constants, and shows it. A refusal never adds an assumption or changes the statement, and I find that reassuring, because what you see in the file is what was proved. The reference page of each mode shows, under Possible Issues, the ways it can fail and the messages Lean prints. When you’re ready for longer proofs, [[proving|Proving with `cas`]] is the next tutorial.

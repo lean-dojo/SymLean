@@ -446,6 +446,44 @@ example (a : ℕ → ℝ) (h : ∀ n, a (n + 3) = a (n + 1) + a n) (h₀ : a 0 =
     (h₂ : a 2 = 1) (n : ℕ) : a n = 1 := by
   cas
 
+/-! The terms `c n^j r^n` may be written with quotients and products of powers and with exponents
+`m n + b`. The exponents are natural numbers, so `3^(1 - n)` has a truncated subtraction and is
+refused. -/
+
+/--
+info: #cas [rsolve a n]
+Domain: a : ℕ → ℝ
+Input (recurrence): a (n + 1) = 2 * a n + n/2^n
+Output (general solution): a n = -(2/9*(1/2)^n) - 2/3*n*(1/2)^n + c₁*2^n
+-/
+#guard_msgs (info, substring := true) in
+#cas [rsolve a n] (a (n + 1) = 2 * a n + n/2^n)
+
+/--
+info: #cas [rsolve a n]
+Domain: a : ℕ → ℝ
+Input (recurrence): a (n + 1) = 2 * a n + 2^n*3^n
+Output (general solution): a n = 1/4*6^n + c₁*2^n
+-/
+#guard_msgs (info, substring := true) in
+#cas [rsolve a n] (a (n + 1) = 2 * a n + 2^n*3^n)
+
+/--
+info: #cas [rsolve a n]
+Domain: a : ℕ → ℝ
+Input (recurrence): a (n + 1) = 2 * a n + 3^(2*n + 1)*n
+Output (general solution): a n = -(27/49*9^n) + 3/7*n*9^n + c₁*2^n
+-/
+#guard_msgs (info, substring := true) in
+#cas [rsolve a n] (a (n + 1) = 2 * a n + 3^(2*n + 1)*n)
+
+/--
+error: rsolve: the terms without a could not be written as sums of c n^j r^n with one power
+each
+-/
+#guard_msgs (error, drop info, whitespace := lax) in
+#cas [rsolve a n] (a (n + 1) = 2 * a n + 3^(1 - n))
+
 end CAS.Examples.Recurrences
 
 end

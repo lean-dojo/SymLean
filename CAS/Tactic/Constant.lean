@@ -6,10 +6,10 @@ Authors: SymLean Team
 
 module
 
+public import CAS.CEGA
 public import CAS.Constant.Certificate
 public import CAS.Constant.Round
 public import CAS.Tactic.Syntax
-public meta import CAS.Command.Goals
 public meta import CAS.Constant.Search.Answer
 public meta import CAS.Constant.Search.Identity
 public meta import CAS.Constant.Search.Ladder
@@ -56,7 +56,8 @@ search proves `a < b` or `b < a`. It also proves the rounding
 of FloatLib, for a constructor `mode` and a numeral `w`, by the rounding search
 (`CAS.Constant.Search.round`) and `RoundCert.roundReal_eq`; a certificate of another word fails
 the route without refuting the goal, since `Model.ofNatBits` reads its word modulo the width. A
-cast such as `((2 : ℕ) : ℝ)` does not reify, so a goal with one is left to the other routes.
+cast such as `((2 : ℕ) : ℝ)` does not reify, so a goal with one is left to the other routes, among
+them the box route of `CAS.CEGA`, which this module imports together with bare `cas`.
 -/
 
 public meta section
@@ -65,6 +66,7 @@ namespace CAS.Constant
 
 open Lean Elab Tactic Meta
 open CAS.Continuum
+open CAS.Tactic.CommandShapes (refute)
 
 /-- The relations that `constantOrder` proves, between the two sides `a` and `b`. -/
 private inductive Relation where
@@ -73,11 +75,11 @@ private inductive Relation where
   | ne
 
 /-- The sides `a` and `b` and the relation of a target `a < b`, `a ≤ b` or `a ≠ b` over `ℝ`, with
-`a > b` read as `b < a` and `a ≥ b` as `b ≤ a` (`Command.Goals.relation?`). -/
+`a > b` read as `b < a` and `a ≥ b` as `b ≤ a` (`CommandShapes.relation?`). -/
 private def relation? (target : Lean.Expr) :
     MetaM (Option (Lean.Expr × Lean.Expr × Relation)) := do
   let target ← instantiateMVars target
-  if let some (a, b, strict) ← Command.Goals.relation? target then
+  if let some (a, b, strict) ← CommandShapes.relation? target then
     return some (a, b, if strict then .lt else .le)
   let real (type : Lean.Expr) := type.consumeMData.isConstOf ``Real
   match target.consumeMData.getAppFnArgs with
@@ -137,14 +139,14 @@ private inductive Proved where
   | strict (proof : Lean.Expr) (positive : Bool) (theoremName : Name)
   | equal (proof : Lean.Expr) (theoremName : Name)
 
-/-- The sign search on the reification `expression` of `a - b`, quoted as `quoted`, then the zero
-search when the sign is undecided or a round has no enclosure, then the rewrites of the degenerate
+/-- The sign search on the reification `expression` of `a - b`, quoted as `quoted`, with the zero
+search after its first rounds (`Search.signOrZero`), then the rewrites of the degenerate
 nodes of the answer search (`Search.answer`), then the identity path (`Search.identity`):
 `b < a`, `a < b` or `a = b`. -/
 private def prove (difference quoted : Lean.Expr) (expression : Verified.Expr (Fin 0)) :
     MetaM Proved := do
   let maxBits := Search.cas.constant.maxBits.get (← getOptions)
-  let outcome ← Search.sign expression maxBits
+  let (outcome, searched) ← Search.signOrZero expression maxBits (Search.zero expression maxBits)
   let proofOf (a : Answer) : MetaM (Lean.Expr × Name × SignType) := do
     return (← Search.answerProof quoted a, Search.theoremOf a, a.result)
   -- `fact` proves `0 < x`, `x < 0` or `x = 0` for the evaluation `x` of `quoted`.
@@ -152,7 +154,7 @@ private def prove (difference quoted : Lean.Expr) (expression : Verified.Expr (F
     | .decided _ cert => proofOf (.sign cert)
     | .oversized .. => throwError (Search.refusal "cas" maxBits outcome)
     | _ =>
-      match ← Search.zero expression maxBits with
+      match searched.getD (.error "") with
       | .ok c => proofOf (.zero c)
       | .error reason => do
         if let some a := (← Search.answer maxBits Search.maxRewrites expression true) then
@@ -171,18 +173,6 @@ private def prove (difference quoted : Lean.Expr) (expression : Verified.Expr (F
     let fact ← transport fact (type.getArg! (if positive then 3 else 2)) difference
     return .strict (← mkAppM (if positive then ``lt_of_sub_pos else ``lt_of_sub_neg) #[fact])
       positive name
-
-/-- Fail with "this goal is false" when `negation` proves the negation of `target` and every local
-is a local definition, and as any route does otherwise. A local other than a definition, such as
-`h : PLift (π < 3)` or `x : Empty`, may prove the goal, so the route refutes only in a context of
-local definitions. -/
-private def refute {α : Type} (route : String) (target negation proved : Lean.Expr) :
-    TacticM α := do
-  let locals := (← getLCtx).any fun d ↦ !d.isImplementationDetail && !d.isLet
-  if !locals && (← isDefEq (← inferType negation) (mkNot target)) then
-    CommandShapes.refute m!"this goal is false: cas proved{indentExpr (← inferType proved)}"
-  throwError "cas {route} route: cas proved{indentExpr (← inferType proved)}\n\
-    which contradicts the goal under the standard order of ℝ"
 
 /-- Close the main goal `target` with `proof`, for the route `route`. -/
 private def close (route : String) (target proof : Lean.Expr) (theoremName : Name) :
@@ -207,8 +197,8 @@ def constantOrder : Tactic.RouteRegistry.Closer := fun _ ↦ withMainContext do
   | .equal equal theoremName =>
     match relation with
     | .le => close "constantOrder" target (← mkAppM ``le_of_eq #[equal]) theoremName
-    | .lt => refute "constantOrder" target (← mkAppM ``Eq.not_lt #[equal]) equal
-    | .ne => refute "constantOrder" target (← mkAppM ``not_not_intro #[equal]) equal
+    | .lt => refute "constantOrder route" target (← mkAppM ``Eq.not_lt #[equal]) equal
+    | .ne => refute "constantOrder route" target (← mkAppM ``not_not_intro #[equal]) equal
   | .strict strict positive theoremName =>
     match relation, positive with
     | .lt, false => close "constantOrder" target strict theoremName
@@ -217,7 +207,7 @@ def constantOrder : Tactic.RouteRegistry.Closer := fun _ ↦ withMainContext do
     | .ne, true => close "constantOrder" target (← mkAppM ``ne_of_gt #[strict]) theoremName
     | relation, true =>
       -- The negation proves `¬ a < b` or `¬ a ≤ b`.
-      refute "constantOrder" target
+      refute "constantOrder route" target
         (← mkAppM (if relation matches .lt then ``lt_asymm else ``not_le_of_gt) #[strict]) strict
 
 /-- The sides `a` and `b` of a target `a = b` over `ℝ`. -/
@@ -296,7 +286,7 @@ def constantIdentity : Tactic.RouteRegistry.Closer := fun _ ↦ withMainContext 
   match ← prove difference quoted expression with
   | .equal equal theoremName => close "constantIdentity" target equal theoremName
   | .strict strict positive _ =>
-    refute "constantIdentity" target
+    refute "constantIdentity route" target
       (← mkAppM (if positive then ``ne_of_gt else ``ne_of_lt) #[strict]) strict
 
 end CAS.Constant

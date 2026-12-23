@@ -2,7 +2,7 @@
 id = "library"
 kind = "guide"
 title = "The library"
-summary = "The public imports, how the modules are organized, the registries that extend the tactics, and how to check a change."
+summary = "The public imports, what an import costs, how the modules are organized, the registries that extend the tactics, and how to check a change."
 related_guides = ["tactics", "certificates", "oracles"]
 tutorials = ["trust"]
 +++
@@ -26,7 +26,7 @@ The tactics and commands give the same results in a file outside the module syst
 - `CAS.CEGA`: checked interval queries with rational or binary endpoints and the `cega` tactic.
 - `CAS.Reporting`: the reporting tactics `cas?` and `cega?`.
 - `CAS.Command.Simplification`, `CAS.Command.Solving`, `CAS.Command.Differential`, `CAS.Command.Integration` and `CAS.Command.CEGA`: the commands `#cas [simplify]`, `#cas [solve x]` and `#cas [reduce x]`, `#cas [derive]` and `#cas [grad]`, `#cas [integrate]`, and the box queries such as [[enclose]].
-- `CAS.Command.Constant` and `CAS.Tactic.Constant`: [[sign]] and [[round]], and the routes of `cas` for order relations, identities and roundings of closed constants.
+- `CAS.Command.Constant`: [[sign]] and [[round]]. `CAS.Tactic.Constant`: the routes of `cas` for order relations, identities and roundings of closed constants, with `cas` itself and the box route of `CAS.CEGA`, which proves the goals with a cast such as `((2 : ℕ) : ℝ) < π`.
 - `CAS.Numerics.Tactic`: `cega [batch := n]`, which `import CAS` leaves out.
 - `CAS.Cert.Reduce`, `CAS.Cert.Shard`, `CAS.Cert.Run` and `CAS.Cert.Leaves`: the [certificates of any size](guide:certificates#large), which `import CAS` leaves out as well. `CAS.Cert.Reduce` has the tactics `cert_cond`, `cert_scalar`, `cert_decide` and `cert_fields` and the command `cert_reduce`; `CAS.Cert.Shard`, which it imports, has `cert_eval`, `cert_shard`, `cert_aggregate`, `pinned_hex%` and `nat_tree%`; `CAS.Cert.Run` states a run over files, and `CAS.Cert.Leaves` lists the leaf conditions of a statement with `#cert_leaves`.
 
@@ -35,6 +35,12 @@ With `-Khex=on`, the optional library `CASHex` adds `CASHex.Algebra`, `CASHex.Fa
 The exact theorems, the numerical certificates and the polynomial algorithms have no umbrella module, and that’s deliberate. A file imports the modules of `ClosedForm`, `Exact`, `Continuum` or `Polynomial` that it uses, and nothing else.
 
 `CAS.ExactTactic`, `CAS.IntegrationTactic` and `CAS.CEGA` import no differential operator beyond Mathlib’s. A package that defines its own Euclidean derivative operators registers a backend through `CAS.Tactic.DerivativeRegistry`, and importing the operator definitions alone doesn’t change what the tactics prove.
+
+## What an import costs {#startup}
+
+Most of the time of a short file goes into loading the library. On an x86-64 Linux server, with Lean v4.37.0, a file with `import CAS` and one trivial theorem takes 3.2 s of CPU time and 3.3 GiB of memory. Lean's own modules take 0.65 s of it, Mathlib and the packages it builds on 1.7 s, FloatLib 0.24 s and SymLean 0.29 s; starting and ending the process take the rest. In `tests/constants/measure.tsv`, measured when the server was busier, the file with only `import CAS` takes 3.3 s of wall time and the showcase rows of [[sign]] and [[round]] 3.1 to 6.5 s each, so loading is most of such a call too.
+
+A file that starts with `module` loads only the public part of each module that it imports, and there `import CAS` takes 2.3 s and 2.2 GiB. The commands and tactics give the same answers in both kinds of file, and `tests/kinds` checks that they do. A narrower import from the list above costs less again: `import CAS.ExactTactic` takes 2.1 s, or 1.7 s in a module, and `import CAS.Command.Simplification` 2.0 s, or 1.5 s.
 
 ## How the library is organized {#layers}
 
@@ -51,7 +57,7 @@ The modules under `CAS` fall into layers, and the module documentation of each o
 - `Tactic` and `Command`: the tactic frontends and the `#cas` commands.
 - `Examples`: compiled examples. Every `#cas` command there runs under `#guard_msgs`, which checks the whole report or the parts the file records, so a change in the checked text fails the build.
 
-Four smaller layers support them. `Analysis` holds analytic facts, most of which a command, a tactic or a certificate uses: splines with cubic Hermite interpolation, exact integrals of a polynomial times a logarithm, a discriminant bound for a mixed quadratic term, quadratic forms with the positive-definiteness certificate, and the spectrum of a rational matrix. Its part on special functions has the error function, values of the Bessel functions $J_n$, the Gamma function at half-integers, Bernoulli numbers and polynomials, the Legendre, Chebyshev and Hermite polynomials, bounds for logarithms, and exact quadrature rules for cosine series with multiple-angle bounds. `Domain` states the side condition `NonzeroOn` on a patch, together with the patch covers. `NumberTheory` has theorems on congruences, divisors, the Jacobi symbol and modular powers. `Route` pairs certificates with the planner steps that built them, and the steps there are diagnostic data, not evidence.
+Four smaller layers support them. `Analysis` holds analytic facts, most of which a command, a tactic or a certificate uses: the error bounds from residuals of [Certificates](guide:certificates#residuals), splines with cubic Hermite interpolation, exact integrals of a polynomial times a logarithm, a discriminant bound for a mixed quadratic term, quadratic forms with the positive-definiteness certificate, and the spectrum of a rational matrix. Its part on special functions has the error function, values of the Bessel functions $J_n$, the Gamma function at half-integers, Bernoulli numbers and polynomials, the Legendre, Chebyshev and Hermite polynomials, bounds for logarithms, and exact quadrature rules for cosine series with multiple-angle bounds. `Domain` states the side condition `NonzeroOn` on a patch, together with the patch covers. `NumberTheory` has theorems on congruences, divisors, the Jacobi symbol and modular powers. `Route` pairs certificates with the planner steps that built them, and the steps there are diagnostic data, not evidence.
 
 ## Certificates and backends {#certificates}
 

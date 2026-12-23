@@ -22,12 +22,13 @@ and integration by parts against `xᵏ⁺¹` (`hasDerivAt_primPair`). With `b = 
 component is a primitive of `xᵏ e ^ (a x)`, and with `a = 0` the two components are primitives
 of `xᵏ cos (b x)` and `xᵏ sin (b x)`. `a` and `b` are arbitrary real numbers, so the parameters
 may stay symbolic. For `a ≠ 0`, `primExp a k` is the primitive of `xᵏ e ^ (a x)` given by the
-same integration by parts without a trigonometric factor (`hasDerivAt_primExp`).
+same integration by parts without a trigonometric factor (`hasDerivAt_primExp`). For `a = 0`,
+`xᵏ e ^ (a x)` is `xᵏ` and has the primitive `xᵏ⁺¹ / (k + 1)` (`hasDerivAt_primPow`).
 
 `CAS.Calculus.FourierProduct` integrates with `primPair` over `[-π, π]` and `[0, L]`, and
 `#cas [dsolve y x]` for first-order equations with symbolic coefficients
-(`CAS.Command.DSolveParam`) takes `primPair` and `primExp` as the primitives of the terms of the
-forcing multiplied by the integrating factor.
+(`CAS.Command.DSolveParam`) takes `primPair`, `primExp` and `xᵏ⁺¹ / (k + 1)` as the primitives of
+the terms of the forcing multiplied by the integrating factor.
 -/
 
 @[expose] public section
@@ -127,5 +128,13 @@ theorem hasDerivAt_primExp {a : ℝ} (ha : a ≠ 0) : ∀ (k : ℕ) (x : ℝ),
     push_cast
     field_simp
     ring
+
+/-- For `a = 0` and every `k`, `xᵏ⁺¹ / (k + 1)` has derivative `xᵏ e ^ (a x)`, which is `xᵏ`, at
+every real `x`. -/
+theorem hasDerivAt_primPow {a : ℝ} (ha : a = 0) (k : ℕ) (x : ℝ) :
+    HasDerivAt (fun x ↦ x ^ (k + 1) / ((k : ℝ) + 1)) (x ^ k * exp (a * x)) x := by
+  refine ((hasDerivAt_pow (k + 1) x).div_const ((k : ℝ) + 1)).congr_deriv ?_
+  have hk : (k : ℝ) + 1 ≠ 0 := by positivity
+  simp [ha, mul_div_cancel_left₀ _ hk]
 
 end CAS.ExpTrig

@@ -163,9 +163,9 @@ def logErfValue (ref : Syntax) (digits : Nat) (argument input : Syntax) : Comman
     Algebra.proveStatement "erf" statement (← `(tactic| (
       have h := CAS.erfCheck_sound (q := $qQ) (N := $NT) (w := $wT) (s₁ := $(← ratSyntax s₁))
         (s₂ := $(← ratSyntax s₂)) (lo := $loQ) (hi := $hiQ) (by decide +kernel)
-      have e1 : (($qQ : ℚ) : ℝ) = $qT := by norm_num
-      have e2 : (($loQ : ℚ) : ℝ) = $loT := by norm_num
-      have e3 : (($hiQ : ℚ) : ℝ) = $hiT := by norm_num
+      obtain e1 : (($qQ : ℚ) : ℝ) = $qT := by norm_num
+      obtain e2 : (($loQ : ℚ) : ℝ) = $loT := by norm_num
+      obtain e3 : (($hiQ : ℚ) : ℝ) = $hiT := by norm_num
       simp only [e1, e2, e3] at h
       exact ⟨h.1, h.2, by norm_num⟩)))
   let (output, outputType) :=
@@ -225,15 +225,15 @@ def primitiveEquation (c α β γ : ℚ) (h x : Ident) : TermElabM (TSyntax `tac
     | some q => `(tactic| rw [show Real.sqrt $αT = $(← realLit q) by
         rw [Real.sqrt_eq_iff_mul_self_eq_of_pos (by norm_num)]; norm_num])
     | none => `(tactic| skip)
-  `(tactic| have $h:ident : ∀ $x:ident : ℝ,
+  `(tactic| obtain $h:ident : ∀ $x:ident : ℝ,
       CAS.gaussianPrimitive $αT $βT $γT $cT $xT = $Fx := by
     intro $x:ident
     unfold CAS.gaussianPrimitive
-    have hr : ($γT + $βT ^ 2 / (4 * $αT) : ℝ) = $rT := by norm_num
-    have hx0 : ($βT / (2 * $αT) : ℝ) = $x0T := by norm_num
+    obtain hr : ($γT + $βT ^ 2 / (4 * $αT) : ℝ) = $rT := by norm_num
+    obtain hx0 : ($βT / (2 * $αT) : ℝ) = $x0T := by norm_num
     rw [hr, hx0]
     $sqrtRw:tactic
-    have hsα : (0 : ℝ) < Real.sqrt $αT := Real.sqrt_pos.2 (by norm_num)
+    obtain hsα : (0 : ℝ) < Real.sqrt $αT := Real.sqrt_pos.2 (by norm_num)
     try simp only [Real.sqrt_one, Real.exp_zero, sub_zero, mul_one, one_mul, div_one]
     try field_simp
     try ring_nf)
@@ -271,11 +271,11 @@ def logGaussianIntegral (ref : Syntax) (x : Name) (input : TSyntax `term) :
     let hI := mkIdent `hP
     let hP ← primitiveEquation c α β γ hI xI
     let (pr, q) ← Algebra.proveStatement "integrate" statement (← `(tactic| (
-      have hf : ∀ $xI:ident : ℝ, $fT = $cT * Real.exp (-$αT * $xT ^ 2 + $βT * $xT + $γT) := by
+      obtain hf : ∀ $xI:ident : ℝ, $fT = $cT * Real.exp (-$αT * $xT ^ 2 + $βT * $xT + $γT) := by
         intro $xI:ident
         try ring_nf
       $hP:tactic
-      have hα : (0 : ℝ) < $αT := by norm_num
+      obtain hα : (0 : ℝ) < $αT := by norm_num
       refine ⟨fun $xI:ident ↦ ?_, fun $aI:ident $bI:ident ↦ ?_⟩
       · have h := CAS.hasDerivAt_gaussianPrimitive hα $βT $γT $cT $xT
         rw [← hf $xT] at h
@@ -487,10 +487,10 @@ def logErfDerivative (ref : Syntax) (x : Name) (input : TSyntax `term) : Command
           | some S => if neg then `($S - $value) else `($S + $value))
         let h ← Term.mkFreshIdent input
         names := names.push h
-        steps := steps.push (← `(tactic| have $h:ident :
+        steps := steps.push (← `(tactic| obtain $h:ident :
             HasDerivAt (fun $xI:ident : ℝ ↦ $value) $piece $xT := by
-          have hu : HasDerivAt (fun $xI:ident : ℝ ↦ (open Real in ($u : ℝ))) $A $xT := by
-            have e : (fun $xI:ident : ℝ ↦ (open Real in ($u : ℝ))) =
+          obtain hu : HasDerivAt (fun $xI:ident : ℝ ↦ (open Real in ($u : ℝ))) $A $xT := by
+            obtain e : (fun $xI:ident : ℝ ↦ (open Real in ($u : ℝ))) =
                 fun $xI:ident ↦ $A * $xT + $B := by funext $xI:ident; ring
             rw [e]
             simpa using ((hasDerivAt_id $xT).const_mul $A).add_const $B
@@ -516,7 +516,7 @@ def logErfDerivative (ref : Syntax) (x : Name) (input : TSyntax `term) : Command
       let (pr, q) ← Algebra.proveStatement "derive" statement (← `(tactic| open Real in (
         intro $introductions*
         $stepsT:tactic
-        have hS : (fun $xI:ident : ℝ ↦ $eT) = fun $xI:ident : ℝ ↦ $S := by
+        obtain hS : (fun $xI:ident : ℝ ↦ $eT) = fun $xI:ident : ℝ ↦ $S := by
           funext $xI:ident; ring
         rw [hS]
         exact ($combined : HasDerivAt _ $D $xT).congr_deriv (by ring))))

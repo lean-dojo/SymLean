@@ -6,7 +6,8 @@ Authors: SymLean Team
 
 module
 
-public import CAS.Command.LinearAlgebra.Basic
+public import CAS.Analysis.Matrix.Rank
+public import CAS.Command.LinearAlgebra.NumericSolve
 
 /-!
 # Row reduction: `#cas [rowReduce]`, `[matrixRank]`, `[nullSpace]`, `[linearSolve]`
@@ -16,22 +17,26 @@ One exact Gauss–Jordan elimination `E A = R` serves Mathematica's `RowReduce`,
 Mathlib's matrices over `ℚ`:
 
 * `rowReduce`: `E * A = R ∧ E.det ≠ 0 ∧ R.IsReducedRowEchelon`, which determines `R`;
-* `matrixRank`: `A.rank = r`, from a rank factorization `A = C F` with `C` the pivot columns
-  (`Matrix.rank_mul_le_right`, `Matrix.rank_le_height`) and an `r × r` submatrix with nonzero
-  determinant (`Matrix.rank_of_det_ne_zero`, `Matrix.rank_submatrix_le`);
+* `matrixRank`: `A.rank = r`, from a factorization `A = C F` through the `r` pivot columns `C`, a
+  left inverse of `C` and a right inverse of `F` (`CAS.Analysis.Matrix.rank_eq_of_factorization`);
 * `nullSpace`: vectors `V i` with `A *ᵥ V i = 0`, linearly independent, spanning every solution
   of `A *ᵥ x = 0`;
 * `linearSolve (A, b)`: `A *ᵥ x₀ = b` and `A *ᵥ x = b ↔ ∃ c, x = x₀ + ∑ i, c i • V i`, or, for an
   inconsistent system, `¬ ∃ x, A *ᵥ x = b`.
+
+With `(digits := d)`, `linearSolve` takes closed real entries and proves an error bound for a
+printed decimal solution instead (`CAS/Command/LinearAlgebra/NumericSolve.lean`).
 
 ## Implementation notes
 
 The elimination is `QMatrix.rowReduce` of `CAS/Command/LinearAlgebra/Basic.lean`, Gauss-Jordan
 with the first nonzero pivot of each column; it proposes `R`, the row operations `E` and the pivot
 columns. The kernel evaluates `E * A = R` and the three clauses of `Matrix.IsReducedRowEchelon`
-(`reducedRowEchelonProof`), and `norm_det` proves `E.det ≠ 0`. For the rank we check the
-factorization `A = C F` by kernel evaluation and take the rows of the nonsingular minor from a
-second elimination, of `Cᵀ` (`rankScript`).
+(`reducedRowEchelonProof`), and `norm_det` proves `E.det ≠ 0`. The same elimination gives the rank
+certificate (`rankProof`): `F` is the nonzero rows of `R`, the first `r` rows of `E` are the left
+inverse of `C`, and the matrix that selects the pivot columns is the right inverse of `F`. The
+kernel evaluates the three products. `rankProof` works over any field in which the elimination
+can be run on representatives, and bare `cas` calls it over `ℝ`, `ℂ` and `ZMod p` too.
 
 A null space vector has `1` at its free column and `0` at the other free columns (`nullBasis`).
 So the vectors are independent by evaluation at the free columns, and the coefficients of an `x`
@@ -137,44 +142,29 @@ def logRowReduce (ref : Syntax) (input : Syntax) : CommandElabM Unit := do
     outputType := s!"reduced row echelon form, pivot columns {pivots.toList}"
   } #[← evidence "rowReduce" "Row operations E with E * A = R" proposition proof]
 
-/-- The rank of `A` and a script proving `Matrix.rank At = r` for a term `At` denoting the
-literal `A`. -/
-def rankScript (A : QMatrix) (At : TSyntax `term) : TermElabM (Nat × TSyntax `tactic) := do
-  let (R, _, pivots) := A.rowReduce
-  let m := A.rows
-  let n := A.cols
+/-- The rank of `A` over the field `K` and a tactic proving `At.rank = r` for a term `At` denoting
+the literal `A` with entries in `K`. `reduce` maps a rational number to the representative of its
+value in `K` (`QMatrix.rowReduce`). -/
+def rankProof (A : QMatrix) (K : TSyntax `term) (reduce : ℚ → ℚ := id) :
+    TermElabM (Nat × TSyntax `tactic) := do
+  let (R, E, pivots) := A.rowReduce reduce
   let r := pivots.size
-  if r = 0 then
-    return (0, ← `(tactic| (rw [show $At = 0 by decide +kernel]; exact Matrix.rank_zero)))
   let C : QMatrix := A.map fun row ↦ pivots.map fun j ↦ row.getD j 0
-  let F : QMatrix := R.extract 0 r
-  -- Independent rows of `C`: the pivot columns of `Cᵀ`.
-  let (_, _, rowsSel) := C.transpose.rowReduce
-  let S : QMatrix := rowsSel.map fun i ↦ pivots.map fun j ↦ A.get i j
-  let Ct ← matrixTerm C m r
-  let Ft ← matrixTerm F r n
-  let St ← matrixTerm S r r
-  let rowsT ← indexMapTerm rowsSel m
-  let colsT ← indexMapTerm pivots n
+  let G : QMatrix := (Array.range A.cols).map fun j ↦ pivots.map fun k ↦ if j = k then 1 else 0
+  let equation ← literalEquation
   return (r, ← `(tactic| (
-    apply le_antisymm
-    · calc Matrix.rank $At = Matrix.rank ($Ct * $Ft) := by
-            rw [show $Ct * $Ft = $At by decide +kernel]
-        _ ≤ Matrix.rank $Ft := Matrix.rank_mul_le_right _ _
-        _ ≤ $(natTerm r) := Matrix.rank_le_height _
-    · have hS : Matrix.det (Matrix.submatrix $At $rowsT $colsT) ≠ 0 := by
-        rw [show Matrix.submatrix $At $rowsT $colsT = $St by decide +kernel]
-        $(← detNeZeroTactic):tactic
-      have hle := Matrix.rank_submatrix_le $At $rowsT $colsT
-      rw [Matrix.rank_of_det_ne_zero hS, Fintype.card_fin] at hle
-      exact hle)))
+    have : Nontrivial $K := ⟨0, 1, by first | decide +kernel | norm_num⟩
+    exact CAS.Analysis.Matrix.rank_eq_of_factorization
+      $(← matrixTermOver C K A.rows r) $(← matrixTermOver (R.extract 0 r) K r A.cols)
+      $(← matrixTermOver (E.extract 0 r) K r A.rows) $(← matrixTermOver G K A.cols r)
+      (by $equation:tactic) (by $equation:tactic) (by $equation:tactic))))
 
 /-- Run `#cas [matrixRank] A`. -/
 def logRank (ref : Syntax) (input : Syntax) : CommandElabM Unit := do
   let A ← parseQMatrix input
   let (proposition, proof, r) : Lean.Expr × Lean.Expr × Nat ← liftTermElabM do
     let At ← matrixTerm A A.rows A.cols
-    let (r, script) ← rankScript A At
+    let (r, script) ← rankProof A (← `(ℚ))
     let (a, b) ← proveStatement "matrixRank" (← `(Matrix.rank $At = $(natTerm r))) script
     pure (a, b, r)
   logReport ref {
@@ -183,7 +173,7 @@ def logRank (ref : Syntax) (input : Syntax) : CommandElabM Unit := do
     inputType := "matrix"
     output := s!"{r}"
     outputType := "rank"
-  } #[← evidence "matrixRank" "Rank from a factorization and a nonsingular minor" proposition
+  } #[← evidence "matrixRank" "Rank from a factorization with one-sided inverses" proposition
       proof]
 
 /-- The statement and proof script that `V` is a basis of the null space of `A`. With `display`,
@@ -244,10 +234,21 @@ def logNullSpace (ref : Syntax) (input : Syntax) : CommandElabM Unit := do
     outputType := s!"basis of the null space, dimension {V.size}"
   } #[← evidence "nullSpace" "Basis of the null space" proposition proof]
 
+/-- Read a rational entry of a linear system. The refusal of a closed real entry, such as `√2`,
+names the option that takes it. -/
+def parseSystemEntry (stx : Syntax) : CommandElabM ℚ := do
+  try parseEntry stx catch error =>
+    let isClosed ← try discard <| Digits.parseClosed "linearSolve" stx; pure true
+      catch _ => pure false
+    unless isClosed do throw error
+    throwErrorAt stx "linearSolve: this entry has no rational value; \
+      `#cas (digits := 10) [linearSolve] (A, b)` takes closed real entries and prints decimals \
+      with an error bound"
+
 /-- Run `#cas [linearSolve] (A, b)`. -/
 def logLinearSolve (ref : Syntax) (left right : Syntax) : CommandElabM Unit := do
-  let A ← parseQMatrix left
-  let b ← parseQVector right
+  let A : QMatrix ← (← matrixRows left).mapM (·.mapM parseSystemEntry)
+  let b ← (← vectorEntries right).mapM parseSystemEntry
   let m := A.rows
   let n := A.cols
   unless b.size = m do throwErrorAt right "linearSolve: the right side has {b.size} entries, \
@@ -379,9 +380,9 @@ syntax (name := casRowReduceCommand) "#cas" "[" &"rowReduce" "]" term : command
 /-- `#cas [matrixRank] A` computes the rank of a matrix `A` with rational entries and proves it.
 
 ## Theorem
-The report proves `A.rank = r` for Mathlib's `Matrix.rank` over `ℚ`. A rank factorization
-`A = C F`, with `C` the pivot columns of `A`, bounds the rank from above, and an `r × r` submatrix
-with nonzero determinant bounds it from below (`Matrix.rank_of_det_ne_zero`).
+The report proves `A.rank = r` for Mathlib's `Matrix.rank` over `ℚ`. A factorization `A = C F`
+through the `r` pivot columns `C` of `A` bounds the rank from above, and a left inverse of `C` with
+a right inverse of `F` bounds it from below (`CAS.Analysis.Matrix.rank_eq_of_factorization`).
 
 ## Conditions and limits
 `A` is a matrix literal `!![a, b; c, d]` or a list of rows `[[a, b], [c, d]]` of any shape, and
@@ -484,7 +485,8 @@ The mode takes the matrix alone. `#cas [linearSolve] (A, b)` solves a system wit
 syntax (name := casNullSpaceCommand) "#cas" "[" &"nullSpace" "]" term : command
 
 /-- `#cas [linearSolve] (A, b)` finds all solutions `x` of the linear system `A *ᵥ x = b` with
-rational entries and proves that there are no others.
+rational entries and proves that there are no others. With `(digits := d)` it takes a square system
+with closed real entries, prints a decimal solution, and proves an error bound for it.
 
 ## Theorem
 Over `ℚ` the report proves one of three statements:
@@ -496,13 +498,21 @@ Over `ℚ` the report proves one of three statements:
 The equations between literals are decided by kernel evaluation, and `linarith` proves the
 statements about every `x` from the coordinates of `A.mulVec x`.
 
+With `(digits := d)` the report proves, over `ℝ` and for the printed vector `x₀`,
+`(∃! x, A.mulVec x = b) ∧ ∀ x, A.mulVec x = b → ∀ i, |x i - x₀ i| ≤ 1 / 10 ^ d`
+(`CAS.Verified.Expr.solution_of_linearCheck`): the kernel checks an approximate inverse `R` of `A`
+with row sums of `|1 - R A|` at most `q < 1`, and bounds the error by `|R (A x₀ - b)| / (1 - q)`.
+
 ## Conditions and limits
 `A` is a matrix literal `!![a, b; c, d]` or a list of rows `[[a, b], [c, d]]` of any shape, and
 `b` is a vector `![a, b]` or `[a, b]` with one entry for each row of `A`. Each entry is a closed
-rational expression such as `-3/2`, `0.25` or `1/10^15`.
+rational expression such as `-3/2`, `0.25` or `1/10^15`. With `(digits := d)` the matrix is square
+and each entry is a closed expression in the calculator grammar of `#cas [N d]`, such as `sqrt 2`; a
+singular matrix is refused.
 
 ## Options
-None.
+`(digits := d)`: print the solution with `d` decimal places and prove the error bound. Without it
+the solutions are exact.
 
 ## Examples
 ```lean
@@ -523,12 +533,19 @@ Output (all solutions): ![1, 0, 0] + span of [![-2, 1, 0], ![-3, 0, 1]]
 ```output
 Output (all solutions): no solution
 ```
+```lean
+#cas (digits := 10) [linearSolve] (!![sqrt 2, 1; 1, pi], ![1, exp 1])
+```
+```output
+Output (certified solution): x = ![0.1229524305, 0.8261190053] ± 10^-10
+```
 
 ## In a proof
 ```lean
 theorem linearSolve_check : !![(1 : ℚ), 2; 3, 4].mulVec ![-4, 9 / 2] = ![5, 6] := by
   cas
 ```
+The tactic `cas` does not prove the statement of `(digits := d)`.
 
 ## See also
 Mathematica `LinearSolve`, SymPy `linsolve`. The modes `nullSpace`, `rowReduce`, `inverse` and
@@ -549,16 +566,30 @@ The right side `b` has one entry for each row of `A`.
 linearSolve: expected a pair `(A, b)`
 ```
 The mode takes the pair `(A, b)`. `#cas [nullSpace] A` solves `A *ᵥ x = 0`.
+```lean
+#cas (digits := 10) [linearSolve] (!![1, 2; 2, 4], ![1, 2])
+```
+```output
+linearSolve: no approximate inverse of the matrix has a certificate at 1424 bits; the matrix is
+singular or close to a singular one
+```
+An error bound needs an invertible matrix. For rational entries, the call without `digits` describes
+all solutions.
 -/
-syntax (name := casLinearSolveCommand) "#cas" "[" &"linearSolve" "]" term : command
+syntax (name := casLinearSolveCommand)
+  "#cas" optConfig "[" &"linearSolve" "]" term : command
 
 elab_rules : command
   | `(#cas [rowReduce] $A:term) => LinearAlgebra.logRowReduce A A
   | `(#cas [matrixRank] $A:term) => LinearAlgebra.logRank A A
   | `(#cas [nullSpace] $A:term) => LinearAlgebra.logNullSpace A A
-  | `(#cas [linearSolve] $e:term) => do
+  | `(#cas $cfg:optConfig [linearSolve] $e:term) => do
+      -- `(digits := 0)` is refused, so `0` stands for a call without the option.
+      let digits ← parseDigitsOption "linearSolve" cfg 0
       match e with
-      | `(($A, $b)) => LinearAlgebra.logLinearSolve e A b
+      | `(($A, $b)) =>
+          if digits = 0 then LinearAlgebra.logLinearSolve e A b
+          else LinearAlgebra.logNumericSolve e digits A b
       | _ => throwErrorAt e "linearSolve: expected a pair `(A, b)`"
 
 end CAS.Command

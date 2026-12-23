@@ -146,6 +146,18 @@ def applyChecked (theoremName : Name) (expr : Verified.Expr (Fin 1)) (data : Roo
   let check ← CAS.CEGA.Elaboration.decideClosedCertificate checkType false
   return mkApp partialProof check
 
+/-- The real roots of the denominator `den` in the text of the row `Poles` of a report: rational
+roots exactly and the others to 20 decimals, from the root search. `none` without real roots. -/
+def polesText? (name : String) (den : Verified.Expr (Fin 1)) : Option String := do
+  let poly ← Verified.Expr.Alg.mvPolyOf? den
+  let .ok data := rootData poly | none
+  if data.locs.isEmpty then none
+  let poles := data.locs.map fun
+    | .exact q => toString q
+    | .interval lo hi => renderRoot 20 (lo, hi) ++ "…"
+  return s!"{name} = {", ".intercalate poles}, where the quotient is 0 by Lean's convention \
+    p / 0 = 0, so the relation holds there"
+
 /-- Run `#cas [reduce x] relation` for a polynomial or rational relation. -/
 def logReduce (ref : Syntax) (coordinate : TSyntax `ident) (input : Syntax) :
     CommandElabM Unit := do
@@ -159,13 +171,14 @@ def logReduce (ref : Syntax) (coordinate : TSyntax `ident) (input : Syntax) :
     | ⟨[_], expression, _⟩ => pure expression
     | _ => throwUnsupportedSyntax
   -- A quotient is reduced through the product of numerator and denominator.
-  let (polyExpr, quotient) : Verified.Expr (Fin 1) × Bool :=
+  let (polyExpr, denominator?) : Verified.Expr (Fin 1) × Option (Verified.Expr (Fin 1)) :=
     match expr with
     | .div num den =>
         if (rhs.isNatLit? == some 0 || (unparen rhs).isNatLit? == some 0) &&
-            (degree? num).isSome && (degree? den).isSome then (.mul num den, true)
-        else (expr, false)
-    | _ => (expr, false)
+            (degree? num).isSome && (degree? den).isSome then (.mul num den, some den)
+        else (expr, none)
+    | _ => (expr, none)
+  let quotient := denominator?.isSome
   let some d := degree? polyExpr | throwUnsupportedSyntax
   if !quotient && (d ≤ 1 || (relation == .eq && d ≤ 2)) then throwUnsupportedSyntax
   let some poly := Verified.Expr.Alg.mvPolyOf? polyExpr | throwUnsupportedSyntax
@@ -255,6 +268,8 @@ def logReduce (ref : Syntax) (coordinate : TSyntax `ident) (input : Syntax) :
     inputType := if quotient then "rational relation" else "polynomial relation"
     output
     outputType := "equivalent condition on the real roots"
+    furtherResults := ((if includeRoots then denominator?.bind (polesText? name) else none).map
+      fun text ↦ ("Poles", text)).toArray
   } #[
     computationNode "Certified roots" #[
       m!"{countText k "real root"} of the {if quotient then "product of numerator and denominator"

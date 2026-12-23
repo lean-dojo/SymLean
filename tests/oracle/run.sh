@@ -8,7 +8,7 @@
 # per-oracle Python variables, SYMLEAN_SAGE_PATH, SYMLEAN_MAXIMA_PATH, SYMLEAN_GIAC_PATH,
 # SYMLEAN_SINGULAR_PATH, SYMLEAN_GAPPA_PATH).
 # `Oracles.lean` calls the real oracles, one positive per oracle and task; `EdgeCases.lean` the
-# edge cases of the numerical searches, with SymPy and FLINT only; `Refusals.lean` runs with the
+# edge cases of the numerical searches, of `solve` and of ideals, with SymPy and FLINT only; `Refusals.lean` runs with the
 # deliberately wrong programs of `drivers/` and a missing Sage. `#guard_msgs` turns every
 # mismatch into an error, so the exit status is the result.
 set -u

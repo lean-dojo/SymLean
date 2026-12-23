@@ -209,3 +209,28 @@ Output (scalar ℝ): sin(x)*cos(y) + cos(x)*sin(y)
 -/
 #guard_msgs (info, substring := true) in
 #cas [trigExpand] (sin (x + y))
+
+/--
+info: #cas [trigExpand]
+Domain: (x, y, z) ∈ ℝ^3
+Input (scalar ℝ): (cos (x + y + z))
+Output (scalar ℝ): (cos(x)*cos(y) - sin(x)*sin(y))*cos(z) - (sin(x)*cos(y) + cos(x)*sin(y))*sin(z)
+-/
+#guard_msgs (info, substring := true) in
+#cas [trigExpand] (cos (x + y + z))
+
+/--
+info: #cas [trigExpand]
+Domain: (x, y) ∈ ℝ^2
+Input (scalar ℝ): (sin (2*x + y))
+Output (scalar ℝ): 2*sin(x)*cos(x)*cos(y) + (cos(x)^2 - sin(x)^2)*sin(y)
+-/
+#guard_msgs (info, substring := true) in
+#cas [trigExpand] (sin (2*x + y))
+
+/--
+error: trigExpand: an angle with 9 terms, a double counted twice, expands into 2 ^ 8 products; at
+most 8 terms are expanded
+-/
+#guard_msgs (error, drop info, whitespace := lax) in
+#cas [trigExpand] (cos (2*(2*(2*x)) + y))

@@ -85,6 +85,101 @@ namespace CAS.LinearODE
 open Finset Submodule Complex
 open scoped ContDiff
 
+/-! ## Lists of factors
+
+A linear equation with constant coefficients is given by a list of pairs `(ρ, k)`, a factor of its
+characteristic polynomial with its multiplicity. The facts about such lists depend only on the
+roots `R ρ` of each factor and on its solutions `F ρ j`, so they are stated once, for factors of
+any type; `CharRoot` below and `RRoot` of `CAS.Calculus.LinearODERoots` are the two instances. -/
+
+section FactorLists
+
+variable {α : Type*} {R : α → List ℂ}
+
+/-- The roots with repetitions: `k` copies of `R ρ` for each entry `(ρ, k)`. -/
+def rootsWith (R : α → List ℂ) : List (α × ℕ) → List ℂ
+  | [] => []
+  | (ρ, k) :: rest => (List.replicate k (R ρ)).flatten ++ rootsWith R rest
+
+/-- The functions `F ρ j` with `j < k`, for each entry `(ρ, k)`. -/
+def functionsWith (F : α → ℕ → List (ℝ → ℝ)) : List (α × ℕ) → List (ℝ → ℝ)
+  | [] => []
+  | (ρ, k) :: rest => (List.range k).flatMap (F ρ) ++ functionsWith F rest
+
+/-- `μ` occurs `k * L.count μ` times in the concatenation of `k` copies of `L`. -/
+theorem count_flatten_replicate (μ : ℂ) (L : List ℂ) :
+    ∀ k : ℕ, ((List.replicate k L).flatten).count μ = k * L.count μ
+  | 0 => by simp
+  | k + 1 => by
+    rw [List.replicate_succ, List.flatten_cons, List.count_append,
+      count_flatten_replicate μ L k]
+    ring
+
+/-- Every entry of `rootsWith R rs` is a root of the factor of some entry of `rs`. -/
+theorem mem_of_mem_rootsWith {μ : ℂ} :
+    ∀ {rs : List (α × ℕ)}, μ ∈ rootsWith R rs → ∃ e ∈ rs, μ ∈ R e.1
+  | [], h => by simp [rootsWith] at h
+  | (ρ, k) :: rest, h => by
+    simp only [rootsWith, List.mem_append, List.mem_flatten, List.mem_replicate] at h
+    rcases h with ⟨L, ⟨-, rfl⟩, hL⟩ | h
+    · exact ⟨(ρ, k), by simp, hL⟩
+    · obtain ⟨e, he, hμ⟩ := mem_of_mem_rootsWith h
+      exact ⟨e, by simp [he], hμ⟩
+
+/-- A number that is a root of no factor does not occur in `rootsWith R rs`. -/
+theorem count_rootsWith_eq_zero {μ : ℂ} {rs : List (α × ℕ)} (h : μ ∉ rs.flatMap (R ·.1)) :
+    (rootsWith R rs).count μ = 0 := by
+  rw [List.count_eq_zero]
+  intro hμ
+  obtain ⟨e, he, hμe⟩ := mem_of_mem_rootsWith hμ
+  exact h (List.mem_flatMap.mpr ⟨e, he, hμe⟩)
+
+/-- When the roots of all factors, each factor taken once, are distinct, a root `μ` of `ρ` with
+`(ρ, k) ∈ rs` occurs exactly `k` times in `rootsWith R rs`. -/
+theorem count_rootsWith_of_mem {μ : ℂ} :
+    ∀ {rs : List (α × ℕ)}, (rs.flatMap (R ·.1)).Nodup → ∀ {ρ : α} {k : ℕ},
+      (ρ, k) ∈ rs → μ ∈ R ρ → (rootsWith R rs).count μ = k
+  | [], _, _, _, hm, _ => by simp at hm
+  | (ρ', k') :: rest, hnd, ρ, k, hm, hμ => by
+    simp only [List.flatMap_cons, List.nodup_append] at hnd
+    obtain ⟨hnd₁, hnd₂, hdisj⟩ := hnd
+    simp only [rootsWith, List.count_append, count_flatten_replicate]
+    rcases List.mem_cons.mp hm with he | hm'
+    · obtain ⟨rfl, rfl⟩ := Prod.mk.inj he
+      rw [List.count_eq_one_of_mem hnd₁ hμ,
+        count_rootsWith_eq_zero fun hμ' ↦ hdisj μ hμ μ hμ' rfl]
+      ring
+    · have h0 : (R ρ').count μ = 0 := List.count_eq_zero.mpr fun hμ' ↦
+        hdisj μ hμ' μ (List.mem_flatMap.mpr ⟨(ρ, k), hm', hμ⟩) rfl
+      rw [h0, count_rootsWith_of_mem hnd₂ hm' hμ]
+      ring
+
+/-- A root `μ` of `ρ` with `(ρ, k) ∈ rs` occurs at least `k` times in `rootsWith R rs`; the roots
+need not be distinct. -/
+theorem le_count_rootsWith {μ : ℂ} :
+    ∀ {rs : List (α × ℕ)} {ρ : α} {k : ℕ}, (ρ, k) ∈ rs → μ ∈ R ρ →
+      k ≤ (rootsWith R rs).count μ
+  | [], _, _, hm, _ => by simp at hm
+  | (ρ', k') :: rest, ρ, k, hm, hμ => by
+    simp only [rootsWith, List.count_append, count_flatten_replicate]
+    rcases List.mem_cons.mp hm with h | h
+    · obtain ⟨rfl, rfl⟩ := Prod.mk.inj h
+      have : 0 < (R ρ).count μ := List.count_pos_iff.mpr hμ
+      nlinarith
+    · have := le_count_rootsWith h hμ
+      omega
+
+/-- `f` is an entry of `functionsWith F rs` if and only if `f ∈ F ρ j` for some `(ρ, k) ∈ rs` and
+some `j < k`. -/
+theorem mem_functionsWith {F : α → ℕ → List (ℝ → ℝ)} {f : ℝ → ℝ} :
+    ∀ {rs : List (α × ℕ)}, f ∈ functionsWith F rs ↔ ∃ e ∈ rs, ∃ j < e.2, f ∈ F e.1 j
+  | [] => by simp [functionsWith]
+  | (ρ, k) :: rest => by
+    simp only [functionsWith, List.mem_append, List.mem_flatMap, List.mem_range,
+      mem_functionsWith, List.mem_cons, exists_eq_or_imp]
+
+end FactorLists
+
 /-! ## Roots and coefficients -/
 
 /-- A rational root `r`, a pair of real roots `α ± c √m`, or a pair of complex roots
@@ -156,9 +251,7 @@ def degQ : List (CharRoot × ℕ) → ℕ
   | (ρ, k) :: rest => k * ρ.degree + degQ rest
 
 /-- The roots with repetitions. -/
-noncomputable def cList : List (CharRoot × ℕ) → List ℂ
-  | [] => []
-  | (ρ, k) :: rest => (List.replicate k ρ.roots).flatten ++ cList rest
+noncomputable def cList : List (CharRoot × ℕ) → List ℂ := rootsWith CharRoot.roots
 
 /-- `ρ.roots` has `ρ.degree` entries. -/
 theorem length_roots (ρ : CharRoot) : ρ.roots.length = ρ.degree := by
@@ -169,7 +262,7 @@ entries. -/
 theorem length_cList : ∀ rs : List (CharRoot × ℕ), (cList rs).length = degQ rs
   | [] => rfl
   | (ρ, k) :: rest => by
-    simp [cList, degQ, length_cList rest, length_roots, List.length_flatten]
+    simp [cList, rootsWith, degQ, ← length_cList rest, length_roots, List.length_flatten]
 
 /-- Multiplication by `X - r` for a rational `r` commutes with the cast `ℚ → ℂ`: `mulRoot` at the
 cast of `r`, applied to the casts of `q`, gives the casts of `CharRoot.mulRootQ r q`. -/
@@ -225,12 +318,13 @@ the roots with repetitions are the casts of `charQ rs`, the coefficients of `∏
 theorem charC_cList : ∀ (rs : List (CharRoot × ℕ)), (∀ e ∈ rs, e.1.Valid) →
     ∀ k, charC (cList rs) k = (charQ rs k : ℂ)
   | [], _, k => by
-    simp only [cList, charC, charQ]
+    simp only [cList, rootsWith, charC, charQ]
     split_ifs <;> simp
   | (ρ, j) :: rest, hv, k => by
     have hρ : ρ.Valid := hv (ρ, j) (by simp)
     have hrest := charC_cList rest (fun e he ↦ hv e (by simp [he]))
-    simp only [cList, charQ]
+    simp only [cList] at hrest
+    simp only [cList, rootsWith, charQ]
     clear hv
     induction j generalizing k with
     | zero => simpa using hrest k
@@ -244,67 +338,22 @@ theorem charC_cList : ∀ (rs : List (CharRoot × ℕ)), (∀ e ∈ rs, e.1.Vali
 /-- The roots of all the factors, each factor taken once: the multiplicities are ignored. -/
 noncomputable def allRoots (rs : List (CharRoot × ℕ)) : List ℂ := rs.flatMap (·.1.roots)
 
-/-- `μ` occurs `k * R.count μ` times in the concatenation of `k` copies of `R`. -/
-theorem count_flatten_replicate (μ : ℂ) (R : List ℂ) :
-    ∀ k : ℕ, ((List.replicate k R).flatten).count μ = k * R.count μ
-  | 0 => by simp
-  | k + 1 => by
-    rw [List.replicate_succ, List.flatten_cons, List.count_append,
-      count_flatten_replicate μ R k]
-    ring
-
 /-- Every entry of `cList rs` is a root of the factor `e.1` of some `e ∈ rs`. -/
-theorem mem_of_mem_cList {μ : ℂ} :
-    ∀ {rs : List (CharRoot × ℕ)}, μ ∈ cList rs → ∃ e ∈ rs, μ ∈ e.1.roots
-  | [], h => by simp [cList] at h
-  | (ρ, k) :: rest, h => by
-    simp only [cList, List.mem_append, List.mem_flatten, List.mem_replicate] at h
-    rcases h with ⟨R, ⟨-, rfl⟩, hR⟩ | h
-    · exact ⟨(ρ, k), by simp, hR⟩
-    · obtain ⟨e, he, hμ⟩ := mem_of_mem_cList h
-      exact ⟨e, by simp [he], hμ⟩
-
-/-- A complex number outside `allRoots rs` does not occur in `cList rs`. -/
-theorem count_cList_eq_zero {μ : ℂ} {rs : List (CharRoot × ℕ)} (h : μ ∉ allRoots rs) :
-    (cList rs).count μ = 0 := by
-  rw [List.count_eq_zero]
-  intro hμ
-  obtain ⟨e, he, hμe⟩ := mem_of_mem_cList hμ
-  exact h (List.mem_flatMap.mpr ⟨e, he, hμe⟩)
+theorem mem_of_mem_cList {μ : ℂ} {rs : List (CharRoot × ℕ)} (h : μ ∈ cList rs) :
+    ∃ e ∈ rs, μ ∈ e.1.roots :=
+  mem_of_mem_rootsWith h
 
 /-- When `allRoots rs` has no duplicates, a root `μ` of a factor `ρ` with `(ρ, k) ∈ rs` occurs
 exactly `k` times in `cList rs`. -/
-theorem count_cList_of_mem {μ : ℂ} :
-    ∀ {rs : List (CharRoot × ℕ)}, (allRoots rs).Nodup → ∀ {ρ : CharRoot} {k : ℕ},
-      (ρ, k) ∈ rs → μ ∈ ρ.roots → (cList rs).count μ = k
-  | [], _, _, _, hm, _ => by simp at hm
-  | (ρ', k') :: rest, hnd, ρ, k, hm, hμ => by
-    simp only [allRoots, List.flatMap_cons, List.nodup_append] at hnd
-    obtain ⟨hnd₁, hnd₂, hdisj⟩ := hnd
-    simp only [cList, List.count_append, count_flatten_replicate]
-    rcases List.mem_cons.mp hm with he | hm'
-    · obtain ⟨rfl, rfl⟩ := Prod.mk.inj he
-      rw [List.count_eq_one_of_mem hnd₁ hμ, count_cList_eq_zero fun hμ' ↦ hdisj μ hμ μ hμ' rfl]
-      ring
-    · have h0 : ρ'.roots.count μ = 0 := List.count_eq_zero.mpr fun hμ' ↦
-        hdisj μ hμ' μ (List.mem_flatMap.mpr ⟨(ρ, k), hm', hμ⟩) rfl
-      rw [h0, count_cList_of_mem hnd₂ hm' hμ]
-      ring
+theorem count_cList_of_mem {μ : ℂ} {rs : List (CharRoot × ℕ)} (hnd : (allRoots rs).Nodup)
+    {ρ : CharRoot} {k : ℕ} (hm : (ρ, k) ∈ rs) (hμ : μ ∈ ρ.roots) : (cList rs).count μ = k :=
+  count_rootsWith_of_mem hnd hm hμ
 
 /-- A root `μ` of a factor `ρ` with `(ρ, k) ∈ rs` occurs at least `k` times in `cList rs`; the
 roots need not be distinct. -/
-theorem le_count_cList {μ : ℂ} :
-    ∀ {rs : List (CharRoot × ℕ)} {ρ : CharRoot} {k : ℕ}, (ρ, k) ∈ rs → μ ∈ ρ.roots →
-      k ≤ (cList rs).count μ
-  | [], _, _, hm, _ => by simp at hm
-  | (ρ', k') :: rest, ρ, k, hm, hμ => by
-    simp only [cList, List.count_append, count_flatten_replicate]
-    rcases List.mem_cons.mp hm with h | h
-    · obtain ⟨rfl, rfl⟩ := Prod.mk.inj h
-      have : 0 < ρ.roots.count μ := List.count_pos_iff.mpr hμ
-      nlinarith
-    · have := le_count_cList h hμ
-      omega
+theorem le_count_cList {μ : ℂ} {rs : List (CharRoot × ℕ)} {ρ : CharRoot} {k : ℕ}
+    (hm : (ρ, k) ∈ rs) (hμ : μ ∈ ρ.roots) : k ≤ (cList rs).count μ :=
+  le_count_rootsWith hm hμ
 
 /-! ## Separating the roots by rational boxes -/
 
@@ -546,49 +595,59 @@ noncomputable def funs : CharRoot → ℕ → List (ℝ → ℝ)
 end CharRoot
 
 /-- The real solutions, factor by factor and power by power. -/
-noncomputable def basisList : List (CharRoot × ℕ) → List (ℝ → ℝ)
-  | [] => []
-  | (ρ, k) :: rest => (List.range k).flatMap ρ.funs ++ basisList rest
+noncomputable def basisList : List (CharRoot × ℕ) → List (ℝ → ℝ) := functionsWith CharRoot.funs
 
 /-- `f` is an entry of `basisList rs` if and only if `f ∈ e.1.funs j` for some `e ∈ rs` and some
 `j < e.2`. -/
-theorem mem_basisList {f : ℝ → ℝ} :
-    ∀ {rs : List (CharRoot × ℕ)}, f ∈ basisList rs ↔ ∃ e ∈ rs, ∃ j < e.2, f ∈ e.1.funs j
-  | [] => by simp [basisList]
-  | (ρ, k) :: rest => by
-    simp only [basisList, List.mem_append, List.mem_flatMap, List.mem_range, mem_basisList,
-      List.mem_cons, exists_eq_or_imp]
+theorem mem_basisList {f : ℝ → ℝ} {rs : List (CharRoot × ℕ)} :
+    f ∈ basisList rs ↔ ∃ e ∈ rs, ∃ j < e.2, f ∈ e.1.funs j :=
+  mem_functionsWith
 
-/-- `cMono (α + i c √m) j x = xʲ e ^ (α x) cos (c √m x) + i xʲ e ^ (α x) sin (c √m x)`, with
-`c √m` written `CharRoot.width c m` and both terms casts of real numbers. -/
-theorem cMono_pair_add (α c m : ℚ) (j : ℕ) (x : ℝ) :
-    cMono (((α : ℝ) : ℂ) + (CharRoot.width c m : ℂ) * I) j x =
-      ((x ^ j * Real.exp (α * x) * Real.cos (CharRoot.width c m * x) : ℝ) : ℂ) +
-        I * ((x ^ j * Real.exp (α * x) * Real.sin (CharRoot.width c m * x) : ℝ) : ℂ) := by
+/-- For real `α`, `β` and `x`, `cMono (α + β i) j x` is
+`xʲ e^{α x} cos (β x) + i xʲ e^{α x} sin (β x)`, both parts cast from `ℝ`. -/
+theorem cMono_pairR_add (α β : ℝ) (j : ℕ) (x : ℝ) :
+    cMono ((α : ℂ) + (β : ℂ) * I) j x =
+      ((x ^ j * Real.exp (α * x) * Real.cos (β * x) : ℝ) : ℂ) +
+        I * ((x ^ j * Real.exp (α * x) * Real.sin (β * x) : ℝ) : ℂ) := by
   unfold cMono
-  have : (((α : ℝ) : ℂ) + (CharRoot.width c m : ℂ) * I) * (x : ℂ) =
-      ((α * x : ℝ) : ℂ) + ((CharRoot.width c m * x : ℝ) : ℂ) * I := by
+  have : ((α : ℂ) + (β : ℂ) * I) * (x : ℂ) = ((α * x : ℝ) : ℂ) + ((β * x : ℝ) : ℂ) * I := by
     push_cast
     ring
   rw [this, Complex.exp_add_mul_I]
   push_cast
   ring
 
-/-- `cMono (α - i c √m) j x = xʲ e ^ (α x) cos (c √m x) - i xʲ e ^ (α x) sin (c √m x)`, with
-`c √m` written `CharRoot.width c m` and both terms casts of real numbers. -/
-theorem cMono_pair_sub (α c m : ℚ) (j : ℕ) (x : ℝ) :
-    cMono (((α : ℝ) : ℂ) - (CharRoot.width c m : ℂ) * I) j x =
-      ((x ^ j * Real.exp (α * x) * Real.cos (CharRoot.width c m * x) : ℝ) : ℂ) -
-        I * ((x ^ j * Real.exp (α * x) * Real.sin (CharRoot.width c m * x) : ℝ) : ℂ) := by
+/-- For real `α`, `β` and `x`, `cMono (α - β i) j x` is
+`xʲ e^{α x} cos (β x) - i xʲ e^{α x} sin (β x)`, both parts cast from `ℝ`. -/
+theorem cMono_pairR_sub (α β : ℝ) (j : ℕ) (x : ℝ) :
+    cMono ((α : ℂ) - (β : ℂ) * I) j x =
+      ((x ^ j * Real.exp (α * x) * Real.cos (β * x) : ℝ) : ℂ) -
+        I * ((x ^ j * Real.exp (α * x) * Real.sin (β * x) : ℝ) : ℂ) := by
   unfold cMono
-  have : (((α : ℝ) : ℂ) - (CharRoot.width c m : ℂ) * I) * (x : ℂ) =
-      ((α * x : ℝ) : ℂ) + ((-(CharRoot.width c m * x) : ℝ) : ℂ) * I := by
+  have : ((α : ℂ) - (β : ℂ) * I) * (x : ℂ) =
+      ((α * x : ℝ) : ℂ) + ((-(β * x)) : ℝ) * I := by
     push_cast
     ring
   rw [this, Complex.exp_add_mul_I]
   push_cast
   simp only [Complex.cos_neg, Complex.sin_neg]
   ring
+
+/-- `cMono (α + i c √m) j x = xʲ e ^ (α x) cos (c √m x) + i xʲ e ^ (α x) sin (c √m x)`, with
+`c √m` written `CharRoot.width c m` and both terms casts of real numbers. -/
+theorem cMono_pair_add (α c m : ℚ) (j : ℕ) (x : ℝ) :
+    cMono (((α : ℝ) : ℂ) + (CharRoot.width c m : ℂ) * I) j x =
+      ((x ^ j * Real.exp (α * x) * Real.cos (CharRoot.width c m * x) : ℝ) : ℂ) +
+        I * ((x ^ j * Real.exp (α * x) * Real.sin (CharRoot.width c m * x) : ℝ) : ℂ) :=
+  cMono_pairR_add α _ j x
+
+/-- `cMono (α - i c √m) j x = xʲ e ^ (α x) cos (c √m x) - i xʲ e ^ (α x) sin (c √m x)`, with
+`c √m` written `CharRoot.width c m` and both terms casts of real numbers. -/
+theorem cMono_pair_sub (α c m : ℚ) (j : ℕ) (x : ℝ) :
+    cMono (((α : ℝ) : ℂ) - (CharRoot.width c m : ℂ) * I) j x =
+      ((x ^ j * Real.exp (α * x) * Real.cos (CharRoot.width c m * x) : ℝ) : ℂ) -
+        I * ((x ^ j * Real.exp (α * x) * Real.sin (CharRoot.width c m * x) : ℝ) : ℂ) :=
+  cMono_pairR_sub α _ j x
 
 /-- At a real root `r`, `cMono r j x` is the cast of the real number `x ^ j * Real.exp (r * x)`. -/
 theorem cMono_real (r : ℝ) (j : ℕ) (x : ℝ) :
@@ -718,14 +777,10 @@ theorem CharRoot.contDiff_funs (ρ : CharRoot) (j : ℕ) : ∀ f ∈ ρ.funs j, 
 
 /-- Every function of the real span of the basis is smooth. -/
 theorem contDiff_of_mem_span_basisList (rs : List (CharRoot × ℕ)) {y : ℝ → ℝ}
-    (hmem : y ∈ span ℝ {f | f ∈ basisList rs}) : ContDiff ℝ ∞ y := by
-  induction hmem using Submodule.span_induction with
-  | mem f hf =>
+    (hmem : y ∈ span ℝ {f | f ∈ basisList rs}) : ContDiff ℝ ∞ y :=
+  contDiff_of_forall_mem_span (fun f hf ↦ by
     obtain ⟨e, -, j, -, hfe⟩ := mem_basisList.mp hf
-    exact e.1.contDiff_funs j f hfe
-  | zero => exact contDiff_const
-  | add f g _ _ hf hg => exact hf.add hg
-  | smul c f _ hf => exact hf.const_smul c
+    exact e.1.contDiff_funs j f hfe) hmem
 
 /-- For valid factors, every function of the real span of the basis solves `∑ aₖ y⁽ᵏ⁾ = 0`,
 whether or not the roots are distinct. -/
@@ -915,6 +970,24 @@ theorem getD_range_map (f : ℕ → ℚ) {d k : ℕ} (hk : k ≤ d) :
   rw [List.getD_eq_getElem?_getD, List.getElem?_map, List.getElem?_range (by omega)]
   rfl
 
+/-- From the homogeneous equation to the inhomogeneous one. Let `aₙ = 1`, let the `Cⁿ` solutions of
+`∑ aₖ y⁽ᵏ⁾ = 0` be the real span of a set `S` of smooth functions, and let `Yp` be a `Cⁿ` solution
+of `∑ aₖ y⁽ᵏ⁾ = F`. Then a function `y` whose derivatives below the order are differentiable solves
+`∑ aₖ y⁽ᵏ⁾ = F` if and only if `y - Yp` lies in the span of `S`. -/
+theorem general_iff_of_homogeneous {n : ℕ} {a : ℕ → ℝ} (ha : a n = 1) {S : Set (ℝ → ℝ)}
+    (hS : ∀ f ∈ S, ContDiff ℝ ∞ f)
+    (h0 : ∀ g, ContDiff ℝ n g → ((∀ x, rLop n a g x = 0) ↔ g ∈ span ℝ S)) {Yp F : ℝ → ℝ}
+    (hYp : ContDiff ℝ n Yp) (hpart : ∀ x, rLop n a Yp x = F x) {y : ℝ → ℝ}
+    (hy : ∀ k < n, Differentiable ℝ (iteratedDeriv k y)) :
+    (∀ x, rLop n a y x = F x) ↔ (fun x ↦ y x - Yp x) ∈ span ℝ S := by
+  have key (hy' : ContDiff ℝ n y) :
+      (∀ x, rLop n a y x = F x) ↔ (fun x ↦ y x - Yp x) ∈ span ℝ S := by
+    rw [← h0 _ (hy'.sub hYp)]
+    exact forall_congr' fun x ↦ by rw [rLop_sub hy' hYp, hpart, sub_eq_zero]
+  refine ⟨fun hL ↦ (key (contDiff_of_rLop ha hy (funext hpart ▸ continuous_rLop _ hYp) hL)).mp hL,
+    fun hmem ↦ (key ?_).mpr hmem⟩
+  simpa using ((contDiff_of_forall_mem_span hS hmem).of_le (by exact_mod_cast le_top)).add hYp
+
 /-- The general solution of `∑ aₖ y⁽ᵏ⁾ = F` for a characteristic polynomial given by its roots,
 with a particular solution `Yp`, among the functions whose derivatives below the order are
 differentiable. For valid factors `rs` with `separated rs p`, the list `a` of the coefficients
@@ -934,17 +1007,11 @@ theorem general_iff (rs : List (CharRoot × ℕ)) (hv : ∀ e ∈ rs, e.1.Valid)
     refine sum_congr rfl fun k hk ↦ ?_
     simp only [← hc, getD_range_map _ (Nat.lt_succ_iff.mp (mem_range.mp hk))]
   have ha : a.getD (degQ rs) 0 = 1 := by rw [← hc, getD_range_map _ le_rfl, charQ_degQ rs hv]
-  have key (hy' : ContDiff ℝ (degQ rs) y) :
-      (∀ x, rLop (degQ rs) (fun k ↦ (a.getD k 0 : ℝ)) y x = F x) ↔
-        (fun x ↦ y x - Yp x) ∈ span ℝ {f | f ∈ basisList rs} := by
-    rw [← rLop_eq_zero_iff rs hv (nodup_of_separated hsep)
-      fun k hk ↦ (hy'.sub hYp).differentiable_iteratedDeriv k (by exact_mod_cast hk)]
-    simp only [← hcoef]
-    exact forall_congr' fun x ↦ by rw [rLop_sub hy' hYp, hpart, sub_eq_zero]
-  refine ⟨fun hL ↦ (key (contDiff_of_rLop (by exact_mod_cast ha) hy
-    (funext hpart ▸ continuous_rLop _ hYp) hL)).mp hL, fun hmem ↦ (key ?_).mpr hmem⟩
-  simpa using ((contDiff_of_mem_span_basisList rs hmem).of_le
-    (by exact_mod_cast le_top)).add hYp
+  refine general_iff_of_homogeneous (by exact_mod_cast ha)
+    (fun f hf ↦ contDiff_of_mem_span_basisList rs (subset_span hf)) (fun g hg ↦ ?_) hYp hpart hy
+  simp only [hcoef]
+  exact rLop_eq_zero_iff rs hv (nodup_of_separated hsep)
+    fun k hk ↦ hg.differentiable_iteratedDeriv k (by exact_mod_cast hk)
 
 /-! ## Initial values -/
 

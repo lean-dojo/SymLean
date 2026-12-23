@@ -60,7 +60,7 @@ keeps it and `h` is `0` there as a polynomial in the free variables, and there `
 since `qᵢ` has multiplicity one and no root in common with the other factors. When several branches
 succeed the provider proposes `M = ∑ M_b ^ 2` over them, which is positive at the true values. The
 provider then takes the cofactors of `h M` from a Gröbner basis of the facts
-(`CAS.Command.Groebner.groebner`, `CAS.Command.Ideal.flatRow?`), as the search does for its own
+(`CAS.Command.Groebner.groebner`, `CAS.Command.Groebner.Result.flatRow?`), as the search does for its own
 memberships, and gives a reason instead when `h M` does not reduce to `0`.
 
 Nothing of the provider is trusted. The zero search checks the combination `h M = ∑ qₗ gₗ` and
@@ -120,6 +120,10 @@ def maxNorm : ℕ := 36
 blow-up of the branches, not a measured cost as `maxDim` and `maxNorm` are. -/
 def maxBranches : ℕ := 64
 
+/-- The degree of the variable `u` in `p`. -/
+def degreeIn (u : ℕ) (p : Groebner.Poly) : ℕ :=
+  p.foldl (fun d (m, _) ↦ max d (m.getD u 0)) 0
+
 /-- The variables of `p` among `n` variables. -/
 def vars (n : ℕ) (p : Groebner.Poly) : List ℕ :=
   (List.range n).filter fun i ↦ p.any (0 < ·.1.getD i 0)
@@ -138,7 +142,7 @@ def chain (n : ℕ) (facts : Array Groebner.Poly) (needed : List ℕ) :
         let candidates := facts.toList.zipIdx.filterMap fun (f, k) ↦
           if used.getD k false then none else
             match (vars n f).filter (!placed.contains ·) with
-            | [x] => some (Search.degreeIn x f, x, k)
+            | [x] => some (degreeIn x f, x, k)
             | _ => none
         let (_, x, k) ← candidates.foldl (fun best c ↦ match best with
           | some b => if c.1 < b.1 then some c else some b
@@ -187,7 +191,7 @@ def polyIn (n x : ℕ) (P : Point) (f : NumberTower.Poly P.tower) : Groebner.Pol
 the values of the other variables of `p` at `P` substituted, or `none` when one is not placed. -/
 def specialize (P : Point) (x : ℕ) (p : Groebner.Poly) :
     Option (Array (NumberTower.Elem P.tower)) := do
-  let mut coefficients := Array.replicate (Search.degreeIn x p + 1) 0
+  let mut coefficients := Array.replicate (degreeIn x p + 1) 0
   for (m, c) in p do
     let mut t := NumberTower.ofRat P.tower c
     for (e, j) in m.zipIdx do
@@ -235,7 +239,7 @@ def extend (n : ℕ) (nonzero : Terms → Bool) (P : Point) (x : ℕ) (f : Groeb
       continue
     let c := factors.zipIdx.foldl (fun c ((g, e), j) ↦
       if j = k then c else (List.replicate e g).foldl (· * ·) c) (DensePoly.C factorization.scalar)
-    let multiplier := Ideal.mulPoly P.multiplier (polyIn n x P c)
+    let multiplier := Groebner.mul P.multiplier (polyIn n x P c)
     if q.natDegree = 1 then
       points := points ++ [{ P with
         values := P.values.set! x (some (-(q.coeff 0) / q.leadingCoeff)), multiplier }]
@@ -288,13 +292,13 @@ def towerAnnihilator : Tactic.RouteRegistry.AnnihilatorProvider := fun n nonzero
     | [], reason :: _ => throw reason
     | [], [] => throw "no branch of the factorizations over number fields makes the numerator 0"
     | [M], _ => pure M
-    | Ms, _ => pure (Ms.foldl (fun t M ↦ Groebner.add t (Ideal.mulPoly M M)) [])
+    | Ms, _ => pure (Ms.foldl (fun t M ↦ Groebner.add t (Groebner.mul M M)) [])
   let result ← Groebner.groebner facts.toList
-  let some (r, combo) := Groebner.reduce result.nodes result.basis (Ideal.mulPoly h M)
+  let some (r, combo) := Groebner.reduce result.nodes result.basis (Groebner.mul h M)
     | throw "the reduction of the numerator times the multiplier runs out of fuel"
   unless r.isEmpty do
     throw "the numerator times the multiplier does not reduce to 0 over the facts"
-  let some rows := Ideal.flatRow? result facts.size n combo 2000
+  let some rows := result.flatRow? facts.size n combo 2000
     | throw "a cofactor of the membership has more than 2000 terms"
   return (Search.terms n M, rows.toList.map (Search.terms n))
 

@@ -2,7 +2,7 @@
 id = "linear-algebra"
 kind = "guide"
 title = "Linear algebra"
-summary = "Determinants, inverses, ranks, linear systems and eigenvalues of matrices with rational entries, each with a theorem about Mathlib’s `Matrix`."
+summary = "Determinants, inverses, ranks, linear systems and eigenvalues of matrices with rational entries, and linear systems with real entries to a proved error, each with a theorem about Mathlib’s `Matrix`."
 related_guides = ["numerics", "polynomials", "equations", "tactics"]
 tutorials = ["first-hour", "proving"]
 +++
@@ -46,6 +46,12 @@ example (a b c : ℝ) :
   cas
 ```
 
+A linear system may also have entries such as $\sqrt 2$ or $\pi$. With `digits`, [[linearSolve]] prints a decimal solution, and the theorem says that the system has exactly one solution and that each coordinate of it is within $10^{-10}$ of the printed one:
+
+```lean
+#cas (digits := 10) [linearSolve] (!![sqrt 2, 1; 1, pi], ![1, exp 1])
+```
+
 One thing to watch is that Mathlib’s inverse is total. For a singular matrix `A⁻¹` is the zero matrix, so a theorem `A⁻¹ = 0` would be true and tell you nothing about an inverse. That’s why `inverse` proves `A.det = 0` for a singular matrix instead.
 
-The `#cas` modes take rational entries, so a determinant with variables, like the one above, goes in as a goal for `cas`. `eigenvalueBounds` takes symmetric matrices only, and `matrixPower` takes exponents up to 1000. `eigenvalues` and `eigenvectors` put no limit on the size of the matrix, but their proofs run with `maxHeartbeats`, Lean’s budget for one command, raised to at least one million, so a large matrix can take a long time or exhaust that budget. A factor of the characteristic polynomial of degree three or more comes from a squarefree decomposition and need not be irreducible.
+Apart from `linearSolve` with `digits`, the `#cas` modes take rational entries, so a determinant with variables, like the one above, goes in as a goal for `cas`. `eigenvalueBounds` takes symmetric matrices only, and `matrixPower` takes exponents up to 1000. `eigenvalues` and `eigenvectors` put no limit on the size of the matrix, but their proofs run with `maxHeartbeats`, Lean’s budget for one command, raised to at least one million, so a large matrix can take a long time or exhaust that budget. A factor of the characteristic polynomial of degree three or more comes from a squarefree decomposition and need not be irreducible.

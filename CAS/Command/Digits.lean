@@ -48,7 +48,9 @@ value is a decimal with fewer than `d` digits, such as `cos (pi / 3)`), the back
 for the mode `N` run (`Tactic.RouteRegistry.runCommandBackends`), and when none answers we
 certify the decimal enclosure with `d` places of the first round instead (`enclosureOutcome`,
 `DigitsEval.of_enclosureCheck_decimal`). SymLean's backend (`CAS.Command.Round.exactDigits`)
-prints the exact value of a decimal that the zero search proves equal to `e`.
+goes on to higher precision for a small value, whose sign the sign search finds although the
+enclosures here contain `0`, and prints the exact value of a decimal that the zero search proves
+equal to `e`.
 -/
 
 public meta section
@@ -322,25 +324,11 @@ def certify (precision : DigitsEval.Precision) (expression : Verified.Expr (Fin 
   let transported ← mkEqNDRec (mkLambda `x .default (mkConst ``Real) body) bounds equality
   cleanProof (← mkExpectedTypeHint transported (body.instantiate1 value))
 
-/-- Run `#cas [N d] e`, with the backends registered for the mode `N` when no round resolves the
-digits. -/
-def logDigits (ref : Syntax) (digits : Nat) (input : Syntax) : CommandElabM Unit := do
-  checkDigitCount ref "N" digits
-  let expression ← parseClosed "N" input
-  let base := DigitsEval.precisionFor digits
-  let enclose (round : Nat) : CommandElabM RationalInterval := do
-    let p := base.doubled round
-    let some I := DigitsEval.eval p DigitsEval.closedEnv (enclosed p expression).1
-      | throwErrorAt input "N could not enclose this expression: a logarithm or square root \
-          of a value not certified positive, a quotient by an interval containing zero, or a \
-          real power with a base not certified positive"
-    return I
-  let (precision, outcome) ←
-    match ← DigitsEval.firstRound? 5 fun round ↦ return resolve? digits (← enclose round) with
-    | some (round, outcome) => pure (base.doubled round, outcome)
-    | none =>
-      if ← Tactic.RouteRegistry.runCommandBackends `N (← getRef) then return
-      pure (base, enclosureOutcome digits (← enclose 0))
+/-- Prove `outcome` for the value of `expression` at `precision` and report it as the answer of
+`#cas [N digits] input`. -/
+def reportDigits (ref : Syntax) (digits : Nat) (input : Syntax)
+    (expression : Verified.Expr (Fin 0)) (precision : DigitsEval.Precision) (outcome : Outcome) :
+    CommandElabM Unit := do
   let report ← liftTermElabM do
     let proof ← certify precision expression outcome
     let step := match outcome with
@@ -368,6 +356,27 @@ def logDigits (ref : Syntax) (digits : Nat) (input : Syntax) : CommandElabM Unit
     report
   ]
 
+/-- Run `#cas [N d] e`, with the backends registered for the mode `N` when no round resolves the
+digits. -/
+def logDigits (ref : Syntax) (digits : Nat) (input : Syntax) : CommandElabM Unit := do
+  checkDigitCount ref "N" digits
+  let expression ← parseClosed "N" input
+  let base := DigitsEval.precisionFor digits
+  let enclose (round : Nat) : CommandElabM RationalInterval := do
+    let p := base.doubled round
+    let some I := DigitsEval.eval p DigitsEval.closedEnv (enclosed p expression).1
+      | throwErrorAt input "N could not enclose this expression: a logarithm or square root \
+          of a value not certified positive, a quotient by an interval containing zero, or a \
+          real power with a base not certified positive"
+    return I
+  let (precision, outcome) ←
+    match ← DigitsEval.firstRound? 5 fun round ↦ return resolve? digits (← enclose round) with
+    | some (round, outcome) => pure (base.doubled round, outcome)
+    | none =>
+      if ← Tactic.RouteRegistry.runCommandBackends `N (← getRef) then return
+      pure (base, enclosureOutcome digits (← enclose 0))
+  reportDigits ref digits input expression precision outcome
+
 end CAS.Command.Digits
 
 namespace CAS.Command
@@ -380,14 +389,15 @@ open Lean Elab Command
 ## Theorem
 For a positive value whose printed digits form the integer `m`, the report proves
 `m / 10 ^ k ≤ e ∧ e < (m + 1) / 10 ^ k`, and for a negative value
-`-(m + 1) / 10 ^ k < e ∧ e ≤ -m / 10 ^ k` (`CAS.Continuum.DigitsEval.eval_sound`). A value with
-more than `d` digits before the point has `m * 10 ^ k` in place of `m / 10 ^ k`. When four
-doublings of the working precision do not resolve the digits, as for `cos (pi / 3)`, whose value
-`1 / 2` has a short decimal expansion, the report proves a decimal enclosure
-`lo / 10 ^ k ≤ e ∧ e ≤ hi / 10 ^ k` instead, unless the zero search proves that `e` is the
-decimal `q` of `d` significant digits nearest the enclosure; then the report prints `q` exactly
-and proves `e = q` (`CAS.Constant.ZeroCert.eval_eq_zero`, or `CAS.Constant.Answer.eval_eq_zero`
-after rewrites of degenerate nodes), as in `√2 * √8 = 4`.
+`-(m + 1) / 10 ^ k < e ∧ e ≤ -m / 10 ^ k` (`CAS.Continuum.DigitsEval.eval_sound`). A value with more
+than `d` digits before the point has `m * 10 ^ k` in place of `m / 10 ^ k`. The working precision is
+doubled up to four times, and further for a value close to `0` whose sign `#cas [sign]` finds, such
+as `exp (-1000)`. When this does not resolve the digits, as for `cos (pi / 3)`, whose value `1 / 2`
+has a short decimal expansion, the report proves a decimal enclosure
+`lo / 10 ^ k ≤ e ∧ e ≤ hi / 10 ^ k` instead, unless the zero search proves that `e` is the decimal
+`q` of `d` significant digits nearest the enclosure; then the report prints `q` exactly and proves
+`e = q` (`CAS.Constant.ZeroCert.eval_eq_zero`, or `CAS.Constant.Answer.eval_eq_zero` after rewrites
+of degenerate nodes), as in `√2 * √8 = 4`.
 
 ## Conditions and limits
 `e` is closed and uses the calculator grammar of `#cas`: rational arithmetic, natural and integer

@@ -16,10 +16,10 @@ The zero search with the annihilator provider of `CASHex.Annihilator`: `#cas [si
 prove Cardano's `∛(√5 + 2) - ∛(√5 - 2) = 1`, which the default build refuses
 (`CAS/Examples/Constant/Zero.lean`), also times `√2`, over a tower of two levels, times `exp √2`, an
 atom without facts, and over a denominator whose atoms the provider leaves out, and
-`2 ^ (1/3) = 4 ^ (1/6)` in the order that the default build refuses. The provider `wrong`,
+`u ^ 2 - 2 u = 1` for `u = ∛(7 + 5 √2)`, which the default build refuses too. The provider `wrong`,
 registered here at a higher priority than Hex's, proposes the multiplier `1` without cofactors for
 every input, so each answer also shows that the search checks a proposal and drops it, and names
-Hex's provider. When no provider proves the zero, as for `2 ^ (1/12) = 4 ^ (1/24)`, beyond the
+Hex's provider. When no provider proves the zero, as for Cardano's times `2 ^ (1/12)`, beyond the
 bounds of the provider, and Machin's `4 atan (1/5) - atan (1/239) = π / 4`, whose atoms have no
 facts, the refusal gives the reason of each provider by its name.
 
@@ -125,30 +125,29 @@ Annihilator: `CASHex.Annihilator.towerAnnihilator`
 #guard_msgs (info, substring := true) in
 #cas [sign] (((sqrt 5 + 2) ^ (1/3 : ℝ) - (sqrt 5 - 2) ^ (1/3 : ℝ) - 1) / (sqrt (sqrt 5 + 3) + sqrt (sqrt 5 + 7) + sqrt (sqrt 5 + 11)))
 
--- The order that the default build refuses: the enclosures keep the factor `w - u` of `w ^ 6 - 4`.
+-- `u = 1 + √2` for `u = ∛(7 + 5 √2)`: the enclosures keep that factor of `u ^ 3 - 7 - 5 √2`.
 /--
 info: #cas [sign]
 Domain: closed real expression
-Input (scalar ℝ): (2 ^ (1/3 : ℝ) - 4 ^ (1/6 : ℝ))
+Input (scalar ℝ): (((7 + 5 * sqrt 2) ^ (1/3 : ℝ)) ^ 2 - 2 * (7 + 5 * sqrt 2) ^ (1/3 : ℝ) - 1)
 Output (certified sign): zero
-Theorem: 2 ^ (1 / 3) = 4 ^ (1 / 6)
-Certificate: 2 atoms, 2 facts, a multiplier of 6 terms, 3 cofactor terms
+Theorem: ((7 + 5 * √2) ^ (1 / 3)) ^ 2 - 2 * (7 + 5 * √2) ^ (1 / 3) = 1
+Certificate: 2 atoms, 2 facts, a multiplier of 5 terms, 4 cofactor terms
 Annihilator: `CASHex.Annihilator.towerAnnihilator`
 -/
 #guard_msgs (info, substring := true) in
-#cas [sign] (2 ^ (1/3 : ℝ) - 4 ^ (1/6 : ℝ))
+#cas [sign] (((7 + 5 * sqrt 2) ^ (1/3 : ℝ)) ^ 2 - 2 * (7 + 5 * sqrt 2) ^ (1/3 : ℝ) - 1)
 
--- A field of degree 12 is beyond `CASHex.Annihilator.maxDim`, and the refusal names the bound.
+-- A field of degree 24 is beyond `CASHex.Annihilator.maxDim`, and the refusal names the bound.
 set_option linter.style.longLine false in
 /--
 error: sign: undecided within cas.constant.maxBits = 2048 bits; raise the option
-Last enclosure, at 1888 bits: [-4.9747 × 10^-568, 4.9747 × 10^-568], of width 9.9493 × 10^-568
+Last enclosure, at 1888 bits: [-1.9899 × 10^-567, 1.8542 × 10^-567], of width 3.8441 × 10^-567
 The value is 0, or closer to 0 than 1888 bits resolve.
-No zero certificate: the numerator does not reduce to 0 over the relations of the radicals, rational powers, exponentials and logarithms; the membership of the annihilator provider `CASHex.Examples.Constant.wrong` fails its check; the annihilator provider `CASHex.Annihilator.towerAnnihilator` proposes no membership: a factor of degree 12 over a field of degree 1 would make a field of degree 12, more than the 8 (CASHex.Annihilator.maxDim) of the provider.
-No identity: the expression has an exponent of 24 (Search.exponent), more than the 12 (Search.maxIdentityDegree) that the identity path normalizes.
+No zero certificate: the numerator does not reduce to 0 over the relations of the radicals, rational powers, exponentials and logarithms; the membership of the annihilator provider `CASHex.Examples.Constant.wrong` fails its check; the annihilator provider `CASHex.Annihilator.towerAnnihilator` proposes no membership: a factor of degree 12 over a field of degree 2 would make a field of degree 24, more than the 8 (CASHex.Annihilator.maxDim) of the provider.
 -/
 #guard_msgs (error) in
-#cas [sign] (2 ^ (1/12 : ℝ) - 4 ^ (1/24 : ℝ))
+#cas [sign] (((sqrt 5 + 2) ^ (1/3 : ℝ) - (sqrt 5 - 2) ^ (1/3 : ℝ) - 1) * 2 ^ (1/12 : ℝ))
 
 -- No atom has a fact, so Hex proposes nothing, and the membership of `wrong` fails its check.
 set_option linter.style.longLine false in

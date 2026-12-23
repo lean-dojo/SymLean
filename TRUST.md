@@ -36,12 +36,11 @@ SymLean only ever sets that option to `false` (`CAS/Tactic/ProofCarrier.lean`, a
   same way: the kernel checked the certificate, not the printed text.
 - The refutations of bare `cas`. When the algebra route computes another value than the stated
   one, or the certified sign of two closed constants contradicts the goal, `cas` fails with "this
-  goal is false" and the statement it proved. The routes of closed constants do so only when that
-  statement is the negation of the goal and every local of the context is a local definition, since
-  another local, such as a hypothesis, may prove the goal; otherwise the route fails and `cas` goes
-  on. The kernel decided the certificate behind that
-  statement, but `cas` adds no declaration for it, so the claim is a message and not a theorem;
-  `#cas [sign]` of the difference states it as one.
+  goal is false" and the statement it proved, such as the rank of the matrix. Both do so only when
+  the kernel has accepted a proof of the negation of the goal and every local of the context is a
+  local definition, since another local, such as a hypothesis, may prove the goal; otherwise the
+  route fails and `cas` goes on. `cas` keeps no declaration of that proof, so the claim is a
+  message and not a theorem; `#cas [sign]` of the difference of two constants states it as one.
 - Embedded inputs. A theorem proved from `include_str` or `json_data%` is about the file's content
   when the module was built, and the `SymLean.embeddedInputs` facet makes Lake rebuild when the file
   changes, within the exclusions documented in `CAS/IncludeStr.lean`. `pinned_hex%` also compares
@@ -131,11 +130,12 @@ checkers of v4.37.0-rc2 or later. Once Lean's `Nat.repr` is fast, the export won
   term or the file gave. The kernel still checks any proof, which is then a proof about the data
   that were stored. That these are the data of a file is established by the importer as it runs,
   not by a theorem.
-- `natCompact` keeps each compact literal it parses for the rest of the process, by the name of its
-  definition. In an editor session, an `#eval` that reads a literal whose definition was elaborated
-  again under the same name with another value can show the old value until the file is restarted.
-  Native certificate checks read the definition itself (`withLiteralEnv`), and the kernel never runs
-  this code.
+- `natCompact` gives compiled code the value of a compact literal, of `2 ^ 4096` or more, from a
+  string of its digits, which it reads once per process and keeps with its value. That the string
+  and the literal in the definition are the same number is not checked, so `#eval` and
+  `native_decide`, which the library does not use, trust `mkCompactNatLiteral` for it. Native
+  certificate checks read the definition itself (`withLiteralEnv`), and the kernel never runs this
+  code.
 - Six `@[csimp]` lemmas, one per constant: `fin_cases_eq_direct`, `fin_cons_eq_direct`,
   `vecCons_eq_vecConsLookup`, `translatedLogPanelInterval_eq_shared`, `factorRow_eq_factorRowFast`
   and `twoStageRow_eq_fast`. They are kernel-proved equations that only compiled code uses, so they

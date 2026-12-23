@@ -4,11 +4,12 @@
 """Measure the kernel time, wall time and memory of the showcase rows of `#cas [sign]` and
 `#cas [round]`, and with `--hex` of Cardano's identity through Hex.
 
-Each case is a file with `import CAS` and one `#cas` command, whose input is the one of its test:
-rows 1 to 4 in CAS/Examples/Constant/Sign.lean, 5 and 6 in Zero.lean, 7 and 8 in Relations.lean,
-9 and 10 in Round.lean. The command proves its theorem in the kernel, so the time that the kernel
-spends checking declarations is that of the certificate's check. The case `base`, a file with
-`import CAS` and a trivial theorem, is what every row includes.
+Each case is a file with `import CAS` and one `#cas` command. The inputs of these rows are those of
+tests: 1 to 4 in CAS/Examples/Constant/Sign.lean, 5, 6, 11, 12, 13, 15, 17, 19 and 20 in Zero.lean,
+7 and 8 in Relations.lean, 9 and 10 in Round.lean. Rows 11 and 12 are one zero in both orders of its
+terms, and rows 14 to 22 have large exponents. The command proves its theorem in the kernel, so the
+time that the kernel spends checking declarations is that of the certificate's check. The case
+`base`, a file with `import CAS` and a trivial theorem, is what every row includes.
 
 Run it from the repository root after `lake build`:
     lake env python3 tests/constants/measure.py WORK OUT.tsv [--runs=N]
@@ -39,6 +40,7 @@ import sys
 ROOT = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 
 THIRD = '(1/3 : ℝ)'
+SIXTH = '(1/6 : ℝ)'
 # row, the input of `#cas`, the expected text of its `Output` line.
 ROWS = [
     (1, '[sign] (exp (pi * sqrt 163) - (640320^3 + 744))', 'negative'),
@@ -52,6 +54,19 @@ ROWS = [
     (8, '[sign] (exp (sqrt 3) ^ 2 - exp (sqrt 12))', 'zero'),
     (9, '[round binary64] (exp (pi * sqrt 163))', '0x438D25C31625A017'),
     (10, '[round binary64] (exp (log (1 + 2^(-53))))', '0x3FF0000000000000'),
+    (11, f'[sign] (4 ^ {SIXTH} - 2 ^ {THIRD})', 'zero'),
+    (12, f'[sign] (2 ^ {THIRD} - 4 ^ {SIXTH})', 'zero'),
+    (13, '[sign] (2 * (sqrt 6 + sqrt 10 + sqrt 14 + sqrt 15 + sqrt 21 + sqrt 35) + 17 - '
+     '(sqrt 2 + sqrt 3 + sqrt 5 + sqrt 7) ^ 2)', 'zero'),
+    (14, '[sign] (sqrt 2 ^ 120 - 2 ^ 60)', 'zero'),
+    (15, '[sign] (sqrt 2 ^ 1000 - 2 ^ 500)', 'zero'),
+    (16, '[sign] (sqrt 2 ^ 10000 - 2 ^ 5000)', 'zero'),
+    (17, '[sign] ((2 ^ (1/10000 : ℝ)) ^ 10000 - 2)', 'zero'),
+    (18, '[sign] (4 ^ (1/120 : ℝ) - 2 ^ (1/60 : ℝ))', 'zero'),
+    (19, '[sign] (4 ^ (1/300 : ℝ) - 2 ^ (1/150 : ℝ))', 'zero'),
+    (20, '[sign] (4 ^ (1/6000 : ℝ) - 8 ^ (1/9000 : ℝ))', 'zero'),
+    (21, '[sign] ((1 + sqrt 2) ^ 120 - (3 + 2 * sqrt 2) ^ 60)', 'zero'),
+    (22, '[sign] ((sqrt 2 + sqrt 3 + sqrt 5) ^ 22 - (sqrt 2 + sqrt 3 + sqrt 5) ^ 22)', 'zero'),
 ]
 HEX_ROWS = [
     ('cardano', f'[sign] ((sqrt 5 + 2) ^ {THIRD} - (sqrt 5 - 2) ^ {THIRD} - 1)', 'zero'),
@@ -60,7 +75,7 @@ SETUP = os.path.join(ROOT, '.lake', 'build', 'ir', 'CASHex', 'Annihilator.setup.
 
 
 def cases(hex_):
-    """The base case, then the rows: the ten showcase rows, or with `hex_` Cardano's."""
+    """The base case, then the rows: the showcase rows, or with `hex_` Cardano's."""
     module, base, rows = ('CASHex.Annihilator', 'hex', HEX_ROWS) if hex_ else ('CAS', 'base', ROWS)
     header = f'import {module}\n\nset_option linter.hashCommand false\n\nopen Real\n\n'
     trivial = f'import {module}\n\ntheorem loaded : True :=\n  trivial\n'

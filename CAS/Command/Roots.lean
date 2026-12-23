@@ -100,15 +100,13 @@ def quoteBound (c : CauchyBoundCertificate) : MetaM Lean.Expr := do
 over `10 ^ digits`. The kernel checks the certificate as given: it multiplies out the identities
 and evaluates the cells, without recomputing the radical or the bound. -/
 def quoteCertificate (digits : Nat) (cert : RootListCertificate) : MetaM Lean.Expr := do
-  let rats (values : List ℚ) : MetaM Lean.Expr := do
-    mkListLit (mkConst ``Rat) (← values.mapM quoteRat)
   let radicalType := mkConst ``RadicalCertificate
   let radical ← match cert.radical with
     | none => pure (mkApp (mkConst ``Option.none [Level.zero]) radicalType)
     | some r => do
         pure (mkApp2 (mkConst ``Option.some [Level.zero]) radicalType (← quoteRadical r))
   return mkAppN (mkConst ``RootListCertificate.mk)
-    #[← quoteRat cert.content, ← rats cert.roots, ← rats cert.quotient, radical,
+    #[← quoteRat cert.content, ← quoteRats cert.roots, ← quoteRats cert.quotient, radical,
       ← quoteBound cert.bound, ← quoteCells digits cert.cells]
 
 /-- The isolation line of a report: the rational roots split off, the polynomial the cells cover

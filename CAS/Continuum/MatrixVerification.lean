@@ -7,6 +7,7 @@ Authors: SymLean Team
 module
 
 public import Mathlib.Analysis.CStarAlgebra.Matrix
+public import CAS.Analysis.Stability
 
 /-!
 # Approximate inverse verification for finite matrices
@@ -15,7 +16,8 @@ The analytic kernel for checked finite-dimensional matrix inversion. A candidate
 a square matrix `A`, a proposed inverse `B`, and a proposed residual bound `r`; it contains no
 proof. `ApproximateInverseCandidate.IsCertified` says that the Euclidean operator norm of the
 left residual `1 - B * A` is at most `r` and that `r < 1`. From it we prove that `A` and `B` are
-units, that `A` acts bijectively on Euclidean space, and an a posteriori bound for `A⁻¹ - B`.
+units, that `A` acts bijectively on Euclidean space, and a posteriori bounds for `A⁻¹ - B` and for
+an approximate solution of a linear system `A y = b`.
 
 ## Main definitions
 
@@ -27,6 +29,10 @@ units, that `A` acts bijectively on Euclidean space, and an a posteriori bound f
 * `ApproximateInverseCandidate.matrix_isUnit`, `proposedInverse_isUnit`: if
   `‖1 - B * A‖ ≤ r < 1`, then `A` and `B` are invertible.
 * `toEuclideanCLM_bijective`: `A` acts bijectively on Euclidean space.
+* `norm_sub_le`: `‖x - y‖ ≤ ‖B (A x - b)‖ / (1 - r)` for every `x` and the solution `y` of
+  `A y = b`.
+* `norm_inverse_sub_le`, `norm_inverse_le`: `‖A⁻¹ - B‖ ≤ r * ‖B‖ / (1 - r)` and
+  `‖A⁻¹‖ ≤ ‖B‖ / (1 - r)`.
 * `inverse_sub_proposedInverse_norm_le`: `‖A⁻¹ - B‖ ≤ r * ‖A⁻¹‖`.
 
 ## Implementation notes
@@ -34,9 +40,10 @@ units, that `A` acts bijectively on Euclidean space, and an a posteriori bound f
 The test is the classical residual verification of an approximate inverse (Theorem 10.2 in
 Rump's survey). We prove it with Mathlib's Neumann-series lemma `isUnit_one_sub_of_norm_lt_one`,
 which makes `B * A` a unit. Square matrix rings are directly finite, so `IsUnit.mul_iff` makes
-both `A` and `B` units: a one-sided approximate inverse gives invertibility. The error bound
-comes from the identity `(1 - B * A) * A⁻¹ = A⁻¹ - B`; Rump's bound (10.9) for the solution of a
-linear system is not proved here.
+both `A` and `B` units: a one-sided approximate inverse gives invertibility. The error bounds
+for solutions and for the inverse are cases of `CAS/Analysis/Stability.lean` in the Euclidean norm;
+`CAS/Continuum/MatrixVerification/RowSum.lean` has them in the maximum norm. The bound relative to
+`‖A⁻¹‖` comes from the identity `(1 - B * A) * A⁻¹ = A⁻¹ - B`.
 
 The caller computes `B` numerically, and `B` need not be exact. Only a proof of `IsCertified`
 enters the theorems, so the kernel checks the residual inequality and the strict threshold and
@@ -126,11 +133,42 @@ theorem toEuclideanCLM_bijective
       ((Matrix.toEuclideanCLM (n := n) (𝕜 := 𝕜)) candidate.matrix) :=
   candidate.toEuclideanCLM_bijective_of_isUnit (candidate.matrix_isUnit hcert)
 
+/-- **The error of an approximate solution of a linear system.** For a certified candidate
+`(A, B, r)`, every `x` and the solution `y` of `A y = b` have
+`‖x - y‖ ≤ ‖B (A x - b)‖ / (1 - r)` in the Euclidean norm. -/
+theorem norm_sub_le {candidate : ApproximateInverseCandidate n 𝕜} (hcert : candidate.IsCertified)
+    (x : EuclideanSpace 𝕜 n) {y b : EuclideanSpace 𝕜 n}
+    (hy : Matrix.toEuclideanCLM (n := n) (𝕜 := 𝕜) candidate.matrix y = b) :
+    ‖x - y‖ ≤ ‖Matrix.toEuclideanCLM (n := n) (𝕜 := 𝕜) candidate.proposedInverse
+      (Matrix.toEuclideanCLM (n := n) (𝕜 := 𝕜) candidate.matrix x - b)‖ /
+        (1 - candidate.residualBound) := by
+  refine CAS.Analysis.Stability.norm_sub_le_of_linear (by exact_mod_cast hcert.2) (fun z ↦ ?_) x hy
+  refine le_trans (le_of_eq ?_) (((Matrix.toEuclideanCLM (n := n) (𝕜 := 𝕜)
+    candidate.leftResidual).le_opNorm z).trans (mul_le_mul_of_nonneg_right hcert.1 (norm_nonneg z)))
+  simp [leftResidual, map_sub, map_mul]
+
+/-- **The error of the proposed inverse**: `‖A⁻¹ - B‖ ≤ r ‖B‖ / (1 - r)` for a certified candidate
+`(A, B, r)`. The right side needs only the proposal. -/
+theorem norm_inverse_sub_le {candidate : ApproximateInverseCandidate n 𝕜}
+    (hcert : candidate.IsCertified) :
+    ‖Ring.inverse candidate.matrix - candidate.proposedInverse‖ ≤
+      candidate.residualBound * ‖candidate.proposedInverse‖ / (1 - candidate.residualBound) :=
+  CAS.Analysis.Stability.norm_rightInverse_sub_le (by exact_mod_cast hcert.2) hcert.1
+    (Ring.mul_inverse_cancel _ (candidate.matrix_isUnit hcert))
+
+/-- The norm of the inverse: `‖A⁻¹‖ ≤ ‖B‖ / (1 - r)` for a certified candidate `(A, B, r)`. -/
+theorem norm_inverse_le {candidate : ApproximateInverseCandidate n 𝕜}
+    (hcert : candidate.IsCertified) :
+    ‖Ring.inverse candidate.matrix‖ ≤
+      ‖candidate.proposedInverse‖ / (1 - candidate.residualBound) :=
+  CAS.Analysis.Stability.norm_rightInverse_le (by exact_mod_cast hcert.2) hcert.1
+    (Ring.mul_inverse_cancel _ (candidate.matrix_isUnit hcert))
+
 /--
 A posteriori error bound for the proposed inverse.
 
 The right side uses the certified residual bound and the norm of the ring inverse, which the
-certificate itself does not bound.
+certificate itself does not bound; `norm_inverse_sub_le` has only `‖B‖` on the right.
 -/
 theorem inverse_sub_proposedInverse_norm_le
     {candidate : ApproximateInverseCandidate n 𝕜}

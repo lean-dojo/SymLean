@@ -73,11 +73,12 @@ def shiftIn {n : Nat} (i : Fin n) (e : Nat) (p : MvPoly n) : MvPoly n :=
   mvScaleMonomial 1 (mvPowMonomial (mvVar i) e) p
 
 /-- Scale a sparse polynomial so that its leading coefficient in graded lexicographic order is
-`1`; the zero polynomial stays zero. -/
+`1`; the zero polynomial stays zero. The exponents of the result are stored (`mvStore`), so the
+remainders of a sequence, which are all made monic, do not nest. -/
 def monic {n : Nat} (p : MvPoly n) : MvPoly n :=
   match mvLeadingTerm? (mvNormalize p) with
   | none => []
-  | some lead => mvScaleMonomial (1 / lead.1) (mvOne n) p
+  | some lead => mvStore (mvScaleMonomial (1 / lead.1) (mvOne n) p)
 
 /-- Fuel-bounded pseudo-division loop in the coordinate `i`.
 

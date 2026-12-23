@@ -21,11 +21,11 @@ The closed forms come from two places. Sums of terms $c\,k^j r^k$ cover polynomi
 
 ## Details and Options
 
-- For a variable upper bound $n$ and the printed closed form $F$, the theorem is `∀ n : ℕ, ∑ k ∈ Finset.Icc a n, e = F`, and `∀ n : ℕ, a - 1 ≤ n → ∑ k ∈ Finset.Icc a n, e = F` when $a \ge 2$. For a numeral $b$ it is `∑ k ∈ Finset.Icc a b, e = v` with the exact rational $v$.
-- A polynomial divided by a geometric term, such as `k ^ 11 / 2 ^ k`, is summed as the polynomial times a geometric term.
-- Gosper’s algorithm takes hypergeometric terms `c ^ k * R k` with a rational function `R` and a rational $c > 0$, and the label of the answer then says “(Gosper)”. Its work is bounded where it grows. It needs the shifts between the factors of the ratio of consecutive terms: they are tested one by one up to a bound on the distance of their roots, as for `1 / k ^ 6 - 1 / (k + 1) ^ 6`, when that bound is small, and otherwise found as the integer roots of a resultant of degree at most 100. The polynomials of the closed form have degree at most 100: `1 / (k * (k + 101))` is the last of its family that the command proves, and `1 / (k * (k + 1000))`, which needs degree 999, is refused with that degree. The kernel check grows with the degree, and `1 / (k * (k + 96))` takes about 40 seconds. A summand outside these bounds is refused with what the command would need. The search checks `maxHeartbeats` at each step, except while it finds the integer roots of a resultant: for `1 / ((k ^ 10 + 10 ^ 40) * ((k + 1) ^ 10 + 10 ^ 40))` that step takes about two minutes.
+- For a variable upper bound $n$ and the printed closed form $F$, the theorem is `∀ n : ℕ, ∑ k ∈ Finset.Icc a n, e = F`, and `∀ n : ℕ, a - 1 ≤ n → ∑ k ∈ Finset.Icc a n, e = F` when $a \ge 2$, where the output ends in `for n ≥ a - 1`. For a numeral $b$ it is `∑ k ∈ Finset.Icc a b, e = v` with the exact rational $v$.
+- The terms $c\,k^j r^k$ may be written in any way that rational arithmetic can read: with a quotient by a power, such as `k ^ 11 / 2 ^ k` or `2 ^ k / 6 ^ k`, with products of powers, and with an exponent $m k + b$ for integers $m$ and $b$, such as `2 ^ (k + 1)`. This holds for sums with a variable bound and for series.
+- Gosper’s algorithm takes hypergeometric terms `c ^ k * R k` with a rational function `R` and a rational $c > 0$, and the label of the answer then says “(Gosper)”. Its work is bounded where it grows. It needs the shifts between the factors of the ratio of consecutive terms: they are tested one by one up to a bound on the distance of their roots, as for `1 / k ^ 6 - 1 / (k + 1) ^ 6`, when that bound is small, and otherwise found as the integer roots of a resultant of degree at most 100. The polynomials of the closed form have degree at most 100: `1 / (k * (k + 101))` is the last of its family that the command proves, and `1 / (k * (k + 1000))`, which needs degree 999, is refused with that degree. The kernel check grows with the degree, and `1 / (k * (k + 96))` takes about 7 seconds. A summand outside these bounds is refused with what the command would need. The search checks `maxHeartbeats` at each step, except while it finds the integer roots of a resultant: for `1 / ((k ^ 10 + 10 ^ 40) * ((k + 1) ^ 10 + 10 ^ 40))` that step takes about two minutes.
 - The summand contains the summation variable and nothing else. A summand with a parameter, such as `a / (k * (k + 1))`, is refused.
-- A summand that is undefined in the range is refused. A numeral upper bound sums at most 200 terms, and each term must be an exact rational number.
+- A summand that is undefined in the range is refused. A numeral upper bound sums at most 200 terms, and each term must be an exact rational number. The summand is then any expression with such values, for instance `2 ^ k / k`, `1 / (2 ^ k + 1)` or `sqrt (k ^ 2)`: a square root counts when its argument is the square of a rational number, and the other functions only at $0$, or at $1$ for `log` and `acos`.
 - For a series the theorem is `HasSum (fun k : ℕ ↦ e (k + a)) S`, with the shift written out: the series converges and its sum is `S`. A term with $|r| \ge 1$ is refused before any proof: its series diverges. For $c/k^{2m}$ the lower bound is between 1 and 50, and $2m \le 60$.
 - There are no options. In a proof, [[cas]] proves the closed forms of finite sums, but not the statements about series.
 - With `CASOracle.Sum` imported, `#cas [sum k a n, oracle := sympy] ‹e›` asks an external system for the closed form $F$. `sage` and `giac` work the same way. Lean proves `∀ n : ℕ, a ≤ n → ∑ k ∈ Finset.Icc a n, e = F` by induction, or refuses. See [[oracle]].
@@ -70,7 +70,7 @@ A finite geometric sum, and a polynomial times a geometric term:
 
 ---
 
-A sum from 3. The theorem holds for $n \ge 2$, and at $n = 2$ the sum is empty:
+A sum from 3. The theorem holds for $n \ge 2$, as the output says, and at $n = 2$ the sum is empty:
 
 ```lean
 #cas [sum k 3 n] (2*k + 1)
@@ -82,6 +82,10 @@ A numeral upper bound gives the exact value:
 
 ```lean
 #cas [sum k 1 10] (k^2)
+```
+
+```lean
+#cas [sum k 1 5] (2^k / k)
 ```
 
 ---
@@ -102,6 +106,14 @@ Series of polynomials times geometric terms, with a positive and with a negative
 
 ```lean
 #cas [sum k 0 ∞] ((k + 1) * (-1/2)^k)
+```
+
+---
+
+The ratio may be a quotient of powers:
+
+```lean
+#cas [sum k 0 ∞] ((2^k + 3^k) / 5^k)
 ```
 
 ---

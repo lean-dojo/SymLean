@@ -45,10 +45,10 @@ The headline is transported by `hasDerivAt_of_displayRoute`, which rests on
 `Verified.Expr.hasDerivAt_eval_add_smul_single`, with one kernel decision
 (`Tactic.KernelReadBack.decideByKernel`) of the result and the conditions of the route. That
 decision is about the chosen route itself (`displayRouteTerm`), so the kernel does not replay the
-choice. The gradient reuses the scalar computation for each coordinate, adds the vector assembly
-`closedGradient_eval_eq_gradient`, and transports its headline by
-`hasGradientAt_of_closedGradient` of `CAS/Calculus/Gradient.lean` after one kernel decision of
-the components.
+choice. The gradient reuses the scalar computation for each coordinate, with the displayed form and
+the conditions of its route, adds the vector assembly `closedGradient_eval_eq_gradient`, and
+transports its headline by `hasGradientAt_of_closedGradient` of `CAS/Calculus/Gradient.lean` after
+one kernel decision for each component.
 -/
 
 public meta section
@@ -134,6 +134,21 @@ theorem fderiv_apply_single_eq_eval_displayDerivative {n : Nat}
   (derivation.fderiv_apply_single_eq_eval_simplifiedDerivative x hvalid).trans
     (displayDerivativeRoute_sound derivation x.ofLp hside).symm
 
+/-- The value at `ρ` of the source `E` of a route from the value of its result `D`, when the
+conditions `N` of the route hold at `ρ`. -/
+theorem eval_eq_of_route {ι : Type*} (route : Verified.Expr.SideClaimRoute ι)
+    {D E : Verified.Expr ι} {N : List (Verified.Expr ι)} (hlhs : route.lhs = E)
+    (hroute : route.rhs = D ∧ route.nonzero = N) {ρ : ι → ℝ} {c : ℝ} (hD : D.eval ρ = c)
+    (hside : Verified.Expr.Alg.SideHolds ρ N) : E.eval ρ = c := by
+  rw [← hlhs, ← route.sound ρ (by rw [hroute.2]; exact hside), hroute.1, hD]
+
+/-- Component `i` of the symbolic gradient is the simplified derivative in the coordinate `i`. -/
+theorem simplifiedDerivative_eq_closedGradient {n : Nat} {i : Fin n}
+    {input output : Verified.Expr (Fin n)}
+    (derivation : Verified.Expr.DiffDerivation i input output) :
+    derivation.simplifiedDerivative = input.closedGradient i :=
+  congrArg Verified.Expr.trigSimplify derivation.rawDerivative_eq_diff
+
 /-- A derivative of real terms from a checked derivation. Let `σ s` be the point whose
 `coordinate` is `s` and whose other coordinates are fixed, `f s` the value of the input there and
 `f'` the value at `σ t` of the result `D` of a route that starts at the simplified derivative
@@ -165,22 +180,26 @@ theorem hasDerivAt_of_displayRoute {n : Nat} {coordinate : Fin n}
     · simp [hj]
   have hderiv : (input.diff coordinate).eval (σ t) = f' := by
     rw [← derivation.rawDerivative_eq_diff,
-      ← derivation.eval_simplifiedDerivative_eq_rawDerivative, ← hlhs,
-      ← route.sound (σ t) (by rw [hroute.2]; exact hside), hroute.1]
-    exact hf'
+      ← derivation.eval_simplifiedDerivative_eq_rawDerivative]
+    exact eval_eq_of_route route hlhs hroute hf' hside
   have key := Verified.Expr.hasDerivAt_eval_add_smul_single input x coordinate t
     (by simpa only [hline] using hvalid)
   simpa only [hline, hf, hderiv] using key
 
-private def displayDerivativeRequirements {n : Nat}
-    {coordinate : Fin n} {input output : Verified.Expr (Fin n)}
-    (derivation : Verified.Expr.DiffDerivation coordinate input output) :
+/-- The display route of the partial derivative of `expr` in `coordinate`. A report computes each
+route once, since `Alg.canonical` can take a second. -/
+private def displayRoute {n : Nat} (expr : Verified.Expr (Fin n)) (coordinate : Fin n) :
+    Verified.Expr.SideClaimRoute (Fin n) :=
+  displayDerivativeRoute (Verified.Expr.DiffDerivation.build coordinate expr)
+
+/-- The conditions of displayed derivatives of `expr`: its validity requirements, and the conditions
+of the display routes `routes`. -/
+private def displayRequirements {n : Nat} (expr : Verified.Expr (Fin n))
+    (routes : List (Verified.Expr.SideClaimRoute (Fin n))) :
     Verified.Expr.ValidityRequirements (Fin n) :=
-  let analytic := input.validityRequirements
-  {
-    nonzero := analytic.nonzero ++ (displayDerivativeRoute derivation).nonzero
-    positive := analytic.positive
-  }
+  let analytic := expr.validityRequirements
+  { nonzero := analytic.nonzero ++ routes.flatMap (·.nonzero)
+    positive := analytic.positive }
 
 /--
 The four evidence steps, not yet validated, behind one displayed derivative: the rule tree
@@ -266,7 +285,7 @@ def derivationMessage (reified : ReifiedExpr)
 
 /--
 Render the computation of one partial derivative: the raw result of the rules, its unconditional
-normal form, and the displayed result with the conditions the display route adds.
+normal form, and the result of the display route `route` with the conditions it adds.
 
 The rule tree of the differentiation (`derivationMessage`) is shown only when `verbose` is set,
 as the commands do under the option `cas.verbose`.
@@ -276,7 +295,9 @@ def derivativeComputation (reified : ReifiedExpr) (name : Name)
     {input : Verified.Expr (Fin reified.names.length)}
     (derivation :
       Verified.Expr.DiffDerivation coordinate input (input.diff coordinate))
-    (verbose : Bool := false) :
+    (verbose : Bool := false)
+    (route : Verified.Expr.SideClaimRoute (Fin reified.names.length) :=
+      displayDerivativeRoute derivation) :
     MessageData :=
   computationNode s!"Partial derivative in {renderName name}" #[
     computationNode "1. Apply symbolic differentiation rules" <|
@@ -286,21 +307,21 @@ def derivativeComputation (reified : ReifiedExpr) (name : Name)
       m!"normalized result: {renderExpr reified derivation.simplifiedDerivative}"
     ],
     computationNode "3. Apply checked side-conditioned cleanup" #[
-      m!"displayed result: {renderExpr reified (displayDerivativeRoute derivation).rhs}",
+      m!"displayed result: {renderExpr reified route.rhs}",
       m!"additional nonzero requirements: \
-        {renderExprList reified (displayDerivativeRoute derivation).nonzero}"
+        {renderExprList reified route.nonzero}"
     ]
   ]
 
-/-- The route that `displayDerivativeRoute` selects, as a term the kernel evaluates, with the proof
-that it starts at the simplified derivative. `displayDerivativeRoute` is a `meta` definition, so a
-kernel decision names an exposed route with the same result and conditions, the cheapest first:
-the identity claim, the side-conditioned cleanup, or the canonical form. -/
+/-- The route `route` that `displayDerivativeRoute` selects, as a term the kernel evaluates, with
+the proof that it starts at the simplified derivative. `displayDerivativeRoute` is a `meta`
+definition, so a kernel decision names an exposed route with the same result and conditions, the
+cheapest first: the identity claim, the side-conditioned cleanup, or the canonical form. -/
 private def displayRouteTerm {n : Nat} {coordinate : Fin n}
     {input output : Verified.Expr (Fin n)}
     (derivation : Verified.Expr.DiffDerivation coordinate input output)
-    (derivationTerm : Lean.Expr) : MetaM (Lean.Expr × Lean.Expr) := do
-  let route := displayDerivativeRoute derivation
+    (route : Verified.Expr.SideClaimRoute (Fin n)) (derivationTerm : Lean.Expr) :
+    MetaM (Lean.Expr × Lean.Expr) := do
   let simplified ← mkAppM ``Verified.Expr.DiffDerivation.simplifiedDerivative #[derivationTerm]
   if route.rhs == derivation.simplifiedDerivative && route.nonzero.isEmpty then
     let point ← mkArrow (quotedVariableType n) (mkConst ``Real)
@@ -317,16 +338,45 @@ private def displayRouteTerm {n : Nat} {coordinate : Fin n}
   return (← mkAppM ``Verified.Expr.Alg.canonical #[simplified],
     ← mkAppM ``Verified.Expr.Alg.canonical_lhs #[simplified])
 
+/-- A display route that the kernel has evaluated, as terms. -/
+private structure CheckedRoute where
+  /-- The rule tree of the derivative. -/
+  derivation : Lean.Expr
+  /-- The route from the simplified derivative to the displayed one. -/
+  route : Lean.Expr
+  /-- The proof that `route` starts at the simplified derivative. -/
+  source : Lean.Expr
+  /-- The displayed derivative. -/
+  result : Lean.Expr
+  /-- The list of the conditions of `route`. -/
+  nonzero : Lean.Expr
+  /-- The proof that `route` ends at `result` under the conditions `nonzero`. -/
+  target : Lean.Expr
+
+/-- The display route `route` of the derivative of `expr` in `coordinate`, with one kernel decision
+of its result and its conditions. -/
+private def checkedRoute {n : Nat} (operation : String) (expr : Verified.Expr (Fin n))
+    (coordinate : Fin n) (route : Verified.Expr.SideClaimRoute (Fin n)) : MetaM CheckedRoute := do
+  let built := Verified.Expr.DiffDerivation.build coordinate expr
+  let derivation ← mkAppM ``Verified.Expr.DiffDerivation.build
+    #[Lean.toExpr coordinate, ← quoteVerifiedExpr expr]
+  let result ← quoteVerifiedExpr route.rhs
+  let nonzero ← quoteVerifiedList n route.nonzero
+  let (route, source) ← displayRouteTerm built route derivation
+  let target ← Tactic.KernelReadBack.decideByKernel operation (mkAnd
+    (← mkEq (← mkAppM ``Verified.Expr.SideClaimRoute.rhs #[route]) result)
+    (← mkEq (← mkAppM ``Verified.Expr.SideClaimRoute.nonzero #[route]) nonzero))
+  return { derivation, route, source, result, nonzero, target }
+
 /-- The headline of a derivative report, `∀ x… : ℝ, conditions → HasDerivAt (fun x ↦ f) f' x`
 about the printed input and displayed derivative, transported from the derivation by
 `hasDerivAt_of_displayRoute` with one kernel decision of the displayed route. -/
-private def derivativeHeadline (reified : ReifiedExpr) (coordinate : Fin reified.names.length) :
+private def derivativeHeadline (reified : ReifiedExpr) (coordinate : Fin reified.names.length)
+    (route : Verified.Expr.SideClaimRoute (Fin reified.names.length)) :
     TermElabM UncheckedExplanationStep := do
   let n := reified.names.length
-  let derivation := Verified.Expr.DiffDerivation.build coordinate reified.expr
-  let route := displayDerivativeRoute derivation
   let (idents, vars) := coordinateIdents reified
-  let conditions ← conditionTerms vars (displayDerivativeRequirements derivation)
+  let conditions ← conditionTerms vars (displayRequirements reified.expr [route])
   let x := idents[coordinate.val]!
   let body ← `(HasDerivAt
     (fun ($x : ℝ) ↦ ($(← reified.inputTerm vars) : ℝ))
@@ -342,14 +392,7 @@ private def derivativeHeadline (reified : ReifiedExpr) (coordinate : Fin reified
     let points := locals.extract 0 n
     let t := points[coordinate.val]!
     let input ← quoteVerifiedExpr reified.expr
-    let derivationTerm ←
-      mkAppM ``Verified.Expr.DiffDerivation.build #[Lean.toExpr coordinate, input]
-    let (routeTerm, hlhs) ← displayRouteTerm derivation derivationTerm
-    let result ← quoteVerifiedExpr route.rhs
-    let nonzero ← quoteVerifiedList n route.nonzero
-    let hroute ← Tactic.KernelReadBack.decideByKernel "#cas [derive]" (mkAnd
-      (← mkEq (← mkAppM ``Verified.Expr.SideClaimRoute.rhs #[routeTerm]) result)
-      (← mkEq (← mkAppM ``Verified.Expr.SideClaimRoute.nonzero #[routeTerm]) nonzero))
+    let checked ← checkedRoute "#cas [derive]" reified.expr coordinate route
     let ρ ← Tactic.RealExpression.parameterVector points
     let line ← withLocalDeclD `s (mkConst ``Real) fun s ↦ do
       mkLambdaFVars #[s]
@@ -360,11 +403,11 @@ private def derivativeHeadline (reified : ReifiedExpr) (coordinate : Fin reified
     let hvalid ← headlineConditions "#cas [derive]"
       (← mkAppM ``Verified.Expr.ValidAt #[ρ, input])
     let hside ← headlineConditions "#cas [derive]"
-      (← mkAppM ``Verified.Expr.Alg.SideHolds #[ρ, nonzero])
+      (← mkAppM ``Verified.Expr.Alg.SideHolds #[ρ, checked.nonzero])
     mkAppOptM ``hasDerivAt_of_displayRoute
-      #[none, none, none, none, some derivationTerm, some routeTerm, some hlhs, none, none,
-        some hroute, some line, some t, some hline, some f, some f',
-        some hf, some (← headlineBridge ρ result f'), some hvalid, some hside]
+      #[none, none, none, none, some checked.derivation, some checked.route, some checked.source,
+        none, none, some checked.target, some line, some t, some hline, some f, some f',
+        some hf, some (← headlineBridge ρ checked.result f'), some hvalid, some hside]
 
 /-- Log the report of one partial derivative: the displayed derivative with its conditions, the
 computation, and the headline (when it is proved within its budget) followed by the evidence of
@@ -372,11 +415,11 @@ computation, and the headline (when it is proved within its budget) followed by 
 def logDerivative (ref : Syntax) (reified : ReifiedExpr)
     (name : Name) (coordinate : Fin reified.names.length) : CommandElabM Unit := do
   let derivation := Verified.Expr.DiffDerivation.build coordinate reified.expr
-  let route := displayDerivativeRoute derivation
+  let route := displayRoute reified.expr coordinate
   let result := route.rhs
-  let requirements := displayDerivativeRequirements derivation
+  let requirements := displayRequirements reified.expr [route]
   let (report, statement?) ← liftTermElabM <|
-    withHeadlines #[derivativeHeadline reified coordinate] fun headlines ↦ do
+    withHeadlines #[derivativeHeadline reified coordinate route] fun headlines ↦ do
       evidenceReportMessage
         (← derivativeEvidence s!"Partial derivative in {renderName name}"
           coordinate reified.expr)
@@ -391,7 +434,7 @@ def logDerivative (ref : Syntax) (reified : ReifiedExpr)
   } #[
     m!"Variables: {renderNames reified.names}",
     requirementsComputation reified "Analytic domain conditions" requirements,
-    derivativeComputation reified name derivation (cas.verbose.get (← getOptions)),
+    derivativeComputation reified name derivation (cas.verbose.get (← getOptions)) route,
     report
   ]
   offerExample statement?
@@ -399,17 +442,18 @@ def logDerivative (ref : Syntax) (reified : ReifiedExpr)
 /-- The headline of a gradient report, `∀ x… : ℝ, conditions → HasGradientAt (fun p ↦ f) g x`
 about the printed input in the coordinates `p 0, p 1, …` of `EuclideanSpace ℝ (Fin n)` and the
 printed components `g` at the point `x` of the variables, transported by
-`Verified.Expr.hasGradientAt_of_closedGradient` with one kernel decision of the components. -/
-private def gradientHeadline (reified : ReifiedExpr) : TermElabM UncheckedExplanationStep := do
+`Verified.Expr.hasGradientAt_of_closedGradient` with one kernel decision for each component. -/
+private def gradientHeadline (reified : ReifiedExpr)
+    (routes : List (Verified.Expr.SideClaimRoute (Fin reified.names.length))) :
+    TermElabM UncheckedExplanationStep := do
   let n := reified.names.length
-  let components := reified.expr.closedGradientList
   let (idents, vars) := coordinateIdents reified
-  let conditions ← conditionTerms vars reified.expr.validityRequirements
+  let conditions ← conditionTerms vars (displayRequirements reified.expr routes)
   let p := mkIdent `p
   let numeral (k : Nat) : TSyntax `term := ⟨Syntax.mkNumLit (toString k)⟩
   let coordinates ← (List.finRange n).toArray.mapM fun i ↦ `($p $(numeral i.val))
   let input ← reified.inputTerm fun i ↦ coordinates[i.val]!
-  let gradient ← components.toArray.mapM (exprTerm vars · reified.resultFunction?)
+  let gradient ← routes.toArray.mapM (exprTerm vars ·.rhs reified.resultFunction?)
   let point : Array (TSyntax `term) := idents.map fun ident ↦ ⟨ident.raw⟩
   let body ← `(HasGradientAt (fun ($p : EuclideanSpace ℝ (Fin $(numeral n))) ↦ ($input : ℝ))
     (WithLp.toLp 2 ![$gradient,*]) (WithLp.toLp 2 ![$point,*]))
@@ -421,22 +465,32 @@ private def gradientHeadline (reified : ReifiedExpr) : TermElabM UncheckedExplan
       throwError "the gradient headline is not a HasGradientAt statement"
     let f := arguments[arguments.size - 3]!
     let g := arguments[arguments.size - 2]!.appArg!
+    let mut values := #[]
+    let mut entries := g
+    while entries.isAppOfArity ``Matrix.vecCons 4 do
+      values := values.push entries.appFn!.appArg!
+      entries := entries.appArg!
     let ρ ← Tactic.RealExpression.parameterVector (locals.extract 0 n)
     let input ← quoteVerifiedExpr reified.expr
-    let G ← Tactic.RealExpression.vectorLiteral
-      (mkApp (mkConst ``Verified.Expr [Level.zero]) (quotedVariableType n))
-      (← components.toArray.mapM fun component ↦ quoteVerifiedExpr component)
-    let hG ← Tactic.KernelReadBack.decideByKernel "#cas [grad]" (←
-      withLocalDeclD `i (quotedVariableType n) fun i ↦ do
-        mkForallFVars #[i]
-          (← mkEq (← mkAppM ``Verified.Expr.closedGradient #[input, i]) (mkApp G i)))
+    let hg ← withLocalDeclD `i (quotedVariableType n) fun i ↦ do
+      mkForallFVars #[i] (← mkEq (← mkAppM ``Verified.Expr.eval
+        #[ρ, ← mkAppM ``Verified.Expr.closedGradient #[input, i]]) (mkApp g i))
+    let hg ← headlineEntries hg (← ((List.finRange n).zip (routes.zip values.toList)).toArray.mapM
+        fun (coordinate, route, value) ↦ do
+      let checked ← checkedRoute "#cas [grad]" reified.expr coordinate route
+      let hside ← headlineConditions "#cas [grad]"
+        (← mkAppM ``Verified.Expr.Alg.SideHolds #[ρ, checked.nonzero])
+      let source ← mkEqTrans checked.source
+        (← mkAppM ``simplifiedDerivative_eq_closedGradient #[checked.derivation])
+      mkAppOptM ``eval_eq_of_route #[none, some checked.route, none, none, none, some source,
+        some checked.target, some ρ, some value,
+        some (← headlineBridge ρ checked.result value), some hside])
     let hf ← withLocalDeclD `y (← inferType f).bindingDomain! fun y ↦ do
       mkLambdaFVars #[y] (← headlineBridge (← mkAppM ``WithLp.ofLp #[y]) input (f.beta #[y]))
     let hvalid ← headlineConditions "#cas [grad]"
       (← mkAppM ``Verified.Expr.ValidAt #[ρ, input])
     mkAppOptM ``Verified.Expr.hasGradientAt_of_closedGradient
-      #[none, some input, some G, some hG, some f, some hf, some ρ, some g,
-        some (← headlineBridgeEntries n ρ G g), some hvalid]
+      #[none, some input, some f, some hf, some ρ, some g, some hg, some hvalid]
 
 /-- Log the report of the gradient in the order of the variables: the components with their
 computations, and the headline (when it is proved within its budget) followed by the evidence of
@@ -444,17 +498,17 @@ each component and the assembly `closedGradient_eval_eq_gradient`. Under `cas.su
 headline is also offered as an `example`. -/
 def logGradient (ref : Syntax) (reified : ReifiedExpr) : CommandElabM Unit := do
   let coordinates := List.finRange reified.names.length
-  let result := reified.expr.closedGradientList
+  let routes := coordinates.map (displayRoute reified.expr)
   let verbose := cas.verbose.get (← getOptions)
-  let components := coordinates.map fun coordinate ↦
+  let components := (coordinates.zip routes).map fun (coordinate, route) ↦
     let name := reified.names.get coordinate
     let derivation := Verified.Expr.DiffDerivation.build coordinate reified.expr
     computationNode s!"Gradient component ∂_{renderName name}" #[
-      m!"Output: {renderExpr reified derivation.simplifiedDerivative}",
-      derivativeComputation reified name derivation verbose
+      m!"Output: {renderExpr reified route.rhs}",
+      derivativeComputation reified name derivation verbose route
     ]
   let (report, statement?) ← liftTermElabM <|
-    withHeadlines #[gradientHeadline reified] fun headlines ↦ do
+    withHeadlines #[gradientHeadline reified routes] fun headlines ↦ do
       let mut steps := #[]
       for coordinate in coordinates do
         let name := reified.names.get coordinate
@@ -463,12 +517,12 @@ def logGradient (ref : Syntax) (reified : ReifiedExpr) : CommandElabM Unit := do
             coordinate reified.expr)
       steps := steps.push (← gradientAssemblyEvidence reified.expr)
       evidenceReportMessage steps (validated := headlines)
-  let requirements := reified.expr.validityRequirements
+  let requirements := displayRequirements reified.expr routes
   logReport ref {
     domain := renderRealDomain reified.names
     input := reified.render
     inputType := "scalar ℝ"
-    output := s!"({renderExprList reified result})"
+    output := s!"({renderExprList reified (routes.map (·.rhs))})"
     outputType :=
       s!"vector ℝ^{reified.names.length}; order {renderNames reified.names}"
     conditions? := renderConditions reified requirements
@@ -589,18 +643,19 @@ Mathlib's real functions, with `e` written in the coordinates `p.ofLp 0, …` of
 `EuclideanSpace ℝ (Fin n)`, such as
 `∀ (x y : ℝ), HasGradientAt (fun p ↦ p.ofLp 0 * p.ofLp 1) !₂[y, x] !₂[x, y]` for
 `#cas [grad x, y] (x * y)`. The lemma `CAS.Verified.Expr.hasGradientAt_of_closedGradient`
-transports it from the symbolic gradient, fixed by one kernel decision. The first step is shown
-when its proof succeeds within its own budget of `maxHeartbeats` heartbeats. Each component is
-also proved as by `#cas [derive x]`, and the vector of the components is
-`gradient (fun y ↦ eval y e) p`, Mathlib's gradient of the evaluation of `e` in the internal
-expression syntax, at every point `p` of `ℝ^n` where `e` satisfies `CAS.Verified.Expr.ValidAt`:
-every divisor and every argument of `log` is nonzero, every argument of `sqrt` and every base of
-a real power is positive, and no argument of `asin` or `acos` is `1` or `-1`
-(`CAS.Verified.Expr.closedGradient_eval_eq_gradient`).
+transports it from the symbolic gradient, with one kernel decision for each component. The first
+step is shown when its proof succeeds within its own budget of `maxHeartbeats` heartbeats.
+Each component is also proved as by `#cas [derive x]`, and the vector of the symbolic partial
+derivatives is `gradient (fun y ↦ eval y e) p`, Mathlib's gradient of the evaluation of `e` in the
+internal expression syntax, at every point `p` of `ℝ^n` where `e` satisfies
+`CAS.Verified.Expr.ValidAt`: every divisor and every argument of `log` is nonzero, every argument of
+`sqrt` and every base of a real power is positive, and no argument of `asin` or `acos` is `1` or
+`-1` (`CAS.Verified.Expr.closedGradient_eval_eq_gradient`).
 
 ## Conditions and limits
 Every variable of `e` must be listed. The functions are those of `#cas [derive x]`, and the
-conditions are the validity conditions of `e`.
+conditions are the validity conditions of `e` and those under which a component was shortened, as
+for `#cas [derive x]`.
 
 ## Options
 Under `set_option cas.verbose true` the details of each component also show the tree of

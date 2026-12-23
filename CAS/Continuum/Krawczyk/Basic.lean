@@ -6,7 +6,6 @@ Authors: SymLean Team
 
 module
 
-public import Mathlib.Analysis.Calculus.FDeriv.Add
 public import Mathlib.Analysis.CStarAlgebra.Matrix
 
 /-!
@@ -14,10 +13,9 @@ public import Mathlib.Analysis.CStarAlgebra.Matrix
 
 For a map `F` on `EuclideanSpace ℝ n` and a proposed inverse `B`, `fixedPointMap F B` is
 `x ↦ x - B F(x)`. When `F` has Jacobian `J` at `x`, the derivative of this map at `x` is
-`residualOperator B J = I - B J` (`hasFDerivAt_fixedPointMap`), and every zero of `F` is a fixed
-point (`isFixedPt_fixedPointMap_of_eq_zero`). `B` is numerical data and is not assumed
-invertible. `Krawczyk.Certificate` shows that a bound on the residual makes the map a contraction
-and that `B` is then invertible.
+`residualOperator B J = I - B J`, and every zero of `F` is a fixed point. `B` is numerical data and
+is not assumed invertible. `Krawczyk.Certificate` shows that a bound on the residual makes the map a
+contraction and that `B` is then invertible.
 
 ## References
 
@@ -65,25 +63,6 @@ theorem residualOperator_eq_matrixOperator
       matrixOperator (residualMatrix approximateInverse jacobian) := by
   simp only [residualOperator, residualMatrix, matrixOperator, map_sub, map_one, map_mul]
   congr 1
-
-/-- If `F` has Jacobian `J` at `x`, then `x ↦ x - B F(x)` has derivative `I - B J` at `x`. -/
-theorem hasFDerivAt_fixedPointMap
-    {function : EuclideanSpace ℝ n → EuclideanSpace ℝ n}
-    {approximateInverse jacobian : Matrix n n ℝ}
-    {x : EuclideanSpace ℝ n}
-    (hjacobian : HasFDerivAt function (matrixOperator jacobian) x) :
-    HasFDerivAt (fixedPointMap function approximateInverse)
-      (residualOperator approximateInverse jacobian) x :=
-  (hasFDerivAt_id x).sub ((matrixOperator approximateInverse).hasFDerivAt.comp x hjacobian)
-
-/-- Every zero of the system is a fixed point of its preconditioned map. -/
-theorem isFixedPt_fixedPointMap_of_eq_zero
-    {function : EuclideanSpace ℝ n → EuclideanSpace ℝ n}
-    {approximateInverse : Matrix n n ℝ}
-    {x : EuclideanSpace ℝ n}
-    (hzero : function x = 0) :
-    Function.IsFixedPt (fixedPointMap function approximateInverse) x := by
-  simp [Function.IsFixedPt, fixedPointMap, hzero]
 
 end
 

@@ -374,15 +374,15 @@ def logNDSolve (ref : Syntax) (y t : TSyntax `ident) (aS bS : Syntax) (initial :
     Algebra.proveStatement "ndsolve" statement (← `(tactic| (
       have key := CAS.Calculus.NDSolve.check_sound (f := $FT) (a := $aQ) (b := $bQ)
         (y₀ := $y0Q) (ps := $psT) (outs := $outsT) (by decide +kernel)
-      have hF : CAS.Calculus.NDSolve.fieldEval $FT = $field := by
+      obtain hF : CAS.Calculus.NDSolve.fieldEval $FT = $field := by
         funext $t:ident $y:ident
         simp only [CAS.Calculus.NDSolve.fieldEval, CAS.Polynomial.coeffEval_cons,
           CAS.Polynomial.coeffEval_nil]
         push_cast
         ring
-      have ha : (($aQ : ℚ) : ℝ) = $aT := by norm_num
-      have hb : (($bQ : ℚ) : ℝ) = $bT := by norm_num
-      have hy : (($y0Q : ℚ) : ℝ) = $y0T := by norm_num
+      obtain ha : (($aQ : ℚ) : ℝ) = $aT := by norm_num
+      obtain hb : (($bQ : ℚ) : ℝ) = $bT := by norm_num
+      obtain hy : (($y0Q : ℚ) : ℝ) = $y0T := by norm_num
       simp only [hF, ha, hb, hy] at key
       obtain ⟨k1, k2, k3⟩ := key
       exact ⟨k1, k2, fun $y:ident h0 h1 ↦ $proofOuts⟩)))

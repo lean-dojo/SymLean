@@ -24,7 +24,7 @@ The proof goes through the gcd. Both polynomials divide $l$ with explicit cofact
 - The lcm is monic, so it can have fractions as coefficients when the inputs have integer ones.
 - The inputs are nonzero polynomials with rational coefficients in one variable. Mathlib sets `lcm 0 p = 0`, and a zero input is refused.
 - The product of the gcd and the lcm is $p q$ divided by the leading coefficients of $p$ and $q$.
-- The tactic [[cas]] proves `lcm p q = l` goals in `ℚ[X]`, and it refuses a wrong lcm with the right one in its message.
+- The tactic [[cas]] proves `lcm p q = l` goals in `ℚ[X]`, and for a wrong lcm it says that the goal is false and gives the lcm it proved.
 - There are no options.
 
 ## Examples

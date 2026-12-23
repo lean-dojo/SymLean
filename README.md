@@ -187,6 +187,12 @@ Every mode has a page with examples in the
   each one is right, `enclose` bounds an expression on a box, and `nintegrate` gives an integral to
   6 places with a proved error.
   See the [numerics guide](https://lean-dojo.github.io/SymLean/docs/guide/numerics.html).
+- **Errors from residuals.** `findRoot` finds a zero of an equation or of a system of $n$ equations
+  in $n$ unknowns, and `linearSolve` with `digits` solves a linear system with entries such as
+  $\sqrt 2$ or $\pi$. Both print decimals with a theorem that the exact solution is that close and is
+  the only one there, or for a linear system the only one.
+  See [`findRoot`](https://lean-dojo.github.io/SymLean/docs/ref/findRoot.html) and
+  [`linearSolve`](https://lean-dojo.github.io/SymLean/docs/ref/linearSolve.html).
 - **Signs and roundings of constants.** `sign` proves the sign of a closed constant built from
   rationals, $\pi$, $e$, roots, `exp`, `log` and real powers, such as
   $e^{\pi\sqrt{163}} < 640320^3 + 744$, and proves a zero from an algebraic certificate, such as
@@ -289,8 +295,11 @@ checkers of Lean v4.37.0-rc2 or later: the con-ron of v4.36.0 ran out of memory 
   everything Mathematica can.
 - An answer is correct, but complete only when the theorem says so, as with `roots`. `findRoot`
   proves one root and its uniqueness near the printed value.
-- A certified bound on a residual is not a bound on an error. It becomes one only through a stability
-  theorem that your own proof supplies.
+- A certified bound on a residual is not a bound on an error. It becomes one through a stability
+  theorem. SymLean has that theorem for linear systems, approximate inverses, zeros of nonlinear
+  systems and eigenvalues of Hermitian matrices, and `linearSolve` with `digits`, `findRoot` and
+  `ndsolve` print the error they prove. For other problems, such as partial differential equations,
+  your own proof supplies it.
 - Every answer pays for a proof. Checking large finite tables in the kernel can be slow. The [certificate
   guide](https://lean-dojo.github.io/SymLean/docs/guide/certificates.html#large) explains how to split
   the work across modules or opt into compiled evaluation.

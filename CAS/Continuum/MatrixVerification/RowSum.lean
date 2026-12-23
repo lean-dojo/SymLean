@@ -15,7 +15,9 @@ Entrywise bounds on `I - B A` give an approximate-inverse theorem. `ResidualEntr
 exact rational matrix of proposed entry bounds and contains no proof.
 `ResidualEntryBounds.IsCertified` checks each proposed entry bound, every resulting row sum
 against the candidate's residual bound, and the strict Neumann threshold.
-`ResidualEntryBounds.matrix_isUnit` is the resulting invertibility theorem.
+`ResidualEntryBounds.matrix_isUnit` is the resulting invertibility theorem, and
+`ResidualEntryBounds.norm_sub_le` bounds the error of every entry of an approximate solution of a
+linear system.
 
 ## Implementation notes
 
@@ -70,16 +72,23 @@ theorem row_norm_sum_le (bounds : ResidualEntryBounds n)
   (Finset.sum_le_sum fun j _ ↦ hcert.1 i j).trans
     ((Rat.cast_sum _ _).symm.trans_le (hcert.2.1 i))
 
-/-- Certified entry bounds put the matrix infinity norm of the residual below one. -/
-theorem residual_norm_lt_one (bounds : ResidualEntryBounds n)
+/-- Certified entry bounds put the matrix infinity norm of the residual below the residual
+bound. -/
+theorem residual_norm_le (bounds : ResidualEntryBounds n)
     (candidate : ApproximateInverseCandidate n 𝕜)
     (hcert : bounds.IsCertified candidate) :
-    ‖candidate.leftResidual‖ < 1 := by
-  refine lt_of_le_of_lt ?_ hcert.2.2
+    ‖candidate.leftResidual‖ ≤ candidate.residualBound := by
   rw [Matrix.linfty_opNorm_def, NNReal.coe_le_coe]
   refine Finset.sup_le fun i _ ↦ ?_
   rw [← NNReal.coe_le_coe]
   simpa only [NNReal.coe_sum, coe_nnNorm] using bounds.row_norm_sum_le candidate hcert i
+
+/-- Certified entry bounds put the matrix infinity norm of the residual below one. -/
+theorem residual_norm_lt_one (bounds : ResidualEntryBounds n)
+    (candidate : ApproximateInverseCandidate n 𝕜)
+    (hcert : bounds.IsCertified candidate) :
+    ‖candidate.leftResidual‖ < 1 :=
+  (bounds.residual_norm_le candidate hcert).trans_lt hcert.2.2
 
 /-- Entrywise row-sum verification proves that the proposed product `B A` is a unit. -/
 theorem proposedInverse_mul_matrix_isUnit
@@ -96,6 +105,38 @@ theorem matrix_isUnit
     (candidate : ApproximateInverseCandidate n 𝕜)
     (hcert : bounds.IsCertified candidate) : IsUnit candidate.matrix :=
   (IsUnit.mul_iff.mp (bounds.proposedInverse_mul_matrix_isUnit candidate hcert)).2
+
+/-- Certified entry bounds for `(A, B, r)` give `‖z - B (A z)‖ ≤ r ‖z‖` in the maximum norm. -/
+theorem norm_sub_mulVec_le (bounds : ResidualEntryBounds n)
+    (candidate : ApproximateInverseCandidate n 𝕜) (hcert : bounds.IsCertified candidate)
+    (z : n → 𝕜) :
+    ‖z - candidate.proposedInverse.mulVec (candidate.matrix.mulVec z)‖ ≤
+      candidate.residualBound * ‖z‖ := by
+  refine le_trans (le_of_eq ?_) ((Matrix.linfty_opNorm_mulVec candidate.leftResidual z).trans
+    (mul_le_mul_of_nonneg_right (bounds.residual_norm_le candidate hcert) (norm_nonneg z)))
+  simp [ApproximateInverseCandidate.leftResidual, Matrix.sub_mulVec]
+
+/-- **The error of an approximate solution of a linear system, entry by entry.** Certified entry
+bounds for `(A, B, r)` give `‖x - y‖ ≤ ‖B (A x - b)‖ / (1 - r)` in the maximum norm, for every `x`
+and the solution `y` of `A y = b`. -/
+theorem norm_sub_le (bounds : ResidualEntryBounds n)
+    (candidate : ApproximateInverseCandidate n 𝕜) (hcert : bounds.IsCertified candidate)
+    (x : n → 𝕜) {y b : n → 𝕜} (hy : candidate.matrix.mulVec y = b) :
+    ‖x - y‖ ≤ ‖candidate.proposedInverse.mulVec (candidate.matrix.mulVec x - b)‖ /
+      (1 - candidate.residualBound) :=
+  CAS.Analysis.Stability.norm_sub_le_of_linear (R := candidate.proposedInverse.mulVecLin)
+    (A := candidate.matrix.mulVecLin) (by exact_mod_cast hcert.2.2)
+    (bounds.norm_sub_mulVec_le candidate hcert) x hy
+
+/-- **The error of the proposed inverse** in the maximum absolute row sum norm:
+`‖A⁻¹ - B‖ ≤ r ‖B‖ / (1 - r)` under certified entry bounds for `(A, B, r)`. -/
+theorem norm_inverse_sub_le (bounds : ResidualEntryBounds n)
+    (candidate : ApproximateInverseCandidate n 𝕜) (hcert : bounds.IsCertified candidate) :
+    ‖Ring.inverse candidate.matrix - candidate.proposedInverse‖ ≤
+      candidate.residualBound * ‖candidate.proposedInverse‖ / (1 - candidate.residualBound) :=
+  CAS.Analysis.Stability.norm_rightInverse_sub_le (by exact_mod_cast hcert.2.2)
+    (bounds.residual_norm_le candidate hcert)
+    (Ring.mul_inverse_cancel _ (bounds.matrix_isUnit candidate hcert))
 
 end ResidualEntryBounds
 

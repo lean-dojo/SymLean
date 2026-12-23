@@ -107,109 +107,36 @@ noncomputable def funs : RRoot → ℕ → List (ℝ → ℝ)
 end RRoot
 
 /-- The roots with repetitions. -/
-noncomputable def rrList : List (RRoot × ℕ) → List ℂ
-  | [] => []
-  | (ρ, k) :: rest => (List.replicate k ρ.roots).flatten ++ rrList rest
+noncomputable def rrList : List (RRoot × ℕ) → List ℂ := rootsWith RRoot.roots
 
 /-- The roots without repetitions. -/
 noncomputable def rrAll (rs : List (RRoot × ℕ)) : List ℂ := rs.flatMap (·.1.roots)
 
 /-- The real solutions, factor by factor and power by power. -/
-noncomputable def rrBasis : List (RRoot × ℕ) → List (ℝ → ℝ)
-  | [] => []
-  | (ρ, k) :: rest => (List.range k).flatMap ρ.funs ++ rrBasis rest
+noncomputable def rrBasis : List (RRoot × ℕ) → List (ℝ → ℝ) := functionsWith RRoot.funs
 
 /-- `f` lies in `rrBasis rs` exactly when `f ∈ ρ.funs j` for some factor `(ρ, k)` of `rs` and some
 `j < k`. -/
-theorem mem_rrBasis {f : ℝ → ℝ} :
-    ∀ {rs : List (RRoot × ℕ)}, f ∈ rrBasis rs ↔ ∃ e ∈ rs, ∃ j < e.2, f ∈ e.1.funs j
-  | [] => by simp [rrBasis]
-  | (ρ, k) :: rest => by
-    simp only [rrBasis, List.mem_append, List.mem_flatMap, List.mem_range, mem_rrBasis,
-      List.mem_cons, exists_eq_or_imp]
+theorem mem_rrBasis {f : ℝ → ℝ} {rs : List (RRoot × ℕ)} :
+    f ∈ rrBasis rs ↔ ∃ e ∈ rs, ∃ j < e.2, f ∈ e.1.funs j :=
+  mem_functionsWith
 
 /-- Every entry of `rrList rs` is a root of some factor of `rs`. -/
-theorem mem_of_mem_rrList {μ : ℂ} :
-    ∀ {rs : List (RRoot × ℕ)}, μ ∈ rrList rs → ∃ e ∈ rs, μ ∈ e.1.roots
-  | [], h => by simp [rrList] at h
-  | (ρ, k) :: rest, h => by
-    simp only [rrList, List.mem_append, List.mem_flatten, List.mem_replicate] at h
-    rcases h with ⟨R, ⟨-, rfl⟩, hR⟩ | h
-    · exact ⟨(ρ, k), by simp, hR⟩
-    · obtain ⟨e, he, hμ⟩ := mem_of_mem_rrList h
-      exact ⟨e, by simp [he], hμ⟩
-
-/-- A complex number outside `rrAll rs` occurs `0` times in `rrList rs`. -/
-theorem count_rrList_eq_zero {μ : ℂ} {rs : List (RRoot × ℕ)} (h : μ ∉ rrAll rs) :
-    (rrList rs).count μ = 0 := by
-  rw [List.count_eq_zero]
-  intro hμ
-  obtain ⟨e, he, hμe⟩ := mem_of_mem_rrList hμ
-  exact h (List.mem_flatMap.mpr ⟨e, he, hμe⟩)
+theorem mem_of_mem_rrList {μ : ℂ} {rs : List (RRoot × ℕ)} (h : μ ∈ rrList rs) :
+    ∃ e ∈ rs, μ ∈ e.1.roots :=
+  mem_of_mem_rootsWith h
 
 /-- If the roots `rrAll rs` are pairwise distinct, a root `μ` of a factor `(ρ, k)` of `rs` occurs
 exactly `k` times in `rrList rs`. -/
-theorem count_rrList_of_mem {μ : ℂ} :
-    ∀ {rs : List (RRoot × ℕ)}, (rrAll rs).Nodup → ∀ {ρ : RRoot} {k : ℕ},
-      (ρ, k) ∈ rs → μ ∈ ρ.roots → (rrList rs).count μ = k
-  | [], _, _, _, hm, _ => by simp at hm
-  | (ρ', k') :: rest, hnd, ρ, k, hm, hμ => by
-    simp only [rrAll, List.flatMap_cons, List.nodup_append] at hnd
-    obtain ⟨hnd₁, hnd₂, hdisj⟩ := hnd
-    simp only [rrList, List.count_append, count_flatten_replicate]
-    rcases List.mem_cons.mp hm with he | hm'
-    · obtain ⟨rfl, rfl⟩ := Prod.mk.inj he
-      rw [List.count_eq_one_of_mem hnd₁ hμ, count_rrList_eq_zero fun hμ' ↦ hdisj μ hμ μ hμ' rfl]
-      ring
-    · have h0 : ρ'.roots.count μ = 0 := List.count_eq_zero.mpr fun hμ' ↦
-        hdisj μ hμ' μ (List.mem_flatMap.mpr ⟨(ρ, k), hm', hμ⟩) rfl
-      rw [h0, count_rrList_of_mem hnd₂ hm' hμ]
-      ring
+theorem count_rrList_of_mem {μ : ℂ} {rs : List (RRoot × ℕ)} (hnd : (rrAll rs).Nodup) {ρ : RRoot}
+    {k : ℕ} (hm : (ρ, k) ∈ rs) (hμ : μ ∈ ρ.roots) : (rrList rs).count μ = k :=
+  count_rootsWith_of_mem hnd hm hμ
 
 /-- A root `μ` of a factor `(ρ, k)` of `rs` occurs at least `k` times in `rrList rs`, for every
 `rs`, distinct roots or not. -/
-theorem le_count_rrList {μ : ℂ} :
-    ∀ {rs : List (RRoot × ℕ)} {ρ : RRoot} {k : ℕ}, (ρ, k) ∈ rs → μ ∈ ρ.roots →
-      k ≤ (rrList rs).count μ
-  | [], _, _, hm, _ => by simp at hm
-  | (ρ', k') :: rest, ρ, k, hm, hμ => by
-    simp only [rrList, List.count_append, count_flatten_replicate]
-    rcases List.mem_cons.mp hm with h | h
-    · obtain ⟨rfl, rfl⟩ := Prod.mk.inj h
-      have : 0 < ρ.roots.count μ := List.count_pos_iff.mpr hμ
-      nlinarith
-    · have := le_count_rrList h hμ
-      omega
-
-/-- For real `α`, `β` and `x`, `cMono (α + β i) j x` is
-`xʲ e^{α x} cos (β x) + i xʲ e^{α x} sin (β x)`, both parts cast from `ℝ`. -/
-theorem cMono_pairR_add (α β : ℝ) (j : ℕ) (x : ℝ) :
-    cMono ((α : ℂ) + (β : ℂ) * I) j x =
-      ((x ^ j * Real.exp (α * x) * Real.cos (β * x) : ℝ) : ℂ) +
-        I * ((x ^ j * Real.exp (α * x) * Real.sin (β * x) : ℝ) : ℂ) := by
-  unfold cMono
-  have : ((α : ℂ) + (β : ℂ) * I) * (x : ℂ) = ((α * x : ℝ) : ℂ) + ((β * x : ℝ) : ℂ) * I := by
-    push_cast
-    ring
-  rw [this, Complex.exp_add_mul_I]
-  push_cast
-  ring
-
-/-- For real `α`, `β` and `x`, `cMono (α - β i) j x` is
-`xʲ e^{α x} cos (β x) - i xʲ e^{α x} sin (β x)`, both parts cast from `ℝ`. -/
-theorem cMono_pairR_sub (α β : ℝ) (j : ℕ) (x : ℝ) :
-    cMono ((α : ℂ) - (β : ℂ) * I) j x =
-      ((x ^ j * Real.exp (α * x) * Real.cos (β * x) : ℝ) : ℂ) -
-        I * ((x ^ j * Real.exp (α * x) * Real.sin (β * x) : ℝ) : ℂ) := by
-  unfold cMono
-  have : ((α : ℂ) - (β : ℂ) * I) * (x : ℂ) =
-      ((α * x : ℝ) : ℂ) + ((-(β * x)) : ℝ) * I := by
-    push_cast
-    ring
-  rw [this, Complex.exp_add_mul_I]
-  push_cast
-  simp only [Complex.cos_neg, Complex.sin_neg]
-  ring
+theorem le_count_rrList {μ : ℂ} {rs : List (RRoot × ℕ)} {ρ : RRoot} {k : ℕ} (hm : (ρ, k) ∈ rs)
+    (hμ : μ ∈ ρ.roots) : k ≤ (rrList rs).count μ :=
+  le_count_rootsWith hm hμ
 
 /-- For a root `μ` of `ρ`, the exponential monomial `cMono μ j` is `h₁ + i h₂` with `h₁` and `h₂` in
 the real span of `ρ.funs j`. -/
@@ -280,14 +207,10 @@ theorem RRoot.contDiff_funs (ρ : RRoot) (j : ℕ) : ∀ f ∈ ρ.funs j, ContDi
 
 /-- Every function of the real span of the basis is smooth. -/
 theorem contDiff_of_mem_span_rrBasis (rs : List (RRoot × ℕ)) {y : ℝ → ℝ}
-    (hmem : y ∈ span ℝ {f | f ∈ rrBasis rs}) : ContDiff ℝ ∞ y := by
-  induction hmem using Submodule.span_induction with
-  | mem f hf =>
+    (hmem : y ∈ span ℝ {f | f ∈ rrBasis rs}) : ContDiff ℝ ∞ y :=
+  contDiff_of_forall_mem_span (fun f hf ↦ by
     obtain ⟨e, -, j, -, hfe⟩ := mem_rrBasis.mp hf
-    exact RRoot.contDiff_funs e.1 j f hfe
-  | zero => exact contDiff_const
-  | add f g _ _ hf hg => exact hf.add hg
-  | smul c f _ hf => exact hf.const_smul c
+    exact RRoot.contDiff_funs e.1 j f hfe) hmem
 
 /-- The leading coefficient of `∏ (X - μ)` is `1`: if the entries of the list `a` are the
 coefficients `charC (rrList rs)`, its entry at the degree `(rrList rs).length` is `1`. -/
@@ -381,15 +304,9 @@ theorem general_iff_rr (rs : List (RRoot × ℕ)) (hnd : (rrAll rs).Nodup) (a : 
     (∀ x, rLop n (fun k ↦ (a.getD k 0 : ℝ)) y x = F x) ↔
       (fun x ↦ y x - Yp x) ∈ span ℝ {f | f ∈ rrBasis rs} := by
   subst hn
-  have key (hy' : ContDiff ℝ (rrList rs).length y) :
-      (∀ x, rLop (rrList rs).length (fun k ↦ (a.getD k 0 : ℝ)) y x = F x) ↔
-        (fun x ↦ y x - Yp x) ∈ span ℝ {f | f ∈ rrBasis rs} := by
-    rw [← rLop_eq_zero_iff_rr_of_contDiff rs hnd a hc (hy'.sub hYp)]
-    exact forall_congr' fun x ↦ by rw [rLop_sub hy' hYp, hpart, sub_eq_zero]
-  refine ⟨fun hL ↦ (key (contDiff_of_rLop (by exact_mod_cast getD_length_of_charC hc) hy
-    (funext hpart ▸ continuous_rLop _ hYp) hL)).mp hL, fun hmem ↦ (key ?_).mpr hmem⟩
-  simpa using ((contDiff_of_mem_span_rrBasis rs hmem).of_le
-    (by exact_mod_cast le_top)).add hYp
+  exact general_iff_of_homogeneous (by exact_mod_cast getD_length_of_charC hc)
+    (fun f hf ↦ contDiff_of_mem_span_rrBasis rs (subset_span hf))
+    (fun g hg ↦ rLop_eq_zero_iff_rr_of_contDiff rs hnd a hc hg) hYp hpart hy
 
 /-! ## Enclosures of the roots of a squarefree factor -/
 
@@ -429,10 +346,10 @@ end Enclosures
 /-- `rrList (r ++ s) = rrList r ++ rrList s`. -/
 theorem rrList_append (r s : List (RRoot × ℕ)) : rrList (r ++ s) = rrList r ++ rrList s := by
   induction r with
-  | nil => simp [rrList]
+  | nil => simp [rrList, rootsWith]
   | cons e r ih =>
     obtain ⟨ρ, k⟩ := e
-    simp [rrList, ih]
+    simpa [rrList, rootsWith] using ih
 
 /-- `rrAll (r ++ s) = rrAll r ++ rrAll s`. -/
 theorem rrAll_append (r s : List (RRoot × ℕ)) : rrAll (r ++ s) = rrAll r ++ rrAll s := by
@@ -441,23 +358,22 @@ theorem rrAll_append (r s : List (RRoot × ℕ)) : rrAll (r ++ s) = rrAll r ++ r
 /-- When every multiplicity in `rs` is `1`, the roots with repetitions `rrList rs` are the roots
 `rrAll rs`. -/
 theorem rrList_of_one : ∀ rs : List (RRoot × ℕ), (∀ e ∈ rs, e.2 = 1) → rrList rs = rrAll rs
-  | [], _ => by simp [rrList, rrAll]
+  | [], _ => by simp [rrList, rootsWith, rrAll]
   | (ρ, k) :: rest, h => by
     obtain rfl : k = 1 := h (ρ, k) (by simp)
-    simp only [rrList, List.replicate_one, List.flatten_cons, List.flatten_nil, List.append_nil,
-      rrAll, List.flatMap_cons]
-    rw [rrList_of_one rest fun e he ↦ h e (by simp [he])]
-    rfl
+    simp only [rrList, rootsWith, List.replicate_one, List.flatten_cons, List.flatten_nil,
+      List.append_nil, rrAll, List.flatMap_cons]
+    exact congrArg (ρ.roots ++ ·) (rrList_of_one rest fun e he ↦ h e (by simp [he]))
 
 /-- Lifting the factors of `rs` to `RRoot.char` keeps the roots with repetitions: their `rrList` is
 `cList rs`. -/
 theorem rrList_char (rs : List (CharRoot × ℕ)) :
     rrList (rs.map fun e ↦ (RRoot.char e.1, e.2)) = cList rs := by
   induction rs with
-  | nil => simp [rrList, cList]
+  | nil => simp [rrList, cList, rootsWith]
   | cons e rs ih =>
     obtain ⟨ρ, k⟩ := e
-    simp [rrList, cList, ih, RRoot.roots]
+    simpa [rrList, cList, rootsWith, RRoot.roots] using ih
 
 /-- Lifting the factors of `rs` to `RRoot.char` keeps the roots: their `rrAll` is `allRoots rs`. -/
 theorem rrAll_char (rs : List (CharRoot × ℕ)) :
@@ -653,7 +569,7 @@ theorem mem_cList_of_mem_allRoots {μ : ℂ} :
   | [], _, h => by simp [allRoots] at h
   | (ρ, k) :: rest, hpos, h => by
     simp only [allRoots, List.flatMap_cons, List.mem_append] at h
-    simp only [cList, List.mem_append, List.mem_flatten, List.mem_replicate]
+    simp only [cList, rootsWith, List.mem_append, List.mem_flatten, List.mem_replicate]
     rcases h with h | h
     · exact Or.inl ⟨ρ.roots, ⟨(hpos (ρ, k) (by simp)).ne', rfl⟩, h⟩
     · exact Or.inr (mem_cList_of_mem_allRoots (fun e he ↦ hpos e (by simp [he])) h)

@@ -13,11 +13,13 @@ public import CAS
 
 Each command below runs in the build inside `#guard_msgs`, which checks its report; each report's
 theorem is kernel-checked when the command runs. `findRoot` certifies a unique simple root in a
-decimal interval from FloatLib-backed interval evaluation (certified numerics); `minimize` and
+decimal interval from FloatLib-backed interval evaluation (certified numerics), and with several
+unknowns the unique zero of a system in a cube around the printed point; `minimize` and
 `maximize` give exact global extrema of polynomials at rational points and certified enclosures
 otherwise; the call `gamma q` gives exact values at integers and half-integers. The refusals
-show a double root, a triple root, a sign change across a pole, unbounded polynomials, a function
-that is not a polynomial and an argument of `gamma` that is neither an integer nor a half-integer.
+show a double root, a triple root, a sign change across a pole, a singular Jacobian, unbounded
+polynomials, a function that is not a polynomial and an argument of `gamma` that is neither an
+integer nor a half-integer.
 
 The last section has the corresponding goals for bare `cas`, and four false variants on which
 `cas` must fail.
@@ -124,6 +126,14 @@ error: findRoot: no sign change of the expression at 65 equally spaced points of
 #guard_msgs (error, drop info) in
 #cas [findRoot x in [-1, 1]] (x^2)
 
+/--
+error: findRoot: no sign change of the expression at 65 equally spaced points of [1, 2], and its
+value at 2 is 0 or too close to 0 for a sign; the certificate of a root needs a sign on both sides
+of it, so give an interval with the root inside
+-/
+#guard_msgs (error, whitespace := lax) in
+#cas [findRoot x in [1, 2]] (x - 2)
+
 set_option linter.style.longLine false in
 /--
 error: findRoot: the sign change could not be narrowed below [-1/34359738368, 7/274877906944] (interval evaluation does not decide the sign near the root); ask for fewer digits
@@ -137,6 +147,67 @@ error: findRoot: the derivative cannot be evaluated on [9999999999/10000000000, 
 -/
 #guard_msgs (error, drop info) in
 #cas [findRoot x in [0, 2]] (1 / (x - 1))
+
+-- FindRoot for systems
+set_option linter.style.longLine false in
+/--
+info: #cas [findRoot x in [0, 1], y in [0, 1]]
+Domain: x ∈ [0, 1], y ∈ [0, 1]
+Input (system of equations in ℝ): (cos x = y ∧ sin y = x)
+Output (certified simple root): x = 0.6948196907, y = 0.7681691567, each ± 10^-10
+
+[CAS.Command.details] More details
+  [CAS.Command.computation] Certified root
+    Zero found by Newton's method from a grid of the box (not proof)
+    Unique zero within 10^-10 of the printed point: row sums of |1 - R J| at most 0.000186 for an approximate inverse R of the Jacobian J on that box, checked by the kernel
+  [CAS.explanation] Proof evidence
+    [CAS.explanation.checkedEvidence] Checked proof steps
+      [CAS.explanation.checkedStep] Unique root near the printed point
+        Proposition: ∃! x,
+          (∀ (i : Fin 2), |x i - ![6948196907 / 10 ^ 10, 7681691567 / 10 ^ 10] i| ≤ 1 / 10 ^ 10) ∧
+            Real.cos (x 0) = x 1 ∧ Real.sin (x 1) = x 0
+        Validation: proof term checked by the kernel against this proposition
+    [CAS.explanation.plannerMetadata] Planner metadata (not proof)
+-/
+#guard_msgs in
+#cas [findRoot x in [0, 1], y in [0, 1]] (cos x = y ∧ sin y = x)
+
+set_option linter.style.longLine false in
+/--
+Output (certified simple root): x = 0.2173870120847170606060407, y = 0.4435163677388747583312584, z = 2.3390966201764081810627010, each ± 10^-25
+-/
+#guard_msgs (info, substring := true) in
+#cas (digits := 25) [findRoot x in [0, 2], y in [0, 2], z in [0, 3]]
+  (x + y + z = 3 ∧ x * y * exp z = 1 ∧ log (1 + x) - y^2)
+
+set_option linter.style.longLine false in
+/--
+Output (certified simple root): x = 0.3140272081, y = 0.2869661997, z = 0.3088913978, w = 0.0901151945, each ± 10^-10
+-/
+#guard_msgs (info, substring := true) in
+#cas [findRoot x in [0, 1], y in [0, 1], z in [0, 1], w in [0, 1]]
+  (x + y + z + w = 1 ∧ x = y * exp w ∧ z = sin x ∧ w = x * y)
+
+set_option linter.style.longLine false in
+/--
+error: findRoot: Newton's method found no common zero in the box from 81 starting points; a smaller box may help
+-/
+#guard_msgs (error, drop info) in
+#cas [findRoot x in [-1, 2], y in [-1, 2]] (x^2 + y^2 = 0 ∧ x = y)
+
+/--
+error: findRoot needs as many equations as unknowns; equations: 1, unknowns: 2
+-/
+#guard_msgs (error, drop info) in
+#cas [findRoot x in [-1, 2], y in [-1, 2]] (x^2 + y^2 = 1)
+
+/-- error: expression contains undeclared variables: a -/
+#guard_msgs (error, drop info) in
+#cas [findRoot x in [-1, 2], y in [-1, 2]] (x^2 + y^2 = a ∧ x = y)
+
+/-- error: findRoot: an unknown has two intervals -/
+#guard_msgs (error, drop info) in
+#cas [findRoot x in [-1, 2], x in [-1, 2]] (x^2 = 1 ∧ x = 1)
 
 -- Minimize and Maximize
 /--

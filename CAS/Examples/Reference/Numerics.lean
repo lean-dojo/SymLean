@@ -230,6 +230,19 @@ where the sign changes; the expression may have a singularity there rather than 
 #guard_msgs (whitespace := lax, substring := true) in
 #cas [findRoot x in [0, 2]] (1 / (x - 1))
 
+/--
+Output (certified simple root): x = 0.6948196907, y = 0.7681691567, each ± 10^-10
+-/
+#guard_msgs (whitespace := lax, substring := true) in
+#cas [findRoot x in [0, 1], y in [0, 1]] (cos x = y ∧ sin y = x)
+
+/--
+findRoot: Newton's method found no common zero in the box from 81 starting points; a smaller box may
+help
+-/
+#guard_msgs (whitespace := lax, substring := true) in
+#cas [findRoot x in [-1, 2], y in [-1, 2]] (x^2 + y^2 = 0 ∧ x = y)
+
 /-! ## cega -/
 
 example (x : ℝ) (h₀ : 0 ≤ x) (h₁ : x ≤ 1) : Real.sin x ≤ 0.85 := by

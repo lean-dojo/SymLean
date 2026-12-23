@@ -27,9 +27,11 @@ goal:
 
 * in `ℚ[X]`: `gcd p q = g`, `lcm p q = l`, `p / q = s`, `p % q = r`, `p.coeff k = c`,
   `p.natDegree = d`, with `p`, `q` written with `X`, `C`, numerals and ring operations;
-* for literal matrices over `ℚ`: `A⁻¹ = B` (from `B * A = 1`), `A.rank = r`, `A.charpoly = p`,
-  and equations between literal matrix expressions (transposes, traces, powers, products), decided
-  by kernel evaluation;
+* for matrix literals with rational entries, read in the entry ring of the goal: `A⁻¹ = B` over a
+  commutative ring, from `B * A = 1`, or for `B = 0` from a determinant that is not a unit;
+  `A.rank = r` over a field; `A.charpoly = p` over `ℚ`; and equations between closed matrix
+  expressions (transposes, traces, powers, products), by kernel evaluation over `ℤ`, `ℚ` and
+  `ZMod n` and entry by entry with `norm_num` over other rings;
 * for natural numbers: `a ^ b % m = r` (repeated squaring, whose cost grows with the number of
   digits of the exponent);
 * `a⁻¹ = b` in `ZMod m` for a unit `a`, from `a * b = 1` evaluated by the kernel, and
@@ -43,7 +45,8 @@ goal:
 
 The proofs are those of the commands, applied to the goal's own terms: `Algebra.gcdProof`,
 `Algebra.lcmProof` and `Algebra.divisionProof` of `CAS/Command/Algebra/PolynomialAlgebra.lean`,
-`LinearAlgebra.rankScript` of `CAS/Command/LinearAlgebra/RowReduce.lean`,
+`LinearAlgebra.inverseTactic` of `CAS/Command/LinearAlgebra/Basic.lean`,
+`LinearAlgebra.rankProof` of `CAS/Command/LinearAlgebra/RowReduce.lean`,
 `LinearAlgebra.charpolyTactic` of `CAS/Command/LinearAlgebra/Eigen.lean`,
 `NumberTheory.powModProof` of `CAS/Command/NumberTheory/Basic.lean` (Mathlib's `evalNatPowMod`)
 through `CAS.NumberTheory.pow_mod_eq_of_eq`, `CAS.NumberTheory.Jacobi.jacobiSym_eq_of_loop` of
@@ -51,11 +54,16 @@ through `CAS.NumberTheory.pow_mod_eq_of_eq`, `CAS.NumberTheory.Jacobi.jacobiSym_
 `CAS/Command/Gamma.lean`. We read a coefficient or a degree after rewriting `p` to its expanded
 form by `polynomialIdentityTactic`, and we build the induction for sums and products here.
 
-We compute the value before we prove anything: a goal that states another gcd, lcm, coefficient,
-degree, inverse, rank, modular power or Jacobi symbol is refused with the computed value
-(`refute`), and bare `cas` then tries no other route. Each proof is an ordinary term, and the
-caller of the route validates the proof assigned to the goal
-(`ProofCarrier.attemptClosingMainGoal`); nothing computed here is trusted.
+We compute the value first. When the goal `lhs = rhs` states another one, `refuteValue` proves
+`lhs = v` for the computed `v` by the same script and `v ≠ rhs`, and the goal is refused as false
+with the statement `lhs = v` (`CommandShapes.refute`), after which bare `cas` tries no other route.
+When one of the two proofs fails, or the context has a hypothesis, which may prove the goal, the
+route fails as any other does. So the value never decides anything by itself. The matrix
+arithmetic, for instance, runs on rational numbers, or on residues for `ZMod p` (`reduction`),
+and the value it gives over a ring in which it means nothing has no proof.
+
+Each proof is an ordinary term, and the caller of the route validates the proof assigned to the
+goal (`ProofCarrier.attemptClosingMainGoal`); nothing computed here is trusted.
 -/
 
 public meta section
@@ -64,7 +72,7 @@ namespace CAS.Command.AlgebraGoals
 
 open Lean Elab Lean.Elab.Tactic Meta
 open CAS.Command.Algebra (Dense qPolyTerm polynomialIdentityTactic natTerm)
-open CAS.Command.LinearAlgebra (QMatrix)
+open CAS.Command.LinearAlgebra (QMatrix matrixTermOver ratTerm)
 open CAS.Command.NumberTheory (raw)
 open CAS.Tactic.CommandShapes (isAlgebraSide refute)
 
@@ -105,7 +113,23 @@ partial def vectorEntries? (e : Expr) : Option (List Expr) :=
     (vectorEntries? e.appArg!).map (e.getArg! 2 :: ·)
   else none
 
-/-- A matrix literal `!![…]` over `ℚ` as rows of rationals. -/
+/-- The entry ring `K` of a type `Matrix m n K`. A function type `m → n → K`, whose inverse and
+products are those of functions, is not one. -/
+def entryRing? (type : Expr) : MetaM (Option Expr) := do
+  let type ← whnfR type
+  return if type.isAppOfArity ``Matrix 3 then some type.appArg! else none
+
+/-- The map from a rational number to the representative of its value in the ring `K`, with which
+`QMatrix.rowReduce` computes: the residue for `ZMod p`, and the number itself for any other ring,
+as fits a field of characteristic zero. -/
+def reduction (K : Expr) : ℚ → ℚ :=
+  let K := K.consumeMData
+  match if K.isAppOfArity ``ZMod 1 then K.appArg!.consumeMData.nat? else none with
+  | some p => if p < 2 then id else QMatrix.residue p
+  | none => id
+
+/-- The rows of a matrix literal `!![…]` whose entries are rational numerals. The numerals are read
+without the entry ring. -/
 def matrixLiteral? (e : Expr) : MetaM (Option QMatrix) := do
   let e := e.consumeMData
   -- `Matrix.of v` is a coercion of the equivalence `Matrix.of` applied to `v`.
@@ -175,6 +199,45 @@ def closeWithTerm (proof : Expr) : TacticM Unit := do
   goal.assign proof
   replaceMainGoal []
 
+/-- The tactic proving `v ≠ w` for closed numerals. -/
+def distinctNumbers : TermElabM (TSyntax `tactic) :=
+  `(tactic| first | decide +kernel | norm_num)
+
+/-- The tactic proving `v ≠ w` for the different polynomials `p`, `q` of `ℚ[X]` that `v` and `w`
+denote, by their values at a natural number where they differ. -/
+def distinctPolynomials (p q : Dense) : TermElabM (TSyntax `tactic) := do
+  let difference := Dense.sub p q
+  let points := List.range (difference.size + 1)
+  let point := (points.find? fun k : Nat ↦ difference.eval k != 0).getD 0
+  `(tactic| (intro h; have h := congrArg (Polynomial.eval $(natTerm point)) h; norm_num at h))
+
+/-- The tactic proving `v ≠ w` for the matrix literals `A`, `B` that `v` and `w` denote, by kernel
+evaluation or at an entry where they differ. -/
+def distinctMatrices (A B : QMatrix) : TermElabM (TSyntax `tactic) := do
+  let entries := (List.range A.rows).flatMap fun i ↦ (List.range A.cols).map fun j ↦ (i, j)
+  let (i, j) := (entries.find? fun (i, j) ↦ A.get i j != B.get i j).getD (0, 0)
+  `(tactic| first
+    | decide +kernel
+    | (intro h
+       have h := congrFun (congrFun h $(natTerm i)) $(natTerm j)
+       norm_num at h
+       done))
+
+/-- Refute the goal `lhs = rhs` with the computed value `value` of `lhs`: `script` proves
+`lhs = value` and `distinct` proves `value ≠ rhs`. When either proof fails, so does the route. -/
+def refuteValue (description : String) (lhs rhs : Expr) (value : TSyntax `term)
+    (script distinct : TSyntax `tactic) : TacticM Unit := do
+  let (computed, different) ← try
+      CAS.Tactic.KernelReadBack.withSuppressedMessagesMeta <| Term.TermElabM.run' do
+        let L ← Term.exprToSyntax lhs
+        let R ← Term.exprToSyntax rhs
+        let computed ← elabCheckedProof description (← `($L = $value)) (← `(by $script:tactic))
+        let different ← elabCheckedProof description (← `($value ≠ $R)) (← `(by $distinct:tactic))
+        return (computed, different)
+    catch error => throwError "cas {description}: a computation gives another value than the \
+      stated one, without a proof that the goal is false\n{error.toMessageData}"
+  refute description (← getMainTarget) (← mkAppM ``ne_of_eq_of_ne #[computed, different]) computed
+
 /-- Polynomial goals in `ℚ[X]`. -/
 def closePolynomial (lhs rhs : Expr) : TacticM Bool := do
   let identity ← polynomialIdentityTactic
@@ -193,11 +256,10 @@ def closePolynomial (lhs rhs : Expr) : TacticM Bool := do
       else Algebra.lcmProof PT QT p q
     if let some stated ← qPolynomial? rhs then
       unless Dense.trim stated == Dense.trim value do
-        refute m!"cas: the {if isGcd then "gcd" else "lcm"} is \
-          {Algebra.denseText "X" value}, not {Algebra.denseText "X" stated}"
+        refuteValue "polynomial gcd" lhs rhs G script (← distinctPolynomials value stated)
     let statement ← if isGcd then `(gcd $PT $QT = $G) else `(lcm $PT $QT = $G)
     closeWith "polynomial gcd" (← `(tactic| (
-      have h : $statement := by $script:tactic
+      obtain h : $statement := by $script:tactic
       exact h.trans (by $identity:tactic))))
     return true
   if lhs.isAppOfArity ``HDiv.hDiv 6 || lhs.isAppOfArity ``HMod.hMod 6 then
@@ -208,10 +270,16 @@ def closePolynomial (lhs rhs : Expr) : TacticM Bool := do
     if Dense.isZero q then return false
     let PT ← Term.exprToSyntax P
     let QT ← Term.exprToSyntax Q
-    let (_, _, S, R, script) ← Algebra.divisionProof PT QT p q
-    let part ← if lhs.isAppOfArity ``HDiv.hDiv 6 then `(term| h.1) else `(term| h.2)
+    let (s, r, S, R, script) ← Algebra.divisionProof PT QT p q
+    let (value, V, part) ← if lhs.isAppOfArity ``HDiv.hDiv 6 then pure (s, S, ← `(term| h.1))
+      else pure (r, R, ← `(term| h.2))
+    let fact ← `(tactic| obtain h : $PT / $QT = $S ∧ $PT % $QT = $R := by $script:tactic)
+    if let some stated ← qPolynomial? rhs then
+      unless Dense.trim stated == Dense.trim value do
+        refuteValue "polynomial division" lhs rhs V (← `(tactic| ($fact:tactic; exact $part)))
+          (← distinctPolynomials value stated)
     closeWith "polynomial division" (← `(tactic| (
-      have h : $PT / $QT = $S ∧ $PT % $QT = $R := by $script:tactic
+      $fact:tactic
       exact ($part).trans (by $identity:tactic))))
     return true
   let isCoeff := CAS.Tactic.CommandShapes.isPolynomialCoeff lhs
@@ -220,14 +288,6 @@ def closePolynomial (lhs rhs : Expr) : TacticM Bool := do
     unless ← isRatPolynomial (← inferType P) do return false
     let some p ← qPolynomial? P | return false
     let p := Dense.trim p
-    if isCoeff then
-      if let (some k, some stated) := (← natValue? lhs.appArg!,
-          ← Tactic.Classify.rationalLiteral? rhs) then
-        let value := p.getD k 0
-        unless value = stated do refute m!"cas: the coefficient is {value}, not {stated}"
-    else if let some stated ← natValue? rhs then
-      let value := p.size - 1
-      unless value = stated do refute m!"cas: the degree is {value}, not {stated}"
     let PT ← Term.exprToSyntax P
     let E ← Algebra.expandedPolynomialTerm (n := 1) (fun _ ↦ ⟨mkIdent `X⟩) false 0
       (Algebra.ofDense (0 : Fin 1) p)
@@ -238,37 +298,82 @@ def closePolynomial (lhs rhs : Expr) : TacticM Bool := do
               Polynomial.coeff_zero]; norm_num)
           | simp)
       else `(tactic| compute_degree!)
-    closeWith "polynomial coefficient" (← `(tactic| ($rewrite:tactic; $finish:tactic)))
+    let script ← `(tactic| ($rewrite:tactic; $finish:tactic))
+    if isCoeff then
+      if let (some k, some stated) := (← natValue? lhs.appArg!,
+          ← Tactic.Classify.rationalLiteral? rhs) then
+        let value := p.getD k 0
+        unless value = stated do
+          refuteValue "polynomial coefficient" lhs rhs (← ratTerm value) script
+            (← distinctNumbers)
+    else if let some stated ← natValue? rhs then
+      let value := p.size - 1
+      unless value = stated do
+        refuteValue "polynomial degree" lhs rhs (natTerm value) script (← distinctNumbers)
+    closeWith "polynomial coefficient" script
     return true
   return false
 
-/-- Matrix goals over `ℚ`. -/
+/-- Goals `A⁻¹ = B` for matrix literals over a commutative ring `K`. We try the stated `B` first,
+and then refute it with the inverse that the elimination gives, or with `0`, Mathlib's inverse of a
+matrix whose determinant is not a unit. -/
+def closeInverse (K lhs rhs : Expr) (A B : QMatrix) : TacticM Unit := do
+  let reduce := reduction K
+  let zero : QMatrix := A.map (·.map fun _ ↦ 0)
+  let stated : QMatrix := B.map (·.map reduce)
+  let failure ← try
+      closeWith "matrix inverse" (← LinearAlgebra.inverseTactic (singular := stated == zero))
+      return
+    catch error => pure error
+  let KT ← Term.exprToSyntax K
+  for (value, singular) in ((A.inverse? reduce).map (·, false)).toArray.push (zero, true) do
+    if value == stated then continue
+    let saved ← Tactic.saveState
+    try
+      refuteValue "matrix inverse" lhs rhs (← matrixTermOver value KT)
+        (← LinearAlgebra.inverseTactic singular) (← distinctMatrices value stated)
+    catch error =>
+      if CAS.Tactic.CommandShapes.isRefutation error then throw error
+      saved.restore
+  throw failure
+
+/-- Goals `A⁻¹ = B`, `A.rank = r` and `A.charpoly = p` for matrix literals with rational entries. -/
 def closeMatrix (lhs rhs : Expr) : TacticM Bool := do
   let lhs := lhs.consumeMData
   if lhs.isAppOfArity ``Inv.inv 3 then
+    let some K ← entryRing? (lhs.getArg! 0) | return false
     let some A ← matrixLiteral? lhs.appArg! | return false
-    let some B ← matrixLiteral? rhs | return false
     unless A.rows = A.cols do return false
-    let some inverse := A.inverse?
-      | if B.all (·.all (· == 0)) then return false
-        else refute m!"cas: the matrix is singular; Mathlib's inverse of it is 0"
-    unless inverse == B do refute m!"cas: the inverse is {inverse.text}, not {B.text}"
-    closeWith "matrix inverse" (← `(tactic| exact Matrix.inv_eq_left_inv (by decide +kernel)))
+    -- A numeral `k`, such as `0` or `1`, is the matrix with `k` on the diagonal.
+    let stated ← match rhs.consumeMData.nat? with
+      | some k => pure (some ((QMatrix.identity A.rows).map (·.map (k * ·))))
+      | none => matrixLiteral? rhs
+    let some B := stated | return false
+    closeInverse K lhs rhs A B
     return true
   if lhs.isAppOf ``Matrix.rank then
     let At := lhs.appArg!
+    let some K ← entryRing? (← inferType At) | return false
     let some A ← matrixLiteral? At | return false
     let some stated ← natValue? rhs | return false
-    let (r, script) ← LinearAlgebra.rankScript A (← Term.exprToSyntax At)
-    unless r = stated do refute m!"cas: the rank is {r}, not {stated}"
+    let (r, script) ← LinearAlgebra.rankProof A (← Term.exprToSyntax K) (reduction K)
+    unless r = stated do
+      refuteValue "matrix rank" lhs rhs (natTerm r) script (← distinctNumbers)
     closeWith "matrix rank" script
     return true
   if lhs.isAppOf ``Matrix.charpoly then
     let At := lhs.appArg!
+    let some K ← entryRing? (← inferType At) | return false
+    unless ← Elaboration.DefEq.agree K (mkConst ``Rat) do return false
     let some A ← matrixLiteral? At | return false
     unless A.rows = A.cols do return false
-    closeWith "characteristic polynomial"
-      (← LinearAlgebra.charpolyTactic A (some (← Term.exprToSyntax At)))
+    let script ← LinearAlgebra.charpolyTactic A (some (← Term.exprToSyntax At))
+    if let some stated ← qPolynomial? rhs then
+      let p := A.charpoly
+      unless Dense.trim stated == Dense.trim p do
+        refuteValue "characteristic polynomial" lhs rhs (← qPolyTerm p) script
+          (← distinctPolynomials p stated)
+    closeWith "characteristic polynomial" script
     return true
   return false
 
@@ -287,9 +392,10 @@ def closeNumber (target : Expr) : TacticM Bool := do
     -- Mathlib's inverse of a non-unit is not `0` in general; such goals are left to other routes.
     if m < 2 ∨ g ≠ 1 then return false
     let r := (s % m).toNat
-    unless (b % m).toNat = r do refute m!"cas: the inverse of {a} modulo {m} is {r}, not {b}"
-    closeWith "modular inverse"
-      (← `(tactic| exact ZMod.inv_eq_of_mul_eq_one _ _ _ (by decide +kernel)))
+    let script ← `(tactic| exact ZMod.inv_eq_of_mul_eq_one _ _ _ (by decide +kernel))
+    unless (b % m).toNat = r do
+      refuteValue "modular inverse" lhs rhs (natTerm r) script (← distinctNumbers)
+    closeWith "modular inverse" script
     return true
   if lhs.isAppOfArity ``jacobiSym 2 then
     let (some a, some n, some stated) := (← intLiteral? (lhs.getArg! 0),
@@ -300,10 +406,12 @@ def closeNumber (target : Expr) : TacticM Bool := do
     let residue := (a % n).toNat
     let fuel := 2 * (Nat.log2 residue + Nat.log2 n) + 4
     let some j := CAS.NumberTheory.Jacobi.loop fuel residue n | return false
-    unless j = stated do refute m!"cas: the Jacobi symbol ({a} / {n}) is {j}, not {stated}"
-    closeWith "Jacobi symbol" (← `(tactic|
+    let script ← `(tactic|
       exact CAS.NumberTheory.Jacobi.jacobiSym_eq_of_loop $(natTerm fuel) (by decide +kernel)
-        (by decide +kernel)))
+        (by decide +kernel))
+    unless j = stated do
+      refuteValue "Jacobi symbol" lhs rhs (← ratSyntax j) script (← distinctNumbers)
+    closeWith "Jacobi symbol" script
     return true
   if CAS.Tactic.CommandShapes.isModularPower lhs &&
       (← Elaboration.DefEq.agree (← inferType lhs) (mkConst ``Nat)) then
@@ -313,11 +421,16 @@ def closeNumber (target : Expr) : TacticM Bool := do
       | return false
     if m = 0 then return false
     let (value, proof) := NumberTheory.powModProof a b m
-    unless value = r do refute m!"cas: {a} ^ {b} % {m} is {value}, not {r}"
-    let term := mkAppN (mkConst ``CAS.NumberTheory.pow_mod_eq_of_eq)
-      #[power.getArg! 4, power.getArg! 5, lhs.getArg! 5, rhs, raw a, raw b, raw m, raw r,
-        ← mkEqRefl (raw a), ← mkEqRefl (raw b), ← mkEqRefl (raw m), ← mkEqRefl (raw r), proof]
-    closeWithTerm term
+    -- The proof that the power is `result`, which denotes `value`.
+    let equal (n : Nat) : MetaM Expr := mkEqRefl (raw n)
+    let term (result : Expr) : MetaM Expr := do
+      return mkAppN (mkConst ``CAS.NumberTheory.pow_mod_eq_of_eq)
+        #[power.getArg! 4, power.getArg! 5, lhs.getArg! 5, result, raw a, raw b, raw m, raw value,
+          ← equal a, ← equal b, ← equal m, ← equal value, proof]
+    unless value = r do
+      let script ← `(tactic| exact $(← Term.exprToSyntax (← term (mkNatLit value))))
+      refuteValue "modular power" lhs rhs (natTerm value) script (← distinctNumbers)
+    closeWithTerm (← term rhs)
     return true
   return false
 
@@ -408,11 +521,11 @@ def closeOriented : TacticM Unit := withMainContext do
   if ← closePolynomial lhs rhs then return
   if ← closeMatrix lhs rhs then return
   if ← closeGamma lhs then return
-  -- Other equations between closed matrix expressions over `ℚ`.
+  -- Other equations between closed matrix expressions.
   let type ← inferType lhs
   if !target.hasFVar && !target.hasMVar && (type.isAppOf ``Matrix ||
       (← whnfR type).isForall) then
-    closeWith "matrix equation" (← `(tactic| decide +kernel))
+    closeWith "matrix equation" (← LinearAlgebra.literalEquation)
     return
   throwError "cas: no algebra command states this goal"
 

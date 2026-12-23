@@ -32,7 +32,8 @@ and a check that evaluates to `true` proves `e = 0`, for every closed expression
   multiplier that is a nonzero constant or has a `PolySign`.
 * `CAS.Constant.expPair`: the pair `(x, y)` with `exp x = y` of an atom `exp u`, `e`, `log a` or
   `a ^ b`.
-* `CAS.Constant.Step`: the steps `sqrtSq`, `rpowRoot`, `congr`, `cancel` and `expLog`.
+* `CAS.Constant.Step`: the steps `sqrtSq`, `rpowRoot`, `congr`, `cancel`, `expLog`, `power`
+  and `root`.
 * `CAS.Constant.ZeroCert`: the table, the steps, the signs of the conditions of the compiled
   expression and the membership of its numerator.
 
@@ -53,18 +54,22 @@ and a check that evaluates to `true` proves `e = 0`, for every closed expression
 ## Implementation notes
 
 Each step proves one closed relation `G = 0` from one Mathlib lemma, and its fact is the numerator
-of `G` compiled over the table. The step `sqrtSq` proves `(√a) ^ 2 - a = 0` for a certified
-positive `a` (`Real.sq_sqrt`). The step `rpowRoot` proves `(a ^ b) ^ q - a ^ p = 0`, or
+of `G` compiled over the table. The step `sqrtSq` proves `(√a) ^ 2 - a = 0` for a certified positive
+`a` (`Real.sq_sqrt`). The step `rpowRoot` proves `(a ^ b) ^ q - a ^ p = 0`, or
 `(a ^ b) ^ q * a ^ (-p) - 1 = 0` when `p < 0`, for a certified positive `a` and `b` a rational
 `p / q` in lowest terms (`Real.rpow_mul`). The step `congr` proves that two atoms with the same head
 are equal from memberships of the differences of their arguments, and the step `cancel` adds a
-polynomial whose membership it checks. The step `expLog` gives the functional equations of `exp`
-and `log`: for the pairs `(x, y)` with `exp x = y` of the atoms `exp u`, `e`, `log a` and `a ^ b`
-with a certified positive `a` (`expPair`, from `Real.exp_log` and `Real.rpow_def_of_pos`), it adds
-the linear side `∑ kᵢ xᵢ` from a membership of the product side, or the product side from a
-membership of the linear side (`Real.exp_eq_one_iff`), as `log 9 - 2 log 3` from `9 - 3 ^ 2` and
-`exp √12 - exp √3 ^ 2` from `√12 - 2 √3`. Every compiled relation brings the conditions `nonzero`
-and `divisors` of `Canonical.compile`, and the step carries one `SignCert` for each.
+polynomial whose membership it checks. The step `expLog` gives the functional equations of `exp` and
+`log`: for the pairs `(x, y)` with `exp x = y` of the atoms `exp u`, `e`, `log a` and `a ^ b` with a
+certified positive `a` (`expPair`, from `Real.exp_log` and `Real.rpow_def_of_pos`), it adds the
+linear side `∑ kᵢ xᵢ` from a membership of the product side, or the product side from a membership
+of the linear side (`Real.exp_eq_one_iff`), as `log 9 - 2 log 3` from `9 - 3 ^ 2` and
+`exp √12 - exp √3 ^ 2` from `√12 - 2 √3`. The step `power` raises a fact `p + r`, with first term
+`p`, to a power: `p ^ t - (-r) ^ t` (`powerFact`), so that a large power of a root needs one
+cofactor term. The step `root` goes back: positive `p` and `s` with `p ^ t = s ^ t` are equal, so
+two roots of a large degree need no conjugate with that many terms. Every compiled relation brings
+the conditions `nonzero` and `divisors` of `Canonical.compile`, and the step carries one `SignCert`
+for each.
 
 A `PolySign` evaluates the polynomial with `DigitsEval.eval` on the box whose coordinate `i` is the
 enclosure of atom `i` at the precision of the sign. Atoms that do not occur in the polynomial get
@@ -150,6 +155,11 @@ theorem sign_eq (h : s.check table R = true) :
 theorem ne_zero (h : s.check table R = true) :
     mvPolyVal (atomPoint table Fin.elim0) (ofTerms R) ≠ 0 :=
   ne_zero_of_sign_eq (sign_eq h)
+
+/-- A positive sign that checks proves that the polynomial is positive at the atom point. -/
+theorem pos {p : DigitsEval.Precision} (h : check ⟨p, true⟩ table R = true) :
+    0 < mvPolyVal (atomPoint table Fin.elim0) (ofTerms R) :=
+  sign_eq_one_iff.mp (sign_eq h)
 
 end PolySign
 
@@ -515,6 +525,28 @@ theorem implied_sound {table : List (Verified.Expr (Fin 0))} (hnodup : table.Nod
   exact relationFact_sound hnodup h
     (himp (eval_eq_zero_of_zeroBy hnodup hfacts hc.1 (sideHolds_of_allSides hc.2)))
 
+/-- The polynomial `p ^ t - (-r) ^ t` for the first term `p` and the other terms `r` of the
+canonical form of `g` (`mvNormalize`), and `0` for `g = 0`. -/
+def powerFact {n : ℕ} (g : MvPoly n) (t : ℕ) : MvPoly n :=
+  match mvNormalize g with
+  | [] => []
+  | term :: rest => mvSub (mvPowPoly [term] t) (mvPowPoly (mvNeg rest) t)
+
+/-- Where `g = p + r` vanishes, `p = -r`, so `powerFact g t` vanishes too. -/
+theorem powerFact_sound {n : ℕ} {x : EuclideanSpace ℝ (Fin n)} {g : MvPoly n}
+    (h : mvPolyVal x g = 0) (t : ℕ) : mvPolyVal x (powerFact g t) = 0 := by
+  rw [← mvPolyVal_normalize] at h
+  unfold powerFact
+  split
+  · rfl
+  · rename_i term rest hg
+    rw [hg] at h
+    have hneg : mvPolyVal x (mvNeg rest) = mvPolyVal x [term] := by
+      rw [mvPolyVal_neg]
+      simp only [mvPolyVal, add_zero] at h ⊢
+      linarith
+    rw [mvPolyVal_sub, mvPolyVal_powPoly, mvPolyVal_powPoly, hneg, sub_self]
+
 /-! ### Steps and certificates -/
 
 /-- A step of a zero certificate. Each step adds one fact. -/
@@ -533,6 +565,12 @@ inductive Step where
   (`productSide`) when `toProduct`, between the pairs `(xᵢ, yᵢ)` with `exp xᵢ = yᵢ` (`expPair`) of
   the atoms `j` of the entries `(j, kᵢ, c)`, with a membership that proves the other side `0`. -/
   | expLog (entries : List (ℕ × ℤ × Option SignCert)) (toProduct : Bool) (proof : Membership)
+  /-- `p ^ t - (-r) ^ t` for the first term `p` and the other terms `r` of the fact at position
+  `index` (`powerFact`), as `(√2) ^ 1000 - 2 ^ 500` from `(√2) ^ 2 - 2` for `t = 500`. -/
+  | power (index t : ℕ)
+  /-- `p - s` for polynomials `p` and `s` that are positive at `precision`, with a membership that
+  proves `p ^ t - s ^ t = 0` for a `t ≠ 0`, as `4 ^ (1/300) - 2 ^ (1/150)` from the powers `300`. -/
+  | root (p s : Terms) (t : ℕ) (precision : DigitsEval.Precision) (proof : Membership)
   deriving DecidableEq, Repr
 
 namespace Step
@@ -575,6 +613,13 @@ def fact (table : List (Verified.Expr (Fin 0))) (facts : List (MvPoly table.leng
       if toProduct then implied table facts (linearSide ps) (productSide ps) proof sides
       else implied table facts (productSide ps) (linearSide ps) proof sides
     | none => none
+  | .power index t, _ => (facts[index]?).map (powerFact · t)
+  | .root p s t precision proof, _ =>
+    if decide (t ≠ 0) && PolySign.check ⟨precision, true⟩ table p &&
+        PolySign.check ⟨precision, true⟩ table s &&
+        proof.check table facts (mvSub (mvPowPoly (ofTerms p) t) (mvPowPoly (ofTerms s) t)) then
+      some (mvSub (ofTerms p) (ofTerms s))
+    else none
 
 /-- The fact of a step that checks vanishes at the atom point when the facts so far do. -/
 theorem fact_sound {table : List (Verified.Expr (Fin 0))} (hnodup : table.Nodup)
@@ -635,6 +680,19 @@ theorem fact_sound {table : List (Verified.Expr (Fin 0))} (hnodup : table.Nodup)
       · exact implied_sound hnodup hfacts h hiff.mp
       · exact implied_sound hnodup hfacts h hiff.mpr
     · cases h
+  | power index t =>
+    obtain ⟨g', hg, rfl⟩ := Option.map_eq_some_iff.mp h
+    exact powerFact_sound (hfacts g' (List.mem_of_getElem? hg)) t
+  | root p s t precision proof =>
+    simp only [fact] at h
+    split_ifs at h with hc
+    cases h
+    simp only [Bool.and_eq_true, decide_eq_true_eq] at hc
+    obtain ⟨⟨⟨ht, hp⟩, hs⟩, hproof⟩ := hc
+    have hpow := Membership.sound hproof hfacts
+    rw [mvPolyVal_sub, mvPolyVal_powPoly, mvPolyVal_powPoly, sub_eq_zero] at hpow
+    rw [mvPolyVal_sub, sub_eq_zero]
+    exact (pow_left_inj₀ (PolySign.pos hp).le (PolySign.pos hs).le ht).mp hpow
 
 end Step
 

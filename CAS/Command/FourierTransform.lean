@@ -167,17 +167,17 @@ def logFourier (ref : Syntax) (x ξ : TSyntax `ident) (input : TSyntax `term) :
       FourierTransform.fourier (fun $x:ident : ℝ ↦ (($fT : ℝ) : ℂ)) $ξT = $F)
     let (pr, q) ← Algebra.proveStatement "fourierTransform" statement (← `(tactic| (
       intro $ξ:ident
-      have hf : (fun $x:ident : ℝ ↦ (($fT : ℝ) : ℂ)) = fun $x:ident : ℝ ↦
+      obtain hf : (fun $x:ident : ℝ ↦ (($fT : ℝ) : ℂ)) = fun $x:ident : ℝ ↦
           (($cT * Real.exp (-$αT * $xT ^ 2 + $βT * $xT + $γT) : ℝ) : ℂ) := by
         funext $x:ident
         (cas_sealed congr 1)
         -- `congr 1` may already close the goal (e.g. `2 * x - 1` against `2 * x + -1`).
         try ring_nf
       rw [hf, CAS.Calculus.FourierGaussian.fourier_gaussian_real' (by norm_num)]
-      have h1 : (($βT ^ 2 - 4 * Real.pi ^ 2 * $ξT ^ 2) / (4 * $αT) + $γT : ℝ) = $E := by ring
-      have h2 : (Real.pi * $βT * $ξT / $αT : ℝ) = $(← realLit k) * (Real.pi * $ξT) := by ring
-      have h0 : (Real.pi / $αT : ℝ) = $piOver := by ring
-      have h3 : ($cT * $sq * Real.exp $E : ℝ) = $realPart := by ring
+      obtain h1 : (($βT ^ 2 - 4 * Real.pi ^ 2 * $ξT ^ 2) / (4 * $αT) + $γT : ℝ) = $E := by ring
+      obtain h2 : (Real.pi * $βT * $ξT / $αT : ℝ) = $(← realLit k) * (Real.pi * $ξT) := by ring
+      obtain h0 : (Real.pi / $αT : ℝ) = $piOver := by ring
+      obtain h3 : ($cT * $sq * Real.exp $E : ℝ) = $realPart := by ring
       rw [h1, h2, h0, h3]
       (try simp only [div_one, one_mul, zero_mul, Complex.ofReal_zero, neg_zero,
         Complex.exp_zero, mul_one, neg_mul, Complex.ofReal_neg, neg_neg]))))

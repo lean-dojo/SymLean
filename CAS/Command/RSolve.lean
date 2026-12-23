@@ -21,7 +21,8 @@ public meta import CAS.Calculus.LinearODERoots
 `#cas [rsolve a n] (a (n + 2) = a (n + 1) + a n)` solves a linear recurrence with constant
 rational coefficients, and `#cas [rsolve a n, a 0 = 0, a 1 = 1] (…)` gives the single solution
 with the given initial values, which may sit at any `d` consecutive indices for a recurrence of
-order `d`. The right side may contain terms `c nʲ rⁿ` in `n`. A characteristic root `r` of
+order `d`. The right side may contain terms `c nʲ rⁿ` in `n`, with
+the powers written in any way, as in `n / 2 ^ n` or `3 ^ (2 * n + 1)`. A characteristic root `r` of
 multiplicity `k` contributes `nʲ rⁿ` for `j < k`, a pair of complex roots `z, z̄` contributes
 `nʲ Re zⁿ` and `nʲ Im zⁿ`, and the roots without closed form are named by enclosures
 `AlgRoot.real R lo hi` and `AlgRoot.complex R u v ρ`. The enclosures come first in the statement,
@@ -215,7 +216,7 @@ structure Recurrence where
   /-- The coefficients `c₀, …, c_d`. -/
   coefficients : Array ℚ
   /-- The right side `∑ rⁿ P (n)`. -/
-  rhs : Sum.GeoPoly
+  rhs : GeoPoly
 
 /-- The value of `∑ cⱼ y (n + j)` at `n`. -/
 def applyRecurrence (rec : Recurrence) (y : Nat → ℚ) (n : Nat) : ℚ :=
@@ -231,7 +232,8 @@ coefficients, as triples `(C, t, r)`. -/
 def particular (rec : Recurrence) : Option (List (ℚ × Nat × ℚ)) := do
   let χ : Dense := rec.coefficients
   let mut out : List (ℚ × Nat × ℚ) := []
-  for (r, P) in rec.rhs do
+  for (r, p) in rec.rhs do
+    let P := Dense.trim p.toArray
     let q := P.size
     if q = 0 then continue
     -- The multiplicity of `r` as a root of `χ`.
@@ -338,13 +340,13 @@ def ypTerms (part : List (ℚ × Nat × ℚ)) (t : TSyntax `term) :
     scaled C (← product [← nPow t j, ← rPow r t])
 
 /-- The right side `∑ rⁿ P (n) / c` of the monic recurrence, at the index `t`. -/
-def rhsTerm (g : Sum.GeoPoly) (c : ℚ) (t : TSyntax `term) : TermElabM (TSyntax `term) := do
+def rhsTerm (g : GeoPoly) (c : ℚ) (t : TSyntax `term) : TermElabM (TSyntax `term) := do
   let tR ← `((($t : ℕ) : ℝ))
   let mut terms : Array (TSyntax `term) := #[]
   for (r, P) in g do
     let P := P.map (· / c)
     unless P.any (· ≠ 0) do continue
-    let poly ← polySyntax P.toList tR (← `(ℝ))
+    let poly ← polySyntax P tR (← `(ℝ))
     match ← rPow r t with
     | none => terms := terms.push poly
     | some power => terms := terms.push (← `(($poly) * $power))
@@ -614,6 +616,15 @@ def commonParts (rec : Recurrence) (part : List (ℚ × Nat × ℚ)) (t : RootTe
     Finset.sum_range_zero, zero_add, add_zero, List.getD_cons_zero, List.getD_cons_succ])
   let bridgeStatement ← `(∀ $aI:ident : ℕ → ℝ, (∀ $nI:ident : ℕ, $equation) ↔
     ∀ $nI:ident : ℕ, LinearRecurrence.sLop $dT $coefficients $aT $nT = $F)
+  -- `ring` keeps `1 / 2 ^ n` and `(1 / 2) ^ n` apart, `3 ^ (2 * n)` and `9 ^ n`, and
+  -- `2 ^ n * 3 ^ n` and `6 ^ n`.
+  let close ← `(tactic| first
+    | ring1
+    | (simp only [div_eq_mul_inv, mul_inv, one_mul, ← inv_pow, pow_add, pow_mul, pow_one]
+       norm_num <;> ring1)
+    | (simp only [div_eq_mul_inv, mul_inv, one_mul, ← inv_pow, pow_add, pow_mul, pow_one,
+         mul_assoc, ← mul_pow]
+       norm_num <;> ring1))
   let bridgeProof ← `(by
     intro $aI:ident
     apply forall_congr'
@@ -622,10 +633,13 @@ def commonParts (rec : Recurrence) (part : List (ℚ × Nat × ℚ)) (t : RootTe
     push_cast
     constructor
     · intro h
-      linear_combination (1 / $topT) * h
+      linear_combination (norm := $close) (1 / $topT) * h
     · intro h
-      linear_combination ($topT : ℝ) * h)
-  let bridge ← exprToSyntax (← elabCheckedProof "rsolve" bridgeStatement bridgeProof)
+      linear_combination (norm := $close) ($topT : ℝ) * h)
+  let some bridge ← observing? (elabCheckedProof "rsolve" bridgeStatement bridgeProof)
+    | throwError "rsolve: the terms without {aI.getId} could not be written as sums of \
+        c {nI.getId}^j r^{nI.getId} with one power each"
+  let bridge ← exprToSyntax bridge
   let partStatement ← `(∀ $nI:ident : ℕ, LinearRecurrence.sLop $dT $coefficients $Yp $nT = $F)
   -- `push_cast` then `ring` close `∑ₖ Aₖ Yp (n + k) = F n`, as in DSolveRoot.
   let partProof ← if (← ypTerms part nT).isEmpty then
@@ -978,10 +992,10 @@ def readRecurrence (seq index : Name) (equation : Syntax) : CommandElabM Problem
   let coefficientArray : Array ℚ := Array.ofFn fun (j : Fin (order + 1)) ↦
     (coefficients.find? (·.1 == (j : Nat))).map (·.2) |>.getD 0
   -- `∑ cⱼ a (n + j) + ρ (n) = 0`, so the right side is `g = -ρ`.
-  let g : Sum.GeoPoly ← match total.rest with
+  let g : GeoPoly ← match total.rest with
     | none => pure []
-    | some ρ => match Sum.toGeoPoly ρ with
-        | some geo => pure (Sum.gScale (-1) geo)
+    | some ρ => match ρ.geoPoly? with
+        | some geo => pure (geo.scale (-1))
         | none => throwErrorAt equation
             "rsolve: the terms in {index} must be sums of c {index}^j r^{index}"
   let recurrence : Recurrence := { order, coefficients := coefficientArray, rhs := g }

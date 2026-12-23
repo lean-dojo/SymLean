@@ -22,7 +22,7 @@ On paper we rarely write those conditions down, but Lean needs them, because its
 
 - The theorem has the form $\forall x_1, \dots, x_n,\; d_1 \ne 0 \to \dots \to d_k \ne 0 \to e = N/D$ about Mathlib’s real division, where $d_1, \dots, d_k$ are the divisors of $e$ as written. It is proved by `field_simp` and `ring`.
 - The input is built from real variables and rational numbers by `+`, `-`, `*`, `/` and natural powers, and every divisor is a polynomial.
-- The denominator $D$ is a product of powers of pairwise coprime polynomials obtained from the divisors by gcds, so it stays factored as far as the input factors it. Each factor of $D$ divides one of the $d_i$, which `ring` shows. The numerator $N$ is expanded.
+- The denominator $D$ is a product of powers of pairwise coprime polynomials obtained by gcds from the factors of the divisors as written, so it stays factored as far as the input factors it. Each factor of $D$ divides one of the $d_i$, which `ring` shows. The numerator $N$ is expanded.
 - A divisor that is a number gives no condition.
 - [[numerator]] and [[denominator]] print $N$ and $D$, with the same theorem. [[cancel]] cancels inside each summand without a common denominator, and [[apart]] goes the other way.
 - The tactic [[cas]] proves these identities, with the conditions as hypotheses.

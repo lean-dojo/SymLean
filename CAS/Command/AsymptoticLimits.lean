@@ -290,9 +290,10 @@ private def analyzeCancel (analyze : Verified.Expr (Fin 1) → TermElabM Info)
           | $hne:tactic)))
   | _, _, _ => pure ()
   -- Polynomials: expand.
-  if let some g := Sum.toGeoPoly original then
+  if let some g := original.geoPoly? then
     if g.all (·.1 == 1) then
-      let coefficients := g.foldl (fun total (_, P) ↦
+      let coefficients := g.foldl (fun total (_, p) ↦
+        let P := p.toArray
         (Array.range (max total.size P.size)).map fun j ↦ total.getD j 0 + P.getD j 0) #[]
       if coefficients.all (· == 0) then throwError "limit: the expression vanishes identically"
       let expanded := Sum.polyExpr coefficients

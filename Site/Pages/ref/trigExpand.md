@@ -21,8 +21,9 @@ It applies six formulas and nothing else, which keeps it predictable: you can te
 ## Details and Options
 
 - The theorem is $\forall x_1, \dots, x_n,\; e = e'$ about `Real.sin` and `Real.cos`, where $e'$ is the printed expansion, proved by the addition and double-angle formulas.
-- The formulas are those for `sin (a + b)`, `cos (a + b)`, `sin (a - b)`, `cos (a - b)`, `sin (2 * a)` and `cos (2 * a)`. The double angle of the cosine is written $\cos^2 a - \sin^2 a$.
-- Other expressions, such as `sin (3 * x)` or `x ^ 2`, are printed unchanged, and the theorem is then the trivial identity.
+- The formulas are those for `sin (a + b)`, `cos (a + b)`, `sin (a - b)`, `cos (a - b)`, `sin (2 * a)` and `cos (2 * a)`. The double angle of the cosine is written $\cos^2 a - \sin^2 a$. They are applied until no such angle is left, so $\cos(x + y + z)$ becomes a sum of products of sines and cosines of $x$, $y$ and $z$.
+- The full expansion of an angle with $n$ terms has $2^{n-1}$ products. At most eight terms are expanded, where `2 * a` counts as two times `a`.
+- Other expressions, such as `sin (3 * x)` or `x ^ 2`, are printed unchanged, and the theorem is then the trivial identity. A tangent is read as $\sin/\cos$ and a hyperbolic function as its exponentials, in the output and in the theorem.
 - It plays the part of Mathematica’s `TrigExpand` and SymPy’s `expand_trig` for these formulas.
 - [[expand]] does not look inside functions. [[fullSimplify]] counts the trigonometric expansion among its candidates and keeps the smallest form.
 - There are no options.

@@ -6,6 +6,8 @@ Authors: SymLean Team
 
 module
 
+public import CAS.Calculus.GeometricSum
+public meta import CAS.Calculus.GeometricSum
 public import CAS.Command.Series
 public import CAS.Command.ParamSystems
 import Mathlib.Tactic.Inclusion.Extension.Core.Core
@@ -19,10 +21,11 @@ of `∑ k ∈ Finset.Icc a n, f k`, as Mathematica's `Sum[f, {k, a, n}]` does, f
 sums of terms `c kʲ rᵏ` with rational `c` and `r` (polynomials, geometric terms, their products,
 and their quotients by a geometric term, as in `k ^ 11 / 2 ^ k`). The closed form is the
 antidifference: a polynomial of one degree more for `r = 1`, `rⁿ R (n)` with `R` of the same
-degree otherwise. The theorem holds for every `n` (every `n ≥ a - 1` when `a ≥ 2`) and is proved
-by induction on `n`, each step by `ring`, after quotients are written as products with inverses
-when `ring` alone does not close it. With a numeric upper bound the value is computed term by
-term, for at most 200 terms that are exact rational numbers, and checked by `norm_num`.
+degree otherwise. The theorem holds for every `n` (every `n ≥ a - 1` when `a ≥ 2`, which the answer
+then states). With a numeric upper bound the value is computed term by term, for at most 200 terms
+that are exact rational numbers. The kernel checks both by one evaluation in rational arithmetic,
+with the theorems of `CAS.Calculus.GeometricSum`, so the bases of the powers may be written in any
+way: `2 ^ k / 6 ^ k` is `(1 / 3) ^ k`.
 Telescoping rational summands and other hypergeometric terms are not treated here:
 `CAS/Command/SumGosper.lean` adds Gosper's algorithm for them, in a rule for the same syntax
 that is tried first.
@@ -37,71 +40,6 @@ open CAS.Command.InfoView
 open CAS.Command.SpecialFunctions
 open CAS.Verified.Expr
 open CAS.Command.Algebra (Dense)
-
-/-- `∑ rᵏ P_r (k)`. -/
-abbrev GeoPoly := List (ℚ × Array ℚ)
-
-/-- `a + b` when the terms of `a` have distinct `r`: the polynomials of equal `r` are added and
-zero terms dropped. -/
-def gAdd (a b : GeoPoly) : GeoPoly :=
-  let merged := b.foldl (fun total (r, p) ↦
-    match total.find? (·.1 == r) with
-    | some (_, q) => total.filter (·.1 != r) ++ [(r, Dense.add q p)]
-    | none => total ++ [(r, p)]) a
-  merged.filter fun (_, p) ↦ p.any (· != 0)
-
-/-- `c a`. -/
-def gScale (c : ℚ) (a : GeoPoly) : GeoPoly := a.map fun (r, p) ↦ (r, p.map (c * ·))
-
-/-- `a b`: the products `(r₁ r₂)ᵏ P₁ P₂` of all pairs of terms, summed by `gAdd`. -/
-def gMul (a b : GeoPoly) : GeoPoly :=
-  a.foldl (fun total (r₁, p₁) ↦
-    b.foldl (fun total (r₂, p₂) ↦ gAdd total [(r₁ * r₂, Dense.mul p₁ p₂)]) total) []
-
-/-- The constant `c` as `1ᵏ c`, and `[]` for `c = 0`. -/
-def gConst (c : ℚ) : GeoPoly := if c = 0 then [] else [(1, #[c])]
-
-/-- The constant of a `GeoPoly` without `rᵏ` or `k`. -/
-def gConstant? (a : GeoPoly) : Option ℚ :=
-  match a with
-  | [] => some 0
-  | [(r, p)] => if r = 1 && (List.range p.size).all (fun k ↦ k == 0 || p.getD k 0 == 0) then
-      some (p.getD 0 0) else none
-  | _ => none
-
-/-- The summand as `∑ c kʲ rᵏ`. A quotient is by a constant, or, with `geometricQuotients`, by a
-geometric term `c rᵏ`, as in `k ^ 11 / 2 ^ k`, which is `(1 / c) (1 / r)ᵏ` times the numerator. -/
-partial def toGeoPoly (f : Verified.Expr (Fin 1)) (geometricQuotients : Bool := false) :
-    Option GeoPoly :=
-  let go (term : Verified.Expr (Fin 1)) := toGeoPoly term geometricQuotients
-  match f with
-  | .nat n => some (gConst n)
-  | .int n => some (gConst n)
-  | .rat p q => if q = 0 then none else some (gConst ((p : ℚ) / q))
-  | .var _ => some [(1, #[0, 1])]
-  | .add a b => return gAdd (← go a) (← go b)
-  | .sub a b => return gAdd (← go a) (gScale (-1) (← go b))
-  | .neg a => return gScale (-1) (← go a)
-  | .mul a b => return gMul (← go a) (← go b)
-  | .pow a n => do
-      let base ← go a
-      return (List.range n).foldl (fun total _ ↦ gMul total base) (gConst 1)
-  | .div a b => do
-      let denominator ← go b
-      if let some c := gConstant? denominator then
-        if c = 0 then none
-        return gScale (1 / c) (← go a)
-      unless geometricQuotients do none
-      match denominator with
-      | [(r, p)] =>
-          let p := Dense.trim p
-          if p.size == 1 && r != 0 then return gMul (← go a) [(1 / r, #[1 / p[0]!])] else none
-      | _ => none
-  | .rpow a (.var _) => do
-      let r ← gConstant? (← go a)
-      if r = 0 then none
-      return [(r, #[1])]
-  | _ => none
 
 /-- The interpolating polynomial through `(0, v₀), (1, v₁), …`. -/
 def interpolate (values : Array ℚ) : Array ℚ := Id.run do
@@ -138,18 +76,19 @@ def geometricPart (r : ℚ) (P : Array ℚ) : Array ℚ := Id.run do
 `(r, R)` with `F (n) = ∑ rⁿ R (n)`. -/
 def antidifference (f : GeoPoly) (a : ℚ) : GeoPoly := Id.run do
   let mut total : GeoPoly := []
-  for (r, P) in f do
+  for (r, p) in f do
+    let P := p.toArray
     let R := if r = 1 then
         let values := (Array.range (P.size + 1)).map fun m ↦
           (List.range (m + 1)).foldl (fun s k ↦ s + Dense.eval P k) 0
         interpolate values
       else geometricPart r P
-    total := gAdd total [(r, R)]
+    total := total.insert r R.toList
   -- The constant fixing `F (a - 1) = 0`.
   let at₀ := total.foldl (fun s (r, R) ↦ s + r ^ ((a - 1).floor.toNat) *
-    (if a = 0 then 1 / r else 1) * Dense.eval R (a - 1)) 0
+    (if a = 0 then 1 / r else 1) * Dense.eval R.toArray (a - 1)) 0
   -- For `a = 0`, `r ^ (a - 1) = 1 / r`.
-  return gAdd total (gConst (-at₀))
+  return total.add (.const (-at₀))
 
 /-- Rational roots of `cs` (coefficients, constant term first) with their multiplicities, and the
 exact quotient of `cs` by their linear factors, in bounded time. The integers `j` with
@@ -268,6 +207,7 @@ def closedExpr (F : GeoPoly) : Verified.Expr (Fin 1) :=
     | none => (decide (c < 0), ratExpr magnitude)
     | some body =>
         (decide (c < 0), if magnitude = 1 then body else .mul (ratExpr magnitude) body)
+  let F := F.map fun (r, R) ↦ (r, R.toArray)
   let geometric := F.filterMap fun (r, R) ↦
     if r = 1 || R.all (· == 0) then none else
     let power : Verified.Expr (Fin 1) := .rpow (ratExpr r) (.var 0)
@@ -316,79 +256,45 @@ def logSum (ref : Syntax) (k : TSyntax `ident) (aStx bStx : Syntax) (input : Syn
   let symbolic? : Option (TSyntax `ident) := match bStx with
     | `($n:ident) => some n
     | _ => none
-  let geo := toGeoPoly f (geometricQuotients := true)
   let aLit : TSyntax `num := Syntax.mkNumLit (toString aNat)
   let lemmas := Series.seriesCleanLemmas ++ [``Real.rpow_natCast, ``Nat.cast_ofNat,
     ``Matrix.cons_val_zero, ``Int.cast_ofNat, ``Int.cast_neg, ``Nat.cast_id]
   let proof ← liftTermElabM do
     let fT ← exprToSyntax (← quoteVerifiedExpr f)
-    let simpEval ← `(tactic| simp only [Verified.Expr.eval, Matrix.cons_val_zero,
-      Matrix.cons_val_fin_one, Real.rpow_natCast, Nat.cast_ofNat, Nat.cast_one, Nat.cast_zero,
-      Int.cast_ofNat, Int.cast_neg, Int.cast_one, Int.cast_zero])
     let summand ← `(fun $k:ident : ℕ ↦ Verified.Expr.eval ![($k : ℝ)] $fT)
     match symbolic? with
     | some n =>
-        let some g := geo | throwError "sum: the summand is not a sum of terms c k ^ j r ^ k \
-            with rational c and r"
-        let F := closedExpr (antidifference g a)
-        let FT ← exprToSyntax (← quoteVerifiedExpr F)
-        -- `ring` keeps `(1 / 2) ^ n` and the `2⁻¹ ^ n` of `1 / 2 ^ n` apart; written with
-        -- inverses of powers, a quotient by a geometric term meets the closed form.
-        let step ← `(tactic| first
-          | ring1
-          | (simp only [div_eq_mul_inv, one_mul, mul_pow, inv_pow]; ring))
+        let some g := f.geoPoly?
+          | throwError "sum: the summand is not a sum of terms c k ^ j r ^ k with rational c and r"
+        let FT ← exprToSyntax (← quoteVerifiedExpr (closedExpr (antidifference g a)))
         let nT : TSyntax `term := ⟨n.raw⟩
         let body ← `(∑ $k:ident ∈ Finset.Icc $aLit $nT, $summand $k =
           Verified.Expr.eval ![($nT : ℝ)] $FT)
+        let sumProof ← `(Verified.Expr.sum_Icc_eq_of_sumCheck
+          (show Verified.Expr.sumCheck $fT $FT $aLit = true by decide +kernel) $nT)
         if aNat ≤ 1 then
-          let statement ← `(∀ $n:ident : ℕ, $body)
-          let proofStx ← `(by
-            intro $n:ident
-            induction $n:ident with
-            | zero =>
-                $simpEval:tactic
-                norm_num
-            | succ m ih =>
-                rw [Finset.sum_Icc_succ_top (by omega), ih]
-                $simpEval:tactic
-                push_cast
-                $step:tactic)
-          elabCheckedProof "sum" statement proofStx
+          elabCheckedProof "sum" (← `(∀ $n:ident : ℕ, $body))
+            (← `(fun $n:ident : ℕ ↦ $sumProof (by omega)))
         else
           let base : TSyntax `num := Syntax.mkNumLit (toString (aNat - 1))
-          let statement ← `(∀ $n:ident : ℕ, $base ≤ $nT → $body)
-          let proofStx ← `(by
-            intro $n:ident h
-            induction $n:ident, h using Nat.le_induction with
-            | base =>
-                rw [Finset.Icc_eq_empty (by omega)]
-                $simpEval:tactic
-                norm_num
-            | succ m hm ih =>
-                rw [Finset.sum_Icc_succ_top (by omega), ih]
-                $simpEval:tactic
-                push_cast
-                $step:tactic)
-          elabCheckedProof "sum" statement proofStx
+          elabCheckedProof "sum" (← `(∀ $n:ident : ℕ, $base ≤ $nT → $body))
+            (← `(fun ($n:ident : ℕ) h ↦ $sumProof (by omega)))
     | none =>
         let b ← liftCommandElabM (parseRational "sum" bStx)
         unless b.den = 1 && 0 ≤ b do throwError "sum: the upper bound must be a natural number"
         let bNat := b.num.toNat
         let bLit : TSyntax `num := Syntax.mkNumLit (toString bNat)
-        -- The value, term by term.
-        let some value := (List.range (bNat + 1)).foldl (fun (total : Option ℚ) j ↦ do
-            if j < aNat then return ← total
-            let t ← Series.derivativeAt f 0 (j : ℚ)
-            return (← total) + t) (some 0)
-          | throwError "sum: the terms are not exact rational numbers"
         unless bNat + 1 - aNat ≤ 200 do
           throwError "sum: numeric sums are checked term by term, for at most 200 terms"
-        let vT ← `(($(← ratSyntax value) : ℝ))
-        let statement ← `(∑ $k:ident ∈ Finset.Icc ($aLit : ℕ) $bLit, $summand $k = $vT)
-        let proofStx ← `(by
-          $simpEval:tactic
-          norm_num [Finset.sum_Icc_succ_top])
-        elabCheckedProof "sum" statement proofStx
+        let some value := f.sumFrom? aNat (bNat + 1 - aNat)
+          | let bad := (List.range (bNat + 1 - aNat)).find? fun j ↦ (f.sumFrom? (aNat + j) 1).isNone
+            throwError "sum: the summand has no exact rational value at {k.getId} = \
+              {aNat + bad.getD 0}"
+        let vT ← ratSyntax value
+        elabCheckedProof "sum"
+          (← `(∑ $k:ident ∈ Finset.Icc ($aLit : ℕ) $bLit, $summand $k = (($vT : ℚ) : ℝ)))
+          (← `(Verified.Expr.sum_Icc_eq_of_sumFrom? (show Verified.Expr.sumFrom? $fT $aLit
+            ($bLit + 1 - $aLit) = some $vT by decide +kernel)))
   let proof ← liftTermElabM do
     let cleaned ← Digits.cleanProof proof lemmas [``Verified.Expr.univariateEval]
       (simprocs := true)
@@ -408,7 +314,7 @@ def logSum (ref : Syntax) (k : TSyntax `ident) (aStx bStx : Syntax) (input : Syn
     domain := s!"{k.getId} ∈ [{aNat}, {surfaceText bStx}]"
     input := reified.render
     inputType := "summand"
-    output := answer
+    output := answer ++ (if symbolic?.isSome then closedFormRange (surfaceText bStx) aNat else "")
     outputType := if symbolic?.isSome then "closed form" else "exact value"
   } #[report]
 
@@ -424,18 +330,19 @@ open Lean Elab Command
 ## Theorem
 For a variable upper bound `n` and the printed closed form `F`, the report proves
 `∀ n : ℕ, ∑ k ∈ Finset.Icc a n, e = F` by induction on `n`, and
-`∀ n : ℕ, a - 1 ≤ n → ∑ k ∈ Finset.Icc a n, e = F` when `a ≥ 2`. For a numeral `b` it proves
-`∑ k ∈ Finset.Icc a b, e = v` with the exact rational `v`.
+`∀ n : ℕ, a - 1 ≤ n → ∑ k ∈ Finset.Icc a n, e = F` when `a ≥ 2`; the output then ends in
+`for n ≥ a - 1`. For a numeral `b` it proves `∑ k ∈ Finset.Icc a b, e = v` with the exact rational
+`v`.
 
 ## Conditions and limits
-A closed form is found for sums of terms `c * k ^ j * r ^ k` with rational `c` and `r`
-(polynomials, geometric terms and their products, also divided by a geometric term, as in
-`k ^ 11 / 2 ^ k`), and by Gosper's algorithm for hypergeometric terms `c ^ k * R k` with a
-rational function `R` and a rational `c > 0`, such as the telescoping
-`1 / (k * (k + 1))`. The summand contains the summation variable and no other variable: a
-summand with a parameter is refused. A summand that is undefined in the range is refused. A
-numeral upper bound sums at most 200 terms one by one, and each term must be an exact rational
-number. `#cas [sum k a ∞] e` sums a series.
+A closed form is found for sums of terms `c * k ^ j * r ^ k` with rational `c` and `r` (polynomials,
+geometric terms and their products, also divided by a geometric term, as in `k ^ 11 / 2 ^ k` or
+`2 ^ k / 6 ^ k`, and with exponents such as `k + 1`), and by Gosper's algorithm for hypergeometric
+terms `c ^ k * R k` with a rational function `R` and a rational `c > 0`, such as the telescoping
+`1 / (k * (k + 1))`. The summand contains the summation variable and no other variable: a summand
+with a parameter is refused. A summand that is undefined in the range is refused. A numeral upper
+bound sums at most 200 terms one by one, and each term must be an exact rational number, as
+`2 ^ k / k` and `sqrt (k ^ 2)` are for `k ≥ 1`. `#cas [sum k a ∞] e` sums a series.
 
 ## Options
 None.

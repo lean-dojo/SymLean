@@ -152,8 +152,9 @@ def logLinearSystem (ref : Syntax) (unknowns : Array (TSyntax `ident)) (input : 
     unless reified.names.length = names.size do
       throwErrorAt equation "the equation mentions symbols other than the unknowns"
     let some (coefficients, constant) := affineCoefficients reified.expr
-      | throwErrorAt equation "solve for several unknowns accepts linear equations with \
-          rational coefficients"
+      | throwErrorAt equation "solve: this equation is not a polynomial equation in \
+          {renderNames names.toList} with rational coefficients, the kind that solve takes for \
+          several unknowns"
     rows := rows.push (coefficients.push (-constant))
   let n := names.size
   let (_, _, pivots) := LinearAlgebra.QMatrix.rowReduce rows

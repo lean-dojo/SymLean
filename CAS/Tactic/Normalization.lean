@@ -8,6 +8,7 @@ module
 
 public import CAS.ClosedForm.Pipeline.Configured
 public import CAS.Tactic.ProofCarrier
+public meta import CAS.Tactic.CompiledRun
 public meta import CAS.Tactic.KernelReadBack
 import CAS.Tactic.KernelReadBack
 
@@ -29,16 +30,17 @@ It does not unfold the evaluator into an ordinary real expression.
 ## Implementation notes
 
 Without evidence we run `Verified.Expr.simplifyPipeline` of
-`CAS/ClosedForm/Pipeline/Configured.lean` through `Verified.Expr.Pipeline.runFixed`: the kernel
-evaluates the run and `KernelReadBack.readBackQuotedPair` reads the normal form back. The
-equation between the run and the read-back form is certified by `KernelReadBack.decideByKernel`
+`CAS/ClosedForm/Pipeline/Configured.lean` through `Verified.Expr.Pipeline.runFixed`, in compiled
+code when `CompiledRun.input?` takes the expression; otherwise the kernel evaluates the run and
+`KernelReadBack.readBackQuotedPair` reads the normal form back. The equation between the run and
+that form is certified by `KernelReadBack.decideByKernel`
 when it is closed, and by a kernel definitional-equality check and `rfl` when an abstract index
 type keeps it open; `Verified.Expr.eval_eq_of_simplifyPipeline_runFixed_eq` carries it to the
 evaluations. With evidence (`cas_nf using h`) the side-aware
 `Verified.Expr.sideConditionPipeline` runs instead, and
 `Verified.Expr.eval_eq_of_sideConditionPipeline_run_result` records each generated nonzero
 obligation `Alg.SideHolds ρ nonzero` as a Lean goal, which `withNormalizer` closes by `exact h`
-and checks for completeness and type correctness. Nothing read back is trusted: every rewrite is
+and checks for completeness and type correctness. Neither computation is trusted: every rewrite is
 a theorem of the pipeline applied to a computation the kernel has checked.
 -/
 
@@ -76,12 +78,23 @@ private def certifyResult (operation : String) (run result : Expr) : MetaM Expr 
     return ← mkEqRefl result
   KernelReadBack.decideByKernel operation statement
 
+/-- The data of `expr` when its variables are indexed by a `Fin` type and `CompiledRun.input?` takes
+it. -/
+private def compiledInput? (index expr : Expr) : MetaM (Option (Verified.Expr ℕ)) := do
+  if (← KernelReadBack.finBound? index).isSome then CompiledRun.input? index expr else return none
+
 private def normalizeWithoutSide (ρ expr : Expr) : MetaM (Option Simp.Result) := do
   let index := (← whnfD (← inferType expr)).appArg!
   let pipeline ← mkAppOptM ``Verified.Expr.simplifyPipeline #[some index, none]
   let run ← mkAppM ``Verified.Expr.Pipeline.runFixed #[pipeline, expr]
-  let nil ← mkAppOptM ``List.nil #[some (← inferType expr)]
-  let (normalizedExpr, _) ← KernelReadBack.readBackQuotedPair index run nil
+  let normalizedExpr ←
+    match ← compiledInput? index expr with
+    | some data =>
+        let compiled := (Verified.Expr.simplifyPipeline (ι := ℕ)).runFixed data
+        KernelReadBack.quoteNatExpression index compiled
+    | none => do
+        let nil ← mkAppOptM ``List.nil #[some (← inferType expr)]
+        pure (← KernelReadBack.readBackQuotedPair index run nil).1
   unless ← hasChanged expr normalizedExpr do
     return none
   let checked ← certifyResult "cas_nf" run normalizedExpr
@@ -97,9 +110,16 @@ private def normalizeWithSide
   let index := (← whnfD (← inferType expr)).appArg!
   let pipeline ← mkAppOptM ``Verified.Expr.sideConditionPipeline #[some index, none]
   let run ← mkAppM ``Verified.Expr.SidePipeline.run #[pipeline, expr]
-  let (normalizedExpr, nonzero) ← KernelReadBack.readBackQuotedPair index
-    (← mkAppM ``Verified.Expr.Alg.NormResult.expr #[run])
-    (← mkAppM ``Verified.Expr.Alg.NormResult.nonzero #[run])
+  let (normalizedExpr, nonzero) ←
+    match ← compiledInput? index expr with
+    | some data =>
+        let compiled := (Verified.Expr.sideConditionPipeline (ι := ℕ)).run data
+        pure (← KernelReadBack.quoteNatExpression index compiled.expr,
+          ← KernelReadBack.quoteNatList index compiled.nonzero)
+    | none =>
+        KernelReadBack.readBackQuotedPair index
+          (← mkAppM ``Verified.Expr.Alg.NormResult.expr #[run])
+          (← mkAppM ``Verified.Expr.Alg.NormResult.nonzero #[run])
   unless ← hasChanged expr normalizedExpr do
     return none
   let quoted ← mkAppM ``Verified.Expr.Alg.NormResult.mk #[normalizedExpr, nonzero]

@@ -116,18 +116,18 @@ def headlineBridge (ρ reflected term : Expr) : MetaM Expr := do
     throwError "the printed term differs from the evaluation of its reflected expression"
   instantiateMVars goal
 
-/-- A proof of `∀ i, eval ρ (G i) = g i`, where `G` is a vector literal of `n` reflected
-expressions and `g` the vector literal of their elaborated `exprTerm`s at the variables of `ρ`,
-entry by entry as `headlineBridge` proves one. -/
-def headlineBridgeEntries (n : Nat) (ρ G g : Expr) : MetaM Expr := do
-  let goal ← mkFreshExprSyntheticOpaqueMVar (← withLocalDeclD `i (quotedVariableType n) fun i ↦ do
-    mkForallFVars #[i] (← mkEq (← mkAppM ``Verified.Expr.eval #[ρ, mkApp G i]) (mkApp g i)))
-  let remaining ← Tactic.KernelReadBack.withSuppressedMessagesMeta <|
-    Tactic.KernelReadBack.runTacticOnGoal goal.mvarId!
-      (← `(tactic| (intro i; fin_cases i <;> $(← headlineBridgeSyntax))))
-  unless remaining.isEmpty do
-    throwError "a printed entry differs from the evaluation of its reflected expression"
-  instantiateMVars goal
+/-- A proof of `goal`, a statement `∀ i : Fin n, P i`, from the proofs of `P 0, …, P (n - 1)`. -/
+def headlineEntries (goal : Expr) (proofs : Array Expr) : MetaM Expr := do
+  let proof ← mkFreshExprSyntheticOpaqueMVar goal
+  let cases ← Tactic.KernelReadBack.runTacticOnGoal proof.mvarId!
+    (← `(tactic| (intro i; fin_cases i)))
+  unless cases.length == proofs.size do
+    throwError "a statement about {cases.length} entries has {proofs.size} proofs"
+  for entry in cases, entryProof in proofs do
+    unless ← isDefEq (← entry.getType) (← inferType entryProof) do
+      throwError "a printed entry differs from the evaluation of its reflected expression"
+    entry.assign entryProof
+  instantiateMVars proof
 
 /-- The tactic that proves reflected conditions whose real facts, once unfolded, are each a
 hypothesis, a fact of `positivity`, or the nonzero fact of a positive hypothesis: the hypotheses

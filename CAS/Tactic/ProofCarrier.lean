@@ -52,13 +52,13 @@ failure report that suggests a call, such as a larger `maxRecDepth` or a deeper 
 subdivision, gives one that parses as written and keeps the user's configuration; none is
 promised to succeed.
 
-The walk over a dependency closure is Lean's own `CollectAxioms` computation, which
-`axiomClosures` runs with one cache for a list of constants, and `cachedKernelLemma?` repeats the
-lookup of `Lean.Meta.mkAuxLemma`. Ours are the closing discipline and the axiom policy on top of
-them. `cacheClosedProof` checks a closed proof synchronously in the kernel as an auxiliary theorem
-(through `mkKernelAuxLemma`) and returns its constant. The search for carriers visits a term
-before its subterms. If a subterm's type cannot be inferred outside its original binder context,
-the search skips it and continues into its subterms.
+The walk over a dependency closure (`axiomClosures`) gives the axioms of Lean's `collectAxioms`,
+with one cache for a list of constants and proofs, and `cachedKernelLemma?` repeats the lookup of
+`Lean.Meta.mkAuxLemma`. Ours are the closing discipline and the axiom policy on top of them.
+`cacheClosedProof` checks a closed proof synchronously in the kernel as an auxiliary theorem
+(through `mkKernelAuxLemma`) and returns its constant. The search for carriers visits a term before
+its subterms. If a subterm's type cannot be inferred outside its original binder context, the search
+skips it and continues into its subterms.
 -/
 
 public meta section
@@ -256,50 +256,130 @@ def isDefEqReadOnly (lhs rhs : Expr) : TacticM Bool := do
         throw error
       return false
 
+/-! ## Sharing
+
+A proof assembled by tactics can hold tens of copies of a subterm: 4.0 million objects for 304
+thousand distinct terms in the solution of `x ^ 3 - 3 x y ^ 2 = 1 ∧ 3 x ^ 2 y - y ^ 3 = 0`. The
+kernel caches its results by term, but it has to compare the copies, and it took 10 s on that proof
+as built and 2.5 s after `shareSubterms`. -/
+
+/-- `expression` with one object for all the equal subterms, binder names included. The walk visits
+each distinct subterm once and only compares its copies, where `ShareCommon.shareCommon'` visits
+every copy. Metadata does not count in the comparison, so this is for proofs, not for terms that
+are printed. -/
+partial def shareSubterms (expression : Expr) : Expr :=
+  (visit expression |>.run {}).1
+where
+  /-- The object that stands for `e`. -/
+  visit (e : Expr) : StateM (Std.HashMap ExprStructEq Expr) Expr := do
+    if let some shared := (← get)[ExprStructEq.mk e]? then return shared
+    let shared ← match e with
+      | .app f a => pure (e.updateApp! (← visit f) (← visit a))
+      | .lam _ t b _ => pure (e.updateLambdaE! (← visit t) (← visit b))
+      | .forallE _ t b _ => pure (e.updateForallE! (← visit t) (← visit b))
+      | .letE _ t v b _ => pure (e.updateLetE! (← visit t) (← visit v) (← visit b))
+      | .mdata _ b => pure (e.updateMData! (← visit b))
+      | .proj _ _ b => pure (e.updateProj! (← visit b))
+      | _ => pure e
+    modify (·.insert ⟨shared⟩ shared)
+    return shared
+
 /-! ## Axiom closures
 
 `collectAxioms` computes the axioms of the dependency closure of one constant and starts from an
 empty cache on every call. Imported constants cost a lookup (their axioms are recorded with their
 module), but the auxiliary theorems that the routes add to the current module, such as
-`_proof_N` and `_evidence_N`, are walked again for every constant that reaches them: auditing the
-`k` constants of a proof one at a time walks a large certificate up to `k` times.
-`axiomClosures` runs Lean's own algorithm once for a whole list of
-constants, with one cache, as Lean does when it records the axioms of a module. -/
+`_proof_N` and `_evidence_N`, are walked again for every constant that reaches them, and each walk
+visits every copy of a subterm. `axiomClosures` walks the closure of a whole list of constants
+once and visits equal subterms of a proof once (`distinctConstants`). -/
 
-/-- The axioms of the dependency closures of `constants`, one array per constant, sorted by
-`Name.lt`: Lean's `collectAxioms` computation with one cache shared by the whole list.
+/-- The constants of `expression`, in the order of a depth-first walk: the array of
+`Expr.getUsedConstants`. That function visits a subterm once per object in memory, and a proof
+assembled by tactics can hold tens of copies of the same subterm (1.8 million objects, 33 thousand
+distinct terms, for the Fourier coefficients of `sin x ^ 10`); this walk visits equal subterms
+once. -/
+partial def distinctConstants (expression : Expr) : Array Name :=
+  (visit expression |>.run ({}, {}, #[])).2.2.2
+where
+  /-- Add a constant that has not been met. -/
+  add (name : Name) : StateM (Std.HashSet Expr × NameSet × Array Name) Unit :=
+    modify fun (seen, names, found) ↦
+      if names.contains name then (seen, names, found)
+      else (seen, names.insert name, found.push name)
+  /-- Walk the subterms that have not been met. -/
+  visit (e : Expr) : StateM (Std.HashSet Expr × NameSet × Array Name) Unit := do
+    match e with
+    | .const name _ => add name
+    | .bvar .. | .fvar .. | .mvar .. | .sort .. | .lit .. => return
+    | _ =>
+      if (← get).1.contains e then return
+      modify fun (seen, rest) ↦ (seen.insert e, rest)
+      match e with
+      | .app f a => visit f; visit a
+      | .lam _ t b _ | .forallE _ t b _ => visit t; visit b
+      | .letE _ t v b _ => visit t; visit v; visit b
+      | .mdata _ b => visit b
+      | .proj structName _ b => add structName; visit b
+      | _ => return
 
-A constant reached through a cycle (inductive types and their constructors, mutually recursive
-unsafe definitions) inside the walk of an earlier constant of the list may receive the smaller
-entry cached during that walk; the axioms it misses are then in the entry of an earlier
-constant. The union of the entries of every prefix of the list is therefore the one that
-`collectAxioms` gives, and an audit that asks, constant by constant in order, for the first one
-whose closure contains a given axiom (`axiomAudit`, `firstIncomplete?`) reaches the same
-verdict as with `collectAxioms`. -/
-def axiomClosures (constants : Array Name) : MetaM (Array (Array Name)) := do
-  let env ← getEnv
+/-- The constants that a declaration mentions: those of its type and its value, and the constructors
+of an inductive type. -/
+def declaredConstants (info : ConstantInfo) : Array Name :=
+  distinctConstants info.type ++ match info with
+    | .inductInfo v => v.ctors.toArray
+    | _ => ((info.value? (allowOpaque := true)).map distinctConstants).getD #[]
+
+/-- The axioms of the dependency closure of `name` that the walk meets for the first time. The state
+holds the constants visited and the axioms met; `exported?` gives the recorded axioms of an imported
+constant and `find?` the declaration of another one. -/
+partial def newAxioms (exported? : Name → Option (Array Name)) (find? : Name → Option ConstantInfo)
+    (name : Name) : StateM (NameSet × NameSet) (Array Name) := do
+  if (← get).1.contains name then return #[]
+  modify fun (visited, met) ↦ (visited.insert name, met)
+  let meet (axioms : Array Name) : StateM (NameSet × NameSet) (Array Name) := do
+    let (visited, met) ← get
+    let fresh := axioms.filter (!met.contains ·)
+    set (visited, fresh.foldl .insert met)
+    return fresh
+  if let some axioms := exported? name then return ← meet axioms
+  let some info := find? name | return #[]
+  let mut found ← if info matches .axiomInfo _ then meet #[name] else pure #[]
+  for used in declaredConstants info do
+    found := found ++ (← newAxioms exported? find? used)
+  return found
+
+/-- Run `newAxioms` on the constants of a list in order, in the private view of the environment
+that the kernel has checked, and stop where `stop` holds of a constant's axioms. The entries are
+sorted by `Name.lt`. The union of the entries of every prefix of the list is the set that
+`collectAxioms` gives for its constants, so an audit that asks, constant by constant in order, for
+the first one whose closure contains a given axiom (`axiomAudit`, `firstIncomplete?`) reaches the
+same verdict as with `collectAxioms`. -/
+def axiomClosures (constants : Array Name) (stop : Array Name → Bool := fun _ ↦ false) :
+    MetaM (Array (Name × Array Name)) := do
+  let env := (← getEnv).setExporting false
   let exported := exportedAxiomsExt.getState (asyncMode := .mainOnly) env
-  return CollectAxioms.runM (env.setExporting false) do
-    constants.mapM (CollectAxioms.collectAndGet exported.find?)
-
-/-- The first constant of `constants` whose dependency closure contains `sorryAx`, with the
-shared cache of `axiomClosures`; the constants after it are not walked. -/
-def firstIncomplete? (constants : Array Name) : MetaM (Option Name) := do
-  let env ← getEnv
-  let exported := exportedAxiomsExt.getState (asyncMode := .mainOnly) env
-  return CollectAxioms.runM (env.setExporting false) do
+  let checked := env.checked.get
+  let walk : StateM (NameSet × NameSet) (Array (Name × Array Name)) := do
+    let mut entries := #[]
     for name in constants do
-      let axioms ← CollectAxioms.collectAndGet exported.find? name
-      if axioms.any (fun ax ↦ (mkConst ax).hasSorry) then
-        return some name
-    return none
+      let axioms ← newAxioms (exported.find? env) checked.find? name
+      entries := entries.push (name, axioms.qsort Name.lt)
+      if stop axioms then break
+    return entries
+  return (walk.run ({}, {})).1
+
+/-- The first constant of `constants` whose dependency closure contains `sorryAx`; the constants
+after it are not walked. -/
+def firstIncomplete? (constants : Array Name) : MetaM (Option Name) := do
+  let hasHole (axioms : Array Name) : Bool := axioms.any fun ax ↦ (mkConst ax).hasSorry
+  return ((← axiomClosures constants hasHole).find? (hasHole ·.2)).map (·.1)
 
 /-- Reject expressions that depend transitively on declarations containing proof holes. -/
 def rejectIncompleteDependencies (description : String) (expression : Expr) : MetaM Unit :=
   withTraceNode `cas.profile.axioms (fun _ ↦ return m!"dependency audit: {description}") do
     -- Elaborating a proof can hide a recovered hole in an auxiliary theorem.
     -- Inspect transitive dependencies as well as the returned expression itself.
-    if let some name ← firstIncomplete? expression.getUsedConstants then
+    if let some name ← firstIncomplete? (distinctConstants expression) then
       throwError "{description} depends on incomplete declaration {name}"
 
 /-! ## Axiom policy
@@ -325,7 +405,7 @@ def axiomAudit (expressions : Array Expr) : MetaM (Array (Name × Name) × Array
     let mut unknown : Array Name := #[]
     let mut visited : NameSet := {}
     for expression in expressions do
-      for constant in expression.getUsedConstants do
+      for constant in distinctConstants expression do
         if visited.contains constant then continue
         visited := visited.insert constant
         if (checked.find? constant).isNone then
@@ -333,7 +413,7 @@ def axiomAudit (expressions : Array Expr) : MetaM (Array (Name × Name) × Array
         else
           accepted := accepted.push constant
     let mut found : Array (Name × Name) := #[]
-    for constant in accepted, axioms in ← axiomClosures accepted do
+    for (constant, axioms) in ← axiomClosures accepted do
       for axiomName in axioms do
         unless standardAxioms.contains axiomName || found.any (·.1 == axiomName) do
           found := found.push (axiomName, constant)
@@ -351,13 +431,14 @@ def kernelClean (expressions : Array Expr) : MetaM Bool := do
   return found.isEmpty && unknown.isEmpty
 
 /-- Add a theorem under a fresh auxiliary name, outside the auxiliary-lemma cache, and check it
-in the kernel now. Natively checked certificates use this, so that no later request for the same
-statement can receive them from the cache. -/
+in the kernel now, with the subterms of its proof shared (`shareSubterms`). Natively checked
+certificates use this, so that no later request for the same statement can receive them from the
+cache. -/
 def addUncachedTheorem (levelParams : List Name) (type value : Expr) (kind : Name) :
     MetaM Name := do
   let name ← mkAuxDeclName (kind := kind)
   withOptions (fun options ↦ debug.skipKernelTC.set (Elab.async.set options false) false) do
-    addDecl <| .thmDecl { name, levelParams, type, value }
+    addDecl <| .thmDecl { name, levelParams, type, value := shareSubterms value }
   return name
 
 /-- The theorem the auxiliary-lemma cache holds for `type`, if it depends only on the standard
@@ -383,9 +464,11 @@ def cachedKernelLemma? (levelParams : List Name) (type : Expr) : MetaM (Option N
 depends on an axiom outside `standardAxioms` (an input of the caller) is checked under a fresh
 name and kept out of the cache, whose users expect kernel-only lemmas. A cache hit that depends
 on such an axiom is not reused: the proof is checked under a fresh name, which also replaces the
-cache entry for the current privacy. -/
+cache entry for the current privacy. The kernel checks the proof with its subterms shared
+(`shareSubterms`). -/
 def mkKernelAuxLemma (levelParams : List Name) (type value : Expr) (kind : Name) :
     MetaM Name := do
+  let value := shareSubterms value
   unless ← kernelClean #[type, value] do
     return ← addUncachedTheorem levelParams type value kind
   let before ← getEnv

@@ -150,8 +150,9 @@ the bases of the real powers are certified positive (`SignCert.check`). A round 
 enclosure goes on to the next one. Each round starts with `Core.checkSystem`, so that the heartbeat
 limit and a cancellation stop the search between rounds, and an exponential or a natural power
 whose logarithm may exceed `maxExponent maxBits` stops it before the round's enclosure
-(`oversized?`). -/
-def sign (expr : Verified.Expr (Fin 0)) (maxBits : ℕ) : CoreM Outcome := do
+(`oversized?`). The search runs the rounds from `start` up to and without `stop`. -/
+def sign (expr : Verified.Expr (Fin 0)) (maxBits : ℕ) (start : ℕ := 0)
+    (stop : ℕ := rounds maxBits) : CoreM Outcome := do
   let step (r : ℕ) : StateT Outcome CoreM (Option Outcome) := do
     Core.checkSystem "the sign search"
     let p := ladder r
@@ -164,9 +165,29 @@ def sign (expr : Verified.Expr (Fin 0)) (maxBits : ℕ) : CoreM Outcome := do
     | _, _ =>
         set (Outcome.unbounded p)
         return none
-  match ← (DigitsEval.firstRound? (rounds maxBits) step).run (.undecided none) with
+  match ← (DigitsEval.firstRound? (stop - start) (step <| start + ·)).run (.undecided none) with
   | (some (_, outcome), _) => return outcome
   | (none, last) => return last
+
+/-- The rounds of the sign search that run before the zero search (`signOrZero`): 59, 118 and 236
+bits. A value that they do not separate from `0` is `0` or below about `2 ^ (-236)`. -/
+def roundsBeforeZero : ℕ := 3
+
+/-- The sign search on `expr`, with the zero search `zero` after `roundsBeforeZero` rounds: the
+outcome of the sign search and the result of the zero search, `none` when a round decides the sign
+or stops at an oversized exponent. The later rounds, up to 2048 bits by default, cost seconds on
+a value that is `0`, so they run only when the zero search fails; the outcome is then that of all
+the rounds. -/
+def signOrZero {α : Type} (expr : Verified.Expr (Fin 0)) (maxBits : ℕ)
+    (zero : CoreM (Except String α)) : CoreM (Outcome × Option (Except String α)) := do
+  let settled (outcome : Outcome) := outcome matches .decided .. | .oversized ..
+  let early := min roundsBeforeZero (rounds maxBits)
+  let first ← sign expr maxBits (stop := early)
+  if settled first then return (first, none)
+  let found ← zero
+  if found matches .ok _ then return (first, some found)
+  let last ← if early < rounds maxBits then sign expr maxBits (start := early) else pure first
+  return (last, if settled last then none else some found)
 
 /-- The refusal of a search that ends with `outcome`, which is not `.decided`, under the name
 `command`, with `unsettled` as the reason of a last enclosure that excludes `0`. -/

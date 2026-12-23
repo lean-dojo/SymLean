@@ -21,7 +21,7 @@ The endpoints are the real roots of $lhs - rhs$. The rational ones are written e
 
 - For an affine relation, and for an equation of degree at most 2, the theorem is `∀ x : ℝ, rel ↔ P x` for the printed condition `P x`. Otherwise it is `∃ ρ, (bounds on ρ 0, ρ 1, …) ∧ ∀ x : ℝ, rel ↔ P x`, and `∃ ρ` is dropped when every root is rational. The theorem may write the relation and the condition in an equivalent form: `x^3 - x ≥ 0` as `x ≤ x ^ 3`, and a closed interval as an open one together with its endpoints.
 - The two sides are polynomials in ‹x› alone with rational coefficients, of any degree. The search for the real roots works with cells, intervals with no root or exactly one, and a relation that needs more than 1024 cells is refused.
-- A quotient `p / q` compared with 0 is reduced through the product `p * q`, which has the same sign as `p / q` under Lean’s convention `p / 0 = 0`.
+- A quotient `p / q` compared with 0 is reduced through the product `p * q`, which has the same sign as `p / q` under Lean’s convention `p / 0 = 0`. A zero of `q` therefore satisfies `=`, `≤` and `≥`, and the row Poles of the report lists these points.
 - A relation that holds for every ‹x› gives `True`, and one that holds for none gives `False`.
 - There are no options. In a proof, [[cas]] proves a sign condition that holds for every ‹x›, such as `∀ x : ℝ, 0 < x ^ 2 - x + 1`, but not the equivalence of the report.
 
@@ -81,6 +81,14 @@ A quotient, through the product of its numerator and denominator:
 
 ```lean
 #cas [reduce x] ((x - 1) / (x + 2) > 0)
+```
+
+---
+
+With `≤`, the zero of the denominator belongs to the solution set, since the quotient is 0 there in Lean:
+
+```lean
+#cas [reduce x] ((x - 1) / (x - 2) ≤ 0)
 ```
 
 ---

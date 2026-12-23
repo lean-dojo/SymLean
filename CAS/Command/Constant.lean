@@ -34,22 +34,22 @@ of `N` resolves, such as `√2 √8 = 4`.
 
 The backends registered for the mode `sign` (`Tactic.RouteRegistry.runCommandBackends`) run first.
 `CAS.Constant.Search.sign` finds a sign certificate outside the kernel, at the first round of the
-precision ladder of `CAS/Constant/Sign.lean` whose enclosure of `CAS.Constant.expLog e` excludes
-`0` and certifies the bases of the real powers positive. `Search.signProof` has
-the kernel decide the certificate's check, and `SignCert.pos` or `SignCert.neg` gives the sign of
-`Verified.Expr.eval`, which `Digits.cleanProof` restates in real notation. A difference `a - b` is
-then moved across with `lt_of_sub_pos` or `lt_of_sub_neg`. When the rounds within
-`cas.constant.maxBits` do not separate the value from `0`, `CAS.Constant.Search.zeroWithProvider`
-looks for a zero certificate (`CAS.Constant.ZeroCert`), with the name of the annihilator provider
-whose membership it uses, which the report gives; `Search.zeroProof` has the kernel decide its
-check, `ZeroCert.eval_eq_zero` gives `e = 0`, and `eq_of_sub_eq_zero` gives `a = b`. When it
-finds none, the answer search (`CAS.Constant.Search.answer`) rewrites the degenerate nodes of `e`,
-such as `log 0` or `x / 0`, by their values and answers the rewritten expression, and
-`Search.answerProof` has the kernel decide the check of the answer (`CAS.Constant.Answer`). When it
-finds none either, the identity path (`CAS.Constant.Search.identity`) has the kernel certify that
-the side-conditioned pipeline of the identity routes reduces `e` to `0`, with sign certificates of
-its side conditions. A value without an answer is refused, with the last enclosure and the reason
-of the zero search.
+precision ladder of `CAS/Constant/Sign.lean` whose enclosure of `CAS.Constant.expLog e` excludes `0`
+and certifies the bases of the real powers positive. `Search.signProof` has the kernel decide the
+certificate's check, and `SignCert.pos` or `SignCert.neg` gives the sign of `Verified.Expr.eval`,
+which `Digits.cleanProof` restates in real notation. A difference `a - b` is then moved across with
+`lt_of_sub_pos` or `lt_of_sub_neg`. When the first rounds (`Search.roundsBeforeZero`) do not
+separate the value from `0`, `CAS.Constant.Search.zeroWithProvider` looks for a zero certificate
+(`CAS.Constant.ZeroCert`), with the name of the annihilator provider whose membership it uses, which
+the report gives, and the later rounds, within `cas.constant.maxBits`, run only when it finds none
+(`Search.signOrZero`); `Search.zeroProof` has the kernel decide its check, `ZeroCert.eval_eq_zero`
+gives `e = 0`, and `eq_of_sub_eq_zero` gives `a = b`. When it finds none, the answer search
+(`CAS.Constant.Search.answer`) rewrites the degenerate nodes of `e`, such as `log 0` or `x / 0`, by
+their values and answers the rewritten expression, and `Search.answerProof` has the kernel decide
+the check of the answer (`CAS.Constant.Answer`). When it finds none either, the identity path
+(`CAS.Constant.Search.identity`) has the kernel certify that the side-conditioned pipeline of the
+identity routes reduces `e` to `0`, with sign certificates of its side conditions. A value without
+an answer is refused, with the last enclosure and the reason of the zero search.
 
 `#cas [round]` runs `CAS.Constant.Search.round`, the rounding search of
 `CAS/Constant/Search/Round.lean`, with `FloatFormat.ieee` of the widths of the format, and
@@ -150,10 +150,12 @@ def certificate (a : Answer) : String :=
   | .zero c => Search.summary c
   | .sign c => s!"an enclosure [{Search.renderShort c.lo false}, \
       {Search.renderShort c.hi true}] at {c.precision.bits} bits"
+  | .point p => s!"the enclosure [0, 0] at {p.bits} bits"
   | .rewrite .. => ""
 
-/-- Report the answer `a` of `#cas [sign]` that rewrites degenerate nodes of `expression`. -/
-def logRewritten (input : Syntax) (expression : Verified.Expr (Fin 0)) (a : Answer) :
+/-- Report the answer `a` of `#cas [sign]`: an enclosure `[0, 0]`, or a rewrite of degenerate nodes
+of `expression`. -/
+def logAnswer (input : Syntax) (expression : Verified.Expr (Fin 0)) (a : Answer) :
     CommandElabM Unit := do
   let name := Search.theoremOf a
   let (statement, rewrites, report) ← liftTermElabM do
@@ -171,10 +173,14 @@ def logRewritten (input : Syntax) (expression : Verified.Expr (Fin 0)) (a : Answ
       | .neg => "negative"
       | .zero => "zero"
     outputType := "certified sign"
-    furtherResults := #[("Theorem", statement), ("Rewrites", rewrites),
-      ("Certificate", certificate a)]
+    furtherResults := #[("Theorem", statement)] ++
+      (if a matches .rewrite .. then #[("Rewrites", rewrites)] else #[]) ++
+      #[("Certificate", certificate a)]
   } #[
-    computationNode "Certified answer search" #[
+    if a matches .point _ then computationNode "Certified enclosure" #[
+      m!"The interval evaluator encloses the value in [0, 0]",
+      m!"Guarantee: the kernel checked that enclosure"]
+    else computationNode "Certified answer search" #[
       m!"The sign and the zero search found no certificate; the answer search rewrote the \
         degenerate nodes by the values of Mathlib's total functions and answered the rewritten \
         expression",
@@ -189,19 +195,25 @@ def logSign (input : Syntax) : CommandElabM Unit := do
   if ← Tactic.RouteRegistry.runCommandBackends `sign (← getRef) then return
   let expression ← Digits.parseClosed "sign" input
   let maxBits := Search.cas.constant.maxBits.get (← getOptions)
-  let outcome ← liftCoreM <| Search.sign expression maxBits
+  let (outcome, searched) ← liftCoreM <|
+    Search.signOrZero expression maxBits (Search.zeroWithProvider expression maxBits)
   let .decided round cert := outcome
     | if outcome matches .oversized .. then
         throwErrorAt input (Search.refusal "sign" maxBits outcome)
-      let noCertificate (reason : MessageData) := throwErrorAt input
-        m!"{Search.refusal "sign" maxBits outcome}\nNo zero certificate: {reason}."
-      match ← liftCoreM <| Search.zeroWithProvider expression maxBits with
+      if let some a := Search.point? expression then
+        return ← logAnswer input expression a
+      let noCertificate (reason : MessageData) : CommandElabM Unit := do
+        -- The outcome of all the rounds: a zero certificate stops the sign search early.
+        let outcome ← liftCoreM <| Search.sign expression maxBits
+        throwErrorAt input
+          m!"{Search.refusal "sign" maxBits outcome}\nNo zero certificate: {reason}."
+      match searched.getD (.error "") with
       | .ok (c, provider) =>
         try logZero input expression c provider catch e => noCertificate e.toMessageData
       | .error reason =>
         let found ← liftCoreM <| Search.answer maxBits Search.maxRewrites expression true
         if let some a := found then
-          try logRewritten input expression a catch e => noCertificate e.toMessageData
+          try logAnswer input expression a catch e => noCertificate e.toMessageData
           return
         let identity ← liftTermElabM do
           Search.identity expression (← quoteVerifiedExpr expression) maxBits
@@ -354,22 +366,55 @@ def logRound (input format : Syntax) (modeName : Option Ident) : CommandElabM Un
     report
   ]
 
+/-- The rounds of `N` after its first five, of at most `4 · bits` bits, for a value whose sign the
+sign search decides at `bits` bits: the first `digits` digits at the first round that resolves
+them, and the enclosure of the last round tried. -/
+def smallDigits (digits bits : ℕ) (expression : Verified.Expr (Fin 0)) :
+    CommandElabM (Option (DigitsEval.Precision × Digits.Outcome) × Option RationalInterval) := do
+  let base := DigitsEval.precisionFor digits
+  let mut last := none
+  for r in [5:64] do
+    let p := base.doubled r
+    if 4 * bits < p.bits then break
+    let some I := DigitsEval.eval p DigitsEval.closedEnv (Digits.enclosed p expression).1 | break
+    if let some outcome := Digits.resolve? digits I then return (some (p, outcome), some I)
+    last := some I
+  return (none, last)
+
 /-- The exact value of `#cas [N d] e` when no round of `N` resolves its `d` digits, as for a value
 on a decimal boundary: the first of `0`, when the enclosure at the first precision of `N` holds it,
 and the decimal `q` of `d` significant digits nearest its midpoint that `Search.exact` proves equal
 to `e`. It declines every other command, and a value that the search does not prove or whose search
-throws, which `N` then certifies with the enclosure. -/
+throws, which `N` then certifies with the enclosure. A value that the enclosure at the first
+precision does not separate from `0` first goes through `Search.signOrZero`, with the search of `0`
+as its zero search, and when that gives a sign, through `smallDigits`, whose last enclosure then
+gives `q`. -/
 @[cas_route N]
 def exactDigits : Tactic.RouteRegistry.CommandBackend := fun stx ↦ do
   let `(#cas [N $digits:num] $input:term) := stx | return false
   let expression ← Digits.parseClosed "N" input
   let some I := DigitsEval.eval (DigitsEval.precisionFor digits.getNat) DigitsEval.closedEnv
       expression | return false
-  let (m, k) := Search.significant ((I.lo + I.hi) / 2) digits.getNat round
   let maxBits := Search.cas.constant.maxBits.get (← getOptions)
-  let candidates := ((if I.lo ≤ 0 ∧ 0 ≤ I.hi then [0] else []) ++ [(m / 10 ^ k : ℚ)]).eraseDups
+  let exact (q : ℚ) : CoreM (Except String Answer) :=
+    try Search.exact expression maxBits q catch _ => pure (.error "")
+  let mut J := I
+  let mut zero := none
+  if I.lo ≤ 0 ∧ 0 ≤ I.hi then
+    let (outcome, searched) ← liftCoreM (Search.signOrZero expression maxBits (exact 0))
+    zero := searched
+    if let .decided _ cert := outcome then
+      let (resolved, last) ← smallDigits digits.getNat cert.precision.bits expression
+      if let some (p, outcome) := resolved then
+        Digits.reportDigits (← getRef) digits.getNat input expression p outcome
+        return true
+      J := last.getD I
+  let (m, k) := Search.significant ((J.lo + J.hi) / 2) digits.getNat round
+  let candidates := ((if J.lo ≤ 0 ∧ 0 ≤ J.hi then [0] else []) ++
+    [(m : ℚ) / (10 : ℚ) ^ k]).eraseDups
+  let searched := zero
   let some (q, a) ← candidates.findSomeM? fun q ↦ do
-      match ← try liftCoreM (Search.exact expression maxBits q) catch _ => pure (.error "") with
+      match ← liftCoreM (if q = 0 then searched.getDM (exact 0) else exact q) with
       | .ok a => pure (some (q, a))
       | .error _ => pure none
     | return false
@@ -423,57 +468,57 @@ size of the zero certificate and the annihilator provider whose membership it us
 the rewrites with the Mathlib lemmas that give them.
 
 ## Conditions and limits
-`e` is closed and uses the calculator grammar of `#cas`, as for `#cas [N d]`. The sign is read
-off an interval enclosure at 59, 118, 236, … bits, doubling until the enclosure excludes `0` or
-the bits exceed `cas.constant.maxBits`. A value that the last round does not separate from `0`
-goes to the zero search, which proves `e = 0` from the relations `(√a) ^ 2 = a` and
-`(a ^ (p / q)) ^ q = a ^ p` of the square roots and rational powers whose radicand or base is
-certified positive, by a Gröbner basis of these relations and products with conjugates. When
-these do not suffice, it adds the relations `∏ uᵢ ^ kᵢ = ∏ uⱼ ^ (-kⱼ)` between these roots, with
-integers `k` of height at most 4 on at most 3 roots, that it proves the same way, such as
-`∛(2/9) = ∛2 ∛(1/9)` for Ramanujan's `∛(∛2 - 1) = ∛(1/9) - ∛(2/9) + ∛(4/9)`, and it identifies
-`f a` with `f b` when it proves `a = b`, as `exp (√2 √2)` with `exp 2`. It uses the functional
-equations of `exp` and `log` the same way: `exp u`, `e`, `log a` and `a ^ b`, for a certified
-positive `a` and an exponent `b` that is no rational literal, are `exp x` for `x = u`, `1`, `log a`
-and `log a * b`, and for a relation `∑ kᵢ xᵢ = 0` between these `x`, with the same bounds on `k`,
-the search proves `∑ kᵢ xᵢ = 0` or `∏ yᵢ ^ kᵢ = ∏ yⱼ ^ (-kⱼ)` for `yᵢ = exp xᵢ` and adds the
-other, as in `log 6 = log 2 + log 3`, `exp √3 ^ 2 = exp √12` and `exp (π e) = exp π ^ e`. A
-package can propose more relations, and a multiplier with cofactors, with
-`@[cas_route relation]` and `@[cas_route annihilator]` (`CAS.Tactic.RouteRegistry`); the search
-checks each proposal before it uses it. SymLean registers no annihilator; with Hex
-(`lake -R -Khex=on build CASHex`), `CASHex.Annihilator` registers one, which factors the facts over
-number fields and proves Cardano's `∛(√5 + 2) - ∛(√5 - 2) = 1`. A zero that needs
-another relation, such as Machin's `4 atan (1/5) - atan (1/239) = π / 4`, is refused with the last
-enclosure, as is a value closer to `0` than the last round resolves. So is a zero whose
-remainder has no root of degree `1` with a conjugate of certified sign and at most 400 terms, such
-as Cardano's without Hex, and one whose certificate has more than 400 terms
-(`Search.maxTerms`), such as `(√2 + √3 + √5 + √7) ^ 2 = 17 + 2 (√6 + √10 + √14 + √15 + √21 + √35)`.
-An expression with an exponent above 120 (`Search.maxDegree`), a natural power or the numerator or
-the denominator of a rational exponent, is refused before the search: the kernel computes powers
-one factor at a time, and the certificate of `4 ^ (1/300) = 2 ^ (1/150)` passes its recursion
-limit. So is an expression whose polynomial over its atoms has more than 600 terms
-(`Search.maxExpansion`), such as `(√2 + √3 + √5 + √7) ^ 30` with 5456, and the search builds no
-conjugate of more than 400 terms. The search does not go back on the root it cancels first, so
-`4 ^ (1/6) - 2 ^ (1/3)` is `zero` and `2 ^ (1/3) - 4 ^ (1/6)` is refused.
-A real power `a ^ b` is enclosed as `exp (log a * b)`, which needs a base `a` certified positive; a
-round where a base, the argument of a logarithm or a divisor is not certified goes on to the next
-round, and after the last one the value goes to the zero search. When neither search answers, a
+`e` is closed and uses the calculator grammar of `#cas`, as for `#cas [N d]`. The sign is read off
+an interval enclosure at 59, 118 and 236 bits, at the first round that excludes `0`. A value that
+these three rounds do not separate from `0` goes to the zero search, and the later rounds, which
+double the bits up to `cas.constant.maxBits`, run only when that search finds no certificate. The
+zero search proves `e = 0` from the relations `(√a) ^ 2 = a` and `(a ^ (p / q)) ^ q = a ^ p`
+of the square roots and rational powers whose radicand or base is certified positive, by a Gröbner
+basis of these relations and products with conjugates. When these do not suffice, it adds the
+relations `∏ uᵢ ^ kᵢ = ∏ uⱼ ^ (-kⱼ)` between these roots, with integers `k` of height at most 4 on
+at most 3 roots, that it proves the same way, such as `∛(2/9) = ∛2 ∛(1/9)` for Ramanujan's
+`∛(∛2 - 1) = ∛(1/9) - ∛(2/9) + ∛(4/9)`, and it identifies `f a` with `f b` when it proves `a = b`,
+as `exp (√2 √2)` with `exp 2`. It uses the functional equations of `exp` and `log` the same way:
+`exp u`, `e`, `log a` and `a ^ b`, for a certified positive `a` and an exponent `b` that is no
+rational literal, are `exp x` for `x = u`, `1`, `log a` and `log a * b`, and for a relation
+`∑ kᵢ xᵢ = 0` between these `x`, with the same bounds on `k`, the search proves `∑ kᵢ xᵢ = 0` or
+`∏ yᵢ ^ kᵢ = ∏ yⱼ ^ (-kⱼ)` for `yᵢ = exp xᵢ` and adds the other, as in `log 6 = log 2 + log 3`,
+`exp √3 ^ 2 = exp √12` and `exp (π e) = exp π ^ e`. A package can propose more relations, and a
+multiplier with cofactors, with `@[cas_route relation]` and `@[cas_route annihilator]`
+(`CAS.Tactic.RouteRegistry`); the search checks each proposal before it uses it. SymLean registers
+no annihilator; with Hex (`lake -R -Khex=on build CASHex`), `CASHex.Annihilator` registers one,
+which factors the facts over number fields and proves Cardano's `∛(√5 + 2) - ∛(√5 - 2) = 1`. A zero
+that needs another relation, such as Machin's `4 atan (1/5) - atan (1/239) = π / 4`, is refused with
+the last enclosure, as is a value closer to `0` than the last round resolves. So is a zero that no
+product with conjugates of certified sign and at most 400 terms reaches, such as Cardano's without
+Hex, and one whose certificate has more than 400 terms (`Search.maxTerms`), such as
+`(√2 + √3) ^ 40 = (5 + 2 √2 √3) ^ 20`. An expression with an exponent above 10000
+(`Search.maxDegree`), a natural power or the numerator or the denominator of a rational exponent, is
+refused before the search, since the enclosures of such a power take too long, and so is one with a
+sum to a power above 120 (`Search.maxSumDegree`), as `(1 + √2) ^ 200`, whose many terms would take
+the kernel over a minute. An expression whose polynomial over its atoms has more than 600 terms
+(`Search.maxExpansion`), such as `(√2 + √3 + √5 + √7) ^ 30` with 5456, is refused too, and the
+search builds no conjugate of more than 400 terms. The order of the terms does not matter:
+`4 ^ (1/6) - 2 ^ (1/3)` and `2 ^ (1/3) - 4 ^ (1/6)` are `zero` with the same certificate. Large
+exponents of one term cost little, so `√2 ^ 1000 - 2 ^ 500` and `4 ^ (1/6000) - 8 ^ (1/9000)` are
+`zero` too. A real power `a ^ b` is enclosed as `exp (log a * b)`, which needs a base `a` certified
+positive; a round where a base, the argument of a logarithm or a divisor is not certified goes on to
+the next round, or after the third round to the zero search. When neither search answers, a
 degenerate node is rewritten by the value of Lean's total functions: `x / 0 = 0`, `log 0 = 0`,
-`log (-b) = log b`, `√b = 0` for `b ≤ 0`, `b ^ (n : ℝ) = b ^ n` for an integer `n` and a base
-`b` not certified positive, `0 ^ c = 0` for `c ≠ 0` and `b ^ 0 = 1`, each with the sign of its
-guard from the same searches, and the rewritten expression is answered in turn, with one rewrite
-for each degenerate node and guards at most 4 rewrites deep (`Search.maxRewrites`). So
-`1 / (√2 √2 - 2) + 1` is `1` by `div_zero`. When the rewrites give no answer either, the identity
-path proves `e = 0` when the side-conditioned pipeline of the identity routes reduces `e` to `0`,
-with sign certificates of its side conditions, as `sin 1 ^ 2 + cos 1 ^ 2 = 1` and
-`exp (π e) = exp π ^ e`; it does not take an expression with an exponent above 12
-(`Search.maxIdentityDegree`) or with a node whose polynomial over its atoms may have more than 12
-terms (`Search.maxIdentityExpansion`), such as `(√2 + √3) ^ 4` with 15, since the kernel's run of
-the pipeline is a whnf that heartbeats do not interrupt. At each round, an
-exponential `exp a` or a natural power `a ^ n` whose logarithm, `a` or `n · log |a|`, may exceed
-`16 · cas.constant.maxBits` in absolute value, 32768 by default, is refused before the enclosure,
-even inside a moderate value such as `1 - exp (-50000)`; a power of an interval that contains `0`
-is not checked. Casts such as `((2 : ℕ) : ℝ)` are not read.
+`log (-b) = log b`, `√b = 0` for `b ≤ 0`, `b ^ (n : ℝ) = b ^ n` for an integer `n` and a base `b`
+not certified positive, `0 ^ c = 0` for `c ≠ 0` and `b ^ 0 = 1`, each with the sign of its guard
+from the same searches, and the rewritten expression is answered in turn, with one rewrite for each
+degenerate node and guards at most 4 rewrites deep (`Search.maxRewrites`). So `1 / (√2 √2 - 2) + 1`
+is `1` by `div_zero`. When the rewrites give no answer either, the identity path proves `e = 0` when
+the side-conditioned pipeline of the identity routes reduces `e` to `0`, with sign certificates of
+its side conditions, as `sin 1 ^ 2 + cos 1 ^ 2 = 1` and `exp (π e) = exp π ^ e`; it does not take an
+expression with an exponent above 12 (`Search.maxIdentityDegree`) or with a node whose polynomial
+over its atoms may have more than 12 terms (`Search.maxIdentityExpansion`), such as `(√2 + √3) ^ 4`
+with 15, since the kernel's run of the pipeline is a whnf that heartbeats do not interrupt. At each
+round, an exponential `exp a` or a natural power `a ^ n` whose logarithm, `a` or `n · log |a|`, may
+exceed `16 · cas.constant.maxBits` in absolute value, 32768 by default, is refused before the
+enclosure, even inside a moderate value such as `1 - exp (-50000)`; a power of an interval that
+contains `0` is not checked. Casts such as `((2 : ℕ) : ℝ)` are not read.
 
 ## Options
 `set_option cas.constant.maxBits n` sets the largest working precision in bits, default 2048, and

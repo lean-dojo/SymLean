@@ -309,4 +309,67 @@ Its value has about 1.44 times as many binary digits before or after the point; 
 #guard_msgs (error) in
 #cas [sign] (exp (1 / (sqrt (1 + 1/10^30) - 1) / 10^25))
 
+/-! ## Values that the evaluator computes exactly -/
+
+/--
+info: #cas [sign]
+Domain: closed real expression
+Input (scalar ℝ): (sin (acos 1))
+Output (certified sign): zero
+Theorem: sin (arccos 1) = 0
+Certificate: the enclosure [0, 0] at 59 bits
+-/
+#guard_msgs (info, substring := true) in
+#cas [sign] (sin (acos 1))
+
+/--
+info: #cas [round binary64]
+Domain: closed real expression
+Input (scalar ℝ): (sin 0)
+Output (correctly rounded binary64, nearest): 0x0000000000000000
+-/
+#guard_msgs (info, substring := true) in
+#cas [round binary64] (sin 0)
+
+/--
+info: #cas [N 5]
+Domain: closed real expression
+Input (scalar ℝ): (acos 1)
+Output (exact value): 0
+Theorem: arccos 1 = 0
+-/
+#guard_msgs (info, substring := true) in
+#cas [N 5] (acos 1)
+
+example : Real.arccos 2 = 0 := by cas
+
+/-! ## Digits of small values -/
+
+/--
+info: #cas [N 5]
+Domain: closed real expression
+Input (scalar ℝ): (exp (-1000))
+Output (first 5 significant digits, truncated): 5.0759 × 10^-435
+-/
+#guard_msgs (info, substring := true) in
+#cas [N 5] (exp (-1000))
+
+/--
+info: #cas [N 5]
+Domain: closed real expression
+Input (scalar ℝ): (-1/3 * 10^(-320))
+Output (first 5 significant digits, truncated): -3.3333 × 10^-321
+-/
+#guard_msgs (info, substring := true) in
+#cas [N 5] (-1/3 * 10^(-320))
+
+/--
+info: #cas [N 5]
+Domain: closed real expression
+Input (scalar ℝ): (10^(-320))
+Output (exact value): 1 × 10^-320
+-/
+#guard_msgs (info, substring := true) in
+#cas [N 5] (10^(-320))
+
 end CAS.Examples.Constant.Sign

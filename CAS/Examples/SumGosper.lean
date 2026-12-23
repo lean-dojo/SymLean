@@ -90,7 +90,7 @@ Output (closed form (Gosper)): n/(2*n + 1)
 info: #cas [sum k 2 n]
 Domain: k ∈ [2, n]
 Input (hypergeometric summand): (1 / (k ^ 2 - 1))
-Output (closed form (Gosper)): (n - 1)*(3*n + 2)/(4*n*(n + 1))
+Output (closed form (Gosper)): (n - 1)*(3*n + 2)/(4*n*(n + 1)) for n ≥ 1
 
 [CAS.Command.details] More details
 -/
@@ -218,3 +218,27 @@ are not supported
 -/
 #guard_msgs in
 #cas [sum k 1 n] (a / (k * (k + 1)))
+
+/-! The powers of the summand may be written in any way that `collectPowers` reads. -/
+
+/--
+info: #cas [sum k 1 n]
+Domain: k ∈ [1, n]
+Input (hypergeometric summand): (2^k/6^k*(2*k + 3)/(k*(k + 1)))
+Output (closed form (Gosper)): 1 + (1/3)^n*-(1/(n + 1))
+
+[CAS.Command.details] More details
+-/
+#guard_msgs (info, substring := true) in
+#cas [sum k 1 n] (2^k/6^k*(2*k + 3)/(k*(k + 1)))
+
+/--
+info: #cas [sum k 1 n]
+Domain: k ∈ [1, n]
+Input (hypergeometric summand): (2^(k + 1)*(k - 1)/(k*(k + 1)))
+Output (closed form (Gosper)): -4 + 2^n*4/(n + 1)
+
+[CAS.Command.details] More details
+-/
+#guard_msgs (info, substring := true) in
+#cas [sum k 1 n] (2^(k + 1)*(k - 1)/(k*(k + 1)))

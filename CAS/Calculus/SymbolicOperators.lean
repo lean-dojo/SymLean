@@ -14,11 +14,11 @@ public import CAS.ClosedForm.Expression.FiniteSeries
 
 The symbolic gradient `closedGradient` (notation `∇ₛ`), Laplacian `closedLaplacian`
 (notation `Δₛ`), divergence `closedDivergence`, and curls `closedCurl2`, `closedCurl3` of
-checked expressions, with list forms `closedGradientList` and `closedCurl3List`. They build
-expression trees from `closedPartial`, `Verified.Expr.diff` and the simplifiers `simplify` and
-`trigSimplify`, which preserve evaluation (`eval_simplify`, `eval_trigSimplify`). The definitions
-carry no analytic statement of their own; `CAS.Calculus.Gradient` proves that `closedGradient`
-evaluates to the gradient at a valid point (`closedGradient_eval_eq_gradient`).
+checked expressions, with the list form `closedCurl3List`. They build expression trees from
+`closedPartial`, `Verified.Expr.diff` and the simplifiers `simplify` and `trigSimplify`, which
+preserve evaluation (`eval_simplify`, `eval_trigSimplify`). The definitions carry no analytic
+statement of their own; `CAS.Calculus.Gradient` proves that `closedGradient` evaluates to
+the gradient at a valid point (`closedGradient_eval_eq_gradient`).
 -/
 
 @[expose] public section
@@ -30,10 +30,6 @@ namespace Verified.Expr
 /-- Closed-form symbolic gradient. -/
 def closedGradient {n : Nat} (expr : Verified.Expr (Fin n)) : Fin n → Verified.Expr (Fin n) :=
   fun i ↦ closedPartial i expr
-
-/-- Executable list form of the symbolic gradient in any finite dimension. -/
-def closedGradientList {n : Nat} (expr : Verified.Expr (Fin n)) : List (Verified.Expr (Fin n)) :=
-  (List.finRange n).map fun i ↦ closedPartial i expr
 
 /-- Dimension-parametric symbolic gradient notation. -/
 notation "∇ₛ " e:arg => Verified.Expr.closedGradient e

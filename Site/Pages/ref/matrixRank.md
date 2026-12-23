@@ -13,13 +13,13 @@ tutorials = ["proving"]
 : gives the rank of the matrix ‹A› with rational entries, and proves `‹A›.rank = r`.
 :::
 
-The rank of a matrix is the number of its independent rows, which is also the number of its independent columns. You can use `matrixRank` to check that some vectors are independent, or to count how many conditions in a linear system are really independent. The theorem is about Mathlib’s `Matrix.rank` over $\mathbb{Q}$, and the interesting part is how it is proved. A rank is an equality, so it needs a bound from each side, and the kernel checks one certificate for each. A factorization $A = C F$ through $r$ columns bounds the rank from above, and an $r \times r$ submatrix with nonzero determinant bounds it from below.
+The rank of a matrix is the number of its independent rows, which is also the number of its independent columns. You can use `matrixRank` to check that some vectors are independent, or to count how many conditions in a linear system are really independent. The theorem is about Mathlib’s `Matrix.rank` over $\mathbb{Q}$, and the interesting part is how it is proved. A rank is an equality, so it needs a bound from each side, and the kernel checks one certificate for each. A factorization $A = C F$ through $r$ columns bounds the rank from above, and a left inverse of $C$ with a right inverse of $F$ bounds it from below.
 
 ## Details and Options
 
 - ‹A› is a matrix literal `!![a, b; c, d]` or a list of rows `[[a, b], [c, d]]` of any shape. The entries are closed rational expressions such as `-3/2`, `0.25` or `1/10^15`.
-- The theorem is `A.rank = r` for Mathlib’s `Matrix.rank` over $\mathbb{Q}$. The columns of $C$ are the pivot columns of $A$, and the kernel checks $A = C F$ by evaluation, which gives the upper bound (`Matrix.rank_mul_le_right`). The rows of the minor come from a second elimination, and its nonzero determinant gives the lower bound (`Matrix.rank_of_det_ne_zero`).
-- The tactic [[cas]] proves goals `Matrix.rank A = r` for matrix literals over $\mathbb{Q}$, and refuses a wrong $r$.
+- The theorem is `A.rank = r` for Mathlib’s `Matrix.rank` over $\mathbb{Q}$. One elimination gives the certificate: the columns of $C$ are the pivot columns of $A$, the rows of $F$ are the nonzero rows of the reduced form, the row operations contain a left inverse $L$ of $C$, and the matrix $G$ that selects the pivot columns is a right inverse of $F$. The kernel checks $C F = A$, $L C = 1$ and $F G = 1$ by evaluation, and `CAS.Analysis.Matrix.rank_eq_of_factorization` concludes, over any nontrivial commutative ring.
+- The tactic [[cas]] proves goals `Matrix.rank A = r` for matrix literals with rational entries over $\mathbb{Q}$, $\mathbb{R}$, $\mathbb{C}$ and any other field of characteristic zero, and over `ZMod p`, where it eliminates modulo $p$. For a wrong $r$ it says that the goal is false and gives the rank it proved.
 - There are no options.
 
 ## Examples

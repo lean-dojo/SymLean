@@ -49,17 +49,17 @@ theorem hasGradientAt_eval {n : Nat} (expr : Verified.Expr (Fin n)) (x : ℝ^n)
   rw [closedGradient_eval_eq_gradient expr x h]
   exact (hasFDerivAt_eval expr x h).differentiableAt.hasGradientAt
 
-/-- If `f` is the evaluation of `input`, the symbolic gradient of `input` is `G`, each `G i`
+/-- If `f` is the evaluation of `input`, each component `i` of the symbolic gradient of `input`
 evaluates to `g i` at `ρ` and `input` is valid at `ρ`, then `f` has the gradient `g` at `ρ`. -/
 theorem hasGradientAt_of_closedGradient {n : Nat} {input : Verified.Expr (Fin n)}
-    {G : Fin n → Verified.Expr (Fin n)} (hG : ∀ i, input.closedGradient i = G i)
     {f : EuclideanSpace ℝ (Fin n) → ℝ} (hf : ∀ y : EuclideanSpace ℝ (Fin n), input.eval y = f y)
-    {ρ g : Fin n → ℝ} (hg : ∀ i, (G i).eval ρ = g i) (hvalid : input.ValidAt ρ) :
+    {ρ g : Fin n → ℝ} (hg : ∀ i, (input.closedGradient i).eval ρ = g i)
+    (hvalid : input.ValidAt ρ) :
     HasGradientAt f (WithLp.toLp 2 g) (WithLp.toLp 2 ρ) := by
   have key := hasGradientAt_eval input (WithLp.toLp 2 ρ) hvalid
   convert key using 1
   · exact (funext hf).symm
-  · congr 1; funext i; rw [hG i]; exact (hg i).symm
+  · congr 1; funext i; exact (hg i).symm
 
 end Verified.Expr
 

@@ -6,8 +6,12 @@ Authors: SymLean Team
 
 module
 
+public meta import CAS.Elaboration.DefEq
+public meta import CAS.Tactic.Explanation
+public meta import Lean.Elab.Tactic.Basic
 public meta import Lean.Meta.Basic
 public meta import Lean.Util.Recognizers
+public meta import Mathlib.Lean.Expr.Basic
 
 /-!
 # Goal shapes of the Mathematica-style commands
@@ -21,7 +25,10 @@ power `a ^ b % m`, a coefficient `p.coeff n`, or a quotient or remainder `p / q`
 polynomials, also under universal quantifiers. `ExactTactic` tries that route for these shapes in
 its `algebraStatement` stage, after the determinant stage and the routes of higher priority but
 before its arithmetic routes would expand, for example, a modular power with a huge exponent. A
-refutation (`refute`) by that route or by a registered route ends the search.
+refutation by that route or by a registered route ends the search: `refute` says that the goal is
+false, and only when the kernel has checked a proof of its negation. `relation?` reads
+an order goal `a ≤ b` or `a < b` over `ℝ`, with `≥` and `>` unfolded, for the sign routes of
+`CAS.Command.Goals` and `CAS.Tactic.Constant`.
 -/
 
 public meta section
@@ -29,6 +36,7 @@ public meta section
 namespace CAS.Tactic.CommandShapes
 
 open Lean Meta
+open CAS.Tactic.Explanation (kernelCheckedProof)
 
 /-- The heads of equality sides that the algebra route treats. -/
 def algebraHeads : List Name :=
@@ -75,8 +83,18 @@ partial def isAlgebraStatement (target : Expr) : Bool :=
     | some (_, lhs, rhs) => isAlgebraSide lhs || isAlgebraSide rhs
     | none => false
 
-/-- The tag of a refutation: a route of bare `cas` decided that the goal is false, for instance the
-algebra route computed a value that differs from the stated one, so no other route is tried. -/
+/-- The relation `lhs ≤ rhs` or `lhs < rhs` of an order goal over `ℝ`, after unfolding `≥` and
+`>`, with whether it is strict. -/
+def relation? (target : Expr) : MetaM (Option (Expr × Expr × Bool)) := do
+  let target ← whnfR target
+  if let some (type, lhs, rhs) := target.le? then
+    if ← Elaboration.DefEq.agree type (mkConst `Real) then return some (lhs, rhs, false)
+  if let some (type, lhs, rhs) := target.lt? then
+    if ← Elaboration.DefEq.agree type (mkConst `Real) then return some (lhs, rhs, true)
+  return none
+
+/-- The tag of a refutation: a route of bare `cas` proved the negation of the goal (`refute`), so
+no other route is tried. -/
 def refutedTag : Name := `CAS.Command.AlgebraGoals.refuted
 
 /-- Whether an exception is a refutation (see `refutedTag`). -/
@@ -84,10 +102,24 @@ def isRefutation : Exception → Bool
   | .error _ (.tagged tag _) => tag == refutedTag
   | _ => false
 
-/-- Refuse a goal that a route decided is false; bare `cas` reports this error and tries no other
-route (`refutedTag`). -/
-def refute {m : Type → Type} [Monad m] [MonadRef m] [MonadExcept Exception m] {α : Type}
-    (message : MessageData) : m α := do
-  throw (.error (← getRef) (.tagged refutedTag message))
+/-- Fail with "this goal is false" and the statement of `proved`, when `negation` proves the
+negation of `target`, the kernel accepts that proof, and every local is a local definition; bare
+`cas` reports this error and tries no other route (`refutedTag`). A local other than a definition,
+such as `h : PLift (π < 3)` or `x : Empty`, may prove the goal, so in such a context, or when
+`negation` proves something else, as for `a < b` under another order than the standard one, the error
+is an ordinary failure of the route `route`, which says which of the two it is. The declaration that
+the kernel checks is not kept. -/
+def refute {α : Type} (route : String) (target negation proved : Expr) : MetaM α := do
+  let statement ← instantiateMVars (← inferType proved)
+  let locals := (← getLCtx).any fun d ↦ !d.isImplementationDetail && !d.isLet
+  let refuted ← isDefEq (← inferType negation) (mkNot target)
+  if !locals && refuted then
+    withoutModifyingEnv <| discard <|
+      kernelCheckedProof s!"cas {route}" (mkNot target) (← instantiateMVars negation)
+    throw <| .error (← getRef) <| .tagged refutedTag
+      m!"this goal is false: cas proved{indentExpr statement}"
+  let consequence := if refuted then "contradicts the goal, unless a local of the context proves it"
+    else "does not refute the goal as it is stated"
+  throwError "cas {route}: cas proved{indentExpr statement}\nwhich {consequence}"
 
 end CAS.Tactic.CommandShapes

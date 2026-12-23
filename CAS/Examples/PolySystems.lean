@@ -154,3 +154,10 @@ with finitely many
 -/
 #guard_msgs in
 #cas [solve x, y] (x^2 + y^2 = 1)
+
+/--
+error: solve: this equation is not a polynomial equation in x, y with rational coefficients, the
+kind that solve takes for several unknowns
+-/
+#guard_msgs (error, whitespace := lax) in
+#cas [solve x, y] (1 / x = 1 ∧ y = 1 / x)

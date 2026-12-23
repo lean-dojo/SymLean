@@ -8,8 +8,10 @@ The duplicate gate of `scripts/dups.sh`, which runs this file after an `import` 
 under `CAS/`. It prints six counts and their lists, one item per line:
 
 * `DUPDEF`: groups of library definitions of functions with the same type and value (a value of
-  a type that is not a function type, such as a numeric limit, is not counted);
-* `DUPTHM`: groups of library theorems with the same statement;
+  a type that is not a function type, such as a numeric limit, is not counted), and names of
+  definitions that two library modules declare;
+* `DUPTHM`: groups of library theorems with the same statement, and names of theorems that two
+  library modules declare;
 * `RESTATE`: library theorems whose statement is that of a theorem outside SymLean;
 * `UNUSED`: library declarations that no declaration of SymLean uses (examples included) and that
   nothing else is known to use: not an instance, a `simp` or `csimp` lemma; not registered in a
@@ -181,8 +183,24 @@ def stripForall : Expr → Nat → Expr × Nat
         else if !isOurs then
           external := external.insert type n
     | _ => pure ()
-  let dupDefs := (groupsOf defs).qsort (· < ·)
-  let dupThms := (groupsOf thms).qsort (· < ·)
+  -- A name that two modules declare: Lean accepts both imports when the types agree, and the
+  -- environment holds one constant, so these are read from the lists of the modules.
+  let mut declaredIn : NameMap (Array Name) := {}
+  for (m, data) in env.header.moduleNames.zip env.header.moduleData do
+    if m.getRoot == `CAS && !(`CAS.Examples).isPrefixOf m then
+      for n in data.constNames do
+        declaredIn := declaredIn.insert n ((declaredIn.getD n #[]).push m)
+  let mut twiceDefs : Array String := #[]
+  let mut twiceThms : Array String := #[]
+  for (n, modules) in declaredIn do
+    if modules.size > 1 then
+      if let some c := env.find? n then
+        unless skip n c do
+          let line := s!"{n} in {", ".intercalate (modules.toList.map toString)}"
+          if c matches .thmInfo _ then twiceThms := twiceThms.push line
+          else twiceDefs := twiceDefs.push line
+  let dupDefs := (groupsOf defs ++ twiceDefs).qsort (· < ·)
+  let dupThms := (groupsOf thms ++ twiceThms).qsort (· < ·)
   let restated := (thms.fold (init := #[]) fun acc type names ↦
       match external[type]? with
       | some e => names.foldl (fun acc n ↦ acc.push s!"{n} = {e}") acc

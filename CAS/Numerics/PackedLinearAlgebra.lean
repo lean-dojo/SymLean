@@ -170,24 +170,34 @@ theorem signedSlot_packedRowCombination_slots {wc w q n coefficients : ℕ} {row
       ∑ j ∈ range n, signedSlot wc j coefficients * signedSlot w k (rows j) :=
   signedSlot_packedRowCombination hrows hfit hk
 
+/-- A sum of products `x j * y j` with `|x j| ≤ a j` and `|y j| ≤ b` is bounded by `(∑ a) b` in
+absolute value. -/
+theorem natAbs_sum_mul_le_sum_bound {n b : ℕ} {x y : ℕ → ℤ} (a : ℕ → ℕ)
+    (hx : ∀ j < n, (x j).natAbs ≤ a j) (hy : ∀ j < n, (y j).natAbs ≤ b) :
+    (∑ j ∈ range n, x j * y j).natAbs ≤ (∑ j ∈ range n, a j) * b := by
+  refine (Int.natAbs_sum_le _ _).trans
+    ((sum_le_sum (g := fun j ↦ a j * b) fun j hj ↦ ?_).trans_eq (sum_mul _ _ _).symm)
+  rw [Int.natAbs_mul]
+  exact Nat.mul_le_mul (hx j (mem_range.mp hj)) (hy j (mem_range.mp hj))
+
+/-- A sum of products `x j * y j` with `|x j| ≤ a j` and `|y j| ≤ b` fits a slot of width `w`
+when `2 (∑ a) b < 2 ^ w`. -/
+theorem fitsSlot_sum_mul_le {w n b : ℕ} {x y : ℕ → ℤ} (a : ℕ → ℕ)
+    (hx : ∀ j < n, (x j).natAbs ≤ a j) (hy : ∀ j < n, (y j).natAbs ≤ b)
+    (hw : 2 * (∑ j ∈ range n, a j) * b < 2 ^ w) : FitsSlot w (∑ j ∈ range n, x j * y j) :=
+  fitsSlot_of_natAbs_le (natAbs_sum_mul_le_sum_bound a hx hy) (by linarith)
+
+/-- A sum of `n` products `x j * y j` with `|x j| ≤ a` and `|y j| ≤ b` is at most `n * a * b`
+in absolute value. -/
+theorem natAbs_sum_mul_le {n a b : ℕ} {x y : ℕ → ℤ} (hx : ∀ j < n, (x j).natAbs ≤ a)
+    (hy : ∀ j < n, (y j).natAbs ≤ b) : (∑ j ∈ range n, x j * y j).natAbs ≤ n * a * b := by
+  simpa using natAbs_sum_mul_le_sum_bound (fun _ ↦ a) hx hy
+
 /-- A sum of `n` products of entries bounded by `a` and `b` fits when `2 * n * a * b < 2 ^ w`. -/
 theorem fitsSlot_sum_mul {w n a b : ℕ} {x y : ℕ → ℤ} (hx : ∀ j < n, (x j).natAbs ≤ a)
     (hy : ∀ j < n, (y j).natAbs ≤ b) (hw : 2 * n * a * b < 2 ^ w) :
-    FitsSlot w (∑ j ∈ range n, x j * y j) := by
-  apply fitsSlot_of_natAbs_le (m := n * a * b) _ (by linarith)
-  have h : |∑ j ∈ range n, x j * y j| ≤ (n * a * b : ℕ) := by
-    refine (abs_sum_le_sum_abs _ _).trans
-      ((sum_le_card_nsmul _ _ ((a * b : ℕ) : ℤ) fun j hj ↦ ?_).trans_eq ?_)
-    · rw [abs_mul]
-      push_cast
-      exact mul_le_mul ((Int.abs_eq_natAbs _).trans_le (by exact_mod_cast hx j (mem_range.mp hj)))
-        ((Int.abs_eq_natAbs _).trans_le (by exact_mod_cast hy j (mem_range.mp hj)))
-        (abs_nonneg _) (by positivity)
-    · rw [card_range, nsmul_eq_mul]
-      push_cast
-      ring
-  rw [Int.abs_eq_natAbs] at h
-  exact_mod_cast h
+    FitsSlot w (∑ j ∈ range n, x j * y j) :=
+  fitsSlot_of_natAbs_le (natAbs_sum_mul_le hx hy) (by linarith)
 
 /-! ### Absolute values of slots -/
 

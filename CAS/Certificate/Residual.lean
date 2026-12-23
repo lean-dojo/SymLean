@@ -21,6 +21,7 @@ Residuals are functions in their own right, so a route can move between:
 * exact symbolic identities, where `eps = 0`;
 * interval estimates, where `eps > 0`;
 * approximation-to-zero facts, via `toApproxCert`;
+* error bounds, via `toErrorCert` and a stability estimate;
 * weak-form or PDE goals that use the same residual function after an
   integral or analytic-derivative identity.
 
@@ -126,6 +127,21 @@ theorem restrict_eps (c : ResidualCert α E s) (t : Set α) (hsub : t ⊆ s) :
 theorem sound_restrict (c : ResidualCert α E s) (t : Set α) (hsub : t ⊆ s) :
     ResidualBound c.residual t c.eps :=
   (c.restrict t hsub).sound
+
+/-! ## Errors from residuals -/
+
+/-- **From a residual to an error.** Let `f` and `g` be functions into a normed space, for example
+an exact and an approximate solution of an equation at each point of `s`. If the stability estimate
+`‖f x - g x‖ ≤ K ‖residual x‖` holds on `s`, then a certified bound `eps` on the residual certifies
+that `f` and `g` differ by at most `K eps` on `s`. `CAS/Analysis/Stability.lean` proves such
+estimates for linear and nonlinear equations. -/
+def toErrorCert {F : Type*} [NormedAddCommGroup F] (c : ResidualCert α E s) (f g : α → F) {K : ℝ}
+    (hK : 0 ≤ K) (h : ∀ x ∈ s, ‖f x - g x‖ ≤ K * ‖c.residual x‖) : ApproxCert α F s where
+  lhs := f
+  rhs := g
+  eps := K * c.eps
+  sound := fun x hx ↦ (h x hx).trans <|
+    mul_le_mul_of_nonneg_left (by simpa using c.sound x hx) hK
 
 /-! ## Patch gluing and exact-zero projections -/
 

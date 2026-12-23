@@ -28,17 +28,17 @@ constant row and no slot of the difference reaches `2 ^ w - c`.
 
 ## Implementation notes
 
-The multiplier `constSlots (w (S - 1)) n 1` is `∑_{r < n} 2 ^ (w (S - 1) r)`, so the product
-with `x` is the sum of `n` copies of `x`, the copy `r` shifted by `w (S - 1) r`. It holds the
-entry `k` of `x` at slot `k + (S - 1) r` of width `w` for every `r`. For `k, r < n < S` these
-positions are pairwise distinct, so the product has no carries and every slot holds at most one
-entry (`slot_sum_distinct`); a position is a multiple of `S` exactly when `r = k`, and then it
-is `S k`, the low `w` bits of slot `k` of width `w S`. The mask `constSlots (w S) n (2 ^ w - 1)`
-keeps these bits and clears the other copies (`slot_land`). So we spread a row with one
-multiplication and one `and`, both constants being `constSlots` rows as in
+The multiplier `constSlots (w (S - 1)) n 1` is `∑_{r < n} 2 ^ (w (S - 1) r)`, so the product with
+`x` is the sum of `n` copies of `x`, the copy `r` shifted by `w (S - 1) r`. It holds the entry `k`
+of `x` at slot `k + (S - 1) r` of width `w` for every `r`. For `k, r < n < S` these positions are
+pairwise distinct, so the product has no carries and every slot holds at most one entry
+(`slot_sum_distinct`); a position is a multiple of `S` exactly when `r = k`, and then it is `S k`,
+the low `w` bits of slot `k` of width `w S`. The mask `constSlots (w S) n (2 ^ w - 1)` keeps these
+bits and clears the other copies (`slot_land` of [PackedSlots](PackedSlots.lean)). So we spread a
+row with one multiplication and one `and`, both constants being `constSlots` rows as in
 [PackedSlots](PackedSlots.lean), instead of reading and placing the `n` slots one by one. The
-hypotheses of `spreadSlots_eq` are `n < S`, which keeps the positions distinct, and
-`x < 2 ^ (w n)`, which makes `x` the pack of its first `n` slots.
+hypotheses of `spreadSlots_eq` are `n < S`, which keeps the positions distinct, and `x < 2 ^ (w n)`,
+which makes `x` the pack of its first `n` slots.
 
 `packSlots_mul_spread` rests on the same argument for two rows, whose products land at the
 distinct slots `x + S y`; it is an identity of sums with no bound on the entries, and reading a
@@ -48,10 +48,9 @@ and leave at least `2 ^ w - c` in the difference.
 [PackedSignedRows](PackedSignedRows.lean) spreads biased rows with `spreadSlots_eq`
 (`spreadSlots_biased`, for factors at a stride) and shifts rows with `shiftRight_packSlots`,
 [ZigzagBlocks](ZigzagBlocks.lean) masks rows with `land_packSlots_mask`,
-[PackedAppend](PackedAppend.lean) reads its lower bounds with `le_of_sub_constSlots`, and
-[PackedRoundComb](PackedRoundComb.lean), [PackedBivariate](PackedBivariate.lean) and
-[FrontTree](FrontTree.lean) use `slot_land`. `packSlots_mul_spread` and `packSlots_regroup` have
-no user in the library; certificates outside it use them.
+and [PackedAppend](PackedAppend.lean) reads its lower bounds with `le_of_sub_constSlots`.
+`packSlots_mul_spread` and `packSlots_regroup` have no user in the library; certificates outside it
+use them.
 -/
 
 @[expose] public section
@@ -63,14 +62,6 @@ open Finset
 /-- The slots `0, …, n - 1` of `x` spread to slots of width `w * S`. -/
 def spreadSlots (w S n x : ℕ) : ℕ :=
   Nat.land (Nat.mul x (constSlots (w * (S - 1)) n 1)) (constSlots (w * S) n (2 ^ w - 1))
-
-/-- Slot `k` of `Nat.land x y` is the conjunction of slot `k` of `x` and slot `k` of `y`. -/
-theorem slot_land (w k x y : ℕ) : slot w k (Nat.land x y) = Nat.land (slot w k x) (slot w k y) := by
-  apply Nat.eq_of_testBit_eq
-  intro i
-  change (slot w k (x &&& y)).testBit i = (slot w k x &&& slot w k y).testBit i
-  rw [Nat.testBit_and, testBit_slot, testBit_slot, testBit_slot, Nat.testBit_and]
-  cases decide (i < w) <;> simp
 
 /-- A slot of a sum of entries below `2 ^ w` at pairwise distinct slots is the entry placed
 there, if any. -/

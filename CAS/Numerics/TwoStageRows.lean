@@ -25,6 +25,10 @@ over `l` (the data rows `D m` with the biased coefficients `R m`), and
 with the slots of `H` as coefficients). `signedSlot_twoStageRow` gives every slot of `F` as the
 exact double sum when the coefficients, data slots and angular slots are bounded by `ρ`, `d`,
 `t` and the widths satisfy `2 n₁ ρ d < 2^w₁` and `2 q₁ (n₁ ρ d) t < 2^w₂`.
+`signedSlot_twoStageRow_le` has one bound `ρ m` per coefficient and the sum `∑ m, ρ m` in place of
+`n₁ ρ`. When the coefficients grow with the index, as `(m + 1)`-weighted combinations of
+trigonometric words do, that sum is about half of `n₁ ρ`, which can decide whether a slot width
+suffices.
 `signedSlot_firstStage` and `natAbs_signedSlot_firstStage_le` give the slots of the first stage
 and their bound `n₁ ρ d`.
 
@@ -83,15 +87,40 @@ theorem natAbs_signedSlot_firstStage_le {w₁ q₁ n₁ α ρ d : ℕ} {R D : �
     (h₁ : 2 * n₁ * ρ * d < 2 ^ w₁) {l : ℕ} (hl : l < q₁) :
     (signedSlot w₁ l (packedRowCombination w₁ q₁ n₁ α R D)).natAbs ≤ n₁ * ρ * d := by
   rw [signedSlot_firstStage hD hR hDb h₁ hl]
-  refine (Int.natAbs_sum_le _ _).trans
-    ((sum_le_sum (g := fun _ ↦ ρ * d) fun m hm ↦ ?_).trans_eq ?_)
-  · rw [Int.natAbs_mul]
-    exact Nat.mul_le_mul (hR m (mem_range.mp hm)) (hDb m (mem_range.mp hm) l hl)
-  · rw [sum_const, card_range, smul_eq_mul, mul_assoc]
+  exact natAbs_sum_mul_le (fun m hm ↦ hR m hm) fun m hm ↦ hDb m hm l hl
 
 /-- Every slot of the two-stage row is the exact double sum. If the rows `D m` and `Θ l` are
-below `2 ^ (w₁ * q₁)` and `2 ^ (w₂ * q₂)`, the coefficients `R m - α`, the data slots and the
-angular slots are bounded by `ρ`, `d` and `t`, and the widths satisfy `2 n₁ ρ d < 2 ^ w₁` and
+below `2 ^ (w₁ * q₁)` and `2 ^ (w₂ * q₂)`, the coefficient `R m - α` is bounded by `ρ m` for every
+`m`, the data slots and the angular slots are bounded by `d` and `t`, and the widths satisfy
+`2 (∑ m < n₁, ρ m) d < 2 ^ w₁` and `2 q₁ ((∑ m < n₁, ρ m) d) t < 2 ^ w₂`, then signed slot `n < q₂`
+of `twoStageRow` is `∑ l < q₁, (∑ m < n₁, (R m - α) * signedSlot w₁ l (D m)) *
+signedSlot w₂ n (Θ l)`. -/
+theorem signedSlot_twoStageRow_le {w₁ q₁ n₁ α d w₂ q₂ t : ℕ} {R D Θ : ℕ → ℕ} (ρ : ℕ → ℕ)
+    (hD : ∀ m < n₁, D m < 2 ^ (w₁ * q₁)) (hΘ : ∀ l < q₁, Θ l < 2 ^ (w₂ * q₂))
+    (hR : ∀ m < n₁, ((R m : ℤ) - α).natAbs ≤ ρ m)
+    (hDb : ∀ m < n₁, ∀ l < q₁, (signedSlot w₁ l (D m)).natAbs ≤ d)
+    (hΘb : ∀ l < q₁, ∀ n < q₂, (signedSlot w₂ n (Θ l)).natAbs ≤ t)
+    (h₁ : 2 * (∑ m ∈ range n₁, ρ m) * d < 2 ^ w₁)
+    (h₂ : 2 * q₁ * ((∑ m ∈ range n₁, ρ m) * d) * t < 2 ^ w₂) {n : ℕ} (hn : n < q₂) :
+    signedSlot w₂ n (twoStageRow w₁ q₁ n₁ α R D w₂ q₂ Θ) =
+      ∑ l ∈ range q₁, (∑ m ∈ range n₁, ((R m : ℤ) - α) * signedSlot w₁ l (D m)) *
+        signedSlot w₂ n (Θ l) := by
+  have hone : ∀ l < q₁, signedSlot w₁ l (packedRowCombination w₁ q₁ n₁ α R D) =
+      ∑ m ∈ range n₁, ((R m : ℤ) - α) * signedSlot w₁ l (D m) := fun l hl ↦
+    signedSlot_packedRowCombination hD
+      (fun k hk ↦ fitsSlot_sum_mul_le ρ (fun m hm ↦ hR m hm) (fun m hm ↦ hDb m hm k hk) h₁) hl
+  have hbound : ∀ l < q₁, (signedSlot w₁ l (packedRowCombination w₁ q₁ n₁ α R D)).natAbs ≤
+      (∑ m ∈ range n₁, ρ m) * d := fun l hl ↦ by
+    rw [hone l hl]
+    exact natAbs_sum_mul_le_sum_bound ρ (fun m hm ↦ hR m hm) (fun m hm ↦ hDb m hm l hl)
+  unfold twoStageRow
+  rw [signedSlot_packedRowCombination_slots hΘ (fun k hk ↦ fitsSlot_sum_mul
+    (fun l hl ↦ hbound l hl) (fun l hl ↦ hΘb l hl k hk) h₂) hn]
+  exact sum_congr rfl fun l hl ↦ by rw [hone l (mem_range.mp hl)]
+
+/-- `signedSlot_twoStageRow_le` with one bound `ρ` for all the coefficients: if the rows `D m` and
+`Θ l` are below `2 ^ (w₁ * q₁)` and `2 ^ (w₂ * q₂)`, the coefficients `R m - α`, the data slots and
+the angular slots are bounded by `ρ`, `d` and `t`, and the widths satisfy `2 n₁ ρ d < 2 ^ w₁` and
 `2 q₁ (n₁ ρ d) t < 2 ^ w₂`, then signed slot `n < q₂` of `twoStageRow` is
 `∑ l < q₁, (∑ m < n₁, (R m - α) * signedSlot w₁ l (D m)) * signedSlot w₂ n (Θ l)`. -/
 theorem signedSlot_twoStageRow {w₁ q₁ n₁ α ρ d w₂ q₂ t : ℕ} {R D Θ : ℕ → ℕ}
@@ -103,10 +132,8 @@ theorem signedSlot_twoStageRow {w₁ q₁ n₁ α ρ d w₂ q₂ t : ℕ} {R D �
     {n : ℕ} (hn : n < q₂) :
     signedSlot w₂ n (twoStageRow w₁ q₁ n₁ α R D w₂ q₂ Θ) =
       ∑ l ∈ range q₁, (∑ m ∈ range n₁, ((R m : ℤ) - α) * signedSlot w₁ l (D m)) *
-        signedSlot w₂ n (Θ l) := by
-  unfold twoStageRow
-  rw [signedSlot_packedRowCombination_slots hΘ (fun k hk ↦ fitsSlot_sum_mul
-    (fun l hl ↦ natAbs_signedSlot_firstStage_le hD hR hDb h₁ hl) (fun l hl ↦ hΘb l hl k hk) h₂) hn]
-  exact sum_congr rfl fun l hl ↦ by rw [signedSlot_firstStage hD hR hDb h₁ (mem_range.mp hl)]
+        signedSlot w₂ n (Θ l) :=
+  signedSlot_twoStageRow_le (fun _ ↦ ρ) hD hΘ hR hDb hΘb
+    (by simpa [mul_assoc] using h₁) (by simpa [mul_assoc] using h₂) hn
 
 end CAS.Numerics

@@ -17,8 +17,8 @@ public import Mathlib.Data.List.GetD
 Mathlib's `Polynomial.ofCoeffList l` is the polynomial with the coefficients `l`, lowest degree
 first, the convention of `CAS.Polynomial.coeffEval`. The list operations of
 `CAS.Polynomial.CoefficientEval` and `CAS.Polynomial.CoefficientList` compute the polynomial
-operations under `ofCoeffList`: sums (`ofCoeffList_coeffAdd`), scalar multiples
-(`ofCoeffList_coeffScale`), products (`ofCoeffList_coeffMul`), powers (`ofCoeffList_coeffPow`)
+operations under `ofCoeffList`: sums (`ofCoeffList_coeffAdd`), a multiple added to a list
+(`ofCoeffList_coeffMulAdd`), products (`ofCoeffList_coeffMul`), powers (`ofCoeffList_coeffPow`)
 and derivatives (`ofCoeffList_coeffDeriv`), and the Boolean `coeffEq` implies equality of the
 polynomials (`ofCoeffList_eq_of_coeffEq`). With the degree bound `degree_ofCoeffList_lt` and the
 value at a real point (`eval_map_ofCoeffList`), these move an identity between coefficient
@@ -31,11 +31,7 @@ to, as for the complex polynomials `CAS.AlgRoot.polyC`.
 namespace CAS.Polynomial
 
 open _root_.Polynomial
-
-/-- `coeffScale c l` is the polynomial `C c * ofCoeffList l`. -/
-theorem ofCoeffList_coeffScale (c : ℚ) (l : List ℚ) :
-    ofCoeffList (coeffScale c l) = C c * ofCoeffList l :=
-  ofCoeffList_map_mul c l
+open FloatLib.Numerics.Kernel (Q.add_eq Q.beq_iff Q.mul_eq)
 
 /-- `coeffAdd l m` is the polynomial `ofCoeffList l + ofCoeffList m`, for lists of any lengths. -/
 theorem ofCoeffList_coeffAdd (l m : List ℚ) :
@@ -43,7 +39,17 @@ theorem ofCoeffList_coeffAdd (l m : List ℚ) :
   fun_induction coeffAdd l m with
   | case1 | case2 => simp
   | case3 a l b m ih =>
-    simp only [ofCoeffList_cons, ih, C_add]
+    simp only [ofCoeffList_cons, ih, Q.add_eq, C_add]
+    ring
+
+/-- `coeffMulAdd a m r` is the polynomial `C a * ofCoeffList m + ofCoeffList r`, for lists of any
+lengths. -/
+theorem ofCoeffList_coeffMulAdd (a : ℚ) (m r : List ℚ) :
+    ofCoeffList (coeffMulAdd a m r) = C a * ofCoeffList m + ofCoeffList r := by
+  fun_induction coeffMulAdd a m r with
+  | case1 => simp
+  | case2 b m ih | case3 b m c r ih =>
+    simp only [ofCoeffList_cons, ofCoeffList_nil, ih, Q.mul_eq, mulAdd_eq, C_add, C_mul]
     ring
 
 /-- `coeffMul l m` is the polynomial `ofCoeffList l * ofCoeffList m`. -/
@@ -52,8 +58,7 @@ theorem ofCoeffList_coeffMul (l m : List ℚ) :
   induction l with
   | nil => simp [coeffMul]
   | cons a l ih =>
-    rw [coeffMul, ofCoeffList_coeffAdd, ofCoeffList_coeffScale, ofCoeffList_zero_cons, ih,
-      ofCoeffList_cons]
+    rw [coeffMul, ofCoeffList_coeffMulAdd, ofCoeffList_zero_cons, ih, ofCoeffList_cons]
     ring
 
 /-- `coeffPow l k` is the polynomial `ofCoeffList l ^ k`. -/
@@ -77,7 +82,7 @@ theorem ofCoeffList_eq_zero_of_coeffAllZero :
     ∀ {l : List ℚ}, coeffAllZero l = true → ofCoeffList l = 0
   | [], _ => ofCoeffList_nil
   | a :: l, h => by
-    simp only [coeffAllZero, Bool.and_eq_true, decide_eq_true_eq] at h
+    simp only [coeffAllZero, Bool.and_eq_true, Q.beq_iff] at h
     rw [ofCoeffList_cons, ofCoeffList_eq_zero_of_coeffAllZero h.2, h.1]
     simp
 
@@ -91,7 +96,7 @@ theorem ofCoeffList_eq_of_coeffEq :
     simp only [coeffEq] at h
     rw [ofCoeffList_nil, ofCoeffList_eq_zero_of_coeffAllZero h]
   | a :: l, b :: m, h => by
-    simp only [coeffEq, Bool.and_eq_true, decide_eq_true_eq] at h
+    simp only [coeffEq, Bool.and_eq_true, Q.beq_iff] at h
     rw [ofCoeffList_cons, ofCoeffList_cons, ofCoeffList_eq_of_coeffEq h.2, h.1]
 
 /-- Over any semiring, the polynomial of a list of `n` coefficients has degree less than `n`. -/

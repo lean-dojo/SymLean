@@ -29,7 +29,7 @@ three stages fit their slots; the fits of the stages follow from bounds on the e
 node slots, all bounds on the entries and all exponents `s₁`, `s₂` and `s₃`. The error comes
 from the floor in the second stage. `abs_sub_signedSlot_factorRow_le` is its instance with `150`
 data slots, `613` node slots of width `352` bounded by `2^63`, and the scales `2^120`, `2^62` and
-`2^62`. `natAbs_sum_mul_le` bounds the absolute value of a sum of `n` products by `n a b`.
+`2^62`.
 
 ## Implementation notes
 
@@ -47,15 +47,6 @@ since `|Y k / 2^e - z k| ≤ 1`.
 namespace CAS.Numerics
 
 open Finset
-
-/-- A sum of `n` products `x j * y j` with `|x j| ≤ a` and `|y j| ≤ b` is at most `n * a * b`
-in absolute value. -/
-theorem natAbs_sum_mul_le {n a b : ℕ} {x y : ℕ → ℤ} (hx : ∀ j < n, (x j).natAbs ≤ a)
-    (hy : ∀ j < n, (y j).natAbs ≤ b) : (∑ j ∈ range n, x j * y j).natAbs ≤ n * a * b := by
-  refine (Int.natAbs_sum_le _ _).trans
-    ((sum_le_card_nsmul _ _ (a * b) fun j hj ↦ ?_).trans_eq (by simp [mul_assoc]))
-  rw [Int.natAbs_mul]
-  exact Nat.mul_le_mul (hx j (mem_range.mp hj)) (hy j (mem_range.mp hj))
 
 /-- **Error of one three-stage factor row.** If a value is the separable triple sum of the data
 slots over `2^s₁`, the first-stage coefficients `R m - α₁` over `2^s₂`, the conversion slots

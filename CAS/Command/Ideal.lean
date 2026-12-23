@@ -190,17 +190,6 @@ partial def setMembers? (s : Lean.Expr) : MetaM (Option (Array (Lean.Expr × Lea
       return some #[(x, ← mkAppM ``Set.mem_singleton #[x])]
   | _ => return none
 
-/-- The product of two polynomials. -/
-def mulPoly (p q : Groebner.Poly) : Groebner.Poly :=
-  p.foldl (fun t (m, c) ↦ Groebner.add t (Groebner.mulTerm m c q)) []
-
-/-- The `k`-th power of a polynomial in `n` variables. -/
-def powPoly (n : Nat) (p : Groebner.Poly) (k : Nat) : Groebner.Poly := Id.run do
-  let mut result := Groebner.constant n 1
-  for _ in [0:k] do
-    result := mulPoly result p
-  return result
-
 /-- The value of a constant polynomial. -/
 def constantOf? : Groebner.Poly → Option ℚ
   | [] => some 0
@@ -225,13 +214,13 @@ def poly? {n : Nat} : Verified.Expr (Fin n) → Option Groebner.Poly
   | .mul a b => do
       let pa ← poly? a
       let pb ← poly? b
-      some (mulPoly pa pb)
+      some (Groebner.mul pa pb)
   | .neg a => do
       let pa ← poly? a
       some (Groebner.scale (-1) pa)
   | .pow a k => do
       let pa ← poly? a
-      some (powPoly n pa k)
+      some (Groebner.pow n pa k)
   | .div a b => do
       let pa ← poly? a
       let pb ← poly? b
@@ -528,7 +517,7 @@ def proveFrom (ctx : Ctx) (I target : Lean.Expr) (targetScale : ℚ) (targetBase
   let d := denLcm (cofactors.toList.map (·.2))
   let lhs := Groebner.scale ((d : ℚ) * targetScale) targetBase
   let rhs := cofactors.foldl (fun acc (fact, c) ↦ Groebner.add acc
-    (mulPoly (Groebner.scale (d : ℚ) c) (Groebner.scale fact.scale fact.base))) []
+    (Groebner.mul (Groebner.scale (d : ℚ) c) (Groebner.scale fact.scale fact.base))) []
   unless lhs == rhs do
     throwError "the cofactors do not add up to the polynomial"
   let mut summands : Array (Option Lean.Expr × Lean.Expr) := #[]
@@ -591,33 +580,6 @@ def deriveFacts (ctx : Ctx) (I : Lean.Expr) (result : Groebner.Result) (facts : 
       nodeFacts := nodeFacts.set! k (some { term, base := node.poly, scale := s, proof })
   return nodeFacts
 
-/-- The combination of the `m` inputs that the combination `combo` of nodes stands for, through
-the derivations of the nodes, or `none` when a row has more than `limit` terms. -/
-def flatRow? (result : Groebner.Result) (m n : Nat) (combo : Groebner.Combo) (limit : Nat) :
-    Option (Array Groebner.Poly) := Id.run do
-  let size (row : Array Groebner.Poly) : Nat := row.foldl (fun a p ↦ a + p.length) 0
-  let mut rows : Array (Option (Array Groebner.Poly)) := Array.replicate result.nodes.size none
-  for k in result.closure (combo.map (·.1)) do
-    let node := result.nodes.getD k default
-    if node.input then
-      rows := rows.set! k (some ((Array.range m).map fun i ↦
-        if i == k then Groebner.constant n 1 else []))
-    else
-      let mut row : Array Groebner.Poly := Array.replicate m []
-      for (j, q) in node.combo do
-        let some rj := rows.getD j none | return none
-        for i in [0:m] do
-          row := row.set! i (Groebner.add (row.getD i []) (mulPoly q (rj.getD i [])))
-      if size row > limit then return none
-      rows := rows.set! k (some row)
-  let mut total : Array Groebner.Poly := Array.replicate m []
-  for (k, q) in combo do
-    let some rk := rows.getD k none | return none
-    for i in [0:m] do
-      total := total.set! i (Groebner.add (total.getD i []) (mulPoly q (rk.getD i [])))
-  if size total > limit then return none
-  return some total
-
 /-- A proof that `input` lies in the ideal `I` of the inputs with the facts `facts`, from the
 quotients of its division by the basis of a Buchberger run on the inputs: through the
 combination of the inputs when it has at most `limit` terms, and else through the derivation of
@@ -625,7 +587,7 @@ the basis. Also returns that combination when it was used. -/
 def memberOfIdeal (ctx : Ctx) (I : Lean.Expr) (facts : Array Fact) (result : Groebner.Result)
     (input : Input) (quotients : Groebner.Combo) (limit : Nat := 2000) :
     TermElabM (Lean.Expr × Option (Array Groebner.Poly)) := do
-  if let some row := flatRow? result facts.size ctx.vars.size quotients limit then
+  if let some row := result.flatRow? facts.size ctx.vars.size quotients limit then
     let proof ← memberFrom ctx I input (facts.zip row)
     return (proof, some row)
   let nodeFacts ← deriveFacts ctx I result facts (result.closure (quotients.map (·.1)))

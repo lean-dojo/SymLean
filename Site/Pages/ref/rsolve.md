@@ -22,7 +22,7 @@ The closed form comes from the roots of the characteristic polynomial. Rational 
 ## Details and Options
 
 - Without initial values, for a recurrence of order $d$ and the printed general solution `y`, the theorem is `∀ a : ℕ → ℝ, (∀ n, eq) ↔ ∃ c₁ … c_d, ∀ n, a n = y n`. With initial values it is `∀ a : ℕ → ℝ, (∀ n, eq) ∧ initial values ↔ ∀ n, a n = Y n` for the printed sequence `Y`.
-- The recurrence is linear in ‹a› with constant rational coefficients. The sequence enters as `a n` and as shifts `a (n + k)` with a numeral `k`, and the coefficient of `a n` is not zero. The right side may contain terms `c * n ^ j * r ^ n`.
+- The recurrence is linear in ‹a› with constant rational coefficients. The sequence enters as `a n` and as shifts `a (n + k)` with a numeral `k`, and the coefficient of `a n` is not zero. The right side may contain terms `c * n ^ j * r ^ n`, also written with quotients and products of powers, such as `n / 2 ^ n`, and with exponents such as `2 * n + 1`.
 - An enclosed real root is named `r₁`, `r₂`, …, and a pair of complex roots `z₁`, `conj z₁` gives the real terms `re(z₁^n)` and `im(z₁^n)`. The theorem states their enclosures first.
 - With the optional [Hex library](guide:hex) and `import CASHex.Factor`, the characteristic polynomial is split over $\mathbb{Q}$ before anything is enclosed.
 - A recurrence of order $d$ takes $d$ initial values at consecutive indices, such as `a 0 = 0, a 1 = 1` or `a 1 = 1, a 2 = 1`.

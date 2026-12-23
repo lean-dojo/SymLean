@@ -23,6 +23,7 @@ public import CAS.Command.DSolveOrder
 public import CAS.Command.DSolveParam
 public import CAS.Command.DSolveRoot
 public import CAS.Command.FindRoot
+public import CAS.Command.FindRootSystem
 public import CAS.Command.FullSimplify
 public import CAS.Command.InfiniteSum
 public import CAS.Command.Gamma

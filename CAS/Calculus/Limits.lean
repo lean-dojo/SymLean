@@ -6,7 +6,7 @@ Authors: SymLean Team
 
 module
 
-public import CAS.Calculus.Series
+public import CAS.Calculus.Jets
 
 /-!
 # One-sided limits, poles, and limits at infinity
@@ -15,9 +15,9 @@ A quotient `g / h` whose numerator and denominator have the leading terms `c (x 
 `d (x - a) ^ m` at `a`, with `k < m`, has a pole of order `m - k`: it is asymptotically
 equivalent to `(c / d) ((x - a) ^ (m - k))⁻¹` (`isEquivalent_div_of_isLittleO`), so it tends to
 `+∞` or `-∞` on each side of `a`, with the sign of `c / d` on the right and of
-`(c / d) (-1) ^ (m - k)` on the left (`tendsto_div_pole_of_check`). For `k ≥ m` the limit is
-finite, and the two-sided limit of `tendsto_div_of_check` restricts to either side
-(`tendsto_div_side_of_check`).
+`(c / d) (-1) ^ (m - k)` on the left (`tendsto_div_pole_of_leading`). For `k ≥ m` the limit is
+finite, on both sides together and on each of them (`tendsto_div_of_leading`). The leading terms
+come from truncated Taylor expansions (`leading_of_jet` of `CAS.Calculus.Jets`).
 
 For limits at `±∞`, `inversion e` writes `e (1 / t)` as `N (t) / t ^ j` with `N` an expression
 in `t`, built through field operations from `x ↦ 1 / t` and from functions of arguments that
@@ -32,9 +32,10 @@ results give.
 
 ## Main results
 
-* `tendsto_div_pole_of_check`, `tendsto_div_pole_two_sided_of_check`: infinite limits at a
+* `tendsto_div_of_leading`: finite limits of a quotient.
+* `tendsto_div_pole_of_leading`, `tendsto_div_pole_two_sided_of_leading`: infinite limits at a
   pole.
-* `tendsto_div_side_of_check`, `tendsto_side_of_validIteratesOn`: one-sided finite limits.
+* `tendsto_side_of_validIteratesOn`: one-sided limits at a point of validity.
 * `inversion_sound`, `tendsto_of_inversion`: limits at `±∞`.
 * `tendsto_of_univariateEval`, `tendsto_div_of_univariateEval`: transport of a limit of a
   checked expression to the ordinary function it denotes, along any source and target filters,
@@ -43,12 +44,10 @@ results give.
 ## Implementation notes
 
 The search of `CAS.Command.Limits` proposes the orders `k` and `m` and the coefficients `c` and
-`d`, from the exact values of the symbolic derivatives at `a` as in `CAS.Calculus.Series`, and
-the side's sign `poleUp`. The kernel decides the hypothesis of `tendsto_div_pole_of_check` (the
-two `leadingCheck`s, `c ≠ 0`, `d ≠ 0`, `k < m` and the sign), so neither the orders nor the sign
-is trusted. Validity is needed at `a` only and comes from the CEGA domain checker on `[a, a]`.
-We need it because the symbolic derivatives are evaluated with `y / 0 = 0`, as in Lean, and
-describe the function only where it is valid.
+`d`, from the truncated Taylor expansions at `a` of `CAS.Calculus.Jets`, and the side's sign
+`poleUp`. The kernel evaluates the two expansions again and decides `c ≠ 0`, `d ≠ 0`, `k < m` and
+the sign, so neither the orders nor the sign is trusted. The expansions prove that numerator and
+denominator are analytic at `a`, so no other hypothesis on the domain is needed.
 
 A pole is a comparison with the model `q ((x - a) ^ j)⁻¹` (`tendsto_pole_model`, built on
 Mathlib's `tendsto_inv_nhdsGT_zero` and `tendsto_inv_nhdsLT_zero`), and the asymptotic
@@ -158,24 +157,36 @@ theorem isEquivalent_div_of_isLittleO {g h : ℝ → ℝ} {a c d : ℝ} {k m : �
   rw [Pi.div_apply, ← pow_mul_pow_sub _ hkm]
   field_simp
 
-/-- The infinite limit of a quotient at a pole, on one side. If the derivatives of `num` of order
-at most `k` and of `den` of order at most `m` are valid at the rational point `a`, `leadingCheck`
-gives them the leading terms `c (x - a) ^ k` and `d (x - a) ^ m` with `c ≠ 0`, `d ≠ 0` and
-`k < m`, and `up = poleUp (c / d) (m - k) above`, then `num / den` tends to `+∞` (`up`) or to
-`-∞` on the side `side a above` of `a`. The quotient is equivalent to the model
+/-- The finite limit of a quotient from the leading terms `c (x - a) ^ m` of `g` and `d (x - a) ^ m`
+of `h` at `a`, with rational `a`, `c` and `d ≠ 0`: `g / h` tends to `L = c / d` along every filter
+finer than `𝓝[≠] a`, such as `𝓝[≠] a` itself and the two sides of `a`. -/
+theorem tendsto_div_of_leading {g h : ℝ → ℝ} {a c d : ℚ} {m : ℕ}
+    (hg : (fun x ↦ g x - c * (x - a) ^ m) =o[𝓝 (a : ℝ)] fun x ↦ (x - a) ^ m)
+    (hh : (fun x ↦ h x - d * (x - a) ^ m) =o[𝓝 (a : ℝ)] fun x ↦ (x - a) ^ m)
+    {l : Filter ℝ} (hl : l ≤ 𝓝[≠] (a : ℝ)) (L : ℚ)
+    (hcheck : (decide (d ≠ 0) && decide (L = c / d)) = true) :
+    Tendsto (fun x ↦ g x / h x) l (𝓝 (L : ℝ)) := by
+  simp only [Bool.and_eq_true, decide_eq_true_eq] at hcheck
+  obtain ⟨hd, rfl⟩ := hcheck
+  rw [Rat.cast_div]
+  exact (tendsto_div_of_isLittleO hg hh (by exact_mod_cast hd)).mono_left hl
+
+/-- The infinite limit of a quotient at a pole, on one side. If `g` and `h` have the leading terms
+`c (x - a) ^ k` and `d (x - a) ^ m` at `a`, with rational `a`, `c ≠ 0` and `d ≠ 0`, and `k < m`,
+then `g / h` tends to `+∞` (`up`) or to `-∞` on the side `side a above` of `a`, where
+`up = poleUp (c / d) (m - k) above`. The quotient is equivalent to the model
 `(c / d) ((x - a) ^ (m - k))⁻¹` (`isEquivalent_div_of_isLittleO`, `tendsto_pole_model`). -/
-theorem tendsto_div_pole_of_check (num den : Verified.Expr (Fin 1)) (k m : ℕ) (a : ℚ)
-    (hnum : num.ValidIteratesOn (k + 1) {(a : ℝ)}) (hden : den.ValidIteratesOn (m + 1) {(a : ℝ)})
-    (c d : ℚ) (above up : Bool)
-    (h : (leadingCheck num k a c && leadingCheck den m a d && decide (c ≠ 0) &&
-      decide (d ≠ 0) && decide (k < m) && (up == poleUp (c / d) (m - k) above)) = true) :
-    Tendsto (fun x ↦ num.univariateEval x / den.univariateEval x) (side (a : ℝ) above)
-      (if up then atTop else atBot) := by
-  simp only [Bool.and_eq_true, decide_eq_true_eq, beq_iff_eq] at h
-  obtain ⟨⟨⟨⟨⟨hcn, hdn⟩, hc0⟩, hd0⟩, hkm⟩, rfl⟩ := h
-  have hequiv := isEquivalent_div_of_isLittleO (leading_of_check num k a hnum c hcn)
-    (leading_of_check den m a hden d hdn) (by exact_mod_cast hc0) (by exact_mod_cast hd0)
-    hkm.le
+theorem tendsto_div_pole_of_leading {g h : ℝ → ℝ} {a c d : ℚ} {k m : ℕ}
+    (hg : (fun x ↦ g x - c * (x - a) ^ k) =o[𝓝 (a : ℝ)] fun x ↦ (x - a) ^ k)
+    (hh : (fun x ↦ h x - d * (x - a) ^ m) =o[𝓝 (a : ℝ)] fun x ↦ (x - a) ^ m)
+    (above up : Bool)
+    (hcheck : (decide (c ≠ 0) && decide (d ≠ 0) && decide (k < m) &&
+      (up == poleUp (c / d) (m - k) above)) = true) :
+    Tendsto (fun x ↦ g x / h x) (side (a : ℝ) above) (if up then atTop else atBot) := by
+  simp only [Bool.and_eq_true, decide_eq_true_eq, beq_iff_eq] at hcheck
+  obtain ⟨⟨⟨hc0, hd0⟩, hkm⟩, rfl⟩ := hcheck
+  have hequiv := isEquivalent_div_of_isLittleO hg hh (by exact_mod_cast hc0)
+    (by exact_mod_cast hd0) hkm.le
   have hmodel := tendsto_pole_model (a := (a : ℝ)) (q := c / d) (j := m - k) (by omega)
     (div_ne_zero hc0 hd0) above
   rw [Rat.cast_div] at hmodel
@@ -184,37 +195,21 @@ theorem tendsto_div_pole_of_check (num den : Verified.Expr (Fin 1)) (k m : ℕ) 
   · exact hsym.tendsto_atTop hmodel
   · exact hsym.tendsto_atBot hmodel
 
-/-- The infinite limit of a quotient at a pole of even order, from both sides. Under the validity
-hypotheses and the leading-term checks of `tendsto_div_pole_of_check`, with `m - k` even and
-`up = decide (0 < c / d)`, `num / den` tends to `+∞` (`up`) or to `-∞` as `x → a`, `x ≠ a`. -/
-theorem tendsto_div_pole_two_sided_of_check (num den : Verified.Expr (Fin 1)) (k m : ℕ)
-    (a : ℚ)
-    (hnum : num.ValidIteratesOn (k + 1) {(a : ℝ)}) (hden : den.ValidIteratesOn (m + 1) {(a : ℝ)})
-    (c d : ℚ) (up : Bool)
-    (h : (leadingCheck num k a c && leadingCheck den m a d && decide (c ≠ 0) &&
-      decide (d ≠ 0) && decide (k < m) && decide ((m - k) % 2 = 0) &&
+/-- The infinite limit of a quotient at a pole of even order, from both sides: for the leading terms
+of `tendsto_div_pole_of_leading` with `m - k` even and `up = decide (0 < c / d)`, `g / h` tends to
+`+∞` (`up`) or to `-∞` as `x → a`, `x ≠ a`. -/
+theorem tendsto_div_pole_two_sided_of_leading {g h : ℝ → ℝ} {a c d : ℚ} {k m : ℕ}
+    (hg : (fun x ↦ g x - c * (x - a) ^ k) =o[𝓝 (a : ℝ)] fun x ↦ (x - a) ^ k)
+    (hh : (fun x ↦ h x - d * (x - a) ^ m) =o[𝓝 (a : ℝ)] fun x ↦ (x - a) ^ m) (up : Bool)
+    (hcheck : (decide (c ≠ 0) && decide (d ≠ 0) && decide (k < m) && decide ((m - k) % 2 = 0) &&
       (up == decide (0 < c / d))) = true) :
-    Tendsto (fun x ↦ num.univariateEval x / den.univariateEval x) (𝓝[≠] (a : ℝ))
-      (if up then atTop else atBot) := by
-  simp only [Bool.and_eq_true, decide_eq_true_eq, beq_iff_eq] at h
-  obtain ⟨⟨⟨⟨⟨⟨hcn, hdn⟩, hc0⟩, hd0⟩, hkm⟩, heven⟩, hup⟩ := h
-  have hside (above : Bool) := tendsto_div_pole_of_check num den k m a hnum hden c d
-    above up (by simp [hcn, hdn, hc0, hd0, hkm, hup, poleUp, heven])
+    Tendsto (fun x ↦ g x / h x) (𝓝[≠] (a : ℝ)) (if up then atTop else atBot) := by
+  simp only [Bool.and_eq_true, decide_eq_true_eq, beq_iff_eq] at hcheck
+  obtain ⟨⟨⟨⟨hc0, hd0⟩, hkm⟩, heven⟩, hup⟩ := hcheck
+  have hside (above : Bool) := tendsto_div_pole_of_leading hg hh above up
+    (by simp [hc0, hd0, hkm, hup, poleUp, heven])
   rw [← nhdsLT_sup_nhdsGT]
   exact (hside false).sup (hside true)
-
-/-- A finite limit of a quotient, on one side: under the hypotheses of `tendsto_div_of_check`
-(validity at `a`, the leading terms `c (x - a) ^ m` and `d (x - a) ^ m` from `leadingCheck`,
-`d ≠ 0` and `L = c / d`), `num / den → L` on either side `side a above` of `a`. -/
-theorem tendsto_div_side_of_check (num den : Verified.Expr (Fin 1)) (m : ℕ) (a : ℚ)
-    (hnum : num.ValidIteratesOn (m + 1) {(a : ℝ)}) (hden : den.ValidIteratesOn (m + 1) {(a : ℝ)})
-    (c d L : ℚ) (above : Bool)
-    (h : (leadingCheck num m a c && leadingCheck den m a d && decide (d ≠ 0) &&
-      decide (L = c / d)) = true) :
-    Tendsto (fun x ↦ num.univariateEval x / den.univariateEval x) (side (a : ℝ) above)
-      (𝓝 (L : ℝ)) :=
-  (tendsto_div_of_check num den m a hnum hden c d L h).mono_left
-    (side_le_nhdsNE (a : ℝ) above)
 
 /-- An expression tends to its value on either side of a point where it is valid. -/
 theorem tendsto_side_of_validIteratesOn (expr : Verified.Expr (Fin 1)) (a : ℚ)
@@ -416,7 +411,8 @@ theorem tendsto_of_univariateEval {expr : Verified.Expr (Fin 1)} {f : ℝ → �
   subst hl hm
   exact h.congr fun x ↦ by rw [univariateEval_eq_eval, hf]
 
-/-- `tendsto_of_univariateEval` for the quotient form of `tendsto_div_of_check`. -/
+/-- `tendsto_of_univariateEval` for a quotient of two expressions, the form of
+`tendsto_div_of_leading`. -/
 theorem tendsto_div_of_univariateEval {num den : Verified.Expr (Fin 1)} {f : ℝ → ℝ}
     {l l' m m' : Filter ℝ}
     (h : Tendsto (fun x ↦ num.univariateEval x / den.univariateEval x) l m)

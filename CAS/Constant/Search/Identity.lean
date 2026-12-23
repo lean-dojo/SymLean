@@ -71,7 +71,6 @@ def identity (expr : Verified.Expr (Fin 0)) (quoted : Lean.Expr) (maxBits : ℕ)
   let zero ← mkAppOptM ``Verified.Expr.nat #[some index, some (toExpr (0 : ℕ))]
   try
     let (claim, goal) ← Tactic.DerivativeBridge.certifyZeroDifference "sign" index elim quoted zero
-      (some (run.nonzero.map (Verified.Expr.mapVars (κ := ℕ) Fin.elim0)))
     let side := (← instantiateMVars (← goal.getType)).appArg!
     let closed := (← Tactic.KernelReadBack.readBackList index side).map
       (Verified.Expr.mapVars fun _ ↦ .nat 0)

@@ -343,10 +343,6 @@ variable {N : Nat}
 def isFree (ex : Verified.Expr (Fin N)) : Bool :=
   !(List.finRange N).any fun i ↦ i.val = 0 && ex.containsVar i
 
-/-- No variable at all. -/
-def isConst (ex : Verified.Expr (Fin N)) : Bool :=
-  !(List.finRange N).any fun i ↦ ex.containsVar i
-
 /-- The variable `x` itself. -/
 def isX (ex : Verified.Expr (Fin N)) : Bool :=
   match ex with

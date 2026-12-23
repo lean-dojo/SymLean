@@ -11,12 +11,12 @@ public import CAS.Command.Algebra.Basic
 /-!
 # Common denominators: `#cas [together]`, `[cancel]`, `[numerator]`, `[denominator]`
 
-`#cas [together] e` writes a rational expression in several real variables as one fraction
-`N / D` in lowest terms: the denominator is a product of powers of pairwise coprime polynomials
-obtained from the divisors of `e` by gcds (so it stays factored as far as the input factors it),
-the numerator is expanded, and common factors are cancelled. `#cas [cancel] e` cancels common
-factors in each summand of `e` separately, and `#cas [numerator] e` and `#cas [denominator] e`
-print the two parts of the `together` form.
+`#cas [together] e` writes a rational expression in several real variables as one fraction `N / D`
+in lowest terms: the denominator is a product of powers of pairwise coprime polynomials obtained by
+gcds from the factors of the divisors of `e` as written (nothing is factored further), the numerator
+is expanded, and common factors are cancelled. `#cas [cancel] e` cancels common factors in each
+summand of `e` separately, and `#cas [numerator] e` and `#cas [denominator] e` print the two parts
+of the `together` form.
 
 The theorem is `∀ x y …, d₁ ≠ 0 → … → dₖ ≠ 0 → e = N / D`, where `d₁, …, dₖ` are the divisors of
 `e` as written: under Lean's total division, `e` is not the rational function it denotes when a
@@ -24,16 +24,15 @@ divisor vanishes. The divisors must be polynomials (no quotient inside a divisor
 
 ## Implementation notes
 
-We compute with the sparse polynomials of `CAS/Command/Algebra/Basic.lean`, and nothing computed
-is trusted. `rationalOfExpr` reads `e` as a quotient divided by the gcd of its numerator and
-denominator (the recursive gcd of `CAS/Polynomial/Sparse/MultivariateGcd.lean`), and
-`togetherForm` writes the denominator over `coprimeBasis`, the factor refinement of the divisors
-and the denominator by gcds. `proveRationalIdentity` then proves the identity from the divisor
-hypotheses: each factor of `D` divides some `dᵢ`, which `ring1` shows, so it is nonzero; the
-factors that are not variables become atoms, and `field_simp` and `ring1` finish. The kernel
-checks the proof as an auxiliary theorem (`checkedEvidence`). We keep `D` as a product over the
-basis rather than expanded so that every factor `field_simp` must know to be nonzero comes from
-a hypothesis.
+We compute with the sparse polynomials of `CAS/Command/Algebra/Basic.lean`, and nothing computed is
+trusted. `rationalOfExpr` reads `e` as a quotient divided by the gcd of its numerator and
+denominator (the recursive gcd of `CAS/Polynomial/Sparse/MultivariateGcd.lean`), and `togetherForm`
+writes the denominator over `coprimeBasis`, the refinement by gcds of the written factors of the
+divisors and the denominator. `proveRationalIdentity` then proves the identity from the divisor
+hypotheses: each factor of `D` divides some `dᵢ`, which `ring1` shows, so it is nonzero; the factors
+that are not variables become atoms, and `field_simp` and `ring1` finish. The kernel checks the
+proof as an auxiliary theorem (`checkedEvidence`). We keep `D` as a product over the basis rather
+than expanded so that every factor `field_simp` must know to be nonzero comes from a hypothesis.
 -/
 
 public meta section
@@ -54,10 +53,11 @@ structure Fraction (n : Nat) where
   /-- The factors of the denominator with their exponents, all positive. -/
   factors : List (MvPoly n × Nat)
 
-/-- The `together` form of a rational function whose divisors are `divisors`. -/
-def togetherForm {n : Nat} (value : RatFun n) (divisors : List (MvPoly n)) :
+/-- The `together` form of a rational function with the divisors `divisors`, given as written: the
+denominator is a product over the coprime basis of their written factors (`writtenFactors`). -/
+def togetherForm {n : Nat} (value : RatFun n) (divisors : List (Verified.Expr (Fin n))) :
     Except String (Fraction n) := do
-  let basis := coprimeBasis (divisors ++ [value.den])
+  let basis := coprimeBasis (divisors.flatMap writtenFactors ++ [value.den])
   let some (c, exponents) := exponentsOver basis value.den
     | throw "internal error: the denominator is not a product over the coprime basis"
   let (content, primitive) := primitivePart value.num
@@ -132,7 +132,7 @@ def logTogether (ref : Syntax) (output : TogetherOutput) (input : Syntax) :
     | .ok r => pure r
     | .error message => throwErrorAt input "{operation}: {message}"
   let names := reified.coordinateName
-  let form ← match togetherForm rational.value (rational.divisors.toList.map (·.2)) with
+  let form ← match togetherForm rational.value (rational.divisors.toList.map (·.1)) with
     | .ok f => pure f
     | .error message => throwErrorAt input "{operation}: {message}"
   let (proposition, proof) ← liftTermElabM do
@@ -175,7 +175,7 @@ def logCancel (ref : Syntax) (input : Syntax) : CommandElabM Unit := do
     let part ← match rationalOfExpr summand with
       | .ok r => pure r
       | .error message => throwErrorAt input "cancel: {message}"
-    match togetherForm part.value (part.divisors.toList.map (·.2)) with
+    match togetherForm part.value (part.divisors.toList.map (·.1)) with
     | .ok f => forms := forms.push (sign, f)
     | .error message => throwErrorAt input "cancel: {message}"
   let kept := forms.filter fun (_, f) ↦ !(mvNormalize f.numerator).isEmpty
@@ -235,8 +235,8 @@ and `ring`. Each factor of `D` divides one of the `dᵢ`, which `ring` shows.
 ## Conditions and limits
 The input is built from real variables and rational numbers by `+`, `-`, `*`, `/` and natural
 powers, and every divisor is a polynomial. The denominator `D` is a product of powers of pairwise
-coprime polynomials obtained from the divisors by gcds, so it stays factored as far as the input
-factors it; the numerator `N` is expanded. The conditions are the divisors as written, since
+coprime polynomials obtained by gcds from the factors of the divisors as written, and is not
+factored further; the numerator `N` is expanded. The conditions are the divisors as written, since
 Lean's division by zero gives zero.
 
 ## Options

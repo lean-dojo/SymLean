@@ -91,3 +91,89 @@ Conditions: k + 2 ≠ 0
 -/
 #guard_msgs (info, substring := true) in
 #cas [dsolve y x] (y' + k * y = exp (2 * x))
+
+/-! ## Rates that do not depend on the parameters -/
+
+/--
+info: #cas [dsolve y x]
+Domain: x ∈ ℝ
+Input (linear equation of order one with symbolic coefficients): (y' + k * y = exp (-k * x))
+Output (integrating factor e ^ (p x)): y(x) = (x + C)*exp(-(k*x))
+
+[CAS.Command.details] More details
+-/
+#guard_msgs (info, substring := true) in
+#cas [dsolve y x] (y' + k * y = exp (-k * x))
+
+/--
+info: #cas [dsolve y x]
+Domain: x ∈ ℝ
+Input (linear equation of order one with symbolic coefficients):
+(y' + k * y = x ^ 2 * exp (-(k * x)))
+Output (integrating factor e ^ (p x)): y(x) = (x^3/3 + C)*exp(-(k*x))
+
+[CAS.Command.details] More details
+-/
+#guard_msgs (info, whitespace := lax, substring := true) in
+#cas [dsolve y x] (y' + k * y = x ^ 2 * exp (-(k * x)))
+
+/--
+info: #cas [dsolve y x]
+Domain: x ∈ ℝ
+Input (linear equation of order one with symbolic coefficients): (y' + k * y = exp ((2 - k) * x))
+Output (integrating factor e ^ (p x)): y(x) = (exp(2*x)/2 + C)*exp(-(k*x))
+
+[CAS.Command.details] More details
+-/
+#guard_msgs (info, substring := true) in
+#cas [dsolve y x] (y' + k * y = exp ((2 - k) * x))
+
+/--
+info: #cas [dsolve y x]
+Domain: x ∈ ℝ
+Input (linear equation of order one with symbolic coefficients):
+(y' + k * y = exp (-k * x) * sin (m * x))
+Output (integrating factor e ^ (p x)): y(x) = (-(m*cos(m*x)/m^2) + C)*exp(-(k*x))
+Conditions: m^2 ≠ 0
+
+[CAS.Command.details] More details
+-/
+#guard_msgs (info, whitespace := lax, substring := true) in
+#cas [dsolve y x] (y' + k * y = exp (-k * x) * sin (m * x))
+
+/-! A condition without parameters is proved by the sign search and is no hypothesis. -/
+
+/--
+info: #cas [dsolve y x]
+Domain: x ∈ ℝ
+Input (linear equation of order one with symbolic coefficients): (y' + y = k * sin (sqrt 2 * x))
+Output (integrating factor e ^ (p x)): y(x) =
+(k*exp(x)*(sin(sqrt(2)*x) - sqrt(2)*cos(sqrt(2)*x))/(1 + sqrt(2)^2) + C)*exp(-x)
+
+[CAS.Command.details] More details
+-/
+#guard_msgs (info, whitespace := lax, substring := true) in
+#cas [dsolve y x] (y' + y = k * sin (sqrt 2 * x))
+
+/--
+info: #cas [dsolve y x]
+Domain: x ∈ ℝ
+Input (linear equation of order one with symbolic coefficients):
+(y' + k * y = exp (-(k * x)) * cos (pi * x))
+Output (integrating factor e ^ (p x)): y(x) = (pi*sin(pi*x)/pi^2 + C)*exp(-(k*x))
+
+[CAS.Command.details] More details
+-/
+#guard_msgs (info, whitespace := lax, substring := true) in
+#cas [dsolve y x] (y' + k * y = exp (-(k * x)) * cos (pi * x))
+
+/--
+info: #cas [dsolve y x]
+Domain: x ∈ ℝ
+Input (linear equation of order one with symbolic coefficients): (y' + y = k * exp (sqrt 2 * x))
+Output (integrating factor e ^ (p x)): y(x) = (k*exp((1 + sqrt(2))*x)/(1 + sqrt(2)) + C)*exp(-x)
+
+[CAS.Command.details] More details
+-/
+#guard_msgs (info, whitespace := lax, substring := true) in
+#cas [dsolve y x] (y' + y = k * exp (sqrt 2 * x))

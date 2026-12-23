@@ -128,7 +128,8 @@ namespace RatFun
 variable {n : Nat}
 
 /-- Divide out the gcd of numerator and denominator and make the leading coefficient of the
-denominator `1`; the leading term of a canonical polynomial is its first. -/
+denominator `1`; the leading term of a canonical polynomial is its first. The exponents are stored
+(`mvStore`), so that the operations of an expression do not nest. -/
 def reduce (r : RatFun n) : RatFun n :=
   if r.num.isEmpty then ⟨[], constPoly n 1⟩ else
   let g := gcdPoly r.num r.den
@@ -136,7 +137,7 @@ def reduce (r : RatFun n) : RatFun n :=
     | some a, some b => (a, b)
     | _, _ => (r.num, r.den)
   match den with
-  | (c, _) :: _ => ⟨scalePoly (1 / c) num, scalePoly (1 / c) den⟩
+  | (c, _) :: _ => ⟨mvStore (scalePoly (1 / c) num), mvStore (scalePoly (1 / c) den)⟩
   | [] => ⟨num, den⟩
 
 /-- A polynomial as a quotient. -/
@@ -641,7 +642,7 @@ def rationalIdentityScript {n : Nat} (vars : Fin n → TSyntax `term)
     let hj := hypothesisIdent j
     let gk := mkIdent (Name.mkSimple s!"g{k}")
     facts := facts.push (← `(tactic|
-      have $gk : ($bT : ℝ) ≠ 0 := fun hzero ↦ $hj (by
+      obtain $gk : ($bT : ℝ) ≠ 0 := fun hzero ↦ $hj (by
         rw [show ($written : ℝ) = ($bT) * ($qT) by ring1, hzero, zero_mul])))
     unless isVariable b do
       let uk := mkIdent (Name.mkSimple s!"u{k}")

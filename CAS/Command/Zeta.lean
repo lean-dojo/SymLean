@@ -60,7 +60,7 @@ def ratTerm (q : ℚ) : TermElabM (TSyntax `term) := do `(($(← ratSyntax q) : 
 `bernoulli_eq_numerators` and decides the rational equation. -/
 def bernoulliFact (n : Nat) (fact : TSyntax `ident) : TermElabM (TSyntax `tactic) := do
   let nLit : TSyntax `term := ⟨Syntax.mkNumLit (toString n)⟩
-  `(tactic| have $fact : bernoulli $nLit = $(← ratTerm (bernoulliValue n)) := by
+  `(tactic| obtain $fact : bernoulli $nLit = $(← ratTerm (bernoulliValue n)) := by
       rw [CAS.Analysis.SpecialFunctions.bernoulli_eq_numerators]
       decide +kernel)
 

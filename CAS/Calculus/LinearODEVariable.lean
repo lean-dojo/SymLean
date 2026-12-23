@@ -46,6 +46,9 @@ Teschl's (1.40) is the same solution, written with integrals in place of the pri
 
 namespace CAS.LinearODE
 
+/-- The integrating factor `e ^ a` and `e ^ (-a)` have the product `1`. -/
+theorem exp_mul_exp_neg (a : ℝ) : Real.exp a * Real.exp (-a) = 1 := by simp [← Real.exp_add]
+
 /-- The general solution of `y' + p y = q` by the integrating factor `e ^ P`. If `P' = p` and
 `Q' = e ^ P q` at every point, a differentiable `y` satisfies `y' + p y = q` on `ℝ` if and only if
 `y = (Q + C) e ^ (-P)` for some constant `C`. -/
@@ -63,9 +66,8 @@ theorem firstOrder_iff {p q P Q : ℝ → ℝ} (hP : ∀ x, HasDerivAt P (p x) x
     field_simp
     ring
   · rintro ⟨C, hC⟩ x
-    have h1 : Real.exp (P x) * Real.exp (-P x) = 1 := by simp [← Real.exp_add]
     rw [funext hC, (((hQ x).add_const C).fun_mul (hP x).fun_neg.exp).deriv]
-    linear_combination q x * h1
+    linear_combination q x * exp_mul_exp_neg (P x)
 
 /-- The initial-value problem `y' + p y = q`, `y x₀ = y₀`. Under the hypotheses of
 `firstOrder_iff`, a differentiable `y` solves it if and only if `y = (Q + C) e ^ (-P)` with
@@ -76,7 +78,7 @@ theorem firstOrder_ivp {p q P Q : ℝ → ℝ} (hP : ∀ x, HasDerivAt P (p x) x
     ((∀ x, deriv y x + p x * y x = q x) ∧ y x₀ = y₀) ↔
       ∀ x, y x = (Q x + (y₀ * Real.exp (P x₀) - Q x₀)) * Real.exp (-P x) := by
   rw [firstOrder_iff hP hQ hy]
-  have h2 : Real.exp (P x₀) * Real.exp (-P x₀) = 1 := by simp [← Real.exp_add]
+  have h2 := exp_mul_exp_neg (P x₀)
   constructor
   · rintro ⟨⟨C, hC⟩, h₀⟩ x
     have h1 : y₀ = (Q x₀ + C) * Real.exp (-P x₀) := by rw [← h₀, hC x₀]

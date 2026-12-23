@@ -15,7 +15,7 @@ tutorials = ["proving", "first-hour"]
 : the same, with ‹l₁› and ‹l₂› as local simp lemmas for the routes, such as a definition to unfold or an applied hypothesis.
 :::
 
-Inside a proof, `cas` is the main entry point. I wanted one tactic to try on a calculation without first deciding what kind of calculation it is. You state what you want, in Mathlib’s own terms, and write `cas`. It tries a fixed list of routes, from determinants and ideals to derivatives, integrals and bounds on a box, and every route ends in a proof that Lean checks against your goal. If no route works, the goal stays as it was and the message tells you what was tried. That is all a refusal means: it is not a proof that the goal is false. Two routes can say more. When the algebra route computes another value than the stated one, or the certified sign of two closed constants contradicts the goal, `cas` says that the goal is false, with the statement it proved, and stops. For closed constants it does so only when the context holds nothing but local definitions, since a hypothesis might prove the goal; otherwise the route fails like any other and `cas` goes on.
+Inside a proof, `cas` is the main entry point. I wanted one tactic to try on a calculation without first deciding what kind of calculation it is. You state what you want, in Mathlib’s own terms, and write `cas`. It tries a fixed list of routes, from determinants and ideals to derivatives, integrals and bounds on a box, and every route ends in a proof that Lean checks against your goal. If no route works, the goal stays as it was and the message tells you what was tried. That is all a refusal means: it is not a proof that the goal is false. Two routes can say more. When the algebra route computes another value than the stated one, or the certified sign of two closed constants contradicts the goal, `cas` proves the negation of the goal, says that the goal is false, with the statement it proved, and stops. It does so only when the context holds nothing but local definitions, since a hypothesis might prove the goal; otherwise the route fails like any other and `cas` goes on.
 
 `cas using h` passes a hypothesis such as `x ≠ 0` as evidence for the routes, and it has [[cas-using|its own page]]. So does [[cas-integrate-primitive|`cas [integrate primitive := F]`]], which checks a primitive that you supply.
 
@@ -28,6 +28,7 @@ Inside a proof, `cas` is the main entry point. I wanted one tactic to try on a c
 - The theorems that the `#cas` modes print: algebra, matrices and number theory, limits at a rational point and at `atTop` and `atBot`, the sign of a polynomial and counts of real roots.
 - Recurrences: `a t = Y` and `∀ n, a n = Y n` for a sequence `a : ℕ → ℝ` whose linear recurrence and initial values are hypotheses, by the theorem of [[rsolve]].
 - Ideals and determinants: `f ∈ Ideal.span {g₁, …, gₘ}` and equalities of spans, with cofactors from a Gröbner basis, and goals with determinants of matrix literals.
+- Matrix literals with rational entries: `A⁻¹ = B` over a commutative ring such as `ℚ`, `ℝ`, `ℂ`, `ℤ` or `ZMod n`, `Matrix.rank A = r` over a field of characteristic zero or `ZMod p`, and `Matrix.charpoly A = p` over `ℚ`.
 - Laguerre, Jacobi and Gegenbauer polynomials: `Polynomial.eval x P = e` for one of `CAS.Analysis.SpecialFunctions.laguerre`, `jacobi` and `gegenbauer` at a numeral degree and rational parameters, in a field of characteristic zero, by the expansion that [[LaguerreL]], [[JacobiP]] and [[GegenbauerC]] print.
 - Inequalities on real variables that hypotheses bound by rational numbers, such as `0 ≤ x` and `x ≤ 1`, by the box route of [[cega]].
 - Closed constants: `a < b`, `a ≤ b`, `a > b`, `a ≥ b`, `a ≠ b` and `a = b` between closed real terms, not all rational, such as `Real.exp (Real.pi * Real.sqrt 163) < 640320 ^ 3 + 744`, by the sign and zero searches of [[sign]], and the rounding `Model.roundReal fmt mode x = Model.ofNatBits w` of a closed real term to an IEEE format of FloatLib, by the search of [[round]]. A sign that contradicts the goal ends the search with “this goal is false” when every local is a local definition.
@@ -192,6 +193,13 @@ example : (!![(1 : ℚ), 2; 3, 4])⁻¹ = !![-2, 1; 3 / 2, -1 / 2] := by
   cas
 ```
 
+The rank of a matrix depends on the field. Modulo 2, the rows of this one are equal:
+
+```lean
+example : Matrix.rank !![(1 : ZMod 2), 1; 1, 3] = 1 := by
+  cas
+```
+
 ```lean
 open Polynomial in
 example : gcd (X ^ 2 - 1 : ℚ[X]) (X ^ 2 - 2 * X + 1) = X - 1 := by
@@ -273,7 +281,16 @@ example (x : ℝ) : Real.sin x ^ 2 + Real.cos x ^ 2 = 2 := by
 
 ---
 
-A false order relation between closed constants is refuted. The message says that the goal is false and gives the statement `cas` proved:
+A wrong value of a matrix, polynomial or number theory command is refuted. The message says that the goal is false and gives the statement `cas` proved:
+
+```lean error
+example : Matrix.rank !![(1 : ℚ), 2; 2, 4] = 2 := by
+  cas
+```
+
+---
+
+So is a false order relation between closed constants:
 
 ```lean error
 example : 640320 ^ 3 + 744 < Real.exp (Real.pi * Real.sqrt 163) := by

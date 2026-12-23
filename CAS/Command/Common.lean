@@ -427,6 +427,11 @@ def ratExpr (q : ℚ) : Verified.Expr (Fin 1) :=
   if q.den = 1 then (if 0 ≤ q.num then .nat q.num.toNat else .neg (.nat q.num.natAbs))
   else if 0 ≤ q.num then .rat q.num q.den else .neg (.rat (-q.num) q.den)
 
+/-- The condition ` for n ≥ a - 1` of a closed form of a sum or product over `Finset.Icc a n`, empty
+when it holds for every natural `n`. -/
+def closedFormRange (n : String) (a : Nat) : String :=
+  if a ≤ 1 then "" else s!" for {n} ≥ {a - 1}"
+
 /-- Elaborate a statement and prove it with a tactic, returning the proof. -/
 def proveWith (statement : TSyntax `term) (tactic : TSyntax `tactic) :
     CommandElabM Lean.Expr := liftTermElabM do

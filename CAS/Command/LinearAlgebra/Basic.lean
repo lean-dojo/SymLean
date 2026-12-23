@@ -102,15 +102,22 @@ def subScalar (A : QMatrix) (c : ℚ) : QMatrix :=
 /-- The trace. -/
 def trace (A : QMatrix) : ℚ := (List.range A.rows).foldl (fun s i ↦ s + A.get i i) 0
 
+/-- The representative in `[0, p)` of a rational number modulo a prime `p`. For a denominator that
+is not invertible modulo `p` the value has no meaning. -/
+def residue (p : Nat) (q : ℚ) : ℚ := ((q.num * Nat.gcdA q.den p) % p : Int)
+
 /-- The reduced row echelon form `R`, an invertible `E` with `E A = R`, and the pivot columns,
 by Gauss–Jordan elimination with the first nonzero pivot of each column. Row `i` of `R` has its
 leading `1` in column `pivots[i]`, the other entries of that column are `0`, and the rows after
 the last pivot row are zero. This is the one elimination of the commands: inverses, ranks, null
-spaces and the solutions of linear systems (`particularSolution`, `solve?`) are read off it. -/
-def rowReduce (A : QMatrix) : QMatrix × QMatrix × Array Nat := Id.run do
+spaces and the solutions of linear systems (`particularSolution`, `solve?`) are read off it.
+
+`reduce` maps every entry to the representative of its class, so with `residue p` the elimination
+is the one over the field with `p` elements. -/
+def rowReduce (A : QMatrix) (reduce : ℚ → ℚ := id) : QMatrix × QMatrix × Array Nat := Id.run do
   let m := A.rows
   let n := A.cols
-  let mut R := A
+  let mut R : QMatrix := A.map (·.map reduce)
   let mut E := identity m
   let mut pivots : Array Nat := #[]
   let mut row := 0
@@ -127,15 +134,15 @@ def rowReduce (A : QMatrix) : QMatrix × QMatrix × Array Nat := Id.run do
     E := (E.set! p er).set! row ep
     -- Scale the pivot row.
     let c := R.get row col
-    R := R.set! row (R[row]!.map (· / c))
-    E := E.set! row (E[row]!.map (· / c))
+    R := R.set! row (R[row]!.map fun a ↦ reduce (a / c))
+    E := E.set! row (E[row]!.map fun a ↦ reduce (a / c))
     -- Clear the column.
     for i in [0:m] do
       if i = row then continue
       let f := R.get i col
       if f = 0 then continue
-      R := R.set! i ((R[i]!.zip R[row]!).map fun (a, b) ↦ a - f * b)
-      E := E.set! i ((E[i]!.zip E[row]!).map fun (a, b) ↦ a - f * b)
+      R := R.set! i ((R[i]!.zip R[row]!).map fun (a, b) ↦ reduce (a - f * b))
+      E := E.set! i ((E[i]!.zip E[row]!).map fun (a, b) ↦ reduce (a - f * b))
     pivots := pivots.push col
     row := row + 1
   return (R, E, pivots)
@@ -159,9 +166,10 @@ def solve? (A : QMatrix) (b : Array ℚ) (n : Nat) : Option (Array ℚ) :=
   let (R, _, pivots) := rowReduce augmented
   if pivots.contains n then none else some (particularSolution R pivots n)
 
-/-- The inverse of a square matrix, or `none` when it is singular. -/
-def inverse? (A : QMatrix) : Option QMatrix :=
-  let (R, E, _) := rowReduce A
+/-- The inverse of a square matrix, or `none` when it is singular, with `reduce` as in
+`rowReduce`. -/
+def inverse? (A : QMatrix) (reduce : ℚ → ℚ := id) : Option QMatrix :=
+  let (R, E, _) := rowReduce A reduce
   if R == identity A.rows then some E else none
 
 /-- A basis of the null space from the reduced row echelon form: one vector per free column,
@@ -296,8 +304,8 @@ def parseEntry (stx : Syntax) : CommandElabM ℚ := do
   | some q => return q
   | none => throwErrorAt stx "expected a rational number, such as -3/2, 0.25 or 1/10^15"
 
-/-- Parse `!![a, b; c, d]` or `[[a, b], [c, d]]` into rational rows of equal length. -/
-def parseQMatrix (stx : Syntax) : CommandElabM QMatrix := do
+/-- The entries of a matrix `!![a, b; c, d]` or `[[a, b], [c, d]]`, as rows of equal length. -/
+def matrixRows (stx : Syntax) : CommandElabM (Array (Array Syntax)) := do
   let stx := unparen stx
   let rows : Array (Array Syntax) ← match stx with
     | `(!![$[$[$rows],*];*]) => pure (rows.map (·.map (·.raw)))
@@ -308,19 +316,47 @@ def parseQMatrix (stx : Syntax) : CommandElabM QMatrix := do
   if rows.isEmpty || rows[0]!.isEmpty then throwErrorAt stx "the matrix is empty"
   unless rows.all (·.size == rows[0]!.size) do
     throwErrorAt stx "the rows of the matrix have different lengths"
-  rows.mapM fun row ↦ row.mapM parseEntry
+  return rows
 
-/-- Parse a vector `![a, b]` or `[a, b]`. -/
-def parseQVector (stx : Syntax) : CommandElabM (Array ℚ) := do
+/-- Parse `!![a, b; c, d]` or `[[a, b], [c, d]]` into rational rows of equal length. -/
+def parseQMatrix (stx : Syntax) : CommandElabM QMatrix := do
+  (← matrixRows stx).mapM (·.mapM parseEntry)
+
+/-- The entries of a vector `![a, b]` or `[a, b]`. -/
+def vectorEntries (stx : Syntax) : CommandElabM (Array Syntax) := do
   let stx := unparen stx
-  let entries : Array Syntax ← match stx with
+  match stx with
     | `(![$[$entries],*]) => pure (entries.map (·.raw))
     | `([$[$entries],*]) => pure (entries.map (·.raw))
     | _ => throwErrorAt stx "expected a vector `![a, b, …]` or `[a, b, …]`"
-  entries.mapM parseEntry
+
+/-- Parse a vector `![a, b]` or `[a, b]` of rational entries. -/
+def parseQVector (stx : Syntax) : CommandElabM (Array ℚ) := do
+  (← vectorEntries stx).mapM parseEntry
 
 /-- The tactic deciding an equation between matrix or vector literals in the kernel. -/
 def kernelDecide : TermElabM (TSyntax `tactic) := `(tactic| decide +kernel)
+
+/-- The tactic proving an equation between products of matrix literals over any commutative ring:
+by kernel evaluation where equality is decided by computation (`ℤ`, `ℚ`, `ZMod n`), and otherwise,
+as over `ℝ` and `ℂ`, entry by entry with `norm_num`. -/
+def literalEquation : TermElabM (TSyntax `tactic) :=
+  `(tactic| first
+    | decide +kernel
+    | (ext i j; fin_cases i <;> fin_cases j <;>
+        norm_num [Matrix.mul_apply, Matrix.one_apply, Matrix.ofNat_apply, Fin.sum_univ_succ]
+       done))
+
+/-- The tactic proving `A⁻¹ = B` for a literal `B`: from `B * A = 1`, or with `singular`, for a
+zero `B`, from a determinant that is not a unit. -/
+def inverseTactic (singular : Bool := false) : TermElabM (TSyntax `tactic) := do
+  let equation ← literalEquation
+  if singular then
+    `(tactic| exact (Matrix.nonsing_inv_apply_not_isUnit _ (by
+        simp only [norm_det]
+        first | decide +kernel | norm_num [Int.isUnit_iff])).trans (by $equation:tactic))
+  else
+    `(tactic| exact Matrix.inv_eq_left_inv (by $equation:tactic))
 
 /-- The tactic evaluating a determinant of a literal with `norm_det`. -/
 def detTactic : TermElabM (TSyntax `tactic) :=

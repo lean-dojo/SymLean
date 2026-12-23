@@ -181,17 +181,26 @@ private def rootsText (n : Nat) (rs : List (CharRoot × Nat)) : String :=
       | .pair α c m => pairText α (surdText c m) " i") ++
         (if k > 1 then s!" (multiplicity {k})" else ""))
 
-/-- The proof restated in ordinary notation, with the names of the statement, kernel checked. -/
-private def cleanDSolveProof (proof : Expr) : MetaM Expr := do
-  let cleaned ← Digits.cleanProof proof orderCleanLemmas
-    [``Verified.Expr.univariateEval, ``LinearODE.CharRoot.width] (simprocs := true)
-  let cleaned ← Digits.evaluateNumerals cleaned
-  let cleaned ← Digits.cleanProof cleaned [``one_mul, ``mul_one, ``zero_add, ``add_zero,
-    ``sub_zero, ``zero_mul, ``mul_zero, ``neg_mul, ``Real.exp_zero, ``zero_sub, ``neg_zero]
-    (simprocs := true)
-  let named := Digits.restoreNames (← inferType proof) (← inferType cleaned)
-  let cleaned ← mkExpectedTypeHint cleaned named
-  CAS.Tactic.Explanation.kernelCheckedProof "dsolve" named cleaned
+/-- The proof restated in ordinary notation, with the names of the statement: the lemmas of
+`orderCleanLemmas` and `extra`, the definitions `unfold`, the numerals evaluated by `numerals`, and
+the zeros and ones that this leaves removed. The last two steps run twice, since `e ^ 0 = 1` can
+leave a sum of numerals, as in the constant of an initial value. Returns the statement and the
+proof. -/
+def restated (proof : Expr) (extra unfold : List Name := [])
+    (numerals : Expr → MetaM Expr := Digits.evaluateNumerals) : MetaM (Expr × Expr) := do
+  let cleaned ← Digits.cleanProof proof (orderCleanLemmas ++ extra)
+    ([``Verified.Expr.univariateEval, ``LinearODE.CharRoot.width] ++ unfold) (simprocs := true)
+  let tidy (proof : Expr) : MetaM Expr := do
+    Digits.cleanProof (← numerals proof) [``one_mul, ``mul_one, ``zero_add, ``add_zero,
+      ``sub_zero, ``zero_mul, ``mul_zero, ``neg_mul, ``neg_neg, ``Real.exp_zero, ``zero_sub,
+      ``neg_zero, ``LinearODE.exp_mul_exp_neg] (simprocs := true)
+  let cleaned ← tidy (← tidy cleaned)
+  return (Digits.restoreNames (← inferType proof) (← inferType cleaned), cleaned)
+
+/-- `restated` as one kernel-checked proof. -/
+def cleanDSolveProof (proof : Expr) (extra unfold : List Name := []) : MetaM Expr := do
+  let (named, cleaned) ← restated proof extra unfold
+  CAS.Tactic.Explanation.kernelCheckedProof "dsolve" named (← mkExpectedTypeHint cleaned named)
 
 /-- Run `#cas [dsolve y x, conditions] equation` for an equation of order `order` with the
 rational constant coefficients `coefficients` (constant term first) whose characteristic roots

@@ -76,17 +76,45 @@ private theorem polynomial_mkAdd {ι : Type*} {a b : Expr ι}
   unfold mkAdd
   split <;> simp_all [IsPolynomial]
 
+private theorem polynomial_of_factor? {ι : Type*} {α : Type} {lit : Expr ι → Option α}
+    {x y rest : Expr ι} {c : α} (h : factor? lit x y = some (c, rest)) (hx : x.IsPolynomial)
+    (hy : y.IsPolynomial) : rest.IsPolynomial := by
+  unfold factor? at h
+  repeat' split at h
+  all_goals simp_all
+
+private theorem polynomial_of_literalFactor? {ι : Type*} {x y rest : Expr ι} {q : Rat}
+    (h : literalFactor? x y = some (q, rest)) (hx : x.IsPolynomial) (hy : y.IsPolynomial) :
+    rest.IsPolynomial := by
+  unfold literalFactor? at h
+  repeat' split at h
+  all_goals simp only [Option.some.injEq, Prod.mk.injEq, reduceCtorEq] at h
+  · next hf => exact polynomial_of_factor? (h ▸ hf) hx hy
+  · next hf => exact h.2 ▸ polynomial_of_factor? hf hx hy
+  · next hf => exact h.2 ▸ polynomial_of_factor? hf hx hy
+
 private theorem polynomial_mkMul {ι : Type*} {a b : Expr ι}
     (ha : a.IsPolynomial) (hb : b.IsPolynomial) : (mkMul a b).IsPolynomial := by
   unfold mkMul
   split
+  all_goals
+    try unfold mkMulNat
+    try unfold mkMulInt
+    try unfold mkMulRat
+    try unfold mkMulMul
+    try unfold mkMulNeg
+    try unfold mkMulAtom
+  all_goals repeat' split
   all_goals simp only [IsPolynomial] at ha hb
   all_goals first
     | exact polynomial_mkIntConst _
     | exact polynomial_mkRatConst _
-    | exact polynomial_mkCoeffMul (polynomial_mkRatConst _) (by tauto)
-    | exact polynomial_mkNatMul _ (by tauto)
-    | trivial
+    | exact polynomial_mkCoeffMul (polynomial_mkRatConst _)
+        (polynomial_of_factor? (by assumption) (by tauto) (by tauto))
+    | exact polynomial_mkCoeffMul (polynomial_mkRatConst _)
+        (polynomial_of_literalFactor? (by assumption) (by tauto) (by tauto))
+    | exact polynomial_mkNatMul _ (polynomial_of_factor? (by assumption) (by tauto) (by tauto))
+    | simp_all [IsPolynomial]
 
 private theorem polynomial_mkSub {ι : Type*} [DecidableEq ι] {a b : Expr ι}
     (ha : a.IsPolynomial) (hb : b.IsPolynomial) : (mkSub a b).IsPolynomial := by

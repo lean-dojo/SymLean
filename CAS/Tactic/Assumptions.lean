@@ -6,6 +6,7 @@ Authors: SymLean Team
 
 module
 
+public import CAS.Calculus.ParameterEmbedding
 public import CAS.ClosedForm.Differential.Tactic
 public import CAS.ClosedForm.Scalar.Conditions
 
@@ -149,8 +150,9 @@ private def unfoldContainers : TacticM (TSyntax `tactic) :=
       implies_true, and_true, true_and, Verified.Expr.eval, Verified.Expr.SymVar.expr,
       Real.sqrt_ne_zero', Real.sqrt_pos])
 
-/-- Rewrite coordinate projections of the standard evaluation points, `x + t • single i 1` and
-`ofLp (origin + t • direction)`, to ordinary real arithmetic, evaluate the integer and natural
+/-- Rewrite coordinate projections of the standard evaluation points, `x + t • single i 1`,
+`ofLp (origin + t • direction)` and the parameter embeddings `Verified.Expr.lineEmbed c s` and
+`Verified.Expr.paramEmbed c q`, to ordinary real arithmetic, evaluate the integer and natural
 literals of the checked evaluator to real numerals, and write squares produced by the normalizers
 as `a ^ 2` so that `positivity` recognizes them. -/
 private def unfoldCoordinates : TacticM (TSyntax `tactic) :=
@@ -158,7 +160,9 @@ private def unfoldCoordinates : TacticM (TSyntax `tactic) :=
     simp +decide only [EuclideanSpace.single, PiLp.single_apply, PiLp.add_apply, PiLp.sub_apply,
       PiLp.smul_apply, PiLp.neg_apply, WithLp.ofLp_add, WithLp.ofLp_sub, WithLp.ofLp_smul,
       WithLp.ofLp_neg, WithLp.ofLp_toLp, Pi.add_apply, Pi.sub_apply, Pi.smul_apply, Pi.neg_apply,
-      Pi.single_apply, smul_eq_mul, Fin.zero_eta, Fin.mk_one, Fin.reduceFinMk, Fin.isValue,
+      Pi.single_apply, Verified.Expr.ofLp_lineEmbed, Verified.Expr.ofLp_paramEmbed,
+      reduceFinAppend, Fin.append_left, Fin.append_right, Matrix.cons_val, Matrix.cons_val_zero,
+      Matrix.cons_val_one, smul_eq_mul, Fin.zero_eta, Fin.mk_one, Fin.reduceFinMk, Fin.isValue,
       ↓reduceIte, Int.reduceNegSucc, Int.cast_neg, Int.cast_one, Int.cast_zero, Int.cast_ofNat,
       Int.cast_natCast, Nat.cast_one, Nat.cast_zero, Nat.cast_ofNat, mul_one, one_mul, mul_zero,
       zero_mul, add_zero, zero_add, ← sq])
@@ -347,12 +351,16 @@ it from the already proved unexpanded fact.
 -/
 private def finishWithProved (proved : Array (Expr × Expr)) (goal : MVarId) :
     TacticM (Option MVarId) := do
+  let start := goal
   let mut goal := goal
   for (type, proof) in proved do
     if ← availableIn goal type <&&> availableIn goal proof then
       let asserted ← goal.assert (← mkFreshUserName `hcasProved) type proof
       let (_, introduced) ← asserted.intro1P
       goal := introduced
+  -- Without a further hypothesis the finishers fail as they did before.
+  if goal == start then
+    return some goal
   match ← finish goal with
   | .ok _ => return none
   | .error remaining => return some remaining

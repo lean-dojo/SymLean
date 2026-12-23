@@ -58,6 +58,26 @@ example :
 
 In practice, most uses need no certificate statement at all. On an inequality whose variables have rational bounds in the context, `cega` builds the certificate itself and carries it to the goal, as in [[numerics|Numerics]].
 
+## From a residual to an error {#residuals}
+
+A `ResidualBound` says how well an approximate answer satisfies its equation, and not how far it is from the exact one. The step from one to the other is a stability theorem, and `CAS.Analysis.Stability` proves the one that most methods with an approximate inverse use, for normed spaces: if $x \mapsto x - R f(x)$ is Lipschitz on $s$ with a constant $q < 1$, then
+
+$$\lVert x - y \rVert \le \frac{\lVert R (f(x) - f(y)) \rVert}{1 - q} \quad \text{for } x, y \in s.$$
+
+With $f(y) = 0$ this bounds the error of $x$ by its residual. `R` is any additive map, and nothing is assumed about how it was found. The forms for particular problems are corollaries:
+
+::: table
+Problem | Theorem | Hypothesis
+$A y = b$, any normed groups | `Stability.norm_sub_le_of_linear` | $\lVert x - R A x \rVert \le q \lVert x \rVert$ for every $x$
+$A y = b$, Euclidean norm | `ApproximateInverseCandidate.norm_sub_le` | $\lVert I - R A \rVert \le q$
+$A y = b$, maximum norm | `ResidualEntryBounds.norm_sub_le` | row sums of $\lvert I - R A \rvert$ at most $q$
+$A^{-1}$ | `ApproximateInverseCandidate.norm_inverse_sub_le` | $\lVert I - R A \rVert \le q$
+$F(y) = 0$ in a ball | `Krawczyk.Certificate.norm_sub_zero_le` | $\lVert I - R F'(x) \rVert \le q$ on the ball
+eigenvalue of a Hermitian $A$ | `EigenResidual.IsHermitian.exists_mem_spectrum_near` | $\lVert A v - \mu v \rVert \le \varepsilon \lVert v \rVert$, $v \ne 0$
+:::
+
+`Stability.existsUnique_zero` and `Krawczyk.Certificate.existsUnique_zero` prove that the zero exists, with an explicit radius. The commands [[linearSolve]] with `digits` and [[findRoot]] for systems check such an `R` in the kernel and print the error. In your own proof, `ResidualCert.toErrorCert` turns a residual certificate and a stability estimate into an `ApproxCert`, and `CAS/Examples/Numerics/ErrorBounds.lean` has an example of each theorem.
+
 ## Exact rationals or IEEE floats {#arithmetic}
 
 By default `cega` computes its enclosures with exact integers and rationals. People also want

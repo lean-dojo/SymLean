@@ -41,7 +41,7 @@ Input (scalar ℝ): (log (sqrt 2 * sqrt 2 - 2) + 1 - 1)
 Output (certified sign): zero
 Theorem: log (√2 * √2 - 2) + 1 = 1
 Rewrites: log (√2 * √2 - 2) = 0 (Real.log_zero)
-Certificate: 0 atoms, 0 facts, a multiplier of 1 term, 0 cofactor terms
+Certificate: the enclosure [0, 0] at 59 bits
 
 [CAS.Command.details] More details
   [CAS.Command.computation] Certified answer search

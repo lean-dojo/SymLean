@@ -105,12 +105,51 @@ inductive Expr (ι : Type*) where
   | sqrt (a : Expr ι)
   /-- A real power `a ^ b` in the sense of `Real.rpow`; `ValidAt` asks for a positive base. -/
   | rpow (a b : Expr ι)
-deriving BEq, DecidableEq
 
 /-- `Inhabited` for symbolic expressions, with the default `.nat 0`. -/
 instance {ι : Type*} : Inhabited (Expr ι) := ⟨.nat 0⟩
 
 namespace Expr
+
+/-! ## Equality
+
+The derived `DecidableEq` compares two expressions through one match on both, whose term has about
+two thousand nodes, and the kernel instantiates it at every node of a comparison. The certificates
+compare expressions often, so the instance here goes through a Boolean function that recurses on the
+first expression and matches on the head of the second. -/
+
+/-- Whether two expressions are the same syntax tree. -/
+def same {ι : Type*} [DecidableEq ι] : Expr ι → Expr ι → Bool
+  | .nat m, b => match b with | .nat n => Nat.beq m n | _ => false
+  | .int m, b => match b with | .int n => decide (m = n) | _ => false
+  | .rat m k, b => match b with | .rat n l => decide (m = n) && Nat.beq k l | _ => false
+  | .pi, b => match b with | .pi => true | _ => false
+  | .e, b => match b with | .e => true | _ => false
+  | .var i, b => match b with | .var j => decide (i = j) | _ => false
+  | .add x y, b => match b with | .add u v => same x u && same y v | _ => false
+  | .mul x y, b => match b with | .mul u v => same x u && same y v | _ => false
+  | .sub x y, b => match b with | .sub u v => same x u && same y v | _ => false
+  | .div x y, b => match b with | .div u v => same x u && same y v | _ => false
+  | .neg x, b => match b with | .neg u => same x u | _ => false
+  | .pow x m, b => match b with | .pow u n => Nat.beq m n && same x u | _ => false
+  | .sin x, b => match b with | .sin u => same x u | _ => false
+  | .cos x, b => match b with | .cos u => same x u | _ => false
+  | .atan x, b => match b with | .atan u => same x u | _ => false
+  | .asin x, b => match b with | .asin u => same x u | _ => false
+  | .acos x, b => match b with | .acos u => same x u | _ => false
+  | .exp x, b => match b with | .exp u => same x u | _ => false
+  | .log x, b => match b with | .log u => same x u | _ => false
+  | .sqrt x, b => match b with | .sqrt u => same x u | _ => false
+  | .rpow x y, b => match b with | .rpow u v => same x u && same y v | _ => false
+
+/-- `same` decides equality. -/
+theorem same_eq_true_iff {ι : Type*} [DecidableEq ι] {a b : Expr ι} :
+    same a b = true ↔ a = b := by
+  induction a generalizing b <;> cases b <;> simp_all [same, and_comm]
+
+/-- Equality of expressions is decidable, by `same`. -/
+instance {ι : Type*} [DecidableEq ι] : DecidableEq (Expr ι) :=
+  fun _ _ ↦ decidable_of_iff _ same_eq_true_iff
 
 /-! ## Evaluation and semantic validity -/
 

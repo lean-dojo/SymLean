@@ -23,8 +23,7 @@ two series), then
 `g / h = ∑ k ≤ n + m, cs_k (x - a) ^ (k - m) + o ((x - a) ^ n)` as `x → a`, `x ≠ a`,
 
 the Laurent expansion with a pole of order `m` (`laurent_of_isLittleO`). The check
-`laurentCheck` is the triangular system on rational lists, and `laurent_of_check` takes the two
-Taylor expansions from `series_of_check`.
+`laurentCheck` is the triangular system on rational lists.
 
 ## Main definitions
 
@@ -33,16 +32,14 @@ Taylor expansions from `series_of_check`.
 ## Main results
 
 * `laurent_of_isLittleO`: the Laurent expansion from the two Taylor expansions and the check.
-* `laurent_of_check`: the same for two checked expressions, from `seriesCheck` and validity at
-  `a`.
 
 ## Implementation notes
 
-The search of `#cas [series x a n]` at a pole (`CAS.Command.Laurent`) computes `cN` and `cD` as
-exact values of the symbolic derivatives, finds `m` as the order of the first nonzero
-coefficient of `cD`, and solves the triangular system by forward substitution,
-`cs_j = (cN_j - ∑ i < j, cs_i cD_(m + j - i)) / cD_m`. The kernel decides the two `seriesCheck`s
-and `laurentCheck`, so the division itself is only checked, never trusted.
+The search of `#cas [series x a n]` at a pole (`CAS.Command.Laurent`) computes `cN` and `cD` with
+`jet?` of `CAS.Calculus.Jets`, finds `m` as the order of the first nonzero coefficient of `cD`, and
+solves the triangular system by long division (`Jet.div`). The kernel evaluates the two expansions
+again (`series_of_jet`) and decides `laurentCheck` for `laurent_of_isLittleO`, so the division
+itself is only checked, never trusted.
 
 The proof of `laurent_of_isLittleO` writes `g - L h` as
 `(g - P_N) + (P_N - C D̂) - C (h - P_D) / (x - a) ^ m`, with `P_D = (x - a) ^ m D̂` and
@@ -200,24 +197,5 @@ theorem laurent_of_isLittleO {g h : ℝ → ℝ} {a : ℝ} {m n : ℕ} {cN cD cs
     field_simp
   · filter_upwards [hne] with x hx
     rw [pow_add, mul_assoc, mul_inv_cancel₀ (pow_ne_zero _ hx), mul_one]
-
-/-- The Laurent expansion of a quotient of two checked expressions at a rational point `a`. If
-`num` and `den` are valid at `a` with their symbolic derivatives of orders up to `n + m` and
-`n + 2 m`, and `seriesCheck num (n + m) a cN`, `seriesCheck den (n + 2 m) a cD` and
-`laurentCheck cN cD cs m n` hold, then
-`num / den - ∑ k ≤ n + m, cs_k (x - a) ^ (k - m) = o ((x - a) ^ n)` as `x → a`, `x ≠ a`. -/
-theorem laurent_of_check (num den : Verified.Expr (Fin 1)) (m n : ℕ) (a : ℚ)
-    (hnum : num.ValidIteratesOn (n + m + 1) {(a : ℝ)})
-    (hden : den.ValidIteratesOn (n + 2 * m + 1) {(a : ℝ)})
-    (cN cD cs : List ℚ)
-    (h : (seriesCheck num (n + m) a cN && seriesCheck den (n + 2 * m) a cD &&
-      laurentCheck cN cD cs m n) = true) :
-    (fun x ↦ num.univariateEval x / den.univariateEval x -
-        ∑ k ∈ Finset.range (n + m + 1), (cs.getD k 0 : ℝ) * (x - a) ^ ((k : ℤ) - m))
-      =o[𝓝[≠] (a : ℝ)] fun x ↦ (x - a) ^ n := by
-  simp only [Bool.and_eq_true] at h
-  obtain ⟨⟨hN, hD⟩, hcheck⟩ := h
-  exact laurent_of_isLittleO (series_of_check num (n + m) a hnum cN hN)
-    (series_of_check den (n + 2 * m) a hden cD hD) hcheck
 
 end CAS.Verified.Expr

@@ -30,6 +30,8 @@ integrates this product with `coeffIntegralFrom`.
 
 namespace CAS.Polynomial
 
+open FloatLib.Numerics.Kernel
+
 open Set
 open scoped BigOperators
 
@@ -88,7 +90,7 @@ theorem coeffEval_nodalSquareCoeffs (nodes : List ℚ) (x : ℝ) :
 def coeffAdd : List ℚ → List ℚ → List ℚ
   | [], m => m
   | l, [] => l
-  | a :: l, b :: m => (a + b) :: coeffAdd l m
+  | a :: l, b :: m => Q.add a b :: coeffAdd l m
 
 /-- `coeffAdd l m` evaluates to the sum of the evaluations of `l` and `m`, for lists of any
 lengths. -/
@@ -97,13 +99,29 @@ theorem coeffEval_coeffAdd (l m : List ℚ) (x : ℝ) :
   fun_induction coeffAdd l m with
   | case1 | case2 => simp
   | case3 a l b m ih =>
-    simp only [coeffEval_cons, ih, Rat.cast_add]
+    simp only [coeffEval_cons, ih, Q.add_eq, Rat.cast_add]
+    ring
+
+/-- The coefficients of `a m + r`. -/
+def coeffMulAdd (a : ℚ) : List ℚ → List ℚ → List ℚ
+  | [], r => r
+  | b :: m, [] => Q.mul a b :: coeffMulAdd a m []
+  | b :: m, c :: r => mulAdd a b c :: coeffMulAdd a m r
+
+/-- `coeffMulAdd a m r` evaluates to `a` times the evaluation of `m` plus that of `r`, for lists of
+any lengths. -/
+theorem coeffEval_coeffMulAdd (a : ℚ) (m r : List ℚ) (x : ℝ) :
+    coeffEval (coeffMulAdd a m r) x = a * coeffEval m x + coeffEval r x := by
+  fun_induction coeffMulAdd a m r with
+  | case1 => simp
+  | case2 b m ih | case3 b m c r ih =>
+    simp only [coeffEval_cons, coeffEval_nil, ih, Q.mul_eq, mulAdd_eq, Rat.cast_add, Rat.cast_mul]
     ring
 
 /-- The product of two coefficient lists. -/
 def coeffMul : List ℚ → List ℚ → List ℚ
   | [], _ => []
-  | a :: l, m => coeffAdd (coeffScale a m) (0 :: coeffMul l m)
+  | a :: l, m => coeffMulAdd a m (0 :: coeffMul l m)
 
 /-- `coeffMul l m` evaluates to the product of the evaluations of `l` and `m`. -/
 theorem coeffEval_coeffMul (l m : List ℚ) (x : ℝ) :
@@ -111,8 +129,7 @@ theorem coeffEval_coeffMul (l m : List ℚ) (x : ℝ) :
   induction l with
   | nil => simp [coeffMul]
   | cons a l ih =>
-    simp only [coeffMul, coeffEval_coeffAdd, coeffEval_coeffScale, coeffEval_cons, ih,
-      Rat.cast_zero]
+    simp only [coeffMul, coeffEval_coeffMulAdd, coeffEval_cons, ih, Rat.cast_zero]
     ring
 
 /-- The `k`th power of a coefficient list. -/

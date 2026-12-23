@@ -36,7 +36,8 @@ canonical polynomials is one merge; and a product of canonical polynomials merge
 which are runs because graded lexicographic order is a monomial order. The recursions are
 structural or bounded by fuel, so the kernel evaluates the normalizer in reflection proofs.
 
-Addition, subtraction, scaling, multiplication, and powers normalize their outputs. Termwise
+Addition, subtraction, scaling, multiplication, and powers normalize their outputs. A power of
+more than one term is computed by repeated squaring. Termwise
 negation preserves canonicality but does not normalize raw input. `mvLeadingTerm?` reads the
 greatest term of the list as it stands, without merging equal monomials or dropping zero
 coefficients, and `mvLeadingTermNormalized?` normalizes first.
@@ -236,6 +237,19 @@ def mvNormalize {n : Nat} (poly : MvPoly n) : MvPoly n :=
   let size := keyed.length
   (mvMergeRuns size size (mvRuns keyed)).map Prod.snd
 
+/-- `poly` with the exponents of each monomial read once and stored in a list. A product of
+monomials is a function that calls both factors, so in compiled code a remainder of a remainder
+sequence, which is built from the two before it, would take about twice their time to read; an
+algorithm that stores each of its remainders reads every exponent by a lookup. -/
+def mvStore {n : Nat} (poly : MvPoly n) : MvPoly n :=
+  poly.map fun term ↦
+    let exponents := (List.finRange n).map term.2
+    (term.1, fun i ↦ exponents.getD i 0)
+
+/-- Storing the exponents does not change a polynomial. -/
+@[simp] theorem mvStore_eq {n : Nat} (poly : MvPoly n) : mvStore poly = poly := by
+  simp [mvStore, List.getD_eq_getElem?_getD]
+
 /-- Add ordered multivariate polynomials and canonicalize the result. Two canonical inputs are
 two runs, so the sum is a single merge. -/
 def mvAdd {n : Nat} (p q : MvPoly n) : MvPoly n :=
@@ -260,10 +274,36 @@ def mvMulPoly {n : Nat} (p q : MvPoly n) : MvPoly n :=
   mvNormalize <| p.flatMap fun tp ↦
     q.map fun tq ↦ (tp.1 * tq.1, mvMul tp.2 tq.2)
 
-/-- Power of an ordered multivariate polynomial. -/
-def mvPowPoly {n : Nat} (p : MvPoly n) : Nat → MvPoly n
-  | 0 => [(1, mvOne n)]
-  | k + 1 => mvMulPoly p (mvPowPoly p k)
+/-- The product `p ^ k * q`, by `k` multiplications by `p`. -/
+def mvPowMul {n : Nat} (p q : MvPoly n) : Nat → MvPoly n
+  | 0 => q
+  | k + 1 => mvMulPoly p (mvPowMul p q k)
+
+/-- The power `p ^ k` for `k < 2 ^ fuel`, from `h = p ^ (k / 2)`: the square of `h`, times `p` when
+`k` is odd, or `h` multiplied `k - k / 2` times by `p`. The square of `h` takes `h.length ^ 2`
+products of terms and the multiplications at least `p.length * (k / 2) * h.length`, so `h` is
+squared when it has at most `p.length * (k / 2)` terms: always when `p` has two terms, and seldom
+when it has more and `k` is small. It has also to have at most 64 terms, since the kernel reaches
+its recursion limit on the list of the products of two polynomials of 78 terms. -/
+def mvPowSquaring {n : Nat} (p : MvPoly n) : (fuel k : Nat) → MvPoly n
+  | 0, _ => mvPolyOne n
+  | fuel + 1, k =>
+      if k = 0 then mvPolyOne n else
+        let half := mvPowSquaring p fuel (k / 2)
+        if half.length ≤ min 64 (p.length * (k / 2)) then
+          let square := mvMulPoly half half
+          if k % 2 = 0 then square else mvMulPoly p square
+        else mvPowMul p half (k - k / 2)
+
+/-- Power of an ordered multivariate polynomial. The power of one term is that of its coefficient
+and its monomial, and any other power is computed by `mvPowSquaring`, by repeated squaring as long
+as that takes fewer products than repeated multiplication. A product of monomials adds their
+exponents when they are read, so squaring would read the exponents of a power of one term `k`
+times. -/
+def mvPowPoly {n : Nat} (p : MvPoly n) (k : Nat) : MvPoly n :=
+  match p with
+  | [(coeff, mono)] => mvNormalize [(coeff ^ k, mvPowMonomial mono k)]
+  | _ => mvPowSquaring p (Nat.log2 k + 1) k
 
 /--
 Leading term after canonicalization. This ignores zero coefficients introduced

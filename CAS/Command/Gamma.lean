@@ -137,7 +137,7 @@ def factScript (q : ℚ) (fact : TSyntax `ident) : TermElabM (Option (TSyntax `t
             decide +kernel] at h))
   -- `2 ^ k` with `k ≤ 501` is above `norm_num`'s default bound of `256` on evaluated powers.
   return some (← `(tactic|
-    have $fact : Real.Gamma $qT = $rhs := by
+    obtain $fact : Real.Gamma $qT = $rhs := by
       $formula:tactic
       rw [h] <;> (set_option exponentiation.threshold 1024 in norm_num)))
 

@@ -125,7 +125,7 @@ def gaussianIntegralRoute : Tactic.RouteRegistry.Closer := fun _ ↦ do
   let hI := mkIdent `hP
   let hP ← Erf.primitiveEquation c α β γ hI (mkIdent `x)
   let script ← `(tactic| (
-    have hα : (0 : ℝ) < $αT := by norm_num
+    obtain hα : (0 : ℝ) < $αT := by norm_num
     $hP:tactic
     refine ((intervalIntegral.integral_congr fun x _ ↦ ?_).trans
       (CAS.integral_gaussian_eq hα $βT $γT $cT _ _)).trans ?_

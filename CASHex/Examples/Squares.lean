@@ -15,8 +15,8 @@ public meta import CASHex.Annihilator
 When several branches of `CASHex.Annihilator.towerAnnihilator` succeed, it proposes the sum of the
 squares of their multipliers. The provider `all` of this file, registered at a higher priority,
 runs it with a test `nonzero` that proves nothing nonzero, so that it keeps every factor: for
-`(2 ^ (1/3)) ^ 2 - (4 ^ (1/6)) ^ 2` both `w = u` and `w = -u`, for `u = 2 ^ (1/3)` and
-`w = 4 ^ (1/6)`, succeed, and the search certifies the sign of the sum.
+`(u ^ 2 - 2 u - 1) w` with `u = ∛(7 + 5 √2)` and `w = √(11 + 6 √2)`, both `w = 3 + √2` and
+`w = -(3 + √2)` succeed, with `u = 1 + √2`, and the search certifies the sign of the sum.
 -/
 
 public meta section
@@ -42,12 +42,15 @@ set_option linter.hashCommand false
 /--
 info: #cas [sign]
 Domain: closed real expression
-Input (scalar ℝ): ((2 ^ (1/3 : ℝ)) ^ 2 - (4 ^ (1/6 : ℝ)) ^ 2)
+Input (scalar ℝ): ((((7 + 5 * sqrt 2) ^ (1/3 : ℝ)) ^ 2 - 2 * (7 + 5 * sqrt 2) ^ (1/3 : ℝ) - 1) *
+  sqrt (11 + 6 * sqrt 2))
 Output (certified sign): zero
-Theorem: (2 ^ (1 / 3)) ^ 2 = (4 ^ (1 / 6)) ^ 2
-Certificate: 2 atoms, 2 facts, a multiplier of 8 terms, 11 cofactor terms
+Theorem: (((7 + 5 * √2) ^ (1 / 3)) ^ 2 - 2 * (7 + 5 * √2) ^ (1 / 3) - 1) * √(11 + 6 * √2) = 0
+Certificate: 3 atoms, 3 facts, a multiplier of 34 terms, 45 cofactor terms
+Annihilator: `CASHex.Examples.Squares.all`
 -/
 #guard_msgs (info, substring := true) in
-#cas [sign] ((2 ^ (1/3 : ℝ)) ^ 2 - (4 ^ (1/6 : ℝ)) ^ 2)
+#cas [sign] ((((7 + 5 * sqrt 2) ^ (1/3 : ℝ)) ^ 2 - 2 * (7 + 5 * sqrt 2) ^ (1/3 : ℝ) - 1) *
+  sqrt (11 + 6 * sqrt 2))
 
 end CASHex.Examples.Squares

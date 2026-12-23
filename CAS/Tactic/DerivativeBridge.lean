@@ -10,8 +10,11 @@ public import Mathlib.Analysis.SpecialFunctions.Trigonometric.DerivHyp
 public import CAS.Calculus.ParameterEmbedding
 public import CAS.ClosedForm.SideConditionCompaction
 public meta import CAS.ClosedForm.Pipeline.Configured
+public meta import CAS.ClosedForm.SideConditionCompaction
 public meta import CAS.Expr.Substitution
 public import CAS.Tactic.Assumptions
+public import CAS.Tactic.CompiledRun
+public meta import CAS.Tactic.CompiledRun
 public import CAS.Tactic.RealExpression
 public meta import CAS.Tactic.RealExpression
 public meta import Lean.Meta.Tactic.Unfold
@@ -59,10 +62,11 @@ over `Fin`, case split.
 script. When goals remain, we certify the identity with the side-conditioned normalizer of
 `CAS/ClosedForm/Pipeline/Configured.lean`, whose square-root, inverse-elementary
 (`exp (log a)`), rational, and real-power passes see algebra such as `(√u)² = u` and
-`a ^ (b - 1) = a ^ b / a` that `ring` cannot. The kernel evaluates the run and `decideByKernel`
-certifies it, so no metaprogram-level reduction of the normalizer is trusted. We try the empty
-side list first, or the essential conditions of the side list of a compiled run that the caller
-supplies; otherwise the run is read back and certified against its essential conditions.
+`a ^ (b - 1) = a ^ b / a` that `ring` cannot. A compiled run
+(`CAS/Tactic/CompiledRun.lean`) finds the normal form and the essential conditions, and one
+`decideByKernel` certifies them, so no metaprogram-level reduction of the normalizer is trusted. A
+difference beyond the bounds of the compiled run is certified against the empty side list first and
+then against the list that the kernel's own evaluation of the run gives.
 The equality is `CAS.Verified.Expr.eval_eq_of_sideConditionPipeline_run_essential`, and
 `closeValidity` proves its conditions. A residual goes to the multivariate canonical form of
 `CAS/ClosedForm/Canonical.lean` (`certifyCanonicalZeroDifference`), and a folded Laplacian sum
@@ -689,17 +693,23 @@ Certify with the kernel that the multivariate canonical form of `lhs - rhs` is z
 This is the fallback of the checked identity routes when the side-conditioned pipeline does not
 reduce the difference to zero. The canonical form `Verified.Expr.Alg.canonicalForm` cancels the
 polynomial gcd of numerator and denominator over the atoms and canonicalizes the arguments of the
-elementary functions bottom-up. It is evaluated by the kernel and read back through `readBackRun`,
-the run is certified by `decide +kernel`, and the equality is
+elementary functions bottom-up. It is computed in compiled code on the data `data?` of the
+difference when the caller has it, and by one kernel evaluation (`readBackRun`) otherwise; the run
+is certified by `decide +kernel`, and the equality is
 `Verified.Expr.Alg.eval_eq_of_canonicalForm_sub_eq` applied to a fresh goal for the recorded
 conditions (divisor numerators and cancelled factors), which the caller discharges. Fails, naming
 the residual, when the canonical form is not zero.
 -/
 def certifyCanonicalZeroDifference
-    (operation : String) (atomIndex atomEnvironment lhs rhs : Expr) : MetaM (Expr × MVarId) := do
+    (operation : String) (atomIndex atomEnvironment lhs rhs : Expr)
+    (data? : Option (Verified.Expr Nat) := none) : MetaM (Expr × MVarId) := do
   let difference ← mkAppM ``Verified.Expr.sub #[lhs, rhs]
   let run ← mkAppM ``Verified.Expr.Alg.canonicalForm #[difference]
-  let (normalForm, sideList) ← readBackRun atomIndex run
+  let (normalForm, sideList) ← match data? with
+    | some data =>
+        let compiled := Verified.Expr.Alg.canonicalForm data
+        pure (compiled.expr, compiled.nonzero)
+    | none => readBackRun atomIndex run
   unless normalForm == .nat 0 do
     let residual ← quoteNatExpression atomIndex normalForm
     throwError
@@ -723,58 +733,63 @@ Certify with the kernel that the side-conditioned pipeline reduces `lhs - rhs` t
 `atomEnvironment : Fin m → ℝ` assigns the atoms. The statement certified by `decide +kernel` is
 that the run of the pipeline on the difference has the normal form `0` and the essential side
 list `side` (`CAS.Verified.Expr.essentialSide`: the recorded conditions the structural sign
-checker does not prove). The first candidate is the empty list or, when the caller passes `side?`,
-the essential conditions of the side list of its compiled run of the same pipeline on the same
-difference; one kernel evaluation certifies the candidate when it is the run's, as the empty list
-is for unconditional identities and for residuals whose denominators are structurally nonzero.
-Only when that fails are the normal form and side list read back from one serialized kernel
-evaluation (`readBackRun`) and the run certified against the essential list read back. The
+checker does not prove). A compiled run on the data of the difference gives `side`, and the kernel
+evaluates the pipeline once, for the certificate. When the compiled run is refused
+(`CompiledRun.input?`) or its list is not the kernel's, the empty list is tried, and then the list
+that one serialized kernel evaluation gives (`readBackRun`). The
 result is the equality `lhs.eval atomEnvironment = rhs.eval atomEnvironment` of
 `CAS.Verified.Expr.eval_eq_of_sideConditionPipeline_run_essential`, applied to a fresh goal for
 the obligation `Alg.SideHolds atomEnvironment side`, which the caller discharges. When the
 normal form is not zero, the multivariate canonical form is tried on the difference
-(`certifyCanonicalZeroDifference`); the failure names both residuals.
+(`certifyCanonicalZeroDifference`); the failure names both residuals. The kernel does not run the
+pipeline when a compiled run leaves a residual and the canonical form can be computed in compiled
+code as well (`Constant.Search.identityTakes`).
 -/
 def certifyZeroDifference
-    (operation : String) (atomIndex atomEnvironment lhs rhs : Expr)
-    (side? : Option (List (Verified.Expr Nat)) := none) : MetaM (Expr × MVarId) := do
+    (operation : String) (atomIndex atomEnvironment lhs rhs : Expr) : MetaM (Expr × MVarId) := do
   let pipeline ← mkAppOptM ``Verified.Expr.sideConditionPipeline #[some atomIndex, none]
   let difference ← mkAppM ``Verified.Expr.sub #[lhs, rhs]
+  -- The multivariate canonical form, for a difference that the pipeline reduces to `normalForm`.
+  let canonical (normalForm : Verified.Expr Nat) (data? : Option (Verified.Expr Nat)) :
+      MetaM (Expr × MVarId) := do
+    let residual ← quoteNatExpression atomIndex normalForm
+    try
+      certifyCanonicalZeroDifference operation atomIndex atomEnvironment lhs rhs data?
+    catch canonicalError =>
+      throwError
+        "{operation} could not identify the two sides: the checked normalizer does not \
+         reduce their difference to zero.\nNormalized difference:{indentExpr residual}\n\
+         {canonicalError.toMessageData}"
+  let data? ← CompiledRun.input? atomIndex difference
+  let compiled? := data?.map (Verified.Expr.sideConditionPipeline (ι := Nat)).run
+  if let (some data, some compiled) := (data?, compiled?) then
+    if compiled.expr != .nat 0 && Constant.Search.identityTakes data then
+      return ← canonical compiled.expr data
   let run ← mkAppM ``Verified.Expr.SidePipeline.run #[pipeline, difference]
   let zero ← mkAppOptM ``Verified.Expr.nat #[some atomIndex, some (toExpr (0 : Nat))]
-  let nil ← mkAppOptM ``List.nil #[some (mkApp (mkConst ``Verified.Expr [Level.zero]) atomIndex)]
   let runExpr ← mkAppM ``Verified.Expr.Alg.NormResult.expr #[run]
   let essential ← mkAppM ``Verified.Expr.essentialSide
     #[← mkAppM ``Verified.Expr.Alg.NormResult.nonzero #[run]]
-  let certify (quotedSide : Expr) : MetaM (Option Expr) := do
+  let certify (side : List (Verified.Expr Nat)) : MetaM (Option (Expr × Expr)) := do
+    let quotedSide ← quoteNatList atomIndex side
     let statement := mkAnd (← mkEq runExpr zero) (← mkEq essential quotedSide)
     try
-      some <$> decideByKernel operation statement
+      return some (quotedSide, ← decideByKernel operation statement)
     catch _ =>
-      pure none
-  let candidate ← match side? with
-    | some side => quoteNatList atomIndex (essentialConditions side)
-    | none => pure nil
+      return none
+  let candidate := match compiled? with
+    | some compiled => essentialConditions compiled.nonzero
+    | none => []
   let certified ←
     match ← certify candidate with
-    | some proof => pure (some (candidate, proof))
+    | some certified => pure (some certified)
     | none =>
         let (normalForm, sideList) ← readBackRun atomIndex run
-        if normalForm == .nat 0 then
-          let quotedSide ← quoteNatList atomIndex (essentialConditions sideList)
-          match ← certify quotedSide with
-          | some proof => pure (some (quotedSide, proof))
-          | none => throwError "{operation} could not certify the checked normalizer run"
-        else
-          -- The pipeline left a residual: the multivariate canonical form is the fallback.
-          let residual ← quoteNatExpression atomIndex normalForm
-          try
-            return ← certifyCanonicalZeroDifference operation atomIndex atomEnvironment lhs rhs
-          catch canonicalError =>
-            throwError
-              "{operation} could not identify the two sides: the checked normalizer does not \
-               reduce their difference to zero.\nNormalized difference:{indentExpr residual}\n\
-               {canonicalError.toMessageData}"
+        unless normalForm == .nat 0 do
+          return ← canonical normalForm none
+        match ← certify (essentialConditions sideList) with
+        | some certified => pure (some certified)
+        | none => throwError "{operation} could not certify the checked normalizer run"
   let some (quotedSide, runProof) := certified
     | throwError "{operation} internal error: the checked normalizer run was not certified"
   let partialClaim ←
@@ -895,7 +910,17 @@ def certifyAbstractedSumDifference
   let runExpr ← mkAppM ``Verified.Expr.Alg.NormResult.expr #[run]
   let compacted ← mkAppM ``Verified.Expr.compactNonzero
     #[← mkAppM ``Verified.Expr.Alg.NormResult.nonzero #[run]]
-  let (normalForm, sideList) ← readBackPair atomIndex runExpr compacted
+  let compiled? : Option (Verified.Expr Nat × List (Verified.Expr Nat)) ← do
+    let some (summands, stated) ← CompiledRun.summandInputs? atomIndex summands stated
+      | pure none
+    let some pattern ← CompiledRun.input? atomIndex pattern | pure none
+    let some (.var position) := explicitExpression? (← mkAppM ``Verified.Expr.var #[abstraction])
+      | pure none
+    let run := Verified.Expr.abstractedSummandRun summands stated pattern position
+    pure (some (run.expr, Verified.Expr.compactNonzero run.nonzero))
+  let (normalForm, sideList) ← match compiled? with
+    | some compiled => pure compiled
+    | none => readBackPair atomIndex runExpr compacted
   unless normalForm == .nat 0 do
     let residual ← quoteNatExpression atomIndex normalForm
     throwError
@@ -926,9 +951,9 @@ Certify with the kernel that a sum of quoted summands evaluates to a quoted stat
 summand normalized on its own before the sum (`CAS.Verified.Expr.summandRun`). This is the
 certification of the Laplacian fold, whose summands share denominators that the fraction normal
 form of the whole sum would cross-multiply. The recorded conditions of the summands usually do
-not hold structurally (positivity of a radicand), so the run is read back first and certified
-against the essential list of the compacted conditions read back
-(`CAS.Verified.Expr.compactNonzero`). The result is the equality
+not hold structurally (positivity of a radicand), so the run is computed first, in compiled code or
+by the kernel (`CompiledRun.summandInputs?`), and certified against the essential list of its
+compacted conditions (`CAS.Verified.Expr.compactNonzero`). The result is the equality
 `(addList summands).eval atomEnvironment = stated.eval atomEnvironment` of
 `CAS.Verified.Expr.eval_eq_of_summandRun_compact` with a fresh goal for its side obligation.
 -/
@@ -943,7 +968,11 @@ def certifySumDifference
   -- reaches the discharger as `√u ≠ 0` and `x² + y² ≠ 0`.
   let compacted ← mkAppM ``Verified.Expr.compactNonzero
     #[← mkAppM ``Verified.Expr.Alg.NormResult.nonzero #[run]]
-  let (normalForm, sideList) ← readBackPair atomIndex runExpr compacted
+  let (normalForm, sideList) ← match ← CompiledRun.summandInputs? atomIndex summands stated with
+    | some (summands, stated) =>
+        let run := Verified.Expr.summandRun summands stated
+        pure (run.expr, Verified.Expr.compactNonzero run.nonzero)
+    | none => readBackPair atomIndex runExpr compacted
   unless normalForm == .nat 0 do
     let residual ← quoteNatExpression atomIndex normalForm
     throwError

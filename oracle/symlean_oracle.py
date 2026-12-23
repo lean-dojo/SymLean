@@ -77,12 +77,25 @@ def run(task):
 
 
 def _decimal(value, digits):
-    """A decimal string of a real SymPy/mpmath number with `digits` significant digits."""
+    """A real SymPy or mpmath number as a decimal with `digits` places after the point."""
     sp = _sympy()
-    value = sp.Float(value, digits + 5)
+    value = sp.sympify(value)
+    if not value.is_finite:
+        raise Unsupported("the value is not a finite number")
     if abs(sp.im(value)) > 0:
         raise Unsupported("a complex value")
-    return sp.Float(sp.re(value), digits + 5).__format__(f".{digits}e")
+    exact = sp.Rational(sp.re(value))
+    scaled = round(Fraction(int(exact.p), int(exact.q)) * 10 ** digits)
+    whole, places = divmod(abs(scaled), 10 ** digits)
+    return f"{'-' if scaled < 0 else ''}{whole}.{places:0{digits}d}"
+
+
+def _to_places(values_at, digits):
+    """The list `values_at(p)` of numbers computed with `p` significant digits, for a `p` that
+    leaves the largest of them more than `digits` correct places after the point."""
+    values = values_at(digits + 10)
+    whole = max((len(str(abs(int(v)))) for v in values if v.is_finite and v.is_real), default=1)
+    return values if whole == 1 else values_at(digits + 9 + whole)
 
 
 def _real_value(g, t):
@@ -117,7 +130,8 @@ def _roots_in(p, roots, digits, lower=None, upper=None):
 def _bracketed_root(g, a, b, digits):
     """A root of the mpmath function `g` in [a, b], where its real values at the ends have opposite
     signs: Anderson's method, or bisection to 10^-(digits + 5) where it does not converge, as at a
-    root of odd multiplicity above one."""
+    root of odd multiplicity above one. The working precision has that many places at `a` and
+    `b`."""
     import mpmath
     a, b = mpmath.mpf(a), mpmath.mpf(b)
     try:
@@ -127,8 +141,8 @@ def _bracketed_root(g, a, b, digits):
     except (ArithmeticError, TypeError, ValueError):
         pass
     fa = _real_value(g, a)
-    width = mpmath.mpf(10) ** -(digits + 5) * max(1, abs(a), abs(b))
-    for _ in range(4 * (digits + 15) + 200):
+    width = mpmath.mpf(10) ** -(digits + 5)
+    for _ in range(4 * (mpmath.mp.dps + 5) + 200):
         if b - a <= width:
             break
         m = (a + b) / 2
@@ -164,6 +178,9 @@ def _tracked_groebner(generators, variables):
     """A Gröbner basis `G` of the ideal of `generators` in lex order with cofactors:
     `G[i] = sum(C[i][j] * generators[j])`. Untrusted: SymLean checks the cofactors."""
     sp = _sympy()
+    # The order as SymPy's object: a polynomial in one variable over python-flint's rationals,
+    # SymPy's ground types when python-flint is installed, takes no name of an order.
+    lex = sp.polys.orderings.lex
     zero = sp.Poly(0, *variables, domain="QQ")
     one = sp.Poly(1, *variables, domain="QQ")
     m = len(generators)
@@ -177,13 +194,13 @@ def _tracked_groebner(generators, variables):
         while changed and not f.is_zero:
             changed = False
             for g, gcof in basis:
-                lm_f = f.LM(order="lex")
-                lm_g = g.LM(order="lex")
+                lm_f = f.LM(order=lex)
+                lm_g = g.LM(order=lex)
                 if all(a >= b for a, b in zip(lm_f.exponents, lm_g.exponents)):
                     mono = sp.Poly(sp.Mul(*[v ** (a - b) for v, a, b in
                                             zip(variables, lm_f.exponents, lm_g.exponents)]),
                                    *variables, domain="QQ")
-                    c = f.LC(order="lex") / g.LC(order="lex")
+                    c = f.LC(order=lex) / g.LC(order=lex)
                     f = f - g * mono * c
                     cof = [a - b * mono * c for a, b in zip(cof, gcof)]
                     changed = True
@@ -194,14 +211,14 @@ def _tracked_groebner(generators, variables):
     while pairs:
         i, j = pairs.pop()
         (f, fc), (g, gc) = basis[i], basis[j]
-        lf, lg = f.LM(order="lex").exponents, g.LM(order="lex").exponents
+        lf, lg = f.LM(order=lex).exponents, g.LM(order=lex).exponents
         lcm = [max(a, b) for a, b in zip(lf, lg)]
         mf = sp.Poly(sp.Mul(*[v ** (c - a) for v, c, a in zip(variables, lcm, lf)]),
                      *variables, domain="QQ")
         mg = sp.Poly(sp.Mul(*[v ** (c - b) for v, c, b in zip(variables, lcm, lg)]),
                      *variables, domain="QQ")
-        s = f * mf * (1 / f.LC(order="lex")) - g * mg * (1 / g.LC(order="lex"))
-        sc = [a * mf * (1 / f.LC(order="lex")) - b * mg * (1 / g.LC(order="lex"))
+        s = f * mf * (1 / f.LC(order=lex)) - g * mg * (1 / g.LC(order=lex))
+        sc = [a * mf * (1 / f.LC(order=lex)) - b * mg * (1 / g.LC(order=lex))
               for a, b in zip(fc, gc)]
         r, rc = reduce(s, sc)
         if not r.is_zero:
@@ -225,18 +242,19 @@ def _divide_tracked(f, basis, variables, m):
     """Divide `f` by the tracked basis; return the remainder and cofactors of `f - remainder`
     in the original generators."""
     sp = _sympy()
+    lex = sp.polys.orderings.lex
     zero = sp.Poly(0, *variables, domain="QQ")
     cof = [zero for _ in range(m)]
     remainder = zero
     while not f.is_zero:
-        lm = f.LM(order="lex").exponents
-        lc = f.LC(order="lex")
+        lm = f.LM(order=lex).exponents
+        lc = f.LC(order=lex)
         for g, gcof in basis:
-            lg = g.LM(order="lex").exponents
+            lg = g.LM(order=lex).exponents
             if all(a >= b for a, b in zip(lm, lg)):
                 mono = sp.Poly(sp.Mul(*[v ** (a - b) for v, a, b in zip(variables, lm, lg)]),
                                *variables, domain="QQ")
-                c = lc / g.LC(order="lex")
+                c = lc / g.LC(order=lex)
                 f = f - g * mono * c
                 cof = [a + b * mono * c for a, b in zip(cof, gcof)]
                 break
@@ -892,15 +910,17 @@ class SympyBackend:
             # SymPy's real roots are exact, so each is compared with the ends exactly.
             for r in _polynomial(f, [x]).real_roots():
                 if (lo is None or r >= lo) and (hi is None or r <= hi):
-                    roots.append(sp.N(r, digits + 5))
+                    roots.extend(_to_places(lambda p, r=r: [sp.N(r, p)], digits))
         else:
             if lo is None or hi is None:
                 raise Unsupported("a non-polynomial equation needs an interval [lower, upper]")
-            mpmath.mp.dps = digits + 10
+            # Enough digits for `digits + 10` places at every point of the interval.
+            precision = digits + 9 + len(str(int(max(abs(lo), abs(hi)))))
+            mpmath.mp.dps = precision
             g = sp.lambdify(x, f, "mpmath")
             n = 2000
             grid = sorted({lo + (hi - lo) * sp.Rational(i, n) for i in range(n + 1)})
-            values = [_real_value(g, mpmath.mpf(sp.N(t, digits + 10))) for t in grid]
+            values = [_real_value(g, mpmath.mpf(sp.N(t, precision))) for t in grid]
             # Each point of the grid where f vanishes is a root, and each sign change between two
             # neighbors brackets one. At an end, a value below the working precision counts as a
             # zero, since a root there rounds to such a residue of either sign; inside, a residue
@@ -919,20 +939,25 @@ class SympyBackend:
                 if fa is None:
                     continue
                 if vanishes(i):
-                    roots.append(sp.Float(sp.N(a, digits + 5), digits + 5))
+                    roots.append(sp.N(a, precision))
                 if i < last and values[i + 1] is not None and fa * values[i + 1] < 0:
-                    left = mpmath.mpf(sp.N(a, digits + 10))
-                    right = mpmath.mpf(sp.N(grid[i + 1], digits + 10))
+                    left = mpmath.mpf(sp.N(a, precision))
+                    right = mpmath.mpf(sp.N(grid[i + 1], precision))
                     r = _bracketed_root(g, left, right, digits)
                     if not ((vanishes(i) and abs(r - left) <= near) or
                             (vanishes(i + 1) and abs(r - right) <= near)):
-                        roots.append(sp.Float(r, digits + 5))
+                        roots.append(sp.Float(r, precision))
         for r in roots:
             out("root", _decimal(r, digits))
 
     def nintegrate(self, f, x, lower, upper, digits):
         sp = self.sp
-        value = sp.Integral(f, (x, sp.Rational(lower), sp.Rational(upper))).evalf(digits + 5)
+        integral = sp.Integral(f, (x, sp.Rational(lower), sp.Rational(upper)))
+        try:
+            (value,) = _to_places(lambda p: [integral.evalf(p)], digits)
+        except TypeError:
+            # SymPy's quadrature fails so where the integrand takes an infinite value.
+            raise Unsupported("SymPy found no finite value of the integral")
         out("value", _decimal(value, digits))
 
     def eigenvalues(self, rows, digits):
@@ -941,7 +966,8 @@ class SympyBackend:
         t = sp.Symbol("t")
         p = sp.Poly(matrix.charpoly(t).as_expr(), t)
         for r in p.real_roots():
-            out("eigenvalue", _decimal(sp.N(r, digits + 5), digits))
+            (value,) = _to_places(lambda p, r=r: [sp.N(r, p)], digits)
+            out("eigenvalue", _decimal(value, digits))
 
     def groebner(self, polys, variables):
         sp = self.sp
@@ -1041,8 +1067,13 @@ class PariBackend:
         self.pari = cypari2.Pari()
         self.sp = _sympy()
 
-    def _real(self, value):
-        return self.sp.Float(str(value).replace(" E", "e"), 50)
+    def _values(self, compute, digits):
+        """The real numbers that `compute` returns under PARI's working precision, computed with
+        `digits` correct places."""
+        def values_at(precision):
+            self.pari.set_real_precision(precision)
+            return [self.sp.Float(str(v).replace(" E", "e"), precision) for v in compute()]
+        return _to_places(values_at, digits)
 
     def factor(self, f, gp, x):
         """`f` is the polynomial in SymPy, `gp` the same in GP over the variable `x`."""
@@ -1069,7 +1100,6 @@ class PariBackend:
             out("factor", m, g)
 
     def nroots(self, gp, digits, lower=None, upper=None):
-        self.pari.set_real_precision(digits + 10)
         p = self.pari(gp)
         if p.type() != "t_POL":
             raise Unsupported("PARI's real roots are for polynomials")
@@ -1078,30 +1108,40 @@ class PariBackend:
         exact = self.sp.Poly(sum((self.sp.Rational(c.numerator, c.denominator) * x ** k
                                   for k, c in enumerate(coefficients)), self.sp.Integer(0)), x,
                              domain="QQ")
-        roots = [self._real(r) for r in self.pari.polrootsreal(p)]
+        roots = self._values(lambda: self.pari.polrootsreal(p), digits)
         for r in _roots_in(exact, roots, digits, lower, upper):
             out("root", _decimal(r, digits))
 
     def nintegrate(self, gp, x, lower, upper, digits):
-        self.pari.set_real_precision(digits + 10)
-        value = self.pari(f"intnum({x} = {_rat_text(lower)}, {_rat_text(upper)}, {gp})")
-        out("value", _decimal(self._real(value), digits))
+        integral = f"intnum({x} = {_rat_text(lower)}, {_rat_text(upper)}, {gp})"
+        (value,) = self._values(lambda: [self.pari(integral)], digits)
+        out("value", _decimal(value, digits))
 
     def eigenvalues(self, rows, digits):
-        self.pari.set_real_precision(digits + 10)
         matrix = ";".join(",".join(_rat_text(a) for a in row) for row in rows)
-        for r in self.pari(f"polrootsreal(charpoly([{matrix}]))"):
-            out("eigenvalue", _decimal(self._real(r), digits))
+        for r in self._values(lambda: self.pari(f"polrootsreal(charpoly([{matrix}]))"), digits):
+            out("eigenvalue", _decimal(r, digits))
 
 
 # ---------------------------------------------------------------------------------------------
 # FLINT through python-flint.
 
-def eval_acb(expr, env, flint):
+def eval_acb(expr, env, flint, analytic=False):
     """Evaluate a SymPy expression in FLINT's complex ball arithmetic, the symbols given by
-    `env`."""
+    `env`. With `analytic`, the value is finite only where the expression is analytic on the
+    balls of `env`, as `acb.integral` needs for its error bounds."""
     sp = _sympy()
-    rec = lambda a: eval_acb(a, env, flint)
+
+    def rec(a):
+        return eval_acb(a, env, flint, analytic)
+
+    def off_cut(value, distance, along):
+        """`value`, unless it must be analytic and the ball meets the branch cut |along| >= 1,
+        distance = 0."""
+        if analytic and distance.contains(0) and not abs(along) < 1:
+            return flint.acb("nan")
+        return value
+
     if expr.is_Rational:
         return flint.acb(flint.arb(flint.fmpq(int(expr.p), int(expr.q))))
     if expr.is_Symbol:
@@ -1124,14 +1164,23 @@ def eval_acb(expr, env, flint):
         base, exponent = expr.args
         if exponent.is_Integer:
             return rec(base) ** int(exponent)
-        return rec(base) ** rec(exponent)
-    unary = {sp.sin: "sin", sp.cos: "cos", sp.tan: "tan", sp.atan: "atan", sp.asin: "asin",
-             sp.acos: "acos", sp.exp: "exp", sp.log: "log", sp.sinh: "sinh", sp.cosh: "cosh",
-             sp.tanh: "tanh"}
+        return rec(base).pow(rec(exponent), analytic=analytic)
+    entire = {sp.sin: "sin", sp.cos: "cos", sp.exp: "exp", sp.sinh: "sinh", sp.cosh: "cosh"}
+    # At a pole the ball is not finite.
+    meromorphic = {sp.tan: "tan", sp.tanh: "tanh"}
+    unary = entire | meromorphic
     if expr.func in unary:
         return getattr(rec(expr.args[0]), unary[expr.func])()
+    if expr.func is sp.log:
+        return rec(expr.args[0]).log(analytic=analytic)
     if expr.func is sp.Abs:
-        return flint.acb(abs(rec(expr.args[0])))
+        return rec(expr.args[0]).real_abs(analytic=analytic)
+    if expr.func in (sp.asin, sp.acos):
+        z = rec(expr.args[0])
+        return off_cut(z.asin() if expr.func is sp.asin else z.acos(), z.imag, z.real)
+    if expr.func is sp.atan:
+        z = rec(expr.args[0])
+        return off_cut(z.atan(), z.real, z.imag)
     raise Unsupported(f"FLINT cannot evaluate {expr.func.__name__}")
 
 
@@ -1157,39 +1206,42 @@ class FlintBackend:
                             for mono, c in g.to_dict().items()])
             out("factor", int(m), expr)
 
-    def _real_roots(self, poly, digits):
-        """The distinct real roots of the `fmpq_poly` `poly`, increasing. Arb isolates the roots
+    def _float(self, value, precision):
+        """The midpoint of the `arb` `value` as a SymPy number with `precision` digits."""
+        return self.sp.Float(value.mid().str(precision, radius=False), precision)
+
+    def _real_roots(self, poly, precision):
+        """The distinct real roots of the `fmpq_poly` `poly`, increasing, with `precision`
+        significant digits. Arb isolates the roots
         of its square-free factors, so a multiple root is found like a simple one, and it gives
         a real root an imaginary part of exactly zero and a non-real one a ball away from zero."""
-        sp = self.sp
-        roots = []
-        for root, _ in poly.complex_roots():
-            if root.imag.is_zero():
-                roots.append(sp.Float(root.real.mid().str(digits + 5, radius=False), digits + 5))
-        return sorted(roots)
+        self.flint.ctx.dps = precision + 5
+        return sorted(self._float(root.real, precision) for root, _ in poly.complex_roots()
+                      if root.imag.is_zero())
 
     def nroots(self, f, x, digits, lower=None, upper=None):
-        sp, flint = self.sp, self.flint
+        flint = self.flint
         p = _polynomial(f, [x])
-        coefficients = [flint.fmpq(int(c.p), int(c.q)) for c in reversed(p.all_coeffs())]
-        flint.ctx.dps = digits + 10
-        roots = self._real_roots(flint.fmpq_poly(coefficients), digits)
+        poly = flint.fmpq_poly([flint.fmpq(int(c.p), int(c.q)) for c in reversed(p.all_coeffs())])
+        roots = _to_places(lambda precision: self._real_roots(poly, precision), digits)
         for r in _roots_in(p, roots, digits, lower, upper):
             out("root", _decimal(r, digits))
 
     def nintegrate(self, f, x, lower, upper, digits):
-        sp, flint = self.sp, self.flint
-        flint.ctx.dps = digits + 10
+        flint = self.flint
+        a, b = (flint.acb(flint.arb(flint.fmpq(Fraction(end).numerator, Fraction(end).denominator)))
+                for end in (lower, upper))
 
-        def integrand(t, _analytic):
-            return eval_acb(f, {x: t}, flint)
+        def values_at(precision):
+            flint.ctx.dps = precision + 5
+            value = flint.acb.integral(
+                lambda t, analytic: eval_acb(f, {x: t}, flint, analytic), a, b)
+            if not value.is_finite():
+                raise Unsupported("FLINT found no finite enclosure of the integral")
+            return [self._float(value.real, precision)]
 
-        a, b = Fraction(lower), Fraction(upper)
-        value = flint.acb.integral(integrand, flint.acb(flint.arb(flint.fmpq(a.numerator,
-                                                                             a.denominator))),
-                                   flint.acb(flint.arb(flint.fmpq(b.numerator, b.denominator))))
-        out("value", _decimal(sp.Float(value.real.mid().str(digits + 5, radius=False),
-                                       digits + 5), digits))
+        (value,) = _to_places(values_at, digits)
+        out("value", _decimal(value, digits))
 
     def eigenvalues(self, rows, digits):
         """The real roots of the characteristic polynomial, which FLINT computes exactly over
@@ -1197,10 +1249,10 @@ class FlintBackend:
         `acb_mat.eig` cannot do: it fails to isolate the eigenvalues of diag(2, 2, 3) even with
         `multiple=True`."""
         flint = self.flint
-        flint.ctx.dps = digits + 10
         matrix = flint.fmpq_mat([[flint.fmpq(Fraction(a).numerator, Fraction(a).denominator)
                                   for a in row] for row in rows])
-        for v in self._real_roots(matrix.charpoly(), digits):
+        p = matrix.charpoly()
+        for v in _to_places(lambda precision: self._real_roots(p, precision), digits):
             out("eigenvalue", _decimal(v, digits))
 
 
@@ -1291,11 +1343,15 @@ class SageBackend:
 
     def nintegrate(self, f, x, lower, upper, digits):
         sage = self.sage
-        bits = int((digits + 10) * 3.33)
-        value = sage.integral(self._sr(f), sage.SR.var(x.name, domain="real"), sage.QQ(lower),
-                              sage.QQ(upper))
-        value = sage.RealField(bits)(value.n(bits))
-        out("value", _decimal(self.sp.Float(str(value), digits + 5), digits))
+        integral = sage.integral(self._sr(f), sage.SR.var(x.name, domain="real"), sage.QQ(lower),
+                                 sage.QQ(upper))
+
+        def values_at(precision):
+            bits = int(precision * 3.33)
+            return [self.sp.Float(str(sage.RealField(bits)(integral.n(bits))), precision)]
+
+        (value,) = _to_places(values_at, digits)
+        out("value", _decimal(value, digits))
 
     def dsolve(self, equation, x, derivatives):
         sage = self.sage
@@ -1325,7 +1381,13 @@ class SageBackend:
     def eigenvalues(self, rows, digits):
         sage = self.sage
         matrix = sage.matrix(sage.QQ, [[sage.QQ(a) for a in row] for row in rows])
-        field = sage.RealField(int((digits + 10) * 3.33))
-        for r in matrix.charpoly().roots(ring=field, multiplicities=False):
-            out("eigenvalue", _decimal(self.sp.Float(str(r), digits + 5), digits))
+        p = matrix.charpoly()
+
+        def values_at(precision):
+            field = sage.RealField(int(precision * 3.33))
+            return [self.sp.Float(str(r), precision)
+                    for r in p.roots(ring=field, multiplicities=False)]
+
+        for value in _to_places(values_at, digits):
+            out("eigenvalue", _decimal(value, digits))
 

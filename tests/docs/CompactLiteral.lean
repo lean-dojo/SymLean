@@ -17,6 +17,9 @@ compiled code outside the evaluation of the importers, with the power it was com
 library has no such literal, since `scripts/audit.sh` lists every compiled implementation, so
 the test is here.
 
+Two literals may have one name in a file, since every `#eval` names its auxiliary definitions
+afresh. Compiled code then reads each from its own digits.
+
 The last test reads the definitions that store the two literals: their bodies are raw literals,
 not numerals. With numerals as bodies the kernel is slow on a declaration that unfolds many such
 definitions whose numbers agree in their low 64 bits. A literal below `2 ^ 4096`
@@ -41,6 +44,16 @@ example : computedPower = 7 ^ 1500 := by decide +kernel
 /-- info: (true, 4212) -/
 #guard_msgs in
 #eval (decide (computedPower = 7 ^ 1500), computedPower.log2 + 1)
+
+/-! The literals of these two commands have the same name. -/
+
+/-- info: 383 -/
+#guard_msgs in
+#eval (nat_literal% (2 ^ 5000 + 7)) % 1000
+
+/-- info: 384 -/
+#guard_msgs in
+#eval (nat_literal% (2 ^ 5000 + 8)) % 1000
 
 /-- A literal of 159 bits, below the size from which a literal is stored in the compact form. -/
 def smallPower : Nat := nat_literal% (3 ^ 100)

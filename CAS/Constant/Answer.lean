@@ -188,13 +188,15 @@ theorem eval_step {kind : Rewrite} {node x y : Verified.Expr (Fin 0)} {s s' : Si
 end Rewrite
 
 /-- An answer to the sign question of a closed expression: a sign certificate, a zero certificate,
-or a rewrite of a degenerate node, with the answers of the guards of its two premises and the
-answer of the expression with the node rewritten. -/
+an enclosure that is the point `0`, or a rewrite of a degenerate node, with the answers of the
+guards of its two premises and the answer of the expression with the node rewritten. -/
 inductive Answer where
   /-- A sign certificate of the expression. -/
   | sign (c : SignCert)
   /-- A zero certificate of the expression. -/
   | zero (c : ZeroCert)
+  /-- The enclosure of the expression at the precision `p` is `[0, 0]`, as for `sin 0`. -/
+  | point (p : Continuum.DigitsEval.Precision)
   /-- The rewrite `kind` of every occurrence of `node`, with the answers of its guards, of which a
   rewrite that reads fewer than two ignores the others, and the answer `rest` of the rewritten
   expression. -/
@@ -210,15 +212,17 @@ def unread : Answer := .zero ⟨[], [], [], ⟨1, [(1, [])], none, []⟩⟩
 /-- The sign that the answer claims. -/
 def result : Answer → SignType
   | .sign c => if 0 < c.lo then 1 else -1
-  | .zero _ => 0
+  | .zero _ | .point _ => 0
   | .rewrite _ _ _ _ rest => rest.result
 
-/-- The check of an answer on an expression: the certificate checks, or the rewrite's guards have
+/-- The check of an answer on an expression: the certificate checks, or the enclosure lies in
+`[0, 0]` with the bases of the real powers certified positive, or the rewrite's guards have
 the signs it needs by the answers of its premises, the node has the shape of the rewrite, and
 `rest` checks on the expression with every occurrence of the node replaced by its value. -/
 def check : Answer → Verified.Expr (Fin 0) → Bool
   | .sign c, x => c.check x
   | .zero c, x => c.check x
+  | .point p, x => Continuum.DigitsEval.enclosureCheck p (expLog x) 0 0 && basesPositive p x
   | .rewrite kind node premise premise' rest, x =>
     (kind.step node premise.result premise'.result (premise.check (kind.guards node).1)
       (premise'.check (kind.guards node).2) x).any fun y ↦ rest.check y
@@ -228,6 +232,12 @@ theorem sound : ∀ {a : Answer} {x : Verified.Expr (Fin 0)}, a.check x = true �
     SignType.sign (x.eval Fin.elim0) = a.result
   | .sign _, _, h => SignCert.sign_eq h
   | .zero _, _, h => by rw [ZeroCert.eval_eq_zero h, sign_zero]; rfl
+  | .point p, x, h => by
+    rw [check, Bool.and_eq_true] at h
+    have hb := Continuum.DigitsEval.of_enclosureCheck h.1 Fin.elim0
+    rw [eval_expLog h.2, Rat.cast_zero] at hb
+    rw [le_antisymm hb.2 hb.1, sign_zero]
+    rfl
   | .rewrite kind node premise premise' rest, x, h => by
     obtain ⟨y, hy, hrest⟩ := (Option.any_eq_true _ _).mp h
     rw [← Rewrite.eval_step hy (fun hc ↦ sound hc) (fun hc ↦ sound hc)]

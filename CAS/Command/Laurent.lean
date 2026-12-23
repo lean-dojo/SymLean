@@ -24,19 +24,16 @@ Laurent series of the quotient through `(x - a) ^ n`, with the pole terms
 with integer powers `k ≥ -m`. A removable singularity, such as `sin x / x` at `0`, gives the
 Taylor series of the quotient. Other expressions stay with the Taylor command of
 `CAS/Command/Series.lean`, to which the rule here falls back. An order `n > 12` is left to that
-command too, which refuses it, and the denominator needs a nonzero derivative of order at most
-12 at `a` that is an exact rational number.
+command too, which refuses it, and the denominator vanishes to order at most 12.
 
 ## Implementation notes
 
 The Taylor coefficients `cN` of `g` through order `n + m` and `cD` of `h` through order `n + 2m`
-are exact rationals, computed as for `#cas [series x a n]` itself, and need `g` and `h` valid at
-`a` only. We divide the two series in meta code, solving the triangular system
-`cN_j = ∑ i ≤ j, cs_i cD_(m + j - i)` for the Laurent coefficients `cs`. The kernel decides
-`seriesCheck` for both Taylor lists and `laurentCheck` for the division in one closed check
-(`CAS.CEGA.Elaboration.decideClosedCertificate`), and `laurent_of_check` of
-`CAS/Calculus/Laurent.lean` turns it into the expansion of the quotient through
-`laurent_of_isLittleO`.
+are exact rationals, computed as for `#cas [series x a n]` itself. We divide the two series in meta
+code (`Jet.div`), which solves the triangular system `cN_j = ∑ i ≤ j, cs_i cD_(m + j - i)` for the
+Laurent coefficients `cs`. The kernel evaluates both Taylor expansions again (`series_of_jet`) and
+decides `laurentCheck` for the division, and `laurent_of_isLittleO` of `CAS/Calculus/Laurent.lean`
+turns them into the expansion of the quotient.
 -/
 
 public meta section
@@ -84,38 +81,20 @@ def logLaurent (ref : Syntax) (coordinate : TSyntax `ident) (centre : Syntax) (n
   let a ← parseCentre centre
   let (reified, expr) ← parseUnivariate coordinate input
   let .div num den := expr | throwUnsupportedSyntax
-  unless derivativeAt den 0 a == some 0 do throwUnsupportedSyntax
-  let some (m, _) := order? den a 12
-    | throwErrorAt input "series: the denominator has no nonzero derivative of order at most 12 \
-        at {a} that is an exact rational number"
-  let coefficients (source : Verified.Expr (Fin 1)) (order : Nat) : CommandElabM (List ℚ) :=
-    (List.range (order + 1)).mapM fun k ↦ do
-      match derivativeAt source k a with
-      | some value => pure (value / k.factorial)
-      | none => throwErrorAt input "series: the derivative of order {k} at {a} is not an exact \
-          rational number"
-  let cN ← coefficients num (n + m)
-  let cD ← coefficients den (n + 2 * m)
-  let lead := cD.getD m 0
-  let mut cs : Array ℚ := #[]
-  for j in [0:n + m + 1] do
-    let known := (List.range j).foldl (fun total i ↦
-      total + cs.getD i 0 * cD.getD (m + (j - i)) 0) 0
-    cs := cs.push ((cN.getD j 0 - known) / lead)
+  unless vanishesAt den a do throwUnsupportedSyntax
+  let names := reified.names
+  let (m, cN, cD) ← withRef input <| liftTermElabM do
+    let m ← vanishingOrder "series" names den a
+    let cN ← expansion "series" names num a (n + m)
+    return (m, cN, ← expansion "series" names den a (n + 2 * m))
+  let cs := Jet.div (n + m + 1) cN (cD.drop m)
   let proof ← liftTermElabM do
-    let quotedNum ← quoteVerifiedExpr num
-    let quotedDen ← quoteVerifiedExpr den
-    let validNum ← requireValidityAt "series" "numerator" quotedNum (n + m + 1) a
-    let validDen ← requireValidityAt "series" "denominator" quotedDen (n + 2 * m + 1) a
-    let list (l : List ℚ) : MetaM Lean.Expr := do
-      mkListLit (mkConst ``Rat) (← l.mapM fun c ↦ quoteRat c)
-    let partialProof ← mkAppM ``laurent_of_check
-      #[quotedNum, quotedDen, toExpr m, toExpr n, ← quoteRat a, validNum, validDen, ← list cN,
-        ← list cD, ← list cs.toList]
-    let .forallE _ checkType _ _ ← whnfR (← inferType partialProof)
-      | throwError "series: unexpected certificate theorem shape"
-    let check ← CAS.CEGA.Elaboration.decideClosedCertificate checkType false
-    Digits.cleanProof (mkApp partialProof check) (seriesCleanLemmas ++ [``Nat.cast_ofNat,
+    let hN ← seriesProof "series" (← quoteVerifiedExpr num) (n + m) a cN
+    let hD ← seriesProof "series" (← quoteVerifiedExpr den) (n + 2 * m) a cD
+    let partialProof ← mkAppOptM ``laurent_of_isLittleO
+      #[none, none, none, some (toExpr m), some (toExpr n), none, none, some (← quoteRats cs),
+        some hN, some hD]
+    Digits.cleanProof (← withCheck "series" partialProof) (seriesCleanLemmas ++ [``Nat.cast_ofNat,
         ``Nat.cast_zero, ``Nat.cast_one, ``zpow_neg, ``zpow_ofNat, ``zpow_one, ``zpow_zero])
       [``Verified.Expr.univariateEval] (simprocs := true)
   let report ← liftTermElabM do
@@ -127,7 +106,7 @@ def logLaurent (ref : Syntax) (coordinate : TSyntax `ident) (centre : Syntax) (n
     domain := s!"{name} → {a}, {name} ≠ {a}"
     input := reified.render
     inputType := "scalar ℝ"
-    output := render name a cs.toList m n
+    output := render name a cs m n
     outputType := match pole with
       | some k => s!"Laurent series with a pole of order {k}"
       | none => "Taylor series of a removable singularity"

@@ -179,14 +179,14 @@ Command theorem route:
 example : Tendsto (fun x : ℝ ↦ 1 / x) (𝓝[≠] 0) atTop := by
   cas
 
--- Away from `0` the function is `1 / (x + 1)`, and its limit at `0` is `1`. The exact values of
--- the symbolic derivatives at `0`, with `0 / 0 = 0`, suggest a pole of order `1`, but `x / x` is
--- not valid at `0`, and the route refuses the quotient before it states a limit or a pole.
+-- Away from `0` the function is `1 / (x + 1)`, and its limit at `0` is `1`. Lean's value
+-- `0 / 0 = 0` would suggest a pole of order `1`, but `x / x` has no Taylor expansion at `0`, and
+-- the route refuses the quotient before it states a limit or a pole.
 /--
 error: cas could not prove this statement of a `#cas` command.
 Command theorem route:
-  cas limit route: the domain checker did not certify that the denominator and its derivatives
-  through order 1 are defined at 0
+  cas limit route: no Taylor expansion of x/x with rational coefficients at 0: its denominator
+  vanishes at 0
 -/
 #guard_msgs (error, whitespace := lax, substring := true) in
 example : Tendsto (fun x : ℝ ↦ 1 / (x + x / x)) (𝓝[≠] 0) (𝓝 1) := by

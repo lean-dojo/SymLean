@@ -84,6 +84,23 @@ Output (vector ℝ^2; order x, y): (cos(x*y)*y, cos(x*y)*x)
 #guard_msgs (whitespace := lax, substring := true) in
 #cas [grad x, y] (sin (x * y))
 
+-- The components are the forms that `derive` prints, `1 / y` rather than `y / y ^ 2`, in the
+-- output and in the theorem.
+/-- Output (vector ℝ^2; order x, y): (1/y, -(x/y^2)) -/
+#guard_msgs (info, whitespace := lax, substring := true) in
+#cas [grad x, y] (x / y)
+
+/--
+∀ (x y : ℝ), y ≠ 0 → HasGradientAt (fun p ↦ p.ofLp 0 / p.ofLp 1) !₂[1 / y, -(x / y ^ 2)] !₂[x, y]
+-/
+#guard_msgs (info, whitespace := lax, substring := true) in
+#cas [grad x, y] (x / y)
+
+-- The display route of each component is computed once, so this gradient takes a few seconds.
+/-- HasGradientAt (fun p ↦ Real.exp (p.ofLp 0 / p.ofLp 1) * Real.arctan (p.ofLp 0 * p.ofLp 1)) -/
+#guard_msgs (info, whitespace := lax, substring := true) in
+#cas [grad x, y] (exp (x / y) * atan (x * y))
+
 /-- For real `x` and `y`, `x ^ 2 * y + y ^ 3` has the derivative `2 * x * y` in `x`, the first
 component of its gradient. -/
 theorem grad_first_component (x y : ℝ) :
@@ -249,15 +266,14 @@ Classical.choice, Quot.sound]
 #print axioms series_sin_remainder
 
 /--
-series: the domain checker did not certify that the expression and its derivatives through order
-3 are defined at 0
+series: no Taylor expansion of |x| with rational coefficients at 0: its argument vanishes at 0
 -/
 #guard_msgs (whitespace := lax, substring := true) in
 #cas [series x 0 3] (abs x)
 
 /--
-series: the derivative of order 0 at 0 is not an exact rational number (exact values are known for
-sin, cos, exp, atan, asin at 0, log at 1, and square roots of rational squares)
+series: no Taylor expansion of log(x) with rational coefficients at 0: its argument must be 1 at 0,
+and is 0
 -/
 #guard_msgs (whitespace := lax, substring := true) in
 #cas [series x 0 3] (log x)

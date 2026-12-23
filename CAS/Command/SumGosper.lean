@@ -8,7 +8,7 @@ module
 
 public import CAS.Command.Sum
 public import CAS.Command.ParamSystems
-public import CAS.Polynomial.ExprCoefficients
+public import CAS.Polynomial.PointIdentity
 import Mathlib.Tactic.Inclusion.Extension.Core.Core
 import Mathlib.Tactic.Inclusion.Extension.IntervalDyadicReal.Hypotheses
 
@@ -24,8 +24,8 @@ polynomial solution `x` of `a(k) x(k + 1) - b(k - 1) x(k) = p(k)` gives
 as `∑ 1 / (k (k + 1))` are the case `c = 1`.
 
 The closed form is proved for every `n ≥ a - 1` by induction; the algorithm only proposes it. For a
-rational closed form the kernel checks the step on coefficient lists
-(`Verified.Expr.eval_add_eval_eq_of_telescopes`), which stays fast at degree 70, where `ring` does
+rational closed form the kernel checks the step by its value at one large integer
+(`Verified.Expr.eval_add_eval_eq_of_telescopes`), which stays fast at degree 100, where `ring` does
 not finish; otherwise the step is `field_simp` and `ring`. The shifts `h` are all the nonnegative
 integer roots of the resultant of `a(k)` and `b(k + h)`, and `x` is searched up to the degree bound
 of Gosper's algorithm, so when no `x` exists the sum has no closed form in hypergeometric terms, as
@@ -134,13 +134,8 @@ partial def toHyper : Verified.Expr (Fin 1) → Option Hyper
             let (N', D') := reduce D N
             return hMul (← toHyper a) [(1 / c, N', D')]
       | _ => none
-  | .rpow a (.var _) => do
-      match ← toHyper a with
-      | [(1, N, D)] =>
-          if Dense.degree N = 0 && Dense.degree D = 0 && Dense.lead D ≠ 0 then
-            let r := Dense.lead N / Dense.lead D
-            if r > 0 then return [(r, pOne, pOne)] else none
-          else none
+  | f@(.rpow ..) => match f.geoPoly? with
+      | some [(r, [c])] => if r > 0 then some [(r, #[c], pOne)] else none
       | _ => none
   | _ => none
 
@@ -427,7 +422,7 @@ def logGosper (ref : Syntax) (k : TSyntax `ident) (aStx : Syntax) (n : TSyntax `
     | ⟨[_], expression, _⟩ => pure expression
     | _ => throwUnsupportedSyntax
   -- Polynomial and geometric summands are treated by `CAS.Command.Sum`.
-  if (Sum.toGeoPoly f (geometricQuotients := true)).isSome then throwUnsupportedSyntax
+  if f.geoPoly?.isSome then throwUnsupportedSyntax
   let some groups := toHyper f | throwUnsupportedSyntax
   -- Each group `cᵏ N / D`: `z k = cᵏ W(k)` with `W = S N / D`.
   let mut rational : Dense × Dense := (#[], #[1])
@@ -469,6 +464,10 @@ def logGosper (ref : Syntax) (k : TSyntax `ident) (aStx : Syntax) (n : TSyntax `
     ``Matrix.cons_val_zero, ``Int.cast_ofNat, ``Int.cast_neg, ``Nat.cast_id]
   let proof ← liftTermElabM do
     let fT ← exprToSyntax (← quoteVerifiedExpr f)
+    -- The proof works on the summand with its powers collected, since `ring` keeps `2 ^ k / 6 ^ k`
+    -- and `(1 / 3) ^ k` apart.
+    let collected := f.collectPowers
+    let gT ← exprToSyntax (← quoteVerifiedExpr collected)
     let FT ← exprToSyntax (← quoteVerifiedExpr F)
     let simpEval ← `(tactic| simp only [Verified.Expr.eval, Matrix.cons_val_zero,
       Matrix.cons_val_fin_one, Real.rpow_natCast, Nat.cast_ofNat, Nat.cast_one, Nat.cast_zero,
@@ -477,7 +476,10 @@ def logGosper (ref : Syntax) (k : TSyntax `ident) (aStx : Syntax) (n : TSyntax `
     let nT : TSyntax `term := ⟨n.raw⟩
     let body ← `(∑ $k:ident ∈ Finset.Icc $aLit $nT, $summand $k =
       Verified.Expr.eval ![($nT : ℝ)] $FT)
-    -- For rational `F` and `f` the kernel checks the step on coefficient lists, and only the
+    let collect ← if collected = f then `(tactic| skip) else
+      `(tactic| refine (Finset.sum_congr rfl fun i _ ↦ (Verified.Expr.eval_eq_of_collectPowers
+        (show Verified.Expr.collectPowers $fT = $gT by decide +kernel) i :)).trans ?_)
+    -- For rational `F` and `f` the kernel checks the step at one integer, and only the
     -- denominators are left to tactics; `ring` would cost a proof term for each product of two
     -- monomials, too many for a closed form of degree 70.
     let step ← `(tactic| first
@@ -498,6 +500,7 @@ def logGosper (ref : Syntax) (k : TSyntax `ident) (aStx : Syntax) (n : TSyntax `
         else `(tactic| rw [Finset.Icc_eq_empty (by omega)])
       let proofStx ← `(by
         intro $n:ident
+        $collect:tactic
         induction $n:ident with
         | zero =>
             $zeroCase:tactic
@@ -513,6 +516,7 @@ def logGosper (ref : Syntax) (k : TSyntax `ident) (aStx : Syntax) (n : TSyntax `
       let j := mkIdent `j
       let proofStx ← `(by
         intro $n:ident hn
+        $collect:tactic
         obtain ⟨$j:ident, hj⟩ : ∃ $j:ident : ℕ, $nT = $j + $base := ⟨$nT - $base, by omega⟩
         rw [hj]
         clear hj hn
@@ -544,7 +548,7 @@ def logGosper (ref : Syntax) (k : TSyntax `ident) (aStx : Syntax) (n : TSyntax `
     domain := s!"{k.getId} ∈ [{aNat}, {n.getId}]"
     input := reified.render
     inputType := "hypergeometric summand"
-    output := answer
+    output := answer ++ closedFormRange (toString n.getId) aNat
     outputType := "closed form (Gosper)"
   } #[report]
 

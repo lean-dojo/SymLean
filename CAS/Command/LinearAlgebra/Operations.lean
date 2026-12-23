@@ -71,7 +71,7 @@ def logInverse (ref : Syntax) (input : Syntax) : CommandElabM Unit := do
         let At ← matrixTerm A n n
         let Bt ← matrixTerm B n n
         proveStatement "inverse" (← `($At⁻¹ = $Bt))
-          (← `(tactic| exact Matrix.inv_eq_left_inv (by decide +kernel)))
+          (← inverseTactic)
       logReport ref {
         domain := matrixDomain A
         input := A.text

@@ -20,7 +20,9 @@ derivation, a combination `∑ c_k g_k` of earlier polynomials with polynomial c
 `shape?` recognizes a reduced basis in shape position, `v_i - g_i(v_{n-1})` for `i < n - 1`
 together with one polynomial `R(v_{n-1})`. An ideal with such a basis is zero-dimensional and
 its points have distinct last coordinates; a radical zero-dimensional ideal whose points have
-distinct last coordinates has such a basis.
+distinct last coordinates has such a basis. `Result.flatRow?` expands a combination of basis
+elements into a combination of the inputs through their derivations, for the ideal commands and the
+zero search of `CAS.Constant.Search.Zero`.
 
 ## Implementation notes
 
@@ -103,6 +105,10 @@ def monoMul (a b : Mono) : Mono :=
 def mulTerm (m : Mono) (c : ℚ) (p : Poly) : Poly :=
   if c == 0 then [] else p.map fun (n, d) ↦ (monoMul m n, c * d)
 
+/-- The product of two polynomials. -/
+def mul (p q : Poly) : Poly :=
+  p.foldl (fun t (m, c) ↦ add t (mulTerm m c q)) []
+
 /-- `a` divides `b`. -/
 def divides (a b : Mono) : Bool :=
   (List.range (max a.size b.size)).all fun i ↦ a.getD i 0 ≤ b.getD i 0
@@ -127,6 +133,15 @@ def constant (n : Nat) (c : ℚ) : Poly := if c == 0 then [] else [(Array.replic
 
 /-- The variable `v_i` in `n` variables. -/
 def var (n i : Nat) : Poly := [((Array.replicate n 0).set! i 1, 1)]
+
+/-- The `k`-th power of a polynomial in `n` variables, by repeated squaring. -/
+def pow (n : Nat) (p : Poly) (k : Nat) : Poly :=
+  if h : k = 0 then constant n 1 else
+    let half := pow n p (k / 2)
+    let square := mul half half
+    if k % 2 = 0 then square else mul square p
+termination_by k
+decreasing_by omega
 
 /-- The polynomial from an exponent-vector polynomial, with variable `i` of the result taken
 from variable `order[i]` of the input. -/
@@ -354,5 +369,32 @@ def Result.closure (result : Result) (targets : List Nat) : List Nat := Id.run d
       for (j, _) in (result.nodes.getD k default).combo do
         needed := needed.set! j true
   return (List.range result.nodes.size).filter (needed.getD · false)
+
+/-- The combination of the `m` inputs that the combination `combo` of nodes stands for, through
+the derivations of the nodes, or `none` when a row has more than `limit` terms. -/
+def Result.flatRow? (result : Result) (m n : Nat) (combo : Combo) (limit : Nat) :
+    Option (Array Poly) := Id.run do
+  let size (row : Array Poly) : Nat := row.foldl (fun a p ↦ a + p.length) 0
+  let mut rows : Array (Option (Array Poly)) := Array.replicate result.nodes.size none
+  for k in result.closure (combo.map (·.1)) do
+    let node := result.nodes.getD k default
+    if node.input then
+      rows := rows.set! k (some ((Array.range m).map fun i ↦
+        if i == k then constant n 1 else []))
+    else
+      let mut row : Array Poly := Array.replicate m []
+      for (j, q) in node.combo do
+        let some rj := rows.getD j none | return none
+        for i in [0:m] do
+          row := row.set! i (add (row.getD i []) (mul q (rj.getD i [])))
+      if size row > limit then return none
+      rows := rows.set! k (some row)
+  let mut total : Array Poly := Array.replicate m []
+  for (k, q) in combo do
+    let some rk := rows.getD k none | return none
+    for i in [0:m] do
+      total := total.set! i (add (total.getD i []) (mul q (rk.getD i [])))
+  if size total > limit then return none
+  return some total
 
 end CAS.Command.Groebner

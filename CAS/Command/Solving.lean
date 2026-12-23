@@ -177,8 +177,9 @@ private def logSolve (ref : Syntax) (solveOnly : Bool) (coordinate : TSyntax `id
       let output ← if centre = 0 then `($x = $rad ∨ $x = -$rad)
         else `($x = $centreTerm + $rad ∨ $x = $centreTerm - $rad)
       pure (output, ← `(tactic| (
-        have hcentre : -($bTerm : ℝ) / (2 * $aTerm) = $centreTerm := by norm_num
-        have hroot : Real.sqrt (discrim ($aTerm : ℝ) $bTerm $cTerm / (4 * $aTerm ^ 2)) = $rad := by
+        obtain hcentre : -($bTerm : ℝ) / (2 * $aTerm) = $centreTerm := by norm_num
+        obtain hroot :
+            Real.sqrt (discrim ($aTerm : ℝ) $bTerm $cTerm / (4 * $aTerm ^ 2)) = $rad := by
           rw [show discrim ($aTerm : ℝ) $bTerm $cTerm / (4 * $aTerm ^ 2) =
               $(numeral D.num.natAbs) / $(numeral m) by norm_num [discrim],
             Polynomial.sqrt_div_eq_sqrt_mul_div (n := $(numeral D.num.natAbs))
@@ -195,9 +196,9 @@ private def logSolve (ref : Syntax) (solveOnly : Bool) (coordinate : TSyntax `id
     else `(tactic| constructor <;> intro h <;> linarith)
   let proofSyntax ← `(by
     intro $coordinate:ident
-    have normalization : $difference = $aTerm * ($x * $x) + $bTerm * $x + $cTerm := by
+    obtain normalization : $difference = $aTerm * ($x * $x) + $bTerm * $x + $cTerm := by
       ring
-    have reduction : $input ↔ $normalized := by
+    obtain reduction : $input ↔ $normalized := by
       $reduceTactic:tactic
     refine reduction.trans ?_
     $finish:tactic)

@@ -82,10 +82,8 @@ private def audit (before : NameSet) (env : Environment) : IO Unit := do
   let added := env.constants.map₂.foldl (init := #[]) fun names name _ ↦
     if before.contains name then names else names.push name
   let ctx : ContextInfo := { env, fileMap := default, ngen := {} }
-  let closures ← ctx.runMetaM {} (CAS.Tactic.ProofCarrier.axiomClosures added)
-  for name in added, axioms in closures do
-    if axioms.contains ``sorryAx then
-      throw <| IO.userError s!"documentation declaration {name} depends on sorryAx"
+  if let some name ← ctx.runMetaM {} (CAS.Tactic.ProofCarrier.firstIncomplete? added) then
+    throw <| IO.userError s!"documentation declaration {name} depends on sorryAx"
 
 private def compile (cells : Array Json) : Frontend.FrontendM (Array Json × Array Json) := do
   let mut output := #[]

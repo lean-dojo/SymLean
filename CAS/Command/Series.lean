@@ -6,10 +6,10 @@ Authors: SymLean Team
 
 module
 
-public import CAS.Calculus.Series
+public import CAS.Calculus.Limits
 public import CAS.Command.FullSimplify
 public import CAS.Command.SpecialFunctions
-public meta import CAS.Calculus.Series
+public meta import CAS.Calculus.Limits
 import Mathlib.Tactic.Inclusion.Extension.Core.Core
 import Mathlib.Tactic.Inclusion.Extension.IntervalDyadicReal.Hypotheses
 
@@ -31,24 +31,23 @@ limits at infinity have their own forms, in `CAS/Command/Limits.lean` and
 
 ## Implementation notes
 
-The coefficients are the symbolic derivatives at `a` evaluated exactly (`exactValue?`), which
-requires every transcendental subterm to sit at a point with a rational value, such as
-`sin 0` or `log 1`. This search only proposes the list: the kernel decides `seriesCheck` for it
-(`CAS.CEGA.Elaboration.decideClosedCertificate`), and `series_of_check` of
-`CAS/Calculus/Series.lean` turns the check into the little-o statement, from Mathlib's
-`taylor_isLittleO`. The validity of the derivatives at `a` comes from the CEGA domain checker
-(`CertifiedEvalRegistry.validIteratesOn?` of `CAS/Continuum/IntervalEval/Validity.lean`, evaluated
-by the kernel on the interval `[a, a]`), and the theorems extend it to a neighborhood of `a`
-themselves (`eventually_validIterates`), so a point as close to a singularity as `1/10000` for
-`sqrt x` is accepted. The center is a rational literal such as `1/2`, `-3` or `-1/2`, or a closed
-calculator expression with a rational value in parentheses.
+The coefficients come from `jet?` of `CAS/Calculus/Jets.lean`, arithmetic with truncated power
+series, which requires every elementary function to sit at a point with a rational value, such as
+`sin 0` or `log 1`. The kernel evaluates `jet?` again (`jetCheck`), and `series_of_jet` turns the
+check into the little-o statement. An expansion proves that the function is analytic at `a`, so
+there is no question of the domain, and a point as close to a singularity as `1/10000` for `sqrt x`
+is accepted. When `jet?` has no answer, `obstacle` names the innermost subexpression without an
+expansion and the reason. The center is a rational literal such as `1/2`, `-3` or `-1/2`, or a
+closed calculator expression with a rational value in parentheses.
 
-For a quotient we find the order `m` of the first nonzero derivative of `h` at `a`, check that the
-derivatives of `g` below order `m` vanish, and take the quotient of the `m`-th derivatives. The
-kernel decides the same facts in the hypothesis of `tendsto_div_of_check`, which proves the limit
-from the two Taylor expansions, the form of L'Hôpital's rule that the series give. Otherwise
-`tendsto_of_validIteratesOn` gives continuity at a point of validity. `Digits.cleanProof`
-restates each theorem in ordinary notation.
+For a quotient we expand `h` to find the order `m` to which it vanishes at `a`, and take the
+quotient of the terms of order `m` (`leadingTerms`). The kernel evaluates both expansions again in
+the hypotheses of `leading_of_jet`, and `tendsto_div_of_leading` proves the limit from the two
+leading terms, the form of L'Hôpital's rule that the series give. Otherwise
+`tendsto_of_validIteratesOn` gives continuity at a point of validity, which the CEGA domain checker
+certifies on the interval `[a, a]` (`CertifiedEvalRegistry.validIteratesOn?` of
+`CAS/Continuum/IntervalEval/Validity.lean`). `Digits.cleanProof` restates each theorem in ordinary
+notation.
 -/
 
 public meta section
@@ -68,14 +67,64 @@ def seriesCleanLemmas : List Name :=
     ``sub_zero, ``Rat.cast_ofNat, ``Nat.cast_ofNat, ``Matrix.cons_val_zero,
     ``Matrix.cons_val_fin_one, ``one_mul, ``add_zero, ``div_one]
 
-/-- The exact value of the `k`-th derivative of `expr` at `a`. -/
-def derivativeAt (expr : Verified.Expr (Fin 1)) (k : Nat) (a : ℚ) : Option ℚ :=
-  exactValue? (fun _ ↦ a) (expr.iteratedDiff (0 : Fin 1) k)
+/-- Whether `expr` has the exact value `0` at `a`, as a denominator at a pole or at a removable
+singularity. -/
+def vanishesAt (expr : Verified.Expr (Fin 1)) (a : ℚ) : Bool :=
+  exactValue? (fun _ ↦ a) expr == some 0
 
-/-- Validity of the derivatives of orders below `n` at the rational point `a`, from the CEGA
-domain checker evaluated by the kernel on the interval `[a, a]`. The theorems that use it extend
-validity at a point to a neighborhood (`eventually_validIterates`). -/
-def validityAt (quoted : Lean.Expr) (n : Nat) (a : ℚ) : MetaM (Option Lean.Expr) := do
+/-- The innermost subexpression without a Taylor expansion with rational coefficients at `a`, and
+the reason. -/
+partial def obstacle (a : ℚ) (n : Nat) (expr : Verified.Expr (Fin 1)) :
+    Verified.Expr (Fin 1) × String := Id.run do
+  let children := match expr with
+    | .add f g | .sub f g | .mul f g | .div f g | .rpow f g => [f, g]
+    | .neg f | .pow f _ | .sin f | .cos f | .atan f | .asin f | .acos f | .exp f | .log f
+    | .sqrt f => [f]
+    | _ => []
+  for child in children do
+    if (jet? a n child).isNone then return obstacle a n child
+  -- The value of the first argument, on which the expansion of a function depends.
+  let value := match children with
+    | f :: _ => toString (((jet? a n f).getD []).headD 0)
+    | [] => "0"
+  let argument (needed : Nat) := s!"its argument must be {needed} at {a}, and is {value}"
+  return (expr, match expr with
+    | .pi | .e => "it is not a rational number"
+    | .div .. => s!"its denominator vanishes at {a}"
+    | .sin _ | .cos _ | .exp _ | .atan _ | .asin _ => argument 0
+    | .log _ => argument 1
+    | .rpow .. => s!"the base must be 1 at {a}, and is {value}"
+    | .sqrt _ => if value == "0" then s!"its argument vanishes at {a}" else
+        s!"its argument must be the square of a positive rational number at {a}, and is {value}"
+    | _ => "its values are not rational numbers")
+
+/-- The Taylor coefficients of `expr` at `a` through order `n` (`jet?`), or the error of `operation`
+that names the subexpression without an expansion. -/
+def expansion (operation : String) (names : List Name) (expr : Verified.Expr (Fin 1)) (a : ℚ)
+    (n : Nat) : MetaM (List ℚ) := do
+  if let some coefficients := jet? a n expr then return coefficients
+  let (part, reason) := obstacle a n expr
+  throwError "{operation}: no Taylor expansion of {(FullSimplify.Form.ofExpr names part).render} \
+    with rational coefficients at {a}: {reason}"
+
+/-- `partialProof` applied to the kernel check of its first hypothesis, a decidable statement
+such as `jetCheck … = true`. -/
+def withCheck (operation : String) (partialProof : Lean.Expr) : MetaM Lean.Expr := do
+  let .forallE _ check _ _ ← whnfR (← inferType partialProof)
+    | throwError "{operation}: unexpected certificate theorem shape"
+  return mkApp partialProof (← CAS.Tactic.KernelReadBack.decideByKernel operation check)
+
+/-- The Taylor expansion `series_of_jet` of `quoted` at `a` through order `n` with the coefficients
+`cs`, which the kernel computes again. -/
+def seriesProof (operation : String) (quoted : Lean.Expr) (n : Nat) (a : ℚ) (cs : List ℚ) :
+    MetaM Lean.Expr := do
+  withCheck operation (← mkAppM ``series_of_jet
+    #[quoted, toExpr n, ← quoteRat a, ← quoteRats cs])
+
+/-- Validity at the rational point `a`, from the CEGA domain checker evaluated by the kernel on the
+interval `[a, a]`, as `ValidIteratesOn 1`. -/
+def validityAt (quoted : Lean.Expr) (a : ℚ) : MetaM (Option Lean.Expr) := do
+  let n := 1
   let aTerm ← quoteRat a
   let precision ← Term.TermElabM.run' do
     let precision ← Term.elabTerm (← `(({} : CAS.Continuum.RationalInterval.Precision))) none
@@ -97,14 +146,11 @@ def validityAt (quoted : Lean.Expr) (n : Nat) (a : ℚ) : MetaM (Option Lean.Exp
   return some (← mkEqMP (← mkCongrArg motive (← mkAppM ``Set.Icc_self #[point])) onInterval)
 
 /-- `validityAt`, or the error of `operation` that the domain checker did not certify the
-`part` of the input (`"numerator"`, `"function"`, ...) at `a`. -/
-def requireValidityAt (operation part : String) (quoted : Lean.Expr) (n : Nat) (a : ℚ) :
+`part` of the input (`"expression"`, `"function"`) at `a`. -/
+def requireValidityAt (operation part : String) (quoted : Lean.Expr) (a : ℚ) :
     MetaM Lean.Expr := do
-  if let some proof ← validityAt quoted n a then
-    return proof
-  let subject : MessageData := if n ≤ 1 then m!"the {part} is" else
-    m!"the {part} and its derivatives through order {n - 1} are"
-  throwError "{operation}: the domain checker did not certify that {subject} defined at {a}"
+  if let some proof ← validityAt quoted a then return proof
+  throwError "{operation}: the domain checker did not certify that the {part} is defined at {a}"
 
 /-- The center of `#cas [series x a n]`: a rational literal (`"-"? num (" / " num)?`), or a
 term of maximal precedence, such as an expression in parentheses, read by `parseRational`. -/
@@ -150,25 +196,10 @@ def logSeries (ref : Syntax) (coordinate : TSyntax `ident) (centre : Syntax) (n 
   if n > 12 then throwErrorAt ref "series accepts orders up to 12"
   let a ← parseCentre centre
   let (reified, expr) ← parseUnivariate coordinate input
-  let mut coefficients : Array ℚ := #[]
-  for k in [0:n + 1] do
-    match derivativeAt expr k a with
-    | some value => coefficients := coefficients.push (value / k.factorial)
-    | none =>
-        throwErrorAt input "series: the derivative of order {k} at {surfaceText centre} is not an \
-          exact rational number (exact values are known for sin, cos, exp, atan, asin at 0, \
-          log at 1, and square roots of rational squares)"
+  let coefficients ← withRef input <| liftTermElabM <| expansion "series" reified.names expr a n
   let proof ← liftTermElabM do
-    let quoted ← quoteVerifiedExpr expr
-    let validity ← requireValidityAt "series" "expression" quoted (n + 1) a
-    let csTerm ← mkListLit (mkConst ``Rat) (← coefficients.toList.mapM fun c ↦ quoteRat c)
-    let partialProof ← mkAppM ``series_of_check
-      #[quoted, toExpr n, ← quoteRat a, validity, csTerm]
-    let .forallE _ checkType _ _ ← whnfR (← inferType partialProof)
-      | throwError "series: unexpected certificate theorem shape"
-    let check ← CAS.CEGA.Elaboration.decideClosedCertificate checkType false
-    Digits.cleanProof (mkApp partialProof check) seriesCleanLemmas
-      [``Verified.Expr.univariateEval]
+    Digits.cleanProof (← seriesProof "series" (← quoteVerifiedExpr expr) n a coefficients)
+      seriesCleanLemmas [``Verified.Expr.univariateEval]
   let report ← liftTermElabM do
     evidenceReportMessage #[← CAS.Tactic.Explanation.UncheckedExplanationStep.ofProof
       "Taylor expansion with a little-o remainder" proof]
@@ -179,7 +210,7 @@ def logSeries (ref : Syntax) (coordinate : TSyntax `ident) (centre : Syntax) (n 
     if a = 0 then .var coordinate.getId
     else if a < 0 then .add (.var coordinate.getId) (.num (-a))
     else .sub (.var coordinate.getId) (.num a)
-  let polynomial := ascendingForm base coefficients.toList
+  let polynomial := ascendingForm base coefficients
   let remainder := if a = 0 then s!"o({coordinate.getId}^{n})" else s!"o(({shifted})^{n})"
   logReport ref {
     domain := s!"{coordinate.getId} → {a}"
@@ -189,17 +220,57 @@ def logSeries (ref : Syntax) (coordinate : TSyntax `ident) (centre : Syntax) (n 
     outputType := "Taylor polynomial with exact coefficients"
   } #[
     computationNode "Checked coefficients" #[
-      m!"Coefficients of ({shifted})^0, …, ^{n}: {coefficients.toList}"],
+      m!"Coefficients of ({shifted})^0, …, ^{n}: {coefficients}"],
     report]
 
-/-- The first order at which the derivative at `a` is nonzero, up to `bound`. -/
-def order? (expr : Verified.Expr (Fin 1)) (a : ℚ) (bound : Nat) : Option (Nat × ℚ) := Id.run do
-  for k in [0:bound + 1] do
-    match derivativeAt expr k a with
-    | some 0 => continue
-    | some value => return some (k, value)
-    | none => return none
-  return none
+/-- The leading terms `c (x - a) ^ k` and `d (x - a) ^ m` of the numerator and the denominator of
+a quotient at a zero `a` of the denominator: a pole of order `m - k` when `k < m`, and otherwise
+the finite limit `c / d` from the terms of order `m`, where `c = 0` when the numerator vanishes
+to a higher order. -/
+inductive LeadingTerms where
+  | pole (k m : Nat) (c d : ℚ)
+  | finite (m : Nat) (c d : ℚ)
+
+/-- The order at which `den` vanishes at `a`, at most `12`. -/
+def vanishingOrder (operation : String) (names : List Name) (den : Verified.Expr (Fin 1)) (a : ℚ) :
+    MetaM Nat := do
+  let some m := (← expansion operation names den a 12).findIdx? (· != 0)
+    | throwError "{operation}: the denominator vanishes at {a} to an order above 12"
+  return m
+
+/-- The leading terms of `num / den` at a zero `a` of `den`, from the Taylor expansions at `a`. The
+denominator vanishes to order at most `12`. -/
+def leadingTerms (operation : String) (names : List Name) (num den : Verified.Expr (Fin 1))
+    (a : ℚ) : MetaM LeadingTerms := do
+  let m ← vanishingOrder operation names den a
+  let d := (← expansion operation names den a m).getD m 0
+  let numerator ← expansion operation names num a m
+  let k := (numerator.findIdx? (· != 0)).getD m
+  let c := numerator.getD k 0
+  return if k < m then .pole k m c d else .finite m c d
+
+/-- The leading term `c (x - a) ^ m` of `quoted` at `a` (`leading_of_jet`), with the expansion
+computed by the kernel. -/
+def leadingProof (operation : String) (quoted : Lean.Expr) (m : Nat) (a c : ℚ) :
+    MetaM Lean.Expr := do
+  withCheck operation (← mkAppM ``leading_of_jet
+    #[quoted, toExpr m, ← quoteRat a, ← quoteRat c])
+
+/-- The limit `c / d` of `num / den` along the filter `l`, from the leading terms of order `m` at
+`a` and a proof `hl` of `l ≤ 𝓝[≠] a` (`tendsto_div_of_leading`). -/
+def finiteQuotient (operation : String) (num den : Verified.Expr (Fin 1)) (m : Nat) (a c d : ℚ)
+    (hl : Lean.Expr) : MetaM Lean.Expr := do
+  withCheck operation (← mkAppM ``tendsto_div_of_leading
+    #[← leadingProof operation (← quoteVerifiedExpr num) m a c,
+      ← leadingProof operation (← quoteVerifiedExpr den) m a d, hl, ← quoteRat (c / d)])
+
+/-- `𝓝[≠] a ≤ 𝓝[≠] a`, the filter of a limit from both sides. -/
+def bothSides (a : ℚ) : MetaM Lean.Expr := do
+  let point ← ratCast a
+  let punctured ← mkAppM ``nhdsWithin
+    #[point, ← mkAppM ``Compl.compl #[← mkAppOptM ``Singleton.singleton
+      #[none, some (← mkAppM ``Set #[mkConst ``Real]), none, some point]]]
+  mkAppM ``le_refl #[punctured]
 
 /-- Run `#cas [limit x → a] f`. -/
 def logLimit (ref : Syntax) (coordinate : TSyntax `ident) (aStx : Syntax) (input : Syntax) :
@@ -208,35 +279,17 @@ def logLimit (ref : Syntax) (coordinate : TSyntax `ident) (aStx : Syntax) (input
   let (reified, expr) ← parseUnivariate coordinate input
   let quotient? : Option (Verified.Expr (Fin 1) × Verified.Expr (Fin 1)) :=
     match expr with
-    | .div num den => if derivativeAt den 0 a == some 0 then some (num, den) else none
+    | .div num den => if vanishesAt den a then some (num, den) else none
     | _ => none
   match quotient? with
   | some (num, den) =>
-      let some (m, denValue) := order? den a 12
-        | throwErrorAt input "limit: the denominator has no nonzero derivative of order at \
-            most 12 at {a} that is an exact rational number"
-      for k in [0:m] do
-        unless derivativeAt num k a == some 0 do
-          throwErrorAt input "limit: the numerator does not vanish to order {m} at {a}; \
-            the quotient has no finite limit or the value is not an exact rational"
-      let some numValue := derivativeAt num m a
-        | throwErrorAt input "limit: the derivative of order {m} of the numerator at {a} is \
-            not an exact rational number"
-      let c := numValue / m.factorial
-      let d := denValue / m.factorial
+      let leading ← withRef input <| liftTermElabM <| leadingTerms "limit" reified.names num den a
+      -- The rule for poles, in `CAS/Command/Limits.lean`, runs before this one.
+      let .finite m c d := leading
+        | throwErrorAt input "limit: the quotient has a pole at {a}"
       let proof ← liftTermElabM do
-        let quotedNum ← quoteVerifiedExpr num
-        let quotedDen ← quoteVerifiedExpr den
-        let validNum ← requireValidityAt "limit" "numerator" quotedNum (m + 1) a
-        let validDen ← requireValidityAt "limit" "denominator" quotedDen (m + 1) a
-        let partialProof ← mkAppM ``tendsto_div_of_check
-          #[quotedNum, quotedDen, toExpr m, ← quoteRat a, validNum, validDen, ← quoteRat c,
-            ← quoteRat d, ← quoteRat (c / d)]
-        let .forallE _ checkType _ _ ← whnfR (← inferType partialProof)
-          | throwError "limit: unexpected certificate theorem shape"
-        let check ← CAS.CEGA.Elaboration.decideClosedCertificate checkType false
-        Digits.cleanProof (mkApp partialProof check) seriesCleanLemmas
-          [``Verified.Expr.univariateEval]
+        Digits.cleanProof (← finiteQuotient "limit" num den m a c d (← bothSides a))
+          seriesCleanLemmas [``Verified.Expr.univariateEval]
       let report ← liftTermElabM do
         evidenceReportMessage
           #[← CAS.Tactic.Explanation.UncheckedExplanationStep.ofProof
@@ -252,7 +305,7 @@ def logLimit (ref : Syntax) (coordinate : TSyntax `ident) (aStx : Syntax) (input
   | none =>
       let proof ← liftTermElabM do
         let quoted ← quoteVerifiedExpr expr
-        let some validity ← validityAt quoted 1 a
+        let some validity ← validityAt quoted a
           | throwError "limit: the domain checker did not certify that the expression is \
               defined at {a}; for a quotient whose denominator vanishes at {a}, write it as a \
               single quotient"
@@ -262,7 +315,7 @@ def logLimit (ref : Syntax) (coordinate : TSyntax `ident) (aStx : Syntax) (input
         evidenceReportMessage
           #[← CAS.Tactic.Explanation.UncheckedExplanationStep.ofProof
             "Continuity at a point of validity" proof]
-      let value := match derivativeAt expr 0 a with
+      let value := match exactValue? (fun _ ↦ a) expr with
         | some q => toString q
         | none =>
             let closed := expr.mapVars fun _ ↦ (.rat a.num a.den : Verified.Expr (Fin 1))
@@ -292,22 +345,23 @@ quotient whose denominator vanishes at `a`.
 ## Theorem
 For the printed coefficients `c k`, the report proves
 `(fun x ↦ e - ∑ k ∈ Finset.range (n + 1), c k * (x - a) ^ k) =o[𝓝 a] fun x ↦ (x - a) ^ n`
-(`CAS.Verified.Expr.series_of_check`). For a quotient `g / h` whose denominator vanishes at `a`
+(`CAS.Verified.Expr.series_of_jet`). For a quotient `g / h` whose denominator vanishes at `a`
 to order `m`, the sum runs over the integer powers from `-m` to `n` and the remainder holds on
-`𝓝[≠] a` (`CAS.Verified.Expr.laurent_of_check`).
+`𝓝[≠] a` (`CAS.Verified.Expr.laurent_of_isLittleO`).
 
 ## Conditions and limits
-The order `n` is at most 12. `e` uses the functions of `#cas [derive x]` and no other variable.
+The order `n` is at most 12, and so is the order `m` of a pole. `e` uses the functions of
+`#cas [derive x]` and no other variable.
 The center `a` is a rational literal such as `1/2`, `-1/2` or `1/10000`, or a closed calculator
 expression in parentheses with a rational value, built from integers, fractions and decimals by
 `+`, `-`, `*`, `/` and powers with integer literal exponents, such as `(1/2 - 1/3)`. A named
 definition or a function value such as `(sqrt 4)` is refused, even when its value is rational. The
-coefficients are the derivatives at `a` evaluated exactly, so every function must sit at a point
-where its value is rational: `sin`, `cos`, `exp`, `atan` and `asin` at `0`, `log` at `1`, and
-square roots of rational squares. (`acos` has the exact value `0` at `1`, but no derivative
-there, so it is not expanded at `1`.) The derivatives must be defined at `a`; the theorem extends
-their validity to a neighborhood of `a`, so a center as close to a singularity as `1/10000` for
-`sqrt x` is accepted.
+coefficients come from arithmetic with truncated power series over `ℚ`, so every function must sit
+at a point where its value is rational: `sin`, `cos`, `exp`, `atan` and `asin` at `0`, `log` at `1`,
+square roots at squares of positive rationals, and real powers `f ^ g` where the base `f` is `1`.
+(`acos` has the exact value `0` at `1`, but no derivative there, so it is not expanded at `1`.) An
+expansion proves that `e` is analytic at `a`, so a center as close to a singularity as `1/10000`
+for `sqrt x` is accepted.
 
 ## Options
 None.
@@ -359,16 +413,15 @@ Mathematica `Series`, SymPy `series`. The modes `limit` and `derive`.
 #cas [series x 0 3] (abs x)
 ```
 ```output
-series: the domain checker did not certify that the expression and its derivatives through order
-3 are defined at 0
+series: no Taylor expansion of |x| with rational coefficients at 0: its argument vanishes at 0
 ```
 `abs` has no derivative at `0`; expand at a point where `e` is smooth.
 ```lean
 #cas [series x 0 3] (log x)
 ```
 ```output
-series: the derivative of order 0 at 0 is not an exact rational number (exact values are known for
-sin, cos, exp, atan, asin at 0, log at 1, and square roots of rational squares)
+series: no Taylor expansion of log(x) with rational coefficients at 0: its argument must be 1 at 0,
+and is 0
 ```
 `log` is expanded at `1`: `#cas [series x 1 3] (log x)`.
 ```lean
@@ -388,8 +441,8 @@ proves it.
 ## Theorem
 When `e` is valid at `a`, the report proves `Tendsto (fun x ↦ e) (𝓝 a) (𝓝 L)`, where `L` is the
 value at `a`. For a quotient `g / h` whose denominator vanishes at `a`, it proves
-`Tendsto (fun x ↦ g / h) (𝓝[≠] a) (𝓝 L)` from the first derivatives of `g` and `h` that do not
-vanish at `a` (`CAS.Verified.Expr.tendsto_div_of_check`). At a pole of even order it proves
+`Tendsto (fun x ↦ g / h) (𝓝[≠] a) (𝓝 L)` from the first terms of the Taylor expansions of `g` and
+`h` at `a` (`CAS.Verified.Expr.tendsto_div_of_leading`). At a pole of even order it proves
 `Tendsto (fun x ↦ g / h) (𝓝[≠] a) atTop` (or `atBot`), and at a pole of odd order the two
 one-sided infinite limits. The forms `x → ∞`, `x → -∞`, `x → a from above` and
 `x → a from below` prove the same with the filters `atTop`, `atBot`, `𝓝[>] a` and `𝓝[<] a`.
@@ -398,11 +451,11 @@ one-sided infinite limits. The forms `x → ∞`, `x → -∞`, `x → a from ab
 `a` is a closed calculator expression with a rational value, built from integers, fractions and
 decimals by `+`, `-`, `*`, `/` and powers with integer literal exponents, such as `1/10000`, `-1/2`
 or `0.25`. A named definition or a function value such as `sqrt 4` is refused, even when its value
-is rational. `e` uses the functions of `#cas [derive x]`. The domain checker certifies that `e`, or
-the numerator and the denominator of a quotient, are defined at `a`, and the theorem extends this to
-a neighborhood of `a`. For a quotient whose denominator vanishes at `a`, the derivatives of the
-numerator and the denominator at `a` must have exact rational values, as those of `sin`, `cos`,
-`exp`, `atan` and `asin` at `0` and of `log` at `1` do.
+is rational. `e` uses the functions of `#cas [derive x]`. Where `e` has a value at `a`, the domain
+checker certifies that it is defined there. For a quotient whose denominator vanishes at `a`, to
+order at most 12, the numerator and the denominator need Taylor expansions at `a` with rational
+coefficients, on the terms of `#cas [series x a n]`: `sin`, `cos`, `exp`, `atan` and `asin` at `0`,
+`log` at `1`, square roots at squares of positive rationals.
 
 ## Options
 None.

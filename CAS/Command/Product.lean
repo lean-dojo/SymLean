@@ -246,8 +246,7 @@ def logProduct (ref : Syntax) (k : TSyntax `ident) (aStx bStx : Syntax) (input :
       domain := s!"{k.getId} ∈ [{aNat}, {nIdent.getId}]"
       input := reified.render
       inputType := "factor"
-      output := form.text (toString nIdent.getId) ++
-        (if aNat ≤ 1 then "" else s!" for {nIdent.getId} ≥ {aNat - 1}")
+      output := form.text (toString nIdent.getId) ++ closedFormRange (toString nIdent.getId) aNat
       outputType := "closed form"
     } #[← liftTermElabM <| checkedEvidence "product"
         (if aNat ≤ 1 then "Closed form for every upper bound"

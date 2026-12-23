@@ -248,14 +248,14 @@ def logFamilyValue (ref : Syntax) (digits : Option Nat) (family : Family) (n : N
     let (identity, script, _) ← familyStatement family n ps `x (some (← `(ℝ)))
     let lhs ← `(Polynomial.eval $qT $(← realPolynomial family n ps))
     let valueTac ← `(tactic| (
-      have hP : $identity := by $script:tactic
+      obtain hP : $identity := by $script:tactic
       rw [hP] <;> norm_num))
     let (statement, finish) ← match outcome? with
       | none => pure (← `($lhs = $vT), ← `(tactic| exact hV))
       | some outcome => pure (← `($lhs = $vT ∧ $(← SpecialFunctions.boundsSyntax lhs outcome)),
           ← `(tactic| exact ⟨hV, by rw [hV] <;> norm_num⟩))
     Algebra.proveStatement family.name statement (← `(tactic| (
-      have hV : $lhs = $vT := by $valueTac:tactic
+      obtain hV : $lhs = $vT := by $valueTac:tactic
       $finish:tactic)))
   let (output, outputType) := SpecialFunctions.valueOutput value digits outcome?
   logReport ref {
@@ -335,7 +335,7 @@ def classicalPolynomialRoute : CAS.Tactic.RouteRegistry.Closer := fun _ ↦ do
       (some (← parameters.mapM fun p ↦ Term.exprToSyntax p))
   let tactic ← `(tactic| (
     intros
-    have hP : $identity := by $script:tactic
+    obtain hP : $identity := by $script:tactic
     first
       | (rw [hP] <;> ring1)
       | (rw [hP] <;> norm_num <;> done)

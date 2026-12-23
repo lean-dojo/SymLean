@@ -133,11 +133,16 @@ theorem cOp_cMono (μ ν : ℂ) (j : ℕ) :
 /-- The functions `x ^ j e ^ (μ x)` with `j` below the multiplicity of `μ` in the list. -/
 def rootBasis (ls : List ℂ) : Set (ℝ → ℂ) := {f | ∃ μ j, j < ls.count μ ∧ f = cMono μ j}
 
+/-- A linear combination of smooth functions, with real or complex coefficients, is smooth. -/
+theorem contDiff_of_forall_mem_span {𝕜 E : Type*} [NormedField 𝕜] [NormedAddCommGroup E]
+    [NormedSpace ℝ E] [NormedSpace 𝕜 E] [SMulCommClass ℝ 𝕜 E] {S : Set (ℝ → E)}
+    (hS : ∀ f ∈ S, ContDiff ℝ ∞ f) {y : ℝ → E} (hmem : y ∈ span 𝕜 S) : ContDiff ℝ ∞ y :=
+  span_induction hS contDiff_const (fun _ _ _ _ ↦ .add) (fun c _ _ hf ↦ hf.const_smul c) hmem
+
 /-- Every function in the complex span of `rootBasis ls` is smooth. -/
 theorem contDiff_of_mem_span {ls : List ℂ} {f : ℝ → ℂ} (hf : f ∈ span ℂ (rootBasis ls)) :
     ContDiff ℝ ∞ f :=
-  span_induction (fun _ ⟨μ, j, _, h⟩ ↦ h ▸ contDiff_cMono μ j) contDiff_const
-    (fun _ _ _ _ ↦ .add) (fun _ _ _ ↦ contDiff_const.smul) hf
+  contDiff_of_forall_mem_span (S := rootBasis ls) (fun _ ⟨μ, j, _, h⟩ ↦ h ▸ contDiff_cMono μ j) hf
 
 /-- For `j` below the multiplicity `ls.count μ`, `cMono μ j` lies in the complex span of
 `rootBasis ls`. -/

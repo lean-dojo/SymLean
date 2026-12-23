@@ -26,8 +26,8 @@ definition in the environment, and `evalNatTerm` evaluates the closed natural-nu
 Lean writes a natural literal above `2 ^ 32` into C output through `Nat.repr`, which takes
 quadratic time in its length. To keep large literals out of the generated C code, the definition
 itself is not compiled. Its implementation is a second definition, `natCompact` applied to the
-name and to a function that reads, with `natOfLimbs`, the string that `limbsOf` writes after
-splitting the value by halving. `nat_literal%`, `nat_literal_priv%`, `computed_nat%`,
+name and to the string that `limbsOf` writes after splitting the value by halving, which
+`natOfLimbs` reads. `nat_literal%`, `nat_literal_priv%`, `computed_nat%`,
 `computed_tables%` and the native check of a closed certificate by `cega [fast]` evaluate inside
 `withLiteralEnv`, where compiled code takes each compact literal from its definition; elsewhere
 it parses the digits once per process. Both are written from the same value. The kernel reads
@@ -70,12 +70,18 @@ partial def limbsOf (n count : Nat) : String :=
     let low := count / 2
     limbsOf (n &&& ((1 <<< (60 * low)) - 1)) low ++ limbsOf (n >>> (60 * low)) (count - low)
 
-/-- Run `act` with the current environment as the one in which compiled code reads compact
-literals, so that an evaluation reads each literal from its definition. -/
+/-- Run `act` with the current environment as the one in which compiled code on this thread reads
+compact literals, so that an evaluation reads each literal from its definition. -/
 def withLiteralEnv {m : Type → Type} {α : Type} [Monad m] [MonadEnv m] [MonadLiftT IO m]
     [MonadFinally m] (act : m α) : m α := do
-  let previous ← (compactLiteralEnv.swap (some (← getEnv)) : IO _)
-  try act finally (compactLiteralEnv.set previous : IO _)
+  let env ← getEnv
+  let thread ← (IO.getTID : IO _)
+  let previous ← (compactLiteralEnv.modifyGet fun envs ↦
+    (envs.get? thread, envs.insert thread env) : IO _)
+  try act finally
+    (compactLiteralEnv.modify fun envs ↦ match previous with
+      | some env => envs.insert thread env
+      | none => envs.erase thread : IO _)
 
 /-- A value of at least `2 ^ compactLiteralBits` gets an implementation by digits in compiled
 code, and the raw literal as the body of its definition. -/
@@ -94,8 +100,7 @@ def mkCompactNatLiteral (name : Name) (value : Nat) : TermElabM Expr := do
   addAndCompile <| .defnDecl {
     name := implName, levelParams := [], type := mkConst ``Nat
     value := mkApp2 (mkConst ``natCompact) (toExpr name)
-      (.lam `u (mkConst ``Unit) (mkApp (mkConst ``natOfLimbs)
-        (mkStrLit (limbsOf value (value.log2 / 60 + 1)))) .default)
+      (mkStrLit (limbsOf value (value.log2 / 60 + 1)))
     hints := .opaque, safety := .safe }
   -- The raw literal: the numeral form makes kernel reads of many such definitions slow.
   let literal ← mkAuxDefinitionFor (compile := false) name (mkRawNatLit value)

@@ -12,6 +12,7 @@ public import CAS.Command.Reduce
 public meta import CAS.Command.Reduce
 public import CAS.Polynomial.RealRoot.RootCount
 public meta import CAS.Polynomial.RealRoot.RootCount
+public meta import CAS.Tactic.CommandShapes
 public meta import CAS.Tactic.RouteRegistry
 public import CAS.Command.AlgebraGoals
 public meta import CAS.Command.AlgebraGoals
@@ -76,9 +77,8 @@ between the checked expression and the goal's term is proved by the lowering bri
 fails instead of proving something else.
 
 The limit, sign and root goals have one real variable, and their points, coefficients and
-bounds are rational. Validity of a limit's expressions is certified at the point itself, since
-it persists on a neighborhood (`Verified.Expr.eventually_validIterates`). The searches are
-bounded: a vanishing denominator needs a nonzero derivative of order at most 12 at the point,
+bounds are rational. The searches are bounded: a denominator vanishes to order at most 12 at the
+point,
 and a root in stated bounds is looked for in the root list refined to 20 decimals. Only a
 certified limit or root count that differs from the stated one is reported as wrong; every other
 failure names the step that did not succeed and disproves nothing.
@@ -90,7 +90,7 @@ namespace CAS.Command.Goals
 
 open Lean Elab Tactic Meta
 open CAS.Polynomial CAS.Polynomial.RealRoot
-open CAS.Command.SpecialFunctions (quoteRat)
+open CAS.Command.SpecialFunctions (quoteRat quoteRats ratCast)
 open CAS.Tactic
 open CAS.Tactic.KernelReadBack (decideByKernel)
 
@@ -160,14 +160,6 @@ def realOfRat (q : ℚ) : MetaM Expr := do
   let numerator ← if q.num < 0 then mkAppM ``Neg.neg #[numerator] else pure numerator
   if q.den = 1 then return numerator
   mkAppM ``HDiv.hDiv #[numerator, ← mkNumeral real q.den]
-
-/-- A list of rationals as a term of type `List ℚ`. -/
-def quoteRats (values : List ℚ) : MetaM Expr := do
-  mkListLit (mkConst ``Rat) (← values.mapM quoteRat)
-
-/-- The rational `((q : ℚ) : ℝ)`. -/
-def ratCast (q : ℚ) : MetaM Expr := do
-  mkAppOptM ``Rat.cast #[some (mkConst ``Real), none, some (← quoteRat q)]
 
 /-! ## Limits -/
 
@@ -297,7 +289,7 @@ def closeLimit : TacticM Name := withMainContext do
   let (expr, quoted, hf) ← reify
   let quotient? : Option (Verified.Expr (Fin 1) × Verified.Expr (Fin 1)) :=
     match expr with
-    | .div num den => if Series.derivativeAt den 0 a == some 0 then some (num, den) else none
+    | .div num den => if Series.vanishesAt den a then some (num, den) else none
     | _ => none
   let (proof, transfer) ← match quotient?, approach with
     | some (_, den), .full =>
@@ -305,19 +297,18 @@ def closeLimit : TacticM Name := withMainContext do
           \nvanishes at {a}; the limit of the quotient is taken on `𝓝[≠] {a}`, where Lean's value \
           at the point does not count"
     | some (num, den), _ =>
-        -- The leading terms come from the exact values of the symbolic derivatives, which
-        -- describe the function only where it is valid; `quotientTheorem` certifies the
-        -- validity and the leading terms before it states a limit or a pole.
+        -- The leading terms come from the Taylor expansions of numerator and denominator;
+        -- `quotientTheorem` has the kernel check them before it states a limit or a pole.
         let above := match approach with
           | .side above => some above
           | _ => none
-        let leading ← Limits.leadingTerms "cas limit route" num den a
+        let leading ← Series.leadingTerms "cas limit route" [`x] num den a
         let (limitProof, value) ← Limits.quotientTheorem "cas limit route" num den a leading above
         pure (← transport limitProof value hf source limit true,
           ``Verified.Expr.tendsto_div_of_univariateEval)
     | none, _ =>
         let continuity ← mkAppM ``Verified.Expr.tendsto_of_validIteratesOn #[quoted,
-          ← quoteRat a, ← Series.requireValidityAt "cas limit route" "function" quoted 1 a]
+          ← quoteRat a, ← Series.requireValidityAt "cas limit route" "function" quoted a]
         unless limit.isAppOfArity ``nhds 3 do
           throwError "cas limit route: the function is continuous at {a}, so its limit there is \
             its value, not {if limit.isAppOfArity ``Filter.atTop 2 then "atTop" else "atBot"}"
@@ -352,16 +343,6 @@ def closeLimit : TacticM Name := withMainContext do
   return transfer
 
 /-! ## Sign conditions -/
-
-/-- The relation `lhs ≤ rhs` or `lhs < rhs` of an order goal over `ℝ`, after unfolding `≥` and
-`>`, with whether it is strict. -/
-def relation? (target : Expr) : MetaM (Option (Expr × Expr × Bool)) := do
-  let target ← whnfR target
-  if let some (type, lhs, rhs) := target.le? then
-    if ← Elaboration.DefEq.agree type (mkConst ``Real) then return some (lhs, rhs, false)
-  if let some (type, lhs, rhs) := target.lt? then
-    if ← Elaboration.DefEq.agree type (mkConst ``Real) then return some (lhs, rhs, true)
-  return none
 
 /-- The certificate terms `cert`, `locs`, `cuts`, `signs` of `reduceCheck`. -/
 def quoteRootData (data : Reduce.RootData) : MetaM (Expr × Expr × Expr × Expr) := do
@@ -443,7 +424,7 @@ partial def closeSign (interval? : Option (Expr × ℚ × ℚ × Expr) := none) 
     replaceMainGoal [goal]
     return ← closeSign interval?
   goal.withContext do
-    let some (lhs, rhs, strict) ← relation? target
+    let some (lhs, rhs, strict) ← Tactic.CommandShapes.relation? target
       | throwError "cas sign route expected a polynomial order relation over ℝ"
     let fvars := (collectFVars (collectFVars {} lhs) rhs).fvarIds
     let [variableId] := fvars.toList
@@ -644,7 +625,7 @@ partial def conjuncts (proposition : Expr) : Array Expr :=
 /-- A bound `c < x`, `c ≤ x`, `x < c` or `x ≤ c` with a rational numeral `c`, as
 `(isLower, c, strict)`. -/
 def bound? (x proposition : Expr) : MetaM (Option (Bool × ℚ × Bool)) := do
-  let some (lhs, rhs, strict) ← relation? proposition | return none
+  let some (lhs, rhs, strict) ← Tactic.CommandShapes.relation? proposition | return none
   if lhs == x then
     if let some c ← Tactic.Classify.rationalLiteral? rhs then return some (false, c, strict)
   if rhs == x then
@@ -801,8 +782,7 @@ def closeFindRoot : TacticM Unit := withMainContext do
   let p := CAS.Continuum.DigitsEval.precisionFor 20
   let (lo, hi) ← if unique then pure (a, b) else
     let some (a', b', sa) := FindRoot.firstSignChange? p expr a b
-      | throwError "cas root route: no sign change of the expression at 65 equally spaced points \
-          of [{a}, {b}]"
+      | throwError "cas root route: {FindRoot.noSignChange p expr a b}"
     let (lo, hi) := FindRoot.bisect p expr a' b' sa ((b - a) / 2 ^ 40)
     unless pointSatisfies bounds lo && pointSatisfies bounds hi do
       throwError "cas root route: the root lies too close to a strict bound"
@@ -886,7 +866,8 @@ def route : Tactic.RouteRegistry.Closer := fun _ ↦ do
           catch error' =>
             saved.restore
             throwError "{error.toMessageData}\n{error'.toMessageData}"
-    else if target.isForall || (← withMainContext (relation? target)).isSome then
+    else if target.isForall ||
+        (← withMainContext (Tactic.CommandShapes.relation? target)).isSome then
       closeSign
       pure ``nonneg_of_reduceCheck
     else

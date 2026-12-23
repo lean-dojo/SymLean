@@ -280,14 +280,14 @@ def logFamilyValue (ref : Syntax) (digits : Option Nat) (family : Family) (n : N
             map_one] <;> norm_num))
       | .hermiteH | .bernoulli => `(tactic| (rw [hP $qT] <;> norm_num))
     let valueTac ← `(tactic| (
-      have hP : $identity := by $script:tactic
+      obtain hP : $identity := by $script:tactic
       $use:tactic))
     let (statement, finish) ← match outcome? with
       | none => pure (← `($lhs = $vT), ← `(tactic| exact hV))
       | some outcome => pure (← `($lhs = $vT ∧ $(← SpecialFunctions.boundsSyntax lhs outcome)),
           ← `(tactic| exact ⟨hV, by rw [hV] <;> norm_num⟩))
     Algebra.proveStatement family.name statement (← `(tactic| (
-      have hV : $lhs = $vT := by $valueTac:tactic
+      obtain hV : $lhs = $vT := by $valueTac:tactic
       $finish:tactic)))
   let (output, outputType) := SpecialFunctions.valueOutput value digits outcome?
   logReport ref {

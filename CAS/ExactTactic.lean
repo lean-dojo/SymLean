@@ -341,11 +341,18 @@ private def fallbackSummary (error : Exception) : CoreM MessageData := do
 `ProofCarrier.attemptClosingMainGoal` for the routes of `cas`. A route that exhausts Lean's
 recursion depth fails like any other route, with a message that says so, and the remaining routes
 still run; `ProofCarrier` itself propagates that exception, which is right for its other callers.
+An internal exception of the elaborator, which has no text, is reported as a step without a message.
 Heartbeat exhaustion still propagates: it is the budget of the whole declaration.
 -/
 private def attemptRoute {α : Type} (description : String) (action : TacticM α) :
     TacticM (Except Exception (ProofCarrier.ClosedMainGoal α)) := do
-  tryCatchRuntimeEx (ProofCarrier.attemptClosingMainGoal description action) fun error ↦ do
+  let attempt := do
+    match ← ProofCarrier.attemptClosingMainGoal description action with
+    | .error (.internal ..) =>
+        return .error <| .error (← getRef)
+          m!"{description} stopped at a step that failed without a message"
+    | result => return result
+  tryCatchRuntimeEx attempt fun error ↦ do
     unless error.isMaxRecDepth do
       throw error
     let depth := maxRecDepth.get (← getOptions)

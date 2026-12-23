@@ -438,17 +438,17 @@ private def nonzeroFacts (sT σT : TSyntax `term) (σ : ℚ × ℚ) (fs : List F
     let fT ← polyTerm (fun _ ↦ sT) (ofDense (0 : Fin 1) f.dense)
     let le ← boundLeProof f.bound σ
     let fact ← match f.β with
-      | none => `(tactic| have $h:ident : ($fT : ℝ) ≠ 0 := by
-          have hle : ($(← boundTerm f.bound) : ℝ) ≤ $σT := $le
+      | none => `(tactic| obtain $h:ident : ($fT : ℝ) ≠ 0 := by
+          obtain hle : ($(← boundTerm f.bound) : ℝ) ≤ $σT := $le
           intro h0; linarith)
       | some β =>
           if 0 < β then
-            `(tactic| have $h:ident : ($fT : ℝ) ≠ 0 := by
+            `(tactic| obtain $h:ident : ($fT : ℝ) ≠ 0 := by
               have := sq_nonneg ($sT - $(← realLit f.a))
               intro h0; nlinarith)
           else
-            `(tactic| have $h:ident : ($fT : ℝ) ≠ 0 := by
-              have hle : ($(← boundTerm f.bound) : ℝ) ≤ $σT := $le
+            `(tactic| obtain $h:ident : ($fT : ℝ) ≠ 0 := by
+              obtain hle : ($(← boundTerm f.bound) : ℝ) ≤ $σT := $le
               have hp := CAS.Calculus.Laplace.sub_sq_sub_pos (s := $sT)
                 (a := $(← realLit f.a)) (c := $(← realLit (-β)))
                 (by simpa using lt_of_le_of_lt hle hs)
@@ -534,7 +534,7 @@ private def termScripts (sT tT σT : TSyntax `term) (σ : ℚ × ℚ) (terms : L
           seenSq := seenSq ++ [β]
           let hs := mkIdent (Name.mkSimple s!"hsq{seenSq.length}")
           let rT ← realLit r
-          let fact ← `(tactic| have $hs:ident : Real.sqrt $βT = $rT := by
+          let fact ← `(tactic| obtain $hs:ident : Real.sqrt $βT = $rT := by
               rw [Real.sqrt_eq_iff_mul_self_eq_of_pos (by norm_num)]
               norm_num)
           sqrts ← `(tactic| ($sqrts; $fact; try simp only [$hs:ident]))
@@ -544,16 +544,16 @@ private def termScripts (sT tT σT : TSyntax `term) (σ : ℚ × ℚ) (terms : L
       seenDen := seenDen ++ [(b.factor.a, β)]
       let h := mkIdent (Name.mkSimple s!"hq{seenDen.length}")
       let fact ← if β = 0 then
-          `(tactic| have $h:ident : (($sT - $aT) ^ 2 + $βT : ℝ) ≠ 0 := by
-            have hle : ($aT : ℝ) ≤ $σT := $le
-            have h0 : ($sT - $aT : ℝ) ≠ 0 := by intro h0; linarith
+          `(tactic| obtain $h:ident : (($sT - $aT) ^ 2 + $βT : ℝ) ≠ 0 := by
+            obtain hle : ($aT : ℝ) ≤ $σT := $le
+            obtain h0 : ($sT - $aT : ℝ) ≠ 0 := by intro h0; linarith
             rw [add_zero]
             exact pow_ne_zero 2 h0)
         else if 0 < β then
-          `(tactic| have $h:ident : (($sT - $aT) ^ 2 + $βT : ℝ) ≠ 0 := ne_of_gt (by positivity))
+          `(tactic| obtain $h:ident : (($sT - $aT) ^ 2 + $βT : ℝ) ≠ 0 := ne_of_gt (by positivity))
         else
-          `(tactic| have $h:ident : (($sT - $aT) ^ 2 + $βT : ℝ) ≠ 0 := by
-            have hle : ($boundT : ℝ) ≤ $σT := $le
+          `(tactic| obtain $h:ident : (($sT - $aT) ^ 2 + $βT : ℝ) ≠ 0 := by
+            obtain hle : ($boundT : ℝ) ≤ $σT := $le
             have hp := CAS.Calculus.Laplace.sub_sq_sub_pos (s := $sT) (a := $aT)
               (c := $(← realLit (-β))) (by simpa using lt_of_le_of_lt hle hs)
             intro h0
@@ -595,7 +595,7 @@ private def enclosedRootTerms (RT WT tT : TSyntax `term) (W : Dense)
     let rT ← `(CAS.AlgRoot.real $RT $(← RootSplit.boundQ lo) $(← RootSplit.boundQ hi))
     let wr ← RootSplit.polySyntax W.toList rT realTy
     let h := mkIdent (Name.mkSimple s!"hr{rootIdx}")
-    let fact ← `(tactic| have $h:ident : CAS.Polynomial.coeffEval $WT $rT = $wr := by
+    let fact ← `(tactic| obtain $h:ident : CAS.Polynomial.coeffEval $WT $rT = $wr := by
         simp only [CAS.Polynomial.coeffEval_cons, CAS.Polynomial.coeffEval_nil] <;>
           push_cast <;> try ring1)
     rootFacts ← `(tactic| ($rootFacts; $fact))
@@ -614,7 +614,7 @@ private def enclosedRootTerms (RT WT tT : TSyntax `term) (W : Dense)
       $(← RootSplit.boundQ ρ))
     let wz ← RootSplit.polySyntax (W.map (2 * ·)).toList zT complexTy
     let h := mkIdent (Name.mkSimple s!"hw{rootIdx}")
-    let fact ← `(tactic| have $h:ident :
+    let fact ← `(tactic| obtain $h:ident :
           (2 : ℂ) * (CAS.AlgRoot.polyC $WT).eval $zT = $wz := by
         simp only [CAS.AlgRoot.polyC_cons, CAS.AlgRoot.polyC_nil, _root_.Polynomial.eval_add,
           _root_.Polynomial.eval_mul, _root_.Polynomial.eval_C, _root_.Polynomial.eval_X,
@@ -685,10 +685,13 @@ private def exactScriptOf (s t : TSyntax `ident) (input : TSyntax `term) (p : Sc
   let substitutions := p.substitutions
   let substT ← if substitutions.isEmpty then `(tactic| skip)
     else `(tactic| subst $substitutions*)
+  -- Without terms, `f` and `F` are `0`.
+  if lits.isEmpty then
+    return ← `(tactic| (intro $s:ident hs; refine ⟨by simp, ?_⟩; simp))
   `(tactic| (
     intro $s:ident hs
     have key := CAS.Calculus.Laplace.integral_exp_mul_quadSum [$lits,*] (s := $sT) $admProof
-    have hf : (fun $t:ident : ℝ ↦ Real.exp (-($sT * $tT)) * $f) = fun $t:ident ↦
+    obtain hf : (fun $t:ident : ℝ ↦ Real.exp (-($sT * $tT)) * $f) = fun $t:ident ↦
         Real.exp (-($sT * $tT)) * (([$lits,*] : List CAS.Calculus.Laplace.QuadTerm).map
           fun T ↦ T.toLaplace.eval $tT).sum := by
       funext $t:ident
@@ -752,7 +755,7 @@ private def enclosedScriptOf (s t : TSyntax `ident) (input : TSyntax `term) (p :
   -- The exact terms in the form of `integral_exp_mul_quadSum_enclosed`.
   let exactPart ← match fSum with
     | some fExact => `(tactic| (
-        have hE : ($fExact : ℝ) = (([$lits,*] : List CAS.Calculus.Laplace.QuadTerm).map
+        obtain hE : ($fExact : ℝ) = (([$lits,*] : List CAS.Calculus.Laplace.QuadTerm).map
             fun T ↦ T.toLaplace.eval $tT).sum := by
           simp only [List.map_cons, List.map_nil, List.sum_cons, List.sum_nil,
             CAS.Calculus.Laplace.QuadTerm.toLaplace,
@@ -785,7 +788,7 @@ private def enclosedScriptOf (s t : TSyntax `ident) (input : TSyntax `term) (p :
     let h := mkIdent (Name.mkSimple s!"hg{j}")
     let u := mkIdent (Name.mkSimple s!"ug{j}")
     let e := mkIdent (Name.mkSimple s!"eg{j}")
-    let fact ← `(tactic| have $h:ident : ($gT : ℝ) ≠ 0 := by
+    let fact ← `(tactic| obtain $h:ident : ($gT : ℝ) ≠ 0 := by
         intro h0
         apply hR
         rw [hRprod, h0]
@@ -799,16 +802,16 @@ private def enclosedScriptOf (s t : TSyntax `ident) (input : TSyntax `term) (p :
     else `(tactic| subst $allSubst*)
   `(tactic| (
     intro $s:ident hs
-    have hle : (($σencQ : ℚ) : ℝ) ≤ $σT := by
-      have h1 : ($encBoundT : ℝ) ≤ $σT := $leEnc
-      have h2 : (($σencQ : ℚ) : ℝ) = $encBoundT := by norm_num
+    obtain hle : (($σencQ : ℚ) : ℝ) ≤ $σT := by
+      obtain h1 : ($encBoundT : ℝ) ≤ $σT := $leEnc
+      obtain h2 : (($σencQ : ℚ) : ℝ) = $encBoundT := by norm_num
       exact h2.trans_le h1
     have hroots := CAS.Calculus.Laplace.Enclosures.re_lt $RT $DT $hD $hσ
       (lt_of_le_of_lt hle hs)
     have key := CAS.Calculus.Laplace.integral_exp_mul_quadSum_enclosed [$lits,*] $RT $DT
       $hD $BT $WT $TT (by decide) $hW (s := $sT) $admProof hroots
     $rootFacts:tactic
-    have hfR : ∀ $t:ident : ℝ, ((CAS.Calculus.Laplace.enclosedTerms $RT $DT $WT).map
+    obtain hfR : ∀ $t:ident : ℝ, ((CAS.Calculus.Laplace.enclosedTerms $RT $DT $WT).map
         fun T ↦ T.eval $tT).sum = $fR := by
       intro $t:ident
       simp only [CAS.Calculus.Laplace.enclosedTerms, List.map_cons, List.map_nil,
@@ -817,7 +820,7 @@ private def enclosedScriptOf (s t : TSyntax `ident) (input : TSyntax `term) (p :
         CAS.Calculus.Laplace.LaplaceTerm.eval_def, add_zero, pow_zero, one_mul]
       simp only [$rootArgs,*]
       all_goals ring1
-    have hf : (fun $t:ident : ℝ ↦ Real.exp (-($sT * $tT)) * $f) = fun $t:ident ↦
+    obtain hf : (fun $t:ident : ℝ ↦ Real.exp (-($sT * $tT)) * $f) = fun $t:ident ↦
         Real.exp (-($sT * $tT)) * ((([$lits,*] : List CAS.Calculus.Laplace.QuadTerm).map
           fun T ↦ T.toLaplace.eval $tT).sum +
           ((CAS.Calculus.Laplace.enclosedTerms $RT $DT $WT).map
@@ -831,10 +834,10 @@ private def enclosedScriptOf (s t : TSyntax `ident) (input : TSyntax `term) (p :
     $dens:tactic
     $nonzero:tactic
     have hR := CAS.Calculus.Laplace.Enclosures.eval_ne_zero $RT $DT $hD hroots
-    have hRprod : CAS.Polynomial.coeffEval $RT $sT = $Rprod := by
+    obtain hRprod : CAS.Polynomial.coeffEval $RT $sT = $Rprod := by
       simp only [CAS.Polynomial.coeffEval_cons, CAS.Polynomial.coeffEval_nil] <;>
         push_cast <;> try ring1
-    have hBpoly : CAS.Polynomial.coeffEval $BT $sT = $Bpoly := by
+    obtain hBpoly : CAS.Polynomial.coeffEval $BT $sT = $Bpoly := by
       simp only [CAS.Polynomial.coeffEval_cons, CAS.Polynomial.coeffEval_nil] <;>
         push_cast <;> try ring1
     $hgFacts:tactic

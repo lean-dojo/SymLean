@@ -65,6 +65,16 @@ example (y : ℝ → ℝ)
       y ∈ Submodule.span ℝ {f | f ∈ basisList [(CharRoot.pair 0 1 1, 2)]} :=
   rLop_eq_zero_iff _ (by decide) (nodup_of_separated (p := 8) (by decide +kernel)) hy
 
+-- The constant of an initial value is evaluated, and `e ^ P` cancels against `e ^ (-P)`: here the
+-- solution is constant.
+/-- Output (integrating factor e ^ P): y(x) = 1 -/
+#guard_msgs (info, whitespace := lax, substring := true) in
+#cas [dsolve y x, y 0 = 1] (y' + x * y = x)
+
+/-- Output (integrating factor e ^ P): y(x) = (exp(1/2*x^2) + 1)*exp(-(1/2*x^2)) -/
+#guard_msgs (info, whitespace := lax, substring := true) in
+#cas [dsolve y x, y 0 = 2] (y' + x * y = x)
+
 end CAS.Examples.DSolveOrder
 
 end
@@ -234,3 +244,14 @@ Output (order 3, characteristic roots: 1, -1/2469134 ± 1/2469134√609662270995
 -/
 #guard_msgs (info, substring := true) in
 #cas [dsolve y x] (y''' - (1234566/1234567) * y'' + (1234566/1234567) * y' - y = 0)
+
+/--
+info: #cas [dsolve y x]
+Domain: x ∈ ℝ
+Input (linear equation of order one with a variable coefficient): (y' = x * y)
+Output (integrating factor e ^ P): y(x) = C*exp(1/2*x^2)
+
+[CAS.Command.details] More details
+-/
+#guard_msgs (info, substring := true) in
+#cas [dsolve y x] (y' = x * y)

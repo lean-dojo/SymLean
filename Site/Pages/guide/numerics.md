@@ -51,6 +51,8 @@ An enclosure of positive width never proves that a value is $0$, so for a value 
 #cas [sign] (sqrt (5 + 2 * sqrt 6) - (sqrt 2 + sqrt 3))
 ```
 
+The multiplier is a product of conjugates, each removing one root. When the root removed first leads nowhere, the search goes back and tries the others. The order in which you write the terms doesn’t matter: $4^{1/6} - 2^{1/3}$ and $2^{1/3} - 4^{1/6}$ are proved $0$ by the same certificate. Exponents can be large, up to 10000 for the power of a single term, so $\sqrt2^{1000} = 2^{500}$ is proved too.
+
 The idea is Richardson’s zero test, and Johansson’s Calcium computes with such constants in a similar way, in C and outside a proof assistant. Richardson’s test always ends if Schanuel’s conjecture holds, which is his theorem and not a Lean theorem in SymLean; the search here has budgets instead, and refuses a zero it doesn’t find within them. OpenAI’s openai/math repository states a [Lean proof of Schanuel’s conjecture](https://github.com/openai/math/blob/0a7d702ba75db81ba09de7600adeefcd637588c1/lean/OAI/NumberTheory/Transcendence/Schanuel.lean#L12-L15), which is their claim: SymLean doesn’t import it, and we haven’t checked it. With the optional [Hex library](guide:hex), the search also factors the relations over number fields, which proves Cardano’s $\sqrt[3]{\sqrt5 + 2} - \sqrt[3]{\sqrt5 - 2} = 1$.
 
 `#cas [round binary64]` gives the correctly rounded float of a closed constant and proves it against FloatLib’s rounding, in any IEEE binary format and each of the six directions. On a value exactly halfway between two floats, doubling the precision alone may never decide the rounding, so the command proves that the value is the midpoint and rounds the tie, here to $1$:

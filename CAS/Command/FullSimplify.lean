@@ -537,30 +537,42 @@ def Condition.ofRequirement {n : Nat} (names : List Name) :
 
 /-! ## Trigonometric and logarithmic expansion -/
 
-/-- Expand sines and cosines of sums, differences and double angles. -/
+/-- The number of terms of a sum or difference, with a double `2 * a` counted as two times `a`. -/
+def angleTerms {ι : Type*} : Verified.Expr ι → ℕ
+  | .add a b | .sub a b => angleTerms a + angleTerms b
+  | .mul (.nat 2) a => 2 * angleTerms a
+  | _ => 1
+
+/-- The largest number of terms of the angle of a sine or cosine in an expression. The full
+expansion of an angle with `n` terms has `2 ^ (n - 1)` products. -/
+def largestAngle {ι : Type*} : Verified.Expr ι → ℕ
+  | .sin a | .cos a => max (angleTerms a) (largestAngle a)
+  | .add a b | .sub a b | .mul a b | .div a b | .rpow a b => max (largestAngle a) (largestAngle b)
+  | .neg a | .pow a _ | .exp a | .log a | .sqrt a | .atan a | .asin a | .acos a => largestAngle a
+  | _ => 0
+
+/-- The largest angle, by `largestAngle`, that `trigExpand` expands. -/
+def maxAngleTerms : ℕ := 8
+
+/-- Expand sines and cosines of sums, differences and double angles, until every angle is none of
+these. -/
 partial def trigExpand {ι : Type*} : Verified.Expr ι → Verified.Expr ι
   | .sin (.mul (.nat 2) a) =>
-      let a := trigExpand a
-      .mul (.mul (.nat 2) (.sin a)) (.cos a)
+      .mul (.mul (.nat 2) (trigExpand (.sin a))) (trigExpand (.cos a))
   | .cos (.mul (.nat 2) a) =>
-      let a := trigExpand a
-      .sub (.pow (.cos a) 2) (.pow (.sin a) 2)
+      .sub (.pow (trigExpand (.cos a)) 2) (.pow (trigExpand (.sin a)) 2)
   | .sin (.add a b) =>
-      let a := trigExpand a
-      let b := trigExpand b
-      .add (.mul (.sin a) (.cos b)) (.mul (.cos a) (.sin b))
+      .add (.mul (trigExpand (.sin a)) (trigExpand (.cos b)))
+        (.mul (trigExpand (.cos a)) (trigExpand (.sin b)))
   | .cos (.add a b) =>
-      let a := trigExpand a
-      let b := trigExpand b
-      .sub (.mul (.cos a) (.cos b)) (.mul (.sin a) (.sin b))
+      .sub (.mul (trigExpand (.cos a)) (trigExpand (.cos b)))
+        (.mul (trigExpand (.sin a)) (trigExpand (.sin b)))
   | .sin (.sub a b) =>
-      let a := trigExpand a
-      let b := trigExpand b
-      .sub (.mul (.sin a) (.cos b)) (.mul (.cos a) (.sin b))
+      .sub (.mul (trigExpand (.sin a)) (trigExpand (.cos b)))
+        (.mul (trigExpand (.cos a)) (trigExpand (.sin b)))
   | .cos (.sub a b) =>
-      let a := trigExpand a
-      let b := trigExpand b
-      .add (.mul (.cos a) (.cos b)) (.mul (.sin a) (.sin b))
+      .add (.mul (trigExpand (.cos a)) (trigExpand (.cos b)))
+        (.mul (trigExpand (.sin a)) (trigExpand (.sin b)))
   | .add a b => .add (trigExpand a) (trigExpand b)
   | .sub a b => .sub (trigExpand a) (trigExpand b)
   | .mul a b => .mul (trigExpand a) (trigExpand b)
@@ -666,10 +678,14 @@ def candidates (mode : Mode) (reified : ReifiedExpr) : CommandElabM (List Candid
                   let inner := (homogeneousWriter x y).polynomial base
                   out := out ++ [{ form := .pow inner g, origin := "perfect power" }]
   -- Trigonometric expansion followed by simplification.
-  if mode == .full || mode == .trigExpand then
+  let angle := largestAngle input
+  if mode == .trigExpand && maxAngleTerms < angle then
+    throwError "trigExpand: an angle with {angle} terms, a double counted twice, expands into \
+      2 ^ {angle - 1} products; at most {maxAngleTerms} terms are expanded"
+  if (mode == .full || mode == .trigExpand) && angle ≤ maxAngleTerms then
     let expanded := trigExpand input
     if expanded != input then
-      let tactic ← `(tactic| (simp only [Real.sin_two_mul, Real.cos_two_mul, Real.sin_add,
+      let tactic ← `(tactic| (simp only [Real.sin_two_mul, Real.cos_two_mul', Real.sin_add,
           Real.cos_add, Real.sin_sub, Real.cos_sub] at * <;> first | ring1 | cas))
       out := out ++ [Candidate.mk (ofExpr expanded) [] "trigonometric expansion" (some tactic)]
       if mode == .full then
@@ -799,9 +815,11 @@ def logRanked (ref : Syntax) (mode : Mode) (complexity : Complexity) (input : Sy
     if chosen.isSome then break
     if let some (proposition, proof) ← proveCandidate reified.names lhs candidate then
       chosen := some (candidate, proposition, proof)
-  let some (best, _, proof) := chosen
+  let some (best, proposition, proof) := chosen
     | throwErrorAt input "{mode.label}: no candidate could be proved"
   let report ← liftTermElabM do
+    -- The proof of a reflected route has the evaluated expressions in its inferred type.
+    let proof ← mkExpectedTypeHint proof proposition
     evidenceReportMessage #[← CAS.Tactic.Explanation.UncheckedExplanationStep.ofProof
       s!"Identity with the {best.origin}" proof]
   let table := ranked.toList.map fun c ↦
@@ -1031,9 +1049,11 @@ formulas.
 
 ## Conditions and limits
 `sin (a + b)`, `cos (a + b)`, `sin (a - b)`, `cos (a - b)`, `sin (2 * a)` and `cos (2 * a)` are
-expanded, and the display of the result is tidied (for example, a repeated factor becomes a
-power); no other simplification is applied. Other expressions, such as `sin (3 * x)` or `x ^ 2`,
-are printed unchanged.
+expanded, also in the sines and cosines of `a` and `b` that this makes, up to eight terms in one
+angle, where `2 * a` counts as two times `a`. The display of the result is tidied (for example, a
+repeated factor becomes a power); no other simplification is applied. Other expressions, such as
+`sin (3 * x)` or `x ^ 2`, are printed unchanged; `tan` and the hyperbolic functions are read as
+quotients of sines and cosines and as exponentials.
 
 ## Options
 None.

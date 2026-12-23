@@ -17,8 +17,10 @@ public import CAS.Numerics.MatrixPositivity
 A sparse symmetric matrix `N` is the sum of small matrices, each on the unknowns of one cell of
 a mesh. Can the kernel prove `xᵀ N x ≥ ∑ γ_j x_j²` for every real `x` without ever storing or
 forming a matrix on all the unknowns, and with work that follows the fill of a sparse
-factorization? This is the question behind the tree of matrices in BlowupZoo's statement of the
-unforced Navier-Stokes blowup (its condition `TreeConditionsGiven`), asked for data of our own.
+factorization? This is the question behind the tree of matrices (`TreeConditionsGiven`) in one of
+the conditions that BlowupZoo assumes to derive the breakdown of smooth solutions of the viscous,
+unforced, incompressible Navier-Stokes equations on `ℝ³` and on the three-dimensional torus. It is
+asked here for data of our own.
 
 ## The idea
 
@@ -274,14 +276,6 @@ theorem signedSlot_negRow {w n x k : ℕ} (hw : 0 < w) (hx : x < 2 ^ (w * n))
   omega
 
 /-! ### Rows without factor entries -/
-
-/-- A slot of a bitwise conjunction is the conjunction of the slots. -/
-theorem slot_land (w k x y : ℕ) :
-    slot w k (Nat.land x y) = Nat.land (slot w k x) (slot w k y) := by
-  refine Nat.eq_of_testBit_eq fun i ↦ ?_
-  change (slot w k (x &&& y)).testBit i = (slot w k x &&& slot w k y).testBit i
-  rw [Nat.testBit_and, testBit_slot, testBit_slot, testBit_slot, Nat.testBit_and]
-  cases decide (i < w) <;> simp
 
 /-- If two numbers agree on a mask whose slot `k` is all ones, their slots `k` are equal. -/
 theorem slot_eq_of_land_eq {w k x y M : ℕ} (hM : slot w k M = slotMask w)

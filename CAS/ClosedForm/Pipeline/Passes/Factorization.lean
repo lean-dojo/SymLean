@@ -53,13 +53,23 @@ the job of `Alg.canonical`, which checks a gcd candidate.
 
 namespace CAS.Verified.Expr
 
-/-- Positive natural divisors of a natural literal, largest first, ignoring `1`.
+/-- The divisors of `n` from `d` to `n / d`, largest first, when `fuel` is at least the number of
+`k` with `d ≤ k` and `k ^ 2 ≤ n`: each divisor `k` with `k ^ 2 ≤ n` is listed with `n / k`. -/
+def divisorsBetween (n : Nat) : (fuel d : Nat) → List Nat
+  | 0, _ => []
+  | fuel + 1, d =>
+      if n < d * d then []
+      else if n % d = 0 then
+        if d * d = n then [d] else n / d :: (divisorsBetween n fuel (d + 1) ++ [d])
+      else divisorsBetween n fuel (d + 1)
+
+/-- Positive natural divisors of a natural literal, largest first, ignoring `1`. The search stops at
+the square root of the literal.
 
 These are only search candidates. The removal check `removeOneFactor?` confirms that
 the chosen candidate divides every summand from which it is removed. -/
 def natDivisorFactorCandidates {ι : Type*} (n : Nat) : List (Verified.Expr ι) :=
-  ((List.range (n + 1)).reverse.filter fun d ↦ decide (d ≠ 0) && decide (d ≠ 1) &&
-    decide (n % d = 0)).map fun d ↦ (.nat d : Verified.Expr ι)
+  if n ≤ 1 then [] else (n :: divisorsBetween n n 2).map .nat
 
 /-- Candidate atoms exposed by one multiplicative factor.
 

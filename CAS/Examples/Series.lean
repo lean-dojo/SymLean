@@ -32,14 +32,16 @@ The limits are `1`, `1/2`, `2`, `1/2`, `1`, `sin(1)`, `1/100` and `2/3`, the fir
 at points of continuity, such as `Tendsto (fun x ↦ Real.sin x) (nhds 1) (nhds (Real.sin 1))`; the
 points `1/10000` and `-1/2` are written as fractions.
 
-The coefficient of order `k` is the exact `k`-th derivative at the center divided by `k!`. The
-domain checker certifies the derivatives at the center alone, and the theorems extend their
-validity to a neighborhood, so the square root expands at `1/10000`. A quotient whose denominator
-vanishes at the center has a Laurent series (`CAS.Examples.Laurent`); Puiseux expansions are not
-available.
+The coefficients come from arithmetic with truncated power series (`Verified.Expr.jet?`), which the
+kernel repeats, so order 12 takes well under a second for `√(1 + x)`, `1 / (1 + x)` and
+`exp (sin x)`. An expansion needs a rational value at the center alone, so the square root expands
+at `1/10000`, and a real power expands where its base is `1`. A quotient whose denominator vanishes
+at the center has a Laurent series (`CAS.Examples.Laurent`); Puiseux expansions are not available.
+When there is no expansion, as for `|x|` at `0`, the command stops at once and names the
+subexpression and the reason.
 
 The compiled theorem below is the first limit, from the leading terms `1 · x` of `sin x` and of
-`x`; the validity of the derivatives is checked by `simp`, and the coefficients by `cega`.
+`x`, which `cega` checks (`leading_of_jet`).
 -/
 
 public section
@@ -51,10 +53,8 @@ open Filter Topology CAS Verified.Expr
 /-- `sin x / x → 1` as `x → 0`. -/
 example :
     Tendsto (fun x : ℝ ↦ Real.sin x / x) (𝓝[≠] 0) (𝓝 1) := by
-  have h := tendsto_div_of_check (.sin (.var 0)) (.var 0) 1 0
-    (by intro k hk x _; interval_cases k <;> simp [iteratedDiff, diff])
-    (by intro k hk x _; interval_cases k <;> simp [iteratedDiff, diff])
-    1 1 1 (by cega)
+  have h := tendsto_div_of_leading (leading_of_jet (.sin (.var 0)) 1 0 1 (by cega))
+    (leading_of_jet (.var 0) 1 0 1 (by cega)) le_rfl 1 (by cega)
   simpa [univariateEval] using h
 
 end CAS.Examples.Series
@@ -258,3 +258,100 @@ Output (limit, the value at the point): 2/3
 -/
 #guard_msgs (info, substring := true) in
 #cas [limit x → -1/2] (1 / (1 - x))
+
+/-! ### Order 12, and real powers -/
+
+/--
+Output (Taylor polynomial with exact coefficients): 1 - x + x^2 - x^3 + x^4 - x^5 + x^6 - x^7 + x^8
+- x^9 + x^10 - x^11 + x^12 + o(x^12)
+-/
+#guard_msgs (info, whitespace := lax, substring := true) in
+#cas [series x 0 12] (1 / (1 + x))
+
+/--
+Output (Taylor polynomial with exact coefficients): 1 + 1/2*x - 1/8*x^2 + 1/16*x^3 - 5/128*x^4 +
+7/256*x^5 - 21/1024*x^6 + 33/2048*x^7 - 429/32768*x^8 + 715/65536*x^9 - 2431/262144*x^10 +
+4199/524288*x^11 - 29393/4194304*x^12 + o(x^12)
+-/
+#guard_msgs (info, whitespace := lax, substring := true) in
+#cas [series x 0 12] (sqrt (1 + x))
+
+/--
+Output (Taylor polynomial with exact coefficients): 1 + x + 1/2*x^2 - 1/8*x^4 - 1/15*x^5 -
+1/240*x^6 + 1/90*x^7 + 31/5760*x^8 + 1/5670*x^9 - 2951/3628800*x^10 - 1/3150*x^11 +
+181/14515200*x^12 + o(x^12)
+-/
+#guard_msgs (info, whitespace := lax, substring := true) in
+#cas [series x 0 12] (exp (sin x))
+
+/--
+Output (Taylor polynomial with exact coefficients): x + 1/6*x^3 + 3/40*x^5 + 5/112*x^7 +
+35/1152*x^9 + 63/2816*x^11 + o(x^12)
+-/
+#guard_msgs (info, whitespace := lax, substring := true) in
+#cas [series x 0 12] (asin x)
+
+/--
+Output (Taylor polynomial with exact coefficients): 1 + 1/3*x - 1/9*x^2 + 5/81*x^3 - 10/243*x^4 +
+22/729*x^5 + o(x^5)
+-/
+#guard_msgs (info, whitespace := lax, substring := true) in
+#cas [series x 0 5] ((1 + x)^(1/3))
+
+/--
+Output (Taylor polynomial with exact coefficients): 1 + x^2 - 1/2*x^3 + 5/6*x^4 + o(x^4)
+-/
+#guard_msgs (info, whitespace := lax, substring := true) in
+#cas [series x 0 4] ((1 + x)^x)
+
+/-! ### Denominators of high order, and denominators without an expansion -/
+
+/--
+Output (exact limit): 6
+-/
+#guard_msgs (info, whitespace := lax, substring := true) in
+#cas [limit x → 0] (x^3 / (x - sin x))
+
+/--
+Output (infinite limit at a pole of order 12): ∞
+-/
+#guard_msgs (info, whitespace := lax, substring := true) in
+#cas [limit x → 0] (1 / x^12)
+
+/--
+error: limit: the denominator vanishes at 0 to an order above 12
+-/
+#guard_msgs in
+#cas [limit x → 0] (1 / x^13)
+
+/--
+error: limit: the denominator vanishes at 0 to an order above 12
+-/
+#guard_msgs in
+#cas [limit x → 0] (x / (sin x)^20)
+
+/--
+error: limit: no Taylor expansion of |x| with rational coefficients at 0: its argument vanishes at 0
+-/
+#guard_msgs (whitespace := lax) in
+#cas [limit x → 0] (x / abs x)
+
+/--
+error: limit: no Taylor expansion of |x| with rational coefficients at 0: its argument vanishes at 0
+-/
+#guard_msgs (whitespace := lax) in
+#cas [limit x → 0 from above] (sin x / abs x)
+
+/--
+error: limit: no Taylor expansion of sqrt(x) with rational coefficients at 0: its argument vanishes
+at 0
+-/
+#guard_msgs (whitespace := lax) in
+#cas [limit x → 0] (x / sqrt x)
+
+/--
+error: limit: no Taylor expansion of sin(x + 1) with rational coefficients at 0: its argument must
+be 0 at 0, and is 1
+-/
+#guard_msgs (whitespace := lax) in
+#cas [limit x → 0] ((sin (x + 1) - sin 1) / x)

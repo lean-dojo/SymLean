@@ -186,13 +186,7 @@ def logRoot (ref : Syntax) (y x : TSyntax `ident) (input : Syntax) (order : Nat)
       exact $conv)
     let proofT ← `(⟨$enclosureProofs,*, $body⟩)
     let proof ← elabCheckedProof "dsolve" statement proofT
-    let cleaned ← Digits.cleanProof proof orderCleanLemmas
-      [``Verified.Expr.univariateEval, ``LinearODE.CharRoot.width] (simprocs := true)
-    let cleaned ← evaluateNumerals cleaned
-    let cleaned ← Digits.cleanProof cleaned [``one_mul, ``mul_one, ``zero_add, ``add_zero,
-      ``sub_zero, ``zero_mul, ``mul_zero, ``neg_mul, ``Real.exp_zero, ``zero_sub, ``neg_zero]
-      (simprocs := true)
-    let named := Digits.restoreNames (← inferType proof) (← inferType cleaned)
+    let (named, cleaned) ← restated proof (numerals := evaluateNumerals)
     let withLets ← letRoots named
     let cleaned ← mkExpectedTypeHint cleaned withLets
     CAS.Tactic.Explanation.kernelCheckedProof "dsolve" withLets cleaned

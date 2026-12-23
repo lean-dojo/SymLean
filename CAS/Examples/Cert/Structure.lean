@@ -18,14 +18,15 @@ import Mathlib.Analysis.SpecialFunctions.Integrals.Basic
 
 ## Motivation
 
-The hypothesis of a computer-assisted theorem, such as
-`Breakdown.CellLayerSystem.CellSystemCondition` of BlowupZoo's statement of the unforced
-Navier-Stokes blowup (`ComparatorChallenges/NavierStokesUnforced/CellLayerChallenge.lean`,
-<https://github.com/lean-dojo/BlowupZoo>), is a structure of conditions on data: relations between
-numbers, bounds at every point of an interval or a box, bounds on polynomials, and facts that
-no finite computation decides, such as an integral or a regularity statement. For given data,
-what does the framework close, what does it leave, and how is a checker for such a structure
-assembled when the data are an input?
+The hypothesis of a computer-assisted theorem is a structure of conditions on data: relations
+between numbers, bounds at every point of an interval or a box, bounds on polynomials, and facts
+that no finite computation decides, such as an integral or a regularity statement. An example is
+`Breakdown.CellLayerSystem.CellSystemCondition`, from which BlowupZoo derives the breakdown of
+smooth solutions of the viscous, unforced, incompressible Navier-Stokes equations on `ℝ³` and on
+the three-dimensional torus (`CellLayerChallenge.lean` in the folder
+`ComparatorChallenges/NavierStokesUnforced` of <https://github.com/lean-dojo/BlowupZoo>). For
+given data, what does the framework close, what does it leave, and how is a checker for such a
+structure assembled when the data are an input?
 
 ## The idea
 

@@ -16,12 +16,12 @@ tutorials = ["first-hour"]
 
 `denominator` puts a rational expression over a common denominator and gives you that denominator. The theorem is the one of [[together]], so what is proved is the whole identity $e = N/D$.
 
-The denominator stays factored as far as the input factors it. The conditions come from the divisors of the input: Lean’s division is total ($1/0 = 0$), so $e = N/D$ can fail where a divisor vanishes, and the theorem has the hypothesis that none of them does.
+The denominator stays factored as far as the input factors it: `1/((x-1)*(x+1))` has the denominator $(x-1)(x+1)$, and `1/(x^2-1)` has $x^2-1$. The conditions come from the divisors of the input: Lean’s division is total ($1/0 = 0$), so $e = N/D$ can fail where a divisor vanishes, and the theorem has the hypothesis that none of them does.
 
 ## Details and Options
 
 - The theorem is that of `#cas [together] ‹e›`: $\forall x_1, \dots, x_n,\; d_1 \ne 0 \to \dots \to d_k \ne 0 \to e = N/D$, over the divisors $d_1, \dots, d_k$ of $e$ as written.
-- $D$ is a product of powers of pairwise coprime polynomials obtained from the divisors by gcds. When no divisor of $e$ has a variable, $D$ is a number.
+- $D$ is a product of powers of pairwise coprime polynomials obtained by gcds from the factors of the divisors as written. When no divisor of $e$ has a variable, $D$ is a number.
 - The input is a rational expression as for [[together]]: real variables and rational numbers combined by `+`, `-`, `*`, `/` and natural powers, with polynomial divisors.
 - [[numerator]] gives $N$, and [[apart]] splits a fraction over the factors of its denominator.
 - There are no options.

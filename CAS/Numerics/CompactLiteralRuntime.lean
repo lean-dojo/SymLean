@@ -21,12 +21,14 @@ decimal digits (`natOfLimbs`), once per process.
 The compiled implementation of a compact literal calls `natCompact` in whatever module the
 literal lives, so `natCompact`, `natOfLimbs` and the two references that `natCompactImpl` reads
 are ordinary code here, apart from the `meta` elaborator side in CompactLiteral; `initialize`
-gives one of each reference per process. For the kernel, `natCompact key digits` is
-`digits ()`. Compiled code runs `natCompactImpl` instead, which looks `key` up in
-`compactLiteralEnv`, then in `compactLiteralCache`, and only then forces `digits`. Nothing
-checks that these agree: `mkCompactNatLiteral` writes the definition and the digits from one
-value, and the kernel reads only the definition, so a disagreement could mislead only compiled
-code that runs outside `withLiteralEnv`, never the kernel.
+gives one of each reference per process. For the kernel, `natCompact key limbs` is
+`natOfLimbs limbs`. Compiled code runs `natCompactImpl` instead, which looks `key` up in the
+environment of `compactLiteralEnv`, then `key` and `limbs` in `compactLiteralCache`, and only then
+reads the digits. Comparing `limbs` with the stored digits compares two pointers when they are the
+same string in memory, as for every later read of one literal. Nothing checks that the digits agree
+with the definition: `mkCompactNatLiteral` writes both from one value, and the kernel reads only
+the definition, so a disagreement could mislead only compiled code that runs outside
+`withLiteralEnv`, never the kernel.
 -/
 
 public section
@@ -49,32 +51,36 @@ partial def natOfLimbsRange (s : String) (lo hi : Nat) : Nat :=
 def natOfLimbs (s : String) : Nat :=
   natOfLimbsRange s 0 (s.utf8ByteSize / 19)
 
-/-- The compact literals read so far in this process, by name. -/
-initialize compactLiteralCache : IO.Ref (Std.HashMap Lean.Name Nat) ← IO.mkRef {}
+/-- The compact literals read so far in this process, by name, each with the digits it was read
+from. A name can stand for several literals of one file, since every `example` and every `#eval`
+starts its auxiliary names again, so a value counts only for equal digits. -/
+initialize compactLiteralCache : IO.Ref (Std.HashMap Lean.Name (String × Nat)) ← IO.mkRef {}
 
-/-- The environment of the literal elaborators and of native certificate checks while they
-evaluate: compiled code reads a compact literal from its definition there (`natCompact`). -/
-initialize compactLiteralEnv : IO.Ref (Option Lean.Environment) ← IO.mkRef none
+/-- For each thread, the environment of the literal elaborator or native certificate check that it
+runs: compiled code reads a compact literal from its definition there (`natCompact`). -/
+initialize compactLiteralEnv : IO.Ref (Std.HashMap UInt64 Lean.Environment) ← IO.mkRef {}
 
-/-- The value of the literal definition `key`: its body in `compactLiteralEnv` if that
-environment has it, otherwise `digits ()` (read once per process, on a thread of its own so that
-its allocations do not count against the heartbeats of the elaboration that asked for it). -/
-unsafe def natCompactImpl (key : Lean.Name) (digits : Unit → Nat) : Nat :=
+/-- The value of the literal definition `key`: its body in the environment that `compactLiteralEnv`
+has for the running thread, if it is there, otherwise `natOfLimbs limbs` (computed once per
+process, on a thread of its own so that its allocations do not count against the heartbeats of the
+elaboration that asked for it). -/
+unsafe def natCompactImpl (key : Lean.Name) (limbs : String) : Nat :=
   unsafeBaseIO do
-    if let some env := ← compactLiteralEnv.get then
+    if let some env := (← compactLiteralEnv.get).get? (← IO.getTID) then
       if let some (.defnInfo info) := env.find? key then
         if let some v := info.value.nat? <|> info.value.rawNatLit? then
           return v
-    if let some v := (← compactLiteralCache.get).get? key then
-      return v
-    let v := (Task.spawn (prio := .dedicated) digits).get
-    compactLiteralCache.modify (·.insert key v)
+    if let some (digits, v) := (← compactLiteralCache.get).get? key then
+      if digits = limbs then
+        return v
+    let v := (Task.spawn (prio := .dedicated) fun _ ↦ natOfLimbs limbs).get
+    compactLiteralCache.modify (·.insert key (limbs, v))
     return v
 
-/-- The compiled value of the literal definition `key`, `digits ()`; see `natCompactImpl`. The
-kernel unfolds this to `digits ()`; only the compiled implementation reads `key`. -/
+/-- The compiled value of the literal definition `key`, `natOfLimbs limbs`; see `natCompactImpl`.
+The kernel unfolds this to `natOfLimbs limbs`; only the compiled implementation reads `key`. -/
 @[implemented_by natCompactImpl, nolint unusedArguments]
-def natCompact (key : Lean.Name) (digits : Unit → Nat) : Nat :=
-  digits ()
+def natCompact (key : Lean.Name) (limbs : String) : Nat :=
+  natOfLimbs limbs
 
 end CAS.Numerics

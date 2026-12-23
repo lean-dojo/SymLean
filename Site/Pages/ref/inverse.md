@@ -20,7 +20,7 @@ tutorials = ["proving"]
 - ‹A› is a square matrix literal `!![a, b; c, d]` or a list of rows `[[a, b], [c, d]]`. The entries are closed rational expressions such as `-3/2`, `0.25` or `1/10^15`.
 - For an invertible ‹A› the theorem is `A⁻¹ = B` for Mathlib’s inverse over $\mathbb{Q}$. The kernel evaluates the product $B A$ and checks that it is the identity, and `Matrix.inv_eq_left_inv` turns that into the inverse.
 - For a singular ‹A› the output is “no inverse” and the theorem is `A.det = 0`, proved with Mathlib’s `norm_det`.
-- The tactic [[cas]] proves goals `A⁻¹ = B` for matrix literals over $\mathbb{Q}$, and refuses a wrong $B$.
+- The tactic [[cas]] proves goals `A⁻¹ = B` for matrix literals with rational entries over a commutative ring, such as $\mathbb{Q}$, $\mathbb{R}$, $\mathbb{C}$, $\mathbb{Z}$ or `ZMod n`, also when the determinant is not a unit and $B$ is zero. For a wrong $B$ it says that the goal is false when it can prove another value.
 - There are no options.
 
 ## Examples

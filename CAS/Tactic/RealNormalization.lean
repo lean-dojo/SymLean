@@ -37,12 +37,13 @@ resolved first, by a small set of sign-sensitive simp lemmas (`Real.exp_log`, `R
 `abs_of_nonneg` and their relatives) whose conditions `DerivativeBridge.closeValidity` proves
 from the context or the `using` evidence.
 
-The algebraic step reflects the term over its atoms, keeping absolute values as atoms, and the
-kernel evaluates `Verified.Expr.simplifyFinSideClaimRoute`: `sideConditionPipeline`, then the
+The algebraic step reflects the term over its atoms, keeping absolute values as atoms, and runs
+`Verified.Expr.simplifyFinSideClaimRoute`: `sideConditionPipeline`, then the
 rational canonical form of `CAS/ClosedForm/RationalCanonical.lean` for one atom or the
-multivariate one of `CAS/ClosedForm/Canonical.lean` for several. We read the normal form and its
-conditions back with `KernelReadBack.readBackPair`, and three kernel decisions
-(`KernelReadBack.decideByKernel`) tie the route's source, target and conditions to the quoted
+multivariate one of `CAS/ClosedForm/Canonical.lean` for several. A compiled run
+(`CompiledRun.finRun`) gives the normal form and its conditions, or `KernelReadBack.readBackPair` in
+the kernel when the term is beyond the bounds of `CompiledRun.input?`, and one kernel decision
+(`KernelReadBack.decideByKernel`) ties the route's source, target and conditions to the quoted
 terms. The equality is `Verified.Expr.SideClaimRoute.sound`, with the conditions proved by
 `DerivativeBridge.closeValidity` and both reflections identified with ordinary terms by
 `DerivativeBridge.bridgeReflection`. The closed proof is checked once by `Lean.Kernel.check`,
@@ -128,15 +129,21 @@ private def normalizeAlgebra
   let lhs ← mkAppM ``Verified.Expr.SideClaimRoute.lhs #[route]
   let rhs ← mkAppM ``Verified.Expr.SideClaimRoute.rhs #[route]
   let nonzero ← mkAppM ``Verified.Expr.SideClaimRoute.nonzero #[route]
-  let (normal, conditions) ← KernelReadBack.readBackPair index rhs nonzero
+  let (normal, conditions) ←
+    match ← CompiledRun.input? index reflected Constant.Search.identityTakes with
+    | some data => pure (CompiledRun.finRun atoms.size data)
+    | none => KernelReadBack.readBackPair index rhs nonzero
   let output ← DerivativeBridge.lowerEmbedded "cas_nf" atoms #[] normal
   if ← unchanged e output then
     return { expr := e }
   let quoted ← KernelReadBack.quoteNatExpression index normal
   let side ← KernelReadBack.quoteNatList index conditions
-  let hright ← KernelReadBack.decideByKernel "cas_nf" (← mkEq rhs quoted)
-  let hleft ← KernelReadBack.decideByKernel "cas_nf" (← mkEq lhs reflected)
-  let hconditions ← KernelReadBack.decideByKernel "cas_nf" (← mkEq nonzero side)
+  let computed ← KernelReadBack.decideByKernel "cas_nf"
+    (mkAnd (← mkEq rhs quoted) (mkAnd (← mkEq lhs reflected) (← mkEq nonzero side)))
+  let hright ← mkAppM ``And.left #[computed]
+  let hrest ← mkAppM ``And.right #[computed]
+  let hleft ← mkAppM ``And.left #[hrest]
+  let hconditions ← mkAppM ``And.right #[hrest]
   let sideProof ← mkFreshExprSyntheticOpaqueMVar
     (← mkAppM ``Verified.Expr.Alg.SideHolds #[environment, side])
   DerivativeBridge.closeValidity "cas_nf" sideProof.mvarId! side?

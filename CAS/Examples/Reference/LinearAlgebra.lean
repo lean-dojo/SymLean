@@ -384,6 +384,19 @@ linearSolve: expected a pair `(A, b)`
 #guard_msgs (whitespace := lax, substring := true) in
 #cas [linearSolve] !![1, 2; 3, 4]
 
+/--
+Output (certified solution): x = ![0.1229524305, 0.8261190053] ± 10^-10
+-/
+#guard_msgs (whitespace := lax, substring := true) in
+#cas (digits := 10) [linearSolve] (!![sqrt 2, 1; 1, pi], ![1, exp 1])
+
+/--
+linearSolve: no approximate inverse of the matrix has a certificate at 1424 bits; the matrix is
+singular or close to a singular one
+-/
+#guard_msgs (whitespace := lax, substring := true) in
+#cas (digits := 10) [linearSolve] (!![1, 2; 2, 4], ![1, 2])
+
 /-! ## characteristicPolynomial -/
 
 /--

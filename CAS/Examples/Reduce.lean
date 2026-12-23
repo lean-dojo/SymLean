@@ -190,6 +190,29 @@ Output (equivalent real solution predicate): x = 1
 #guard_msgs (info, substring := true) in
 #cas [solve x] x = 1
 
+/-! ## Zeros of the denominator -/
+
+/--
+info: #cas [reduce x]
+Domain: x ∈ ℝ
+Input (rational relation): ((x - 1) / (x - 2) ≤ 0)
+Output (equivalent condition on the real roots): 1 ≤ x ≤ 2
+Poles: x = 2, where the quotient is 0 by Lean's convention p / 0 = 0, so the relation holds there
+-/
+#guard_msgs (info, substring := true) in
+#cas [reduce x] ((x - 1) / (x - 2) ≤ 0)
+
+/--
+info: #cas [reduce x]
+Domain: x ∈ ℝ
+Input (rational relation): ((x - 1) / (x ^ 2 + 2) ≥ 0)
+Output (equivalent condition on the real roots): 1 ≤ x
+
+[CAS.Command.details] More details
+-/
+#guard_msgs (info, substring := true) in
+#cas [reduce x] ((x - 1) / (x ^ 2 + 2) ≥ 0)
+
 /-! ## Signs on an interval -/
 
 /-- The minimum `0` of `x ^ 2 + x` on `[0, 2]` is at the endpoint `0`. -/

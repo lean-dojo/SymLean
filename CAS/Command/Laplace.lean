@@ -449,23 +449,23 @@ def logLaplace (ref : Syntax) (t s : TSyntax `ident) (input : TSyntax `term) :
                 ← `(($Y ^ $m - $X ^ $m) / ($U2 - $B2) ^ $m),
                 ← `(tactic| rw [div_sub_div _ _ (pow_ne_zero _ hX) (pow_ne_zero _ hY)]))
           let fact : TSyntax `term := ⟨Syntax.mkNumLit (toString T.n.factorial)⟩
-          `(tactic| have $e:ident :
+          `(tactic| obtain $e:ident :
               CAS.Calculus.Laplace.LaplaceTerm.transform ($lit : CAS.Calculus.Laplace.LaplaceTerm)
                 $sT = $rhs := by
-            have hX : $X ≠ 0 := by intro h; linarith
-            have hY : $Y ≠ 0 := by intro h; linarith
-            have hXY : $U2 - $B2 = $X * $Y := by ring
-            have key : $op = $combined := by
+            obtain hX : $X ≠ 0 := by intro h; linarith
+            obtain hY : $Y ≠ 0 := by intro h; linarith
+            obtain hXY : $U2 - $B2 = $X * $Y := by ring
+            obtain key : $op = $combined := by
               rw [hXY, mul_pow]
               $split:tactic
               ring
-            have hD : $U2 - $B2 ≠ 0 := by rw [hXY]; exact mul_ne_zero hX hY
+            obtain hD : $U2 - $B2 ≠ 0 := by rw [hXY]; exact mul_ne_zero hX hY
             change $(← realLit T.c) * ((Nat.factorial $nT : ℝ) / 2 * $op) = $rhs
             rw [key, show (Nat.factorial $nT : ℝ) = $fact by norm_num [Nat.factorial]]
             generalize $U2 - $B2 = D at hD ⊢
             field_simp
             ring)
-        else `(tactic| have $e:ident :
+        else `(tactic| obtain $e:ident :
             CAS.Calculus.Laplace.LaplaceTerm.transform ($lit : CAS.Calculus.Laplace.LaplaceTerm)
               $sT = $rhs := by
           have : $u ≠ 0 := by intro h; linarith
@@ -488,7 +488,7 @@ def logLaplace (ref : Syntax) (t s : TSyntax `ident) (input : TSyntax `term) :
     let (p, q) ← Algebra.proveStatement "laplace" statement (← `(tactic| (
       intro $s:ident hs
       have key := CAS.Calculus.Laplace.integral_exp_mul_sum [$lits,*] (s := $sT) $admProof
-      have hf : (fun $t:ident : ℝ ↦ Real.exp (-($sT * $tT)) * $fT) = fun $t:ident ↦
+      obtain hf : (fun $t:ident : ℝ ↦ Real.exp (-($sT * $tT)) * $fT) = fun $t:ident ↦
           Real.exp (-($sT * $tT)) * (([$lits,*] : List CAS.Calculus.Laplace.LaplaceTerm).map
             fun T ↦ T.eval $tT).sum := by
         funext $t:ident

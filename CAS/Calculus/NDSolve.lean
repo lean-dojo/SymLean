@@ -84,6 +84,7 @@ Lipschitz on the strip (`exists_fieldEval_bounds`).
 
 open Set Filter Topology
 open CAS.Polynomial
+open FloatLib.Numerics.Kernel (Q.abs Q.abs_eq)
 
 namespace CAS.Calculus.NDSolve
 
@@ -191,14 +192,14 @@ theorem abs_sub_le_gronwallBound_of_tube {F : ℝ → ℝ → ℝ} {y p p' : ℝ
 /-! ### Polynomials in `t` and `y` -/
 
 /-- `Σ |lₖ| hᵏ`, a bound of `|l (u)|` for `0 ≤ u ≤ h`. -/
-def absEval (l : List ℚ) (h : ℚ) : ℚ := coeffEvalRat (l.map fun c ↦ |c|) h
+def absEval (l : List ℚ) (h : ℚ) : ℚ := coeffEvalRat (l.map Q.abs) h
 
 /-- For `0 ≤ h`, `absEval l h` is nonnegative. -/
 theorem absEval_nonneg (l : List ℚ) {h : ℚ} (hh : 0 ≤ h) : 0 ≤ absEval l h := by
   induction l with
-  | nil => simp [absEval, coeffEvalRat]
+  | nil => simp [absEval]
   | cons a l ih =>
-    simp only [absEval, List.map_cons, coeffEvalRat] at ih ⊢
+    simp only [absEval, List.map_cons, coeffEvalRat_cons, Q.abs_eq] at ih ⊢
     have := abs_nonneg a
     positivity
 
@@ -207,15 +208,15 @@ theorem abs_coeffEval_le (l : List ℚ) {h : ℚ} {u : ℝ} (hu : 0 ≤ u) (huh 
     |coeffEval l u| ≤ absEval l h := by
   have hh : (0 : ℚ) ≤ h := by exact_mod_cast hu.trans huh
   induction l with
-  | nil => simp [absEval, coeffEvalRat]
+  | nil => simp [absEval]
   | cons a l ih =>
     have hl := absEval_nonneg l hh
-    simp only [absEval, List.map_cons, coeffEvalRat, coeffEval_cons, Rat.cast_add,
+    simp only [absEval, List.map_cons, coeffEvalRat_cons, Q.abs_eq, coeffEval_cons, Rat.cast_add,
       Rat.cast_mul, Rat.cast_abs] at ih hl ⊢
     calc |(a : ℝ) + u * coeffEval l u| ≤ |(a : ℝ)| + u * |coeffEval l u| := by
           refine (abs_add_le _ _).trans ?_
           rw [abs_mul, abs_of_nonneg hu]
-      _ ≤ |(a : ℝ)| + h * (coeffEvalRat (l.map fun c ↦ |c|) h : ℝ) := by
+      _ ≤ |(a : ℝ)| + h * (coeffEvalRat (l.map Q.abs) h : ℝ) := by
           gcongr
 
 /-- `c₀ (t) + y (c₁ (t) + y (c₂ (t) + …))`, with each `cⱼ` a coefficient list in `t`. -/
@@ -247,8 +248,8 @@ theorem coeffEval_compose (f : List (List ℚ)) (t₀ : ℚ) (q : List ℚ) (u :
 `t ∈ [t₀, t₀ + h]`. -/
 def lipBound (t₀ h Y : ℚ) : List (List ℚ) → ℚ × ℚ
   | [] => (0, 0)
-  | c :: cs => (absEval (coeffShift t₀ c) h + Y * (lipBound t₀ h Y cs).1,
-      (lipBound t₀ h Y cs).1 + Y * (lipBound t₀ h Y cs).2)
+  | c :: cs => (mulAdd Y (lipBound t₀ h Y cs).1 (absEval (coeffShift t₀ c) h),
+      mulAdd Y (lipBound t₀ h Y cs).2 (lipBound t₀ h Y cs).1)
 
 /-- For `0 ≤ Y`, `0 ≤ u ≤ h` and `|z| ≤ Y`, `|w| ≤ Y`, the field at time `t₀ + u` satisfies
 `|fieldEval f (t₀ + u) z| ≤ (lipBound t₀ h Y f).1` and
@@ -264,7 +265,8 @@ theorem lipBound_sound (f : List (List ℚ)) {t₀ h Y : ℚ} (hY : 0 ≤ Y) {u 
     obtain ⟨hB, hL⟩ := ih
     have hC := abs_coeffEval_le (coeffShift t₀ c) hu huh
     rw [coeffEval_coeffShift] at hC
-    simp only [fieldEval, lipBound, Rat.cast_add, Rat.cast_mul]
+    simp only [fieldEval, lipBound, mulAdd_eq, Rat.cast_add, Rat.cast_mul]
+    rw [add_comm (_ * _ : ℝ), add_comm (_ * _ : ℝ)]
     constructor
     · calc |coeffEval c (t₀ + u) + z * fieldEval cs (t₀ + u) z|
           ≤ |coeffEval c (t₀ + u)| + |z| * |fieldEval cs (t₀ + u) z| := by
@@ -291,7 +293,7 @@ theorem lipBound_nonneg (f : List (List ℚ)) {t₀ h Y : ℚ} (hh : 0 ≤ h) (h
   | nil => simp [lipBound]
   | cons c cs ih =>
     have := absEval_nonneg (coeffShift t₀ c) hh
-    simp only [lipBound]
+    simp only [lipBound, mulAdd_eq]
     exact ⟨by nlinarith [ih.1], by nlinarith [ih.1, ih.2]⟩
 
 /-- The sum of two fields. -/
@@ -330,7 +332,7 @@ theorem hasDerivAt_fieldEval (f : List (List ℚ)) (t z : ℝ) :
 /-- `l₀ + Σ_{k ≥ 1} |lₖ| hᵏ`, an upper bound of `l (u)` for `0 ≤ u ≤ h`. -/
 def upperEval : List ℚ → ℚ → ℚ
   | [], _ => 0
-  | a :: l, h => a + h * absEval l h
+  | a :: l, h => mulAdd h (absEval l h) a
 
 /-- For `0 ≤ u ≤ h`, `coeffEval l u ≤ upperEval l h`. -/
 theorem coeffEval_le_upperEval (l : List ℚ) {h : ℚ} {u : ℝ} (hu : 0 ≤ u) (huh : u ≤ h) :
@@ -341,7 +343,7 @@ theorem coeffEval_le_upperEval (l : List ℚ) {h : ℚ} {u : ℝ} (hu : 0 ≤ u)
     have hl := abs_coeffEval_le l hu huh
     have hh : (0 : ℝ) ≤ h := hu.trans huh
     have hA : (0 : ℝ) ≤ absEval l h := (abs_nonneg _).trans hl
-    simp only [coeffEval_cons, upperEval, Rat.cast_add, Rat.cast_mul]
+    simp only [coeffEval_cons, upperEval, mulAdd_eq, Rat.cast_add, Rat.cast_mul]
     have h1 : u * coeffEval l u ≤ |u * coeffEval l u| := le_abs_self _
     have h2 : |u * coeffEval l u| ≤ h * absEval l h := by
       rw [abs_mul, abs_of_nonneg hu]

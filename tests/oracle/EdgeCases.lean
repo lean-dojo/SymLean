@@ -4,10 +4,12 @@ Released under Apache 2.0 license as described in the file LICENSE.
 Authors: SymLean Team
 -/
 
+import CASOracle.Ideal
 import CASOracle.Numeric
+import CASOracle.Solve
 
 /-!
-# Edge cases of the numerical searches
+# Edge cases of the numerical searches, of `solve` and of ideals in one variable
 
 Run by `tests/oracle/run.sh`; it needs only SymPy (with mpmath) and python-flint. SymPy's scan of
 a transcendental equation reports the points of its grid where the equation holds, the ends of
@@ -20,6 +22,10 @@ defective eigenvalue like a simple one, eigenvalues closer than the tolerance ar
 matrix with no real eigenvalue is reported as such. Each command's headline is checked
 with `#guard_msgs` up to the details that follow it, so that a root or an eigenvalue reported
 twice fails the check.
+
+The numbers have their places after the point whatever their size, FLINT integrates functions with
+branch points, `solve` refuses the points outside the domain of the equation, and ideals in one
+variable work with SymPy's polynomials over python-flint's rationals.
 -/
 
 set_option linter.hashCommand false
@@ -312,3 +318,72 @@ Output (a real eigenvalue in each interval (existence checked)): 1.00000000 ± 1
 /-- error: eigenvalues: flint reports no real eigenvalue (which proves nothing) -/
 #guard_msgs in
 #cas [eigenvalues, oracle := flint] !![0, 1; -1, 0]
+
+-- The oracle's numbers have `10^-d` places also where they are large.
+/--
+Output (a root in each interval (existence checked)): -1414213.562373 ± 10^-6, 1414213.562373 ± 10^-6
+
+[CAS.Command.details] More details
+-/
+#guard_msgs (info, substring := true) in
+#cas [nsolve x, oracle := sympy] (x ^ 2 = 2 * 10 ^ 12)
+
+/--
+Output (a root in each interval (existence checked)): -1414213.562373 ± 10^-6, 1414213.562373 ± 10^-6
+
+[CAS.Command.details] More details
+-/
+#guard_msgs (info, substring := true) in
+#cas [nsolve x, oracle := flint] (x ^ 2 = 2 * 10 ^ 12)
+
+/--
+Output (a real eigenvalue in each interval (existence checked)): -1414213.562373 ± 10^-6, 1414213.562373 ± 10^-6
+
+[CAS.Command.details] More details
+-/
+#guard_msgs (info, substring := true) in
+#cas [eigenvalues, oracle := flint] !![0, 2; 1000000000000, 0]
+
+/-! ## Integrands with a branch point -/
+
+/-- Output (certified value of the integral): 5.652640 ± 10^-6 -/
+#guard_msgs (info, substring := true) in
+#cas [nintegrate x in [0, 3], oracle := flint] (sqrt (1 + x ^ 2))
+
+/-! ## Solutions outside the domain -/
+
+-- SymPy returns `-1` as well, where Lean's `√x` is `0`.
+/-- Output (solutions checked by substitution; completeness not checked): (x = 0)
+-/
+#guard_msgs (info, substring := true) in
+#cas [solve x, oracle := sympy] (sqrt x * (x + 1) = 0)
+
+/-- x = -1: refused, outside the domain of the equations, or not proved to lie in it: x ≥ 0 -/
+#guard_msgs (info, substring := true) in
+#cas [solve x, oracle := sympy] (sqrt x * (x + 1) = 0)
+
+/-- x = -1: refused, outside the domain of the equations, or not proved to lie in it: x > 0 -/
+#guard_msgs (info, substring := true) in
+#cas [solve x, oracle := sympy] (log x * (x + 1) = 0)
+
+-- The complex solution `(1 - √5) / 2` of SymPy, where both square roots have negative arguments.
+/-- Output (solutions checked by substitution; completeness not checked): (x = 0)
+-/
+#guard_msgs (info, substring := true) in
+#cas [solve x, oracle := sympy] (sqrt x * (x - 1) + sqrt (x + 1) * x = 0)
+
+/-- error: solve: the equations hold for all real values of x, so there is no list of solutions -/
+#guard_msgs in
+#cas [solve x, oracle := sympy] ((x + 1) ^ 2 = x ^ 2 + 2 * x + 1)
+
+/-! ## Ideals in one variable -/
+
+/-- Output (Gröbner basis of the same ideal (checked)): x - 1 -/
+#guard_msgs (info, substring := true) in
+#cas [groebner x, oracle := sympy] [x ^ 2 - 1, x ^ 3 - 1]
+
+example (x : ℝ) (h : x ^ 2 = 0) : x = 0 := by
+  cas [oracle := sympy]
+
+example (x : ℝ) (h : x = 1) : x ^ 2 = 1 := by
+  cas [oracle := sympy]

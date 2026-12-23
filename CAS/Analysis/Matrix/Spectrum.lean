@@ -94,8 +94,8 @@ theorem prod_roots : ∀ f : EigFactor, f.check = true →
     have hv : ∀ e ∈ [(ρ, 1)], (e.1 : CAS.LinearODE.CharRoot).Valid := by
       simpa [check] using h
     have := CAS.LinearODE.prod_cList [(ρ, 1)] hv
-    simp only [CAS.LinearODE.cList, List.replicate_one, List.flatten_cons, List.flatten_nil,
-      List.append_nil] at this
+    simp only [CAS.LinearODE.cList, CAS.LinearODE.rootsWith, List.replicate_one, List.flatten_cons,
+      List.flatten_nil, List.append_nil] at this
     exact this
   | enclosed R D, h => by
     have h' := CAS.LinearODE.Enclosures.prod_eq R D h

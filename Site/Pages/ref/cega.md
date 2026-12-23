@@ -233,19 +233,19 @@ example : Real.sqrt 2 ≤ 1.415 := by
 
 ### Properties and Relations
 
-[[cega-query|`cega?`]] proves the goal and tells you the explicit query that did it:
+[[cega-query|`cega?`]] proves the goal and tells you the call that did it. For a bound that is attained, that is an explicit query:
 
 ```lean
-example (x : ℝ) (h₀ : 0 ≤ x) (h₁ : x ≤ 1) : Real.sin x ≤ 0.85 := by
+example (x : ℝ) (h₀ : 0 ≤ x) (h₁ : x ≤ 1) : x * (1 - x) ≤ 1 / 4 := by
   cega?
 ```
 
 ---
 
-That query is the one [[enclose]] runs, and it prints the interval behind the proof:
+[[enclose]] prints the interval that such a query proves:
 
 ```lean
-#cas [enclose x in [0, 1]] (sin x)
+#cas [enclose x in [0, 1]] (x * (1 - x))
 ```
 
 ---

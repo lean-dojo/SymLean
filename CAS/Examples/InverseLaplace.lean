@@ -411,6 +411,17 @@ Input (proper rational function of s): (1 / (s ^ 4 + 4))
 #guard_msgs (info, substring := true) in
 #cas [inverseLaplace s t] (1 / (s ^ 4 + 4))
 
+/-! ### The zero function -/
+
+/--
+info: #cas [inverseLaplace s t]
+Domain: s > 0
+Input (proper rational function of s): (0 / s)
+Output (an inverse Laplace transform (its transform is F for s > σ; uniqueness is not claimed)): 0
+-/
+#guard_msgs (info, substring := true) in
+#cas [inverseLaplace s t] (0 / s)
+
 /-! ### Refusals -/
 set_option linter.style.longLine false in
 /--

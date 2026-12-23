@@ -810,7 +810,7 @@ def logEigen (ref : Syntax) (vectors : Bool) (input : Syntax)
     let identity ← polynomialIdentityTactic
     let P ← qPolyTerm A.charpoly
     let factorProof ← `(term| by
-      have hP : Matrix.charpoly $At = $P := by $charpoly:tactic
+      obtain hP : Matrix.charpoly $At = $P := by $charpoly:tactic
       first | (rw [hP]; done) | (rw [hP]; $identity:tactic))
     let mut statement := factorization
     let mut proofs : Array (TSyntax `term) := #[]

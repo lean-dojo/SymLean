@@ -24,8 +24,8 @@ The outputs are `1/2`, `0`, `∞`, `∞`, `1`, `1`, `∞`, `-∞`, `∞`, `∞` 
 `Filter.Tendsto (fun x ↦ 1 / x) (nhdsWithin 0 (Set.Iio 0)) Filter.atBot`,
 `Filter.Tendsto (fun x ↦ 1 / x ^ 2) (nhdsWithin 0 {0}ᶜ) Filter.atTop`, and for `1 / x` at `0`
 the conjunction of the two one-sided limits. The last command is refused: away from `0`,
-`1 / (x + x / x)` is `1 / (x + 1)`, and the exact values of the symbolic derivatives at `0` suggest
-a pole, but `x / x` is not valid at `0`, so the domain checker does not certify the denominator.
+`1 / (x + x / x)` is `1 / (x + 1)`, and Lean's value `0 / 0 = 0` would suggest a pole, but the
+denominator of `x / x` vanishes at `0`, so it has no Taylor expansion there and the command stops.
 
 A limit at infinity goes through `t = 1 / x`: `inversion` writes the expression as
 `N (t) / t ^ j`, and the limit is that of `N (t) / t ^ j` as `t → 0` from one side, from the
@@ -171,8 +171,8 @@ Output (no two-sided limit: a pole of order 1): Indeterminate (∞ from above, -
 #cas [limit x → 0] (1 / x)
 
 /--
-error: limit: the domain checker did not certify that the denominator and its derivatives through
-order 1 are defined at 0
+error: limit: no Taylor expansion of x/x with rational coefficients at 0: its denominator vanishes
+at 0
 -/
 #guard_msgs (error, whitespace := lax) in
 #cas [limit x → 0] (1 / (x + x / x))

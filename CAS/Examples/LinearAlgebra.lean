@@ -10,11 +10,11 @@ public import CAS
 meta import CAS.Analysis.Matrix.Spectrum
 
 /-!
-# Exact linear algebra over `ℚ`: `det`, `inverse`, `rowReduce`, `nullSpace`, `eigenvectors`, …
+# Linear algebra: `det`, `inverse`, `rowReduce`, `nullSpace`, `linearSolve`, `eigenvectors`, …
 
-The matrix commands of `CAS.Command.LinearAlgebra`. Each command runs in the build inside
-`#guard_msgs`, which checks its report; each report's theorem is kernel-checked when the command
-runs.
+The matrix commands of `CAS.Command.LinearAlgebra`, exact over `ℚ`, and `linearSolve` with
+`digits` over `ℝ`. Each command runs in the build inside `#guard_msgs`, which checks its report;
+each report's theorem is kernel-checked when the command runs.
 
 `#cas [inverse]` of a singular matrix proves `A.det = 0` instead of an inverse: Mathlib's
 `A⁻¹` is total and is `0` for a singular matrix, as the first example shows, so `A⁻¹ = 0` would be
@@ -230,7 +230,7 @@ Output (rank): 2
 [CAS.Command.details] More details
   [CAS.explanation] Proof evidence
     [CAS.explanation.checkedEvidence] Checked proof steps
-      [CAS.explanation.checkedStep] Rank from a factorization and a nonsingular minor
+      [CAS.explanation.checkedStep] Rank from a factorization with one-sided inverses
         Proposition: !![1, 2, 3; 4, 5, 6; 7, 8, 9].rank = 2
         Validation: proof term checked by the kernel against this proposition
     [CAS.explanation.plannerMetadata] Planner metadata (not proof)
@@ -356,6 +356,64 @@ error: linearSolve: the right side has 3 entries, the matrix 2 rows
 -/
 #guard_msgs (error, drop info) in
 #cas [linearSolve] (!![1, 2; 3, 4], ![5, 6, 7])
+
+-- LinearSolve over ℝ, with an error bound
+set_option linter.style.longLine false in
+/--
+info: #cas (digits := 10) [linearSolve]
+Domain: ℝ^(2×2)
+Input (linear system over ℝ): !![sqrt 2, 1; 1, pi] . x = ![1, exp 1]
+Output (certified solution): x = ![0.1229524305, 0.8261190053] ± 10^-10
+
+[CAS.Command.details] More details
+  [CAS.Command.computation] Certified solution
+    Solution and approximate inverse R found over ℚ from 89-bit enclosures (not proof)
+    Row sums of |1 - R A| at most 0.000171, so the matrix is invertible and the residual bounds the error, checked by the kernel
+  [CAS.explanation] Proof evidence
+    [CAS.explanation.checkedEvidence] Checked proof steps
+      [CAS.explanation.checkedStep] Unique solution and its error
+        Proposition: (∃! x, !![√2, 1; 1, Real.pi].mulVec x = ![1, Real.exp 1]) ∧
+          ∀ (x : Fin 2 → ℝ),
+            !![√2, 1; 1, Real.pi].mulVec x = ![1, Real.exp 1] →
+              ∀ (i : Fin 2), |x i - ![1229524305 / 10 ^ 10, 8261190053 / 10 ^ 10] i| ≤ 1 / 10 ^ 10
+        Validation: proof term checked by the kernel against this proposition
+    [CAS.explanation.plannerMetadata] Planner metadata (not proof)
+-/
+#guard_msgs in
+#cas (digits := 10) [linearSolve] (!![sqrt 2, 1; 1, pi], ![1, exp 1])
+
+/--
+Output (certified solution): x = ![9.00000, -36.00000, 30.00000] ± 10^-5
+-/
+#guard_msgs (info, substring := true) in
+#cas (digits := 5) [linearSolve] (!![1, 1/2, 1/3; 1/2, 1/3, 1/4; 1/3, 1/4, 1/5], ![1, 0, 0])
+
+set_option linter.style.longLine false in
+/--
+error: linearSolve: no approximate inverse of the matrix has a certificate at 1424 bits; the matrix is singular or close to a singular one
+-/
+#guard_msgs (error, drop info) in
+#cas (digits := 10) [linearSolve] (!![1, 2; 2, 4], ![1, 2])
+
+/--
+error: linearSolve: `(digits := 10)` takes a square matrix, and this one has 2 rows and 3 columns
+-/
+#guard_msgs (error, drop info) in
+#cas (digits := 10) [linearSolve] (!![1, 2, 3; 2, 4, 3], ![1, 2])
+
+set_option linter.style.longLine false in
+/--
+error: linearSolve could not enclose an entry: a logarithm or square root of a value not certified positive, or a quotient by an interval containing zero
+-/
+#guard_msgs (error, drop info) in
+#cas (digits := 10) [linearSolve] (!![log (-1), 2; 2, 5], ![1, 2])
+
+set_option linter.style.longLine false in
+/--
+error: linearSolve: this entry has no rational value; `#cas (digits := 10) [linearSolve] (A, b)` takes closed real entries and prints decimals with an error bound
+-/
+#guard_msgs (error, drop info) in
+#cas [linearSolve] (!![sqrt 2, 2; 2, 5], ![1, 2])
 
 -- CharacteristicPolynomial, Eigenvalues, Eigenvectors
 /--

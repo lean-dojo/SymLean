@@ -342,3 +342,17 @@ Output (scalar ℝ; definite integral): 1/4*pi
 -/
 #guard_msgs (info, substring := true) in
 #cas [integrate x in [0, 1]] (1 / (1 + x ^ 2))
+
+/-! ## Linear and nonlinear systems with an error bound -/
+
+/--
+Output (certified solution): x = ![0.1229524305, 0.8261190053] ± 10^-10
+-/
+#guard_msgs (substring := true) in
+#cas (digits := 10) [linearSolve] (!![sqrt 2, 1; 1, pi], ![1, exp 1])
+
+/--
+Output (certified simple root): x = 0.6948196907, y = 0.7681691567, each ± 10^-10
+-/
+#guard_msgs (substring := true) in
+#cas [findRoot x in [0, 1], y in [0, 1]] (cos x = y ∧ sin y = x)

@@ -15,14 +15,14 @@ public meta import CAS.Command.Digits
 # The answer search for closed real expressions
 
 `Search.answer` answers the sign question of a closed expression `e` (`CAS.Constant.Answer`). The
-sign search runs first and its certificate is the answer; when it finds none, the zero search runs,
-and its certificate is the answer. When both fail, the search looks for the innermost degenerate
-node of `e`, the nodes inside it first (`nodes`): a quotient whose divisor is `0`, a logarithm whose
-argument is `0` or negative, a square root whose radicand is not positive, a real power with an
-integer exponent (`evalRat?`) and a base not certified positive, or a real power whose exponent is
-`0`, or whose base is `0` and exponent is not (`rewriteAt`). The signs of the guards are answers
-themselves, found by the same search with one rewrite less. The node is replaced by its value
-everywhere in `e` (`Verified.Expr.replaceSubterm`) and the search goes on with the rewritten
+first rounds of the sign search run, then the zero search, then the remaining rounds (`signOrZero`),
+and the first certificate is the answer. When both fail, the search looks for the innermost
+degenerate node of `e`, the nodes inside it first (`nodes`): a quotient whose divisor is `0`, a
+logarithm whose argument is `0` or negative, a square root whose radicand is not positive, a real
+power with an integer exponent (`evalRat?`) and a base not certified positive, or a real power whose
+exponent is `0`, or whose base is `0` and exponent is not (`rewriteAt`). The signs of the guards are
+answers themselves, found by the same search with one rewrite less. The node is replaced by its
+value everywhere in `e` (`Verified.Expr.replaceSubterm`) and the search goes on with the rewritten
 expression, with one rewrite for each degenerate node and guards at most `maxRewrites` rewrites
 deep. A degenerate expression that the first two searches already answer is not rewritten, so their
 certificates and reports do not change.
@@ -69,21 +69,29 @@ def rewriteAt (guard : Verified.Expr (Fin 0) → CoreM (Option Answer)) :
 have one rewrite less. -/
 def maxRewrites : ℕ := 4
 
+/-- The answer `Answer.point` when the first round of the ladder encloses `expr` in `[0, 0]`. The
+interval evaluator does so at every precision for a value such as `sin 0` or `arccos 1`, whose
+argument is a point where the function is computed exactly. -/
+def point? (expr : Verified.Expr (Fin 0)) : Option Answer :=
+  some (.point (ladder 0)) |>.filter (·.check expr)
+
 /-- The answer of the sign question of `expr`, with guards at most `fuel` rewrites deep and a chain
-of at most `chain` rewrites: the sign certificate of the sign search, else the zero certificate of
-the zero search, else the rewrite of the first degenerate node of `nodes expr` (`rewriteAt`) with
-the answer of the rewritten expression, or `none`. A rewrite removes a degenerate node, except
-`rpowInt` with a negative exponent, which leaves the division `1 / b ^ n`, degenerate when `b = 0`;
-the default `chain` is the number of nodes. With `searched`, the
-caller has run the sign and the zero search on `expr` without an answer, and the search starts
+of at most `chain` rewrites: the enclosure `[0, 0]` (`point?`), else the sign certificate of the
+sign search, else the zero certificate of the zero search, else the rewrite of the first degenerate
+node of `nodes expr` (`rewriteAt`) with the answer of the rewritten expression, or `none`. A rewrite
+removes a degenerate node, except `rpowInt` with a negative exponent, which leaves the division
+`1 / b ^ n`, degenerate when `b = 0`; the default `chain` is the number of nodes. With `searched`,
+the caller has run the sign and the zero search on `expr` without an answer, and the search starts
 with the rewrites. -/
 def answer (maxBits fuel : ℕ) (expr : Verified.Expr (Fin 0)) (searched : Bool := false)
     (chain : ℕ := (nodes expr).length) : CoreM (Option Answer) := do
+  if let some a := point? expr then return some a
   unless searched do
-    match ← sign expr maxBits with
-    | .decided _ c => return some (.sign c)
-    | .oversized .. => return none
-    | _ => if let .ok c ← zero expr maxBits then return some (.zero c)
+    match ← signOrZero expr maxBits (zero expr maxBits) with
+    | (.decided _ c, _) => return some (.sign c)
+    | (.oversized .., _) => return none
+    | (_, some (.ok c)) => return some (.zero c)
+    | _ => pure ()
   match fuel, chain with
   | 0, _ | _, 0 => return none
   | fuel + 1, chain + 1 =>
@@ -100,6 +108,7 @@ termination_by (fuel, chain)
 def answerPrecisions : Answer → List DigitsEval.Precision
   | .sign c => [c.precision]
   | .zero c => precisions c
+  | .point p => [p]
   | .rewrite _ _ premise premise' rest =>
     answerPrecisions premise ++ answerPrecisions premise' ++ answerPrecisions rest
 
@@ -109,31 +118,32 @@ deriving instance ToExpr for Rewrite
 def quoteAnswer : Answer → MetaM Lean.Expr
   | .sign c => return mkApp (mkConst ``Answer.sign) (toExpr c)
   | .zero c => return mkApp (mkConst ``Answer.zero) (← quoteZeroCert c)
+  | .point p => return mkApp (mkConst ``Answer.point) (toExpr p)
   | .rewrite kind node premise premise' rest =>
     return mkApp5 (mkConst ``Answer.rewrite) (toExpr kind) (← Command.quoteVerifiedExpr node)
       (← quoteAnswer premise) (← quoteAnswer premise') (← quoteAnswer rest)
 
 /-- The theorem of an answer: `SignCert.pos` or `SignCert.neg` for a sign certificate,
 `ZeroCert.eval_eq_zero` for a zero certificate, and `Answer.pos`, `Answer.neg` or
-`Answer.eval_eq_zero` for a rewrite, as its result says. -/
+`Answer.eval_eq_zero` for an enclosure `[0, 0]` or a rewrite, as its result says. -/
 def theoremOf : Answer → Name
   | .sign c => if 0 < c.lo then ``SignCert.pos else ``SignCert.neg
   | .zero _ => ``ZeroCert.eval_eq_zero
-  | a@(.rewrite ..) => match a.result with
+  | a => match a.result with
     | .pos => ``Answer.pos
     | .neg => ``Answer.neg
     | .zero => ``Answer.eval_eq_zero
 
 /-- The proof of `0 < expr.eval Fin.elim0`, `expr.eval Fin.elim0 < 0` or `expr.eval Fin.elim0 = 0`,
 as the answer `a` says, for the quoted closed expression `expr`: `signProof` or `zeroProof` for a
-certificate, and for a rewrite `Answer.pos`, `Answer.neg` or `Answer.eval_eq_zero` applied to the
+certificate, and otherwise `Answer.pos`, `Answer.neg` or `Answer.eval_eq_zero` applied to the
 kernel's decision of `a.check expr = true`, with the recursion depth of
 `Command.Digits.withSeriesRecDepth` at the largest precision of `a`. -/
 def answerProof (expr : Lean.Expr) (a : Answer) : MetaM Lean.Expr := do
   match a with
   | .sign c => signProof expr c
   | .zero c => zeroProof expr c
-  | .rewrite .. =>
+  | _ =>
     let answer ← quoteAnswer a
     let check ← mkEq (mkApp2 (mkConst ``Answer.check) answer expr) (mkConst ``Bool.true)
     let partialProof := mkApp3 (mkConst (theoremOf a)) answer expr

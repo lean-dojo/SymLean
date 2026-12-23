@@ -21,8 +21,9 @@ A certificate of an approximate solution of a differential equation has to bound
 of the square of its residual. When the solution is a polynomial on each cell of a mesh, the
 residual is a polynomial too. Can the kernel compute the integral exactly, with a few
 big-number products per cell, instead of enclosing the residual point by point? This is the
-question behind the bound for the residual of the approximate profile in BlowupZoo's statement
-of the unforced Navier-Stokes blowup.
+question behind the bound for the residual of the approximate profile that BlowupZoo assumes to
+derive the breakdown of smooth solutions of the viscous, unforced, incompressible Navier-Stokes
+equations on `ℝ³` and on the three-dimensional torus.
 
 ## The idea
 

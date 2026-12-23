@@ -97,3 +97,77 @@ error: sum: infinite sums are computed for sums of terms c k ^ j r ^ k with rati
 -/
 #guard_msgs (error, drop info) in
 #cas [sum k 1 ∞] (1/k)
+
+/-! ## Other ways to write the ratio -/
+
+/--
+info: #cas [sum k 0 ∞]
+Domain: k ∈ ℕ, k ≥ 0
+Input (summand): (3^k/4^k)
+Output (sum of the series): 4
+-/
+#guard_msgs (info, substring := true) in
+#cas [sum k 0 ∞] (3^k/4^k)
+
+/--
+info: #cas [sum k 0 ∞]
+Domain: k ∈ ℕ, k ≥ 0
+Input (summand): (2*3^k/4^k)
+Output (sum of the series): 8
+-/
+#guard_msgs (info, substring := true) in
+#cas [sum k 0 ∞] (2*3^k/4^k)
+
+/--
+info: #cas [sum k 0 ∞]
+Domain: k ∈ ℕ, k ≥ 0
+Input (summand): (3^k*(1/4)^k)
+Output (sum of the series): 4
+-/
+#guard_msgs (info, substring := true) in
+#cas [sum k 0 ∞] (3^k*(1/4)^k)
+
+/--
+info: #cas [sum k 0 ∞]
+Domain: k ∈ ℕ, k ≥ 0
+Input (summand): (2^k/6^k)
+Output (sum of the series): 3/2
+-/
+#guard_msgs (info, substring := true) in
+#cas [sum k 0 ∞] (2^k/6^k)
+
+/--
+info: #cas [sum k 0 ∞]
+Domain: k ∈ ℕ, k ≥ 0
+Input (summand): (k*2^k/3^k)
+Output (sum of the series): 6
+-/
+#guard_msgs (info, substring := true) in
+#cas [sum k 0 ∞] (k*2^k/3^k)
+
+/--
+info: #cas [sum k 0 ∞]
+Domain: k ∈ ℕ, k ≥ 0
+Input (summand): ((-1)^k/2^k)
+Output (sum of the series): 2/3
+-/
+#guard_msgs (info, substring := true) in
+#cas [sum k 0 ∞] ((-1)^k/2^k)
+
+/--
+info: #cas [sum k 0 ∞]
+Domain: k ∈ ℕ, k ≥ 0
+Input (summand): ((2^k + 3^k)/5^k)
+Output (sum of the series): 25/6
+-/
+#guard_msgs (info, substring := true) in
+#cas [sum k 0 ∞] ((2^k + 3^k)/5^k)
+
+/--
+info: #cas [sum k 3 ∞]
+Domain: k ∈ ℕ, k ≥ 3
+Input (summand): (k^2*2^(-k))
+Output (sum of the series): 9/2
+-/
+#guard_msgs (info, substring := true) in
+#cas [sum k 3 ∞] (k^2*2^(-k))

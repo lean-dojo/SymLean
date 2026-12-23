@@ -113,6 +113,14 @@ theorem testBit_slot (w k x i : ℕ) :
   rw [Nat.testBit_and, Nat.testBit_shiftRight, slotMask_eq, Nat.testBit_two_pow_sub_one,
     Bool.and_comm]
 
+/-- Slot `k` of `Nat.land x y` is the conjunction of slot `k` of `x` and slot `k` of `y`. -/
+theorem slot_land (w k x y : ℕ) : slot w k (Nat.land x y) = Nat.land (slot w k x) (slot w k y) := by
+  apply Nat.eq_of_testBit_eq
+  intro i
+  change (slot w k (x &&& y)).testBit i = (slot w k x &&& slot w k y).testBit i
+  rw [Nat.testBit_and, testBit_slot, testBit_slot, testBit_slot, Nat.testBit_and]
+  cases decide (i < w) <;> simp
+
 /-- A value below `2 ^ w` is its own slot zero and has no other nonzero slot. -/
 theorem slot_of_lt {w v : ℕ} (hv : v < 2 ^ w) (k : ℕ) :
     slot w k v = if k = 0 then v else 0 := by

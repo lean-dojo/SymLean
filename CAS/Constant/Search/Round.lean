@@ -152,13 +152,15 @@ structure RoundState where
   /-- The outcome of the last round, for a refusal. -/
   last : Outcome := .undecided none
 
-/-- An answer that proves `expr = b`: the zero certificate of `expr - b`, else an answer of the
-answer search from its rewrites whose result is `0`; the reason of the zero search when neither
-gives one. -/
-def exact (expr : Verified.Expr (Fin 0)) (maxBits : ℕ) (b : ℚ) :
-    CoreM (Except String Answer) := do
+/-- An answer that proves `expr = b`: the enclosure `[0, 0]` of `expr - b`, else the zero
+certificate of `expr - b`, else an answer of the answer search from its rewrites whose result is
+`0`; the reason of the zero search when neither gives one. `searched` is the result of the zero
+search when the caller has run it. -/
+def exact (expr : Verified.Expr (Fin 0)) (maxBits : ℕ) (b : ℚ)
+    (searched : Option (Except String ZeroCert) := none) : CoreM (Except String Answer) := do
   let difference := Verified.Expr.sub expr (.rat b.num b.den)
-  match ← zero difference maxBits with
+  if let some a := point? difference then return .ok a
+  match ← searched.getDM (zero difference maxBits) with
   | .ok c => return .ok (Answer.zero c)
   | .error reason =>
     let found ← answer maxBits maxRewrites difference true
@@ -166,11 +168,13 @@ def exact (expr : Verified.Expr (Fin 0)) (maxBits : ℕ) (b : ℚ) :
       | some a => .ok a
       | none => .error reason
 
-/-- The exact branch at the breakpoint `b`, where the sign search of `expr - b` gave `outcome`:
+/-- The exact branch at the breakpoint `b`, where the sign search of `expr - b` gave `outcome` and
+the zero search gave `searched`:
 `RoundCert.exact b` with the answer of `exact` that proves `expr = b`. -/
 def exactAt (fmt : FloatFormat) (mode : IEEERoundingMode) (expr : Verified.Expr (Fin 0))
-    (maxBits : ℕ) (b : ℚ) (outcome : Outcome) : CoreM RoundOutcome :=
-  return match ← exact expr maxBits b with
+    (maxBits : ℕ) (b : ℚ) (outcome : Outcome) (searched : Option (Except String ZeroCert)) :
+    CoreM RoundOutcome :=
+  return match ← exact expr maxBits b searched with
     | .ok a => .certified (.exact b a (AlgebraicRounding.roundRat fmt mode b).toNatBits)
     | .error reason => .breakpoint b outcome reason
 
@@ -195,17 +199,18 @@ def roundFrom (fmt : FloatFormat) (mode : IEEERoundingMode) (expr : Verified.Exp
       return .certified (.enclosure p s.sign m.toNatBits)
     if J.lo ≤ 0 ∧ 0 ≤ J.hi then
       if s.sign.isSome then return ← next s 0
-      match ← sign expr maxBits with
-      | .decided r' c => next { s with sign := some c } r'
-      | .oversized p I => return .refused (.oversized p I)
-      | outcome => exactAt fmt mode expr maxBits 0 outcome
+      match ← signOrZero expr maxBits (zero (.sub expr (.rat 0 1)) maxBits) with
+      | (.decided r' c, _) => next { s with sign := some c } r'
+      | (.oversized p I, _) => return .refused (.oversized p I)
+      | (outcome, searched) => exactAt fmt mode expr maxBits 0 outcome searched
     else
       let some [b] := breakpoints fmt mode J | next s 0
       if b ∈ s.separated then return ← next s 0
-      match ← sign (.sub expr (.rat b.num b.den)) maxBits with
-      | .decided r' _ => next { s with separated := b :: s.separated } r'
-      | .oversized p I => return .refused (.oversized p I)
-      | outcome => exactAt fmt mode expr maxBits b outcome
+      let difference := Verified.Expr.sub expr (.rat b.num b.den)
+      match ← signOrZero difference maxBits (zero difference maxBits) with
+      | (.decided r' _, _) => next { s with separated := b :: s.separated } r'
+      | (.oversized p I, _) => return .refused (.oversized p I)
+      | (outcome, searched) => exactAt fmt mode expr maxBits b outcome searched
 
 /-- The rounding search of `expr` in the format `fmt` and the direction `mode`: the rounds of
 `roundFrom`, and when the last one has no enclosure, the rewrite of the first degenerate node of

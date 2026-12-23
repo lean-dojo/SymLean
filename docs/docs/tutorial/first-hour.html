@@ -413,7 +413,7 @@ hx : 0 &lt; x
 
 After
 no goals"><span class="t">cas</span></span></pre></div></div><div class="cell out" id="out-12"><span class="label">Out[12]=</span><div class="cell-body"><div class="msg ok"><p><span class="tick" aria-hidden="true">✓</span> Lean accepts the proof.</p></div></div></div></div>
-<p>A refusal says only that no route of SymLean found a proof. It never adds an assumption or changes the statement, and I find that reassuring, because what you see in the file is what was proved. The reference page of each mode shows, under Possible Issues, the ways it can fail and the messages Lean prints. When you’re ready for longer proofs, <a class="sym" href="proving.html">Proving with <code class="lean"><span class="t">cas</span></code></a> is the next tutorial.</p></main></div>
+<p>A refusal says only that no route of SymLean found a proof, unless it says that the goal is false: then <code class="lean"><span class="t">cas</span></code> proved another value, or the opposite relation between two constants, and shows it. A refusal never adds an assumption or changes the statement, and I find that reassuring, because what you see in the file is what was proved. The reference page of each mode shows, under Possible Issues, the ways it can fail and the messages Lean prints. When you’re ready for longer proofs, <a class="sym" href="proving.html">Proving with <code class="lean"><span class="t">cas</span></code></a> is the next tutorial.</p></main></div>
 <script defer src="../../static/site.js"></script>
 </body>
 </html>

@@ -37,20 +37,16 @@ At infinity we write the expression as `N (t) / t ^ j` with `t = 1 / x` (`invers
 functions such as `x sin (1 / x)` or `x (exp (1 / x) - 1)` through the Taylor expansion of `N` at
 `0`; `tendsto_of_inversion` carries the one-sided limit at `0` back to `x`. Finite limits are
 exact rationals, from the leading Taylor coefficients of numerator and denominator
-(`tendsto_div_of_check`, `tendsto_div_side_of_check`), and a one-sided limit at a point of
-validity is the value there (`tendsto_side_of_validIteratesOn`). Infinite limits come from
-`tendsto_div_pole_of_check` and `tendsto_div_pole_two_sided_of_check`, with the sign proposed by
-`poleUp`. The leading terms are found in meta code from the exact values of the symbolic
-derivatives (`leadingTerms`), and the kernel decides the check in the hypothesis of each theorem
-(`withCheck`). The numerator and the denominator need to be valid at the point only, as the
-domain checker certifies it on `[a, a]` (`Series.validityAt`) and the theorems extend it to a
-neighborhood.
+(`tendsto_div_of_leading`), and a one-sided limit at a point of validity is the value there
+(`tendsto_side_of_validIteratesOn`). Infinite limits come from `tendsto_div_pole_of_leading` and
+`tendsto_div_pole_two_sided_of_leading`, with the sign proposed by `poleUp`. The leading terms are
+found in meta code (`Series.leadingTerms`), and the kernel evaluates the two expansions again
+(`Series.leadingProof`) and decides the check in the hypothesis of each theorem.
 
-The derivatives are computed with `y / 0 = 0` as in Lean, so they describe the function only where
-it is valid. We certify the validity and the leading terms before a limit or a pole is stated: for
-`1 / (x + x / x)` at `0` the derivatives suggest a pole of order `1`, but `x / x` is not valid at
-`0`, and the domain checker refuses the denominator. Bare `cas` uses `quotientTheorem` and
-`inversionTheorem` for `Tendsto` goals too (`CAS/Command/Goals.lean`).
+An expansion exists only where numerator and denominator are analytic: for `1 / (x + x / x)` at `0`
+the quotient `x / x` has none, although Lean's value `0 / 0 = 0` would suggest a pole of order `1`,
+and the command says so. Bare `cas` uses `quotientTheorem` and `inversionTheorem` for `Tendsto`
+goals too (`CAS/Command/Goals.lean`).
 -/
 
 public meta section
@@ -89,66 +85,27 @@ def LimitValue.render : LimitValue → MetaM String
   | .top => pure "∞"
   | .bot => pure "-∞"
 
-/-- The leading terms `c (x - a) ^ k` and `d (x - a) ^ m` of the numerator and the denominator of
-a quotient at a zero `a` of the denominator: a pole of order `m - k` when `k < m`, and otherwise
-the finite limit `c / d` from the terms of order `m`, where `c = 0` when the numerator vanishes
-to a higher order. -/
-inductive LeadingTerms where
-  | pole (k m : Nat) (c d : ℚ)
-  | finite (m : Nat) (c d : ℚ)
-
 /-- The kind of limit as the reports print it. -/
-def LeadingTerms.kind : LeadingTerms → String
+def leadingKind : LeadingTerms → String
   | .pole k m _ _ => s!"infinite limit at a pole of order {m - k}"
   | .finite m _ _ => s!"exact limit from the terms of order {m}"
 
-/-- The leading terms of `num / den` at a zero `a` of `den`, from the exact values of the
-symbolic derivatives. The first nonzero derivative of the denominator at `a` has order at most
-`12`. -/
-def leadingTerms (operation : String) (num den : Verified.Expr (Fin 1)) (a : ℚ) :
-    MetaM LeadingTerms := do
-  let some (m, denValue) := order? den a 12
-    | throwError "{operation}: the denominator has no nonzero derivative of order at most 12 at \
-        {a} that is an exact rational number"
-  let d := denValue / m.factorial
-  let numerator (k : Nat) : MetaM ℚ := do
-    let some value := derivativeAt num k a
-      | throwError "{operation}: the exact evaluator could not evaluate the symbolic derivative \
-          of order {k} of the numerator at {a} to a rational number"
-    return value
-  for k in [0:m] do
-    let value ← numerator k
-    unless value == 0 do
-      return .pole k m (value / k.factorial) d
-  return .finite m ((← numerator m) / m.factorial) d
-
-/-- `partialProof` applied to the kernel check of its first hypothesis, a decidable statement
-such as `leadingCheck … = true`. -/
-def withCheck (operation : String) (partialProof : Lean.Expr) : MetaM Lean.Expr := do
-  let .forallE _ check _ _ ← whnfR (← inferType partialProof)
-    | throwError "{operation}: unexpected certificate theorem shape"
-  return mkApp partialProof (← CAS.Tactic.KernelReadBack.decideByKernel operation check)
-
 /-- The limit of `num / den` at a zero `a` of `den` with the leading terms `leading`, on the side
 `above` (`true` for `𝓝[>] a`) or on `𝓝[≠] a` when `above` is `none`: a finite limit, or `atTop`
-or `atBot` at a pole. The validity at `a` and the leading terms are checked first. At a pole of
+or `atBot` at a pole. The kernel checks the leading terms first. At a pole of
 odd order with `above = none` it proves the two one-sided limits, `atTop` on one side and `atBot`
 on the other, and then fails, as there is no limit on `𝓝[≠] a`. -/
 def quotientTheorem (operation : String) (num den : Verified.Expr (Fin 1)) (a : ℚ)
     (leading : LeadingTerms) (above : Option Bool) : MetaM (Lean.Expr × LimitValue) := do
-  let quotedNum ← quoteVerifiedExpr num
-  let quotedDen ← quoteVerifiedExpr den
   match leading with
   | .pole k m c d =>
       let j := m - k
-      let common := #[quotedNum, quotedDen, toExpr k, toExpr m, ← quoteRat a,
-        ← requireValidityAt operation "numerator" quotedNum (k + 1) a,
-        ← requireValidityAt operation "denominator" quotedDen (m + 1) a, ← quoteRat c,
-        ← quoteRat d]
+      let common := #[← leadingProof operation (← quoteVerifiedExpr num) k a c,
+        ← leadingProof operation (← quoteVerifiedExpr den) m a d]
       let side (s : Bool) : MetaM (Lean.Expr × LimitValue) := do
         let up := poleUp (c / d) j s
         let proof ← withCheck operation
-          (← mkAppM ``tendsto_div_pole_of_check (common ++ #[toExpr s, toExpr up]))
+          (← mkAppM ``tendsto_div_pole_of_leading (common ++ #[toExpr s, toExpr up]))
         return (proof, if up then .top else .bot)
       match above with
       | some s => side s
@@ -161,17 +118,13 @@ def quotientTheorem (operation : String) (num den : Verified.Expr (Fin 1)) (a : 
               limit on `𝓝[≠] {a}`"
           let up := decide (0 < c / d)
           let proof ← withCheck operation
-            (← mkAppM ``tendsto_div_pole_two_sided_of_check (common.push (toExpr up)))
+            (← mkAppM ``tendsto_div_pole_two_sided_of_leading (common.push (toExpr up)))
           return (proof, if up then .top else .bot)
   | .finite m c d =>
-      let common := #[quotedNum, quotedDen, toExpr m, ← quoteRat a,
-        ← requireValidityAt operation "numerator" quotedNum (m + 1) a,
-        ← requireValidityAt operation "denominator" quotedDen (m + 1) a, ← quoteRat c,
-        ← quoteRat d, ← quoteRat (c / d)]
-      let partialProof ← match above with
-        | some s => mkAppM ``tendsto_div_side_of_check (common.push (toExpr s))
-        | none => mkAppM ``tendsto_div_of_check common
-      return (← withCheck operation partialProof, .finite (c / d))
+      let hl ← match above with
+        | some s => mkAppM ``side_le_nhdsNE #[← ratCast a, toExpr s]
+        | none => bothSides a
+      return (← finiteQuotient operation num den m a c d hl, .finite (c / d))
 
 /-- The limit of `expr` at `+∞` (`positive`) or `-∞` by the substitution `x = 1 / t`, where
 `name` is the variable: `inversion` writes `expr (1 / t)` as `N (t) / t ^ j`, whose limit as
@@ -183,7 +136,7 @@ def inversionTheorem (operation name : String) (expr : Verified.Expr (Fin 1)) (p
     | throwError "{operation}: the expression is not built from {name} by field operations and \
         functions of arguments with a finite limit"
   let den : Verified.Expr (Fin 1) := .pow (.var 0) j
-  let leading ← leadingTerms operation N den 0
+  let leading ← leadingTerms operation [`t] N den 0
   let (inner, value) ← quotientTheorem operation N den 0 leading (some positive)
   let partialProof ← mkAppM ``tendsto_of_inversion
     #[← quoteVerifiedExpr expr, ← quoteVerifiedExpr N, toExpr j]
@@ -194,9 +147,9 @@ def inversionTheorem (operation name : String) (expr : Verified.Expr (Fin 1)) (p
 `above` is `none`, with the rendered value and the kind of limit. At a pole of odd order the
 theorem is the conjunction of the two one-sided limits; a finite limit from both sides is left to
 `#cas [limit x → a]` of `CAS.Command.Series`. -/
-def quotientLimit (input : Syntax) (num den : Verified.Expr (Fin 1)) (a : ℚ)
+def quotientLimit (input : Syntax) (names : List Name) (num den : Verified.Expr (Fin 1)) (a : ℚ)
     (above : Option Bool) : CommandElabM (Lean.Expr × String × String) := withRef input do
-  let leading ← liftTermElabM (leadingTerms "limit" num den a)
+  let leading ← liftTermElabM (leadingTerms "limit" names num den a)
   match leading with
   | .pole k m _ _ =>
       if above.isNone && (m - k) % 2 == 1 then
@@ -209,12 +162,12 @@ def quotientLimit (input : Syntax) (num den : Verified.Expr (Fin 1)) (a : ℚ)
       else
         liftTermElabM do
           let (proof, value) ← quotientTheorem "limit" num den a leading above
-          return (proof, ← value.render, leading.kind)
+          return (proof, ← value.render, leadingKind leading)
   | .finite .. =>
       let some _ := above | throwUnsupportedSyntax
       liftTermElabM do
         let (proof, value) ← quotientTheorem "limit" num den a leading above
-        return (proof, ← value.render, leading.kind)
+        return (proof, ← value.render, leadingKind leading)
 
 /-- Restate a limit proof in ordinary notation, with closed numerals evaluated. -/
 def clean (proof : Lean.Expr) : MetaM Lean.Expr := do
@@ -236,15 +189,15 @@ def logLimit (ref : Syntax) (coordinate : TSyntax `ident) (point : Point) (input
           | none => s!"{name} → {a}, {name} ≠ {a}"
         match expr with
         | .div num den =>
-            if derivativeAt den 0 a == some 0 then
-              let (proof, value, kind) ← quotientLimit input num den a above
+            if vanishesAt den a then
+              let (proof, value, kind) ← quotientLimit input reified.names num den a above
               pure (proof, value, kind, sideText)
             else continuity expr a above sideText reified
         | _ => continuity expr a above sideText reified
     | .infinity positive =>
         let (proof, value, leading) ← withRef input <| liftTermElabM <|
           inversionTheorem "limit" name expr positive
-        pure (proof, ← liftTermElabM value.render, leading.kind,
+        pure (proof, ← liftTermElabM value.render, leadingKind leading,
           if positive then s!"{name} → ∞" else s!"{name} → -∞")
   let proof ← liftTermElabM (clean proof)
   let report ← liftTermElabM do
@@ -266,8 +219,8 @@ where
     let proof ← liftTermElabM do
       let quoted ← quoteVerifiedExpr expr
       mkAppM ``tendsto_side_of_validIteratesOn
-        #[quoted, ← quoteRat a, ← requireValidityAt "limit" "expression" quoted 1 a, toExpr s]
-    let value := match derivativeAt expr 0 a with
+        #[quoted, ← quoteRat a, ← requireValidityAt "limit" "expression" quoted a, toExpr s]
+    let value := match exactValue? (fun _ ↦ a) expr with
       | some q => toString q
       | none =>
           let closed := expr.mapVars fun _ ↦ (.rat a.num a.den : Verified.Expr (Fin 1))

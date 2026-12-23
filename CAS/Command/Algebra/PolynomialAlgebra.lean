@@ -65,11 +65,11 @@ def gcdProof (P Q : TSyntax `term) (p q : Dense) :
   let identity ← polynomialIdentityTactic
   let monic ← monicTactic
   let script ← `(tactic| (
-    have hp : ($G) ∣ ($P) := ⟨$U, by $identity:tactic⟩
-    have hq : ($G) ∣ ($Q) := ⟨$V, by $identity:tactic⟩
-    have hb : ($S) * ($P) + ($T) * ($Q) = ($G) := by $identity:tactic
-    have hm : Polynomial.Monic ($G) := by $monic:tactic
-    have hg : gcd ($P) ($Q) ∣ ($S) * ($P) + ($T) * ($Q) :=
+    obtain hp : ($G) ∣ ($P) := ⟨$U, by $identity:tactic⟩
+    obtain hq : ($G) ∣ ($Q) := ⟨$V, by $identity:tactic⟩
+    obtain hb : ($S) * ($P) + ($T) * ($Q) = ($G) := by $identity:tactic
+    obtain hm : Polynomial.Monic ($G) := by $monic:tactic
+    obtain hg : gcd ($P) ($Q) ∣ ($S) * ($P) + ($T) * ($Q) :=
       dvd_add (dvd_mul_of_dvd_right (gcd_dvd_left _ _) _)
         (dvd_mul_of_dvd_right (gcd_dvd_right _ _) _)
     rw [hb] at hg
@@ -90,16 +90,15 @@ def lcmProof (P Q : TSyntax `term) (p q : Dense) :
   let monic ← monicTactic
   let cT ← `(Polynomial.C (($(← ratSyntax c)) : ℚ))
   let script ← `(tactic| (
-    have hp : ($P) ∣ ($L) := ⟨$A, by $identity:tactic⟩
-    have hq : ($Q) ∣ ($L) := ⟨$B, by $identity:tactic⟩
-    have hgcd : gcd ($P) ($Q) = ($G) := by $gcdScript:tactic
-    have hmG : Polynomial.Monic ($G) := by $monic:tactic
-    have hmL : Polynomial.Monic ($L) := by $monic:tactic
-    have h1 : ($G) * ($L) ∣ ($P) * ($Q) := ⟨$cT, by $identity:tactic⟩
-    have h2 : ($P) * ($Q) ∣ ($G) * lcm ($P) ($Q) := by
-      rw [← hgcd]
-      exact (gcd_mul_lcm ($P) ($Q)).symm.dvd
-    have hl : ($L) ∣ lcm ($P) ($Q) := (mul_dvd_mul_iff_left hmG.ne_zero).mp (h1.trans h2)
+    obtain hp : ($P) ∣ ($L) := ⟨$A, by $identity:tactic⟩
+    obtain hq : ($Q) ∣ ($L) := ⟨$B, by $identity:tactic⟩
+    obtain hgcd : gcd ($P) ($Q) = ($G) := by $gcdScript:tactic
+    obtain hmG : Polynomial.Monic ($G) := by $monic:tactic
+    obtain hmL : Polynomial.Monic ($L) := by $monic:tactic
+    obtain h1 : ($G) * ($L) ∣ ($P) * ($Q) := ⟨$cT, by $identity:tactic⟩
+    have h2 := (gcd_mul_lcm ($P) ($Q)).symm.dvd
+    rw [hgcd] at h2
+    obtain hl : ($L) ∣ lcm ($P) ($Q) := (mul_dvd_mul_iff_left hmG.ne_zero).mp (h1.trans h2)
     rw [lcm_eq_normalize (lcm_dvd hp hq) hl, hmL.normalize_eq_self]))
   return (l, L, script)
 
@@ -130,11 +129,11 @@ def divisionProof (P Q : TSyntax `term) (p q : Dense) :
           show Polynomial.natDegree ($Qm) = $(natTerm (Dense.degree qm)) by compute_degree!]
         norm_num)
   let script ← `(tactic| (
-    have hm : Polynomial.Monic ($Qm) := by $monic:tactic
-    have hq : ($Q) = Polynomial.C ($cT) * ($Qm) := by $identity:tactic
-    have hlc : Polynomial.leadingCoeff ($Q) = $cT := by
+    obtain hm : Polynomial.Monic ($Qm) := by $monic:tactic
+    obtain hq : ($Q) = Polynomial.C ($cT) * ($Qm) := by $identity:tactic
+    obtain hlc : Polynomial.leadingCoeff ($Q) = $cT := by
       rw [hq, Polynomial.leadingCoeff_mul, Polynomial.leadingCoeff_C, hm.leadingCoeff, mul_one]
-    have hnorm : ($Q) * Polynomial.C ($cT)⁻¹ = $Qm := by $identity:tactic
+    obtain hnorm : ($Q) * Polynomial.C ($cT)⁻¹ = $Qm := by $identity:tactic
     have hu := Polynomial.div_modByMonic_unique (f := $P) ($Sm) ($R) hm
       ⟨by $identity:tactic, $degree⟩
     rw [Polynomial.div_def, Polynomial.mod_def, hlc, hnorm, hu.1, hu.2]

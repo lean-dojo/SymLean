@@ -14,8 +14,8 @@ public import CAS.Calculus.Euclidean
 Applying `Verified.Expr.diff` `n` times to a one-variable expression computes Mathlib's
 `iteratedDerivWithin n` on any set with unique derivatives where the symbolic derivatives of
 orders below `n` are valid. Nothing here uses interval arithmetic or quadrature, so the exact
-modes (Taylor coefficients in `CAS.Calculus.Series`) and the validated numerical backends (the
-derivative sign test of `CAS.Calculus.FindRoot`, Simpson's rule in
+modes (limits at points of continuity in `CAS.Calculus.Series`) and the validated numerical
+backends (the derivative sign test of `CAS.Calculus.FindRoot`, Simpson's rule in
 `CAS.Continuum.Quadrature.BatchSimpson`) work with the same symbolic derivative.
 
 ## Main definitions

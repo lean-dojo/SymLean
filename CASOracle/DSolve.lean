@@ -33,7 +33,8 @@ We compute the derivatives `F⁽ᵏ⁾` ourselves and state them with `HasDerivA
 family classically differentiable where it solves the equation: Mathlib's `deriv` is `0` where a
 function is not differentiable, so an equation about `deriv` alone would say less. The
 conditions are the nonvanishing of the denominators and logarithm arguments, and the positivity
-of the square-root arguments and real power bases, of `F`, of its derivatives, and of the
+of the square-root arguments and real power bases (`CASOracle.domain`), of `F`, of its
+derivatives, and of the
 equation with `F` substituted (so that `1 / 0 = 0` cannot make a pole of the equation a
 solution); they come from the expressions, not from the oracle. The conjuncts are closed by the
 first of `cas`, `field_simp; ring` and `simp only [ne_eq] at *; field_simp; ring` that closes
@@ -51,18 +52,6 @@ namespace CASOracle.DSolve
 open Lean Elab Command Meta Term
 open CAS CAS.Command CAS.Command.InfoView
 open CASOracle.Accept CASOracle.Wire CASOracle.Integrate
-
-/-- The side conditions of an expression: the denominators and logarithm arguments, which must
-not vanish (`true`), and the square-root arguments and real-power bases, which must be
-positive (`false`). -/
-partial def conditions {n : Nat} : Verified.Expr (Fin n) → List (Verified.Expr (Fin n) × Bool)
-  | .div a b => (b, true) :: (conditions a ++ conditions b)
-  | .log a => (a, true) :: conditions a
-  | .sqrt a => (a, false) :: conditions a
-  | .rpow a b => (a, false) :: (conditions a ++ conditions b)
-  | .add a b | .mul a b | .sub a b => conditions a ++ conditions b
-  | .neg a | .pow a _ | .sin a | .cos a | .atan a | .asin a | .acos a | .exp a => conditions a
-  | _ => []
 
 /-- The value of an expression at a rational point, by interval evaluation (untrusted; it only
 screens the conditions). -/
@@ -166,19 +155,13 @@ def elabDSolve : CommandElab := fun stx ↦ do
   -- substituted (so that Lean's `1 / 0 = 0` cannot make a pole of the equation a solution).
   let substitute (side : Verified.Expr (Fin n)) : Verified.Expr (Fin (m + 1)) :=
     side.mapVars fun i ↦ if i.val = 0 then .var zero else derivatives[i.val - 1]!
-  let mut sides : Array (Verified.Expr (Fin (m + 1)) × Bool) := #[]
-  for derivative in derivatives ++ #[substitute lhs, substitute rhs] do
-    for c in conditions derivative do
-      unless sides.any (fun (side, b) ↦ side == c.1 && b == c.2) do
-        sides := sides.push c
+  let sides := domain (derivatives ++ #[substitute lhs, substitute rhs]) (differentiable := true)
   -- A point where the conditions hold, chosen by an uncertified evaluation and then proved
   -- below, so that the theorem is not vacuous.
   let points : List (Fin (m + 1) → ℚ) := [fun i ↦ if i.val = 0 then 37 / 100 else 13 / 10 + i.val,
     fun i ↦ if i.val = 0 then 29 / 10 else 7 / 10 + 2 * i.val]
-  let some point := points.find? (fun point ↦ sides.all fun (side, nonzero) ↦
-      match valueAt side point with
-      | some v => if nonzero then v ≠ 0 else 0 < v
-      | none => false)
+  let some point := points.find? (fun point ↦ sides.all fun c ↦
+      (valueAt c.expr point).any c.holdsFor)
     | throwErrorAt input "dsolve: the conditions of the family proposed by {oracle.name} fail \
         at every test point, so a theorem under them could be vacuous; refused"
   -- The constants are `c1`, `c2`, … with every name that the input or `x` uses skipped, so that
@@ -207,9 +190,8 @@ def elabDSolve : CommandElab := fun stx ↦ do
   let mut body := last
   for c in conjuncts.pop.reverse do
     body ← `($c ∧ $body)
-  let conditionTerms ← sides.mapM fun (side, nonzero) ↦ do
-    let t ← liftMacroM <| toTerm familyVar side
-    if nonzero then `($t ≠ 0) else `(0 < $t)
+  let conditionTerms ← sides.mapM fun c ↦ liftMacroM do
+    c.statement (← toTerm familyVar c.expr)
   for c in conditionTerms.reverse do
     body ← `($c → $body)
   let binders := constantIdents.push x
@@ -232,9 +214,8 @@ def elabDSolve : CommandElab := fun stx ↦ do
     `(($(← ratSyntax (point i)) : ℝ))
   let pointVar (i : Fin (m + 1)) : Term := pointTerms[i.val]!
   let mut admissible : Array (Lean.Expr × Lean.Expr) := #[]
-  for (side, nonzero) in sides do
-    let t ← liftMacroM <| toTerm pointVar side
-    let statement ← if nonzero then `($t ≠ 0) else `(0 < $t)
+  for c in sides do
+    let statement ← liftMacroM do c.statement (← toTerm pointVar c.expr)
     let closers : List (TSyntax `tactic) := [← `(tactic| norm_num), ← `(tactic| positivity),
       ← `(tactic| cega), ← `(tactic| (apply ne_of_gt; cega)), ← `(tactic| (apply ne_of_lt; cega))]
     let attempts ← closers.mapM fun closer ↦ `(by $closer:tactic)
@@ -267,10 +248,9 @@ def elabDSolve : CommandElab := fun stx ↦ do
       output := s!"{y.getId}({x.getId}) = {shown}"
       outputType := "a family of solutions (checked); that it is the general solution is not"
       conditions? := if conditionTerms.isEmpty then none else
-        some (", ".intercalate (sides.toList.map fun (side, nonzero) ↦
-          let shown := (FullSimplify.Form.ofExpr
-            (x.getId :: constantIdents.toList.map (·.getId)) side).tidy.render
-          if nonzero then s!"{shown} ≠ 0" else s!"{shown} > 0"))
+        some (", ".intercalate (sides.toList.map fun c ↦
+          c.text (FullSimplify.Form.ofExpr
+            (x.getId :: constantIdents.toList.map (·.getId)) c.expr).tidy.render))
     } #[hintsNode oracle #[m!"every solution of the equation has this form"], report]
 
 end CASOracle.DSolve

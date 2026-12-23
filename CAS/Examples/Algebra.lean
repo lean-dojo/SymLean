@@ -94,13 +94,33 @@ Conditions: x^2 - y^2 ≠ 0
 info: #cas [together]
 Domain: (x, y) ∈ ℝ^2
 Input (rational function): (1/((x*y + x - x)^2) + 1)
-Output (common denominator): (x^2*y^2 + 1)/(x^2*y^2)
+Output (common denominator): (x^2*y^2 + 1)/(x*y)^2
 Conditions: (x*y + x - x)^2 ≠ 0
 
 [CAS.Command.details] More details
 -/
 #guard_msgs (info, substring := true) in
 #cas [together] (1/((x*y + x - x)^2) + 1)
+
+/--
+info: #cas [together]
+Domain: x ∈ ℝ
+Input (rational function): (1/(x-1)^2 + 1/(x+1))
+Output (common denominator): (x^2 - x + 2)/((x + 1)*(x - 1)^2)
+Conditions: (x - 1)^2 ≠ 0; x + 1 ≠ 0
+-/
+#guard_msgs (info, substring := true) in
+#cas [together] (1/(x-1)^2 + 1/(x+1))
+
+/--
+info: #cas [denominator]
+Domain: x ∈ ℝ
+Input (rational function): (1/((x-1)*(x+1)))
+Output (denominator): (x - 1)*(x + 1)
+Conditions: (x - 1)*(x + 1) ≠ 0
+-/
+#guard_msgs (info, substring := true) in
+#cas [denominator] (1/((x-1)*(x+1)))
 
 /--
 info: #cas [cancel]

@@ -19,17 +19,17 @@ tutorials = ["first-hour", "proving"]
 : gives the limit as ‹x› tends to $-\infty$, with the filter `atBot`.
 :::
 
-`limit` computes a limit and proves it as a `Filter.Tendsto` statement, which is how Mathlib states limits. A statement `Tendsto f l (𝓝 L)` says that $f$ tends to $L$ along the filter `l`, which is `𝓝 a` for $x \to a$, `𝓝[≠] a` for $x \to a$ with $x \ne a$, `𝓝[>] a` and `𝓝[<] a` from the right and from the left, and `atTop` and `atBot` for $x \to \infty$ and $x \to -\infty$. Where the expression is defined, the answer is simple: the limit is its value. The interesting case is a quotient whose denominator vanishes. There SymLean does what you would do by hand with l’Hôpital’s rule. It takes the first derivatives of the numerator and the denominator that don’t vanish, and their values have to be exact rational numbers.
+`limit` computes a limit and proves it as a `Filter.Tendsto` statement, which is how Mathlib states limits. A statement `Tendsto f l (𝓝 L)` says that $f$ tends to $L$ along the filter `l`, which is `𝓝 a` for $x \to a$, `𝓝[≠] a` for $x \to a$ with $x \ne a$, `𝓝[>] a` and `𝓝[<] a` from the right and from the left, and `atTop` and `atBot` for $x \to \infty$ and $x \to -\infty$. Where the expression is defined, the answer is simple: the limit is its value. The interesting case is a quotient whose denominator vanishes. There SymLean compares the first terms of the Taylor expansions of the numerator and the denominator, which is l’Hôpital’s rule applied as often as needed. The coefficients have to be exact rational numbers.
 
 At $\pm\infty$ the expression is rewritten in $t = 1/x$ and expanded at $t = 0$. Expressions with `exp`, `log`, `sqrt`, `atan`, `π` or `e` first go through a comparison of growth rates, and when that comparison proves the limit, the label of the answer says “limit from the dominant term”.
 
 ## Details and Options
 
 - At a point where ‹e› is valid, the limit is the value $L$ and the theorem is `Tendsto (fun x ↦ e) (𝓝 a) (𝓝 L)`. The theorem can leave $L$ as ‹e› at ‹a›: under Scope it has `√(1 / 10000)` where the report prints `1/100`.
-- For a quotient `g / h` with $h(a) = 0$, the theorem is `Tendsto (fun x ↦ g / h) (𝓝[≠] a) (𝓝 L)`. The derivatives of $g$ and $h$ at $a$ must have exact rational values. Exact values are known for `sin`, `cos`, `exp`, `atan` and `asin` at the argument 0, for `log` at the argument 1, and for square roots of rational squares. The first derivative of $h$ that does not vanish at $a$ must have order at most 12.
+- For a quotient `g / h` with $h(a) = 0$, the theorem is `Tendsto (fun x ↦ g / h) (𝓝[≠] a) (𝓝 L)`. Both $g$ and $h$ need a Taylor expansion at $a$ with rational coefficients, as in [[series]]: `sin`, `cos`, `exp`, `atan` and `asin` at the argument 0, `log` at the argument 1, square roots at squares of positive rationals, and real powers with the base 1. The denominator may vanish to order at most 12.
 - At a pole the theorem has `atTop` or `atBot` in place of `𝓝 L`, for the limits $\infty$ and $-\infty$. At a pole of odd order the two sides differ, the answer is `Indeterminate`, and the theorem is the conjunction of the two one-sided limits.
 - The point ‹a› is a closed expression with a rational value, built from integers, fractions and decimals by `+`, `-`, `*`, `/` and integer powers, such as `1/10000`, `-1/2` or `0.25`. A function value such as `sqrt 4` is refused, even when its value is rational, and so is `π`.
-- ‹e› uses the functions of [[derive]]. The domain checker certifies that ‹e›, or the numerator and the denominator of a quotient, are defined at ‹a›, and the proof extends this to a neighborhood of ‹a›.
+- ‹e› uses the functions of [[derive]]. Where the limit is a value, the domain checker certifies that ‹e› is defined at ‹a›.
 - There are no options. In a proof, [[cas]] proves these limits as goals, with all six filters.
 
 ## Examples
@@ -60,7 +60,7 @@ A one-sided infinite limit:
 
 ### Scope
 
-A quotient whose denominator vanishes. The first derivatives that do not vanish give the limit. They have order 1 in the first example and order 2 in the second:
+A quotient whose denominator vanishes. The first terms that do not vanish give the limit. They have order 1 in the first example and order 2 in the second:
 
 ```lean
 #cas [limit x → 1] ((x^2 - 1) / (x - 1))
@@ -182,10 +182,18 @@ $\sin(1/x)$ is not defined at 0, and it has no limit there. For a quotient whose
 
 ---
 
-Away from 0, $1/(x + x/x)$ is $1/(x + 1)$, but `x / x` is not valid at 0, so the domain checker refuses the denominator:
+Away from 0, $1/(x + x/x)$ is $1/(x + 1)$, but the denominator of `x / x` vanishes at 0, so it has no expansion there, and the message says so:
 
 ```lean error
 #cas [limit x → 0] (1 / (x + x / x))
+```
+
+---
+
+A denominator with a corner has no expansion. The two one-sided limits here are $1$ and $-1$, and the command stops with the reason:
+
+```lean error
+#cas [limit x → 0] (x / abs x)
 ```
 
 ---

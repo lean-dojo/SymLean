@@ -254,7 +254,8 @@ theorem mvPolyVal_add {n : Nat} (x : ℝ^n)
     mvPolyVal x (mvAdd p q) = mvPolyVal x p + mvPolyVal x q := by
   simp [mvAdd, mvPolyVal_normalize, mvPolyVal_append]
 
-private theorem mvPolyVal_neg {n : Nat} (x : ℝ^n) :
+/-- Negating every coefficient negates the value. -/
+theorem mvPolyVal_neg {n : Nat} (x : ℝ^n) :
     ∀ p : MvPoly n, mvPolyVal x (mvNeg p) = -mvPolyVal x p := by
   intro p
   induction p with
@@ -310,14 +311,50 @@ theorem mvPolyVal_mulPoly {n : Nat} (x : ℝ^n)
         mvPolyVal_flatMap_mul, ih]
       ring
 
+/-- `mvPowMul p q k` has the value of `p ^ k * q`. -/
+theorem mvPolyVal_powMul {n : Nat} (x : ℝ^n) (p q : MvPoly n) (k : Nat) :
+    mvPolyVal x (mvPowMul p q k) = mvPolyVal x p ^ k * mvPolyVal x q := by
+  induction k with
+  | zero => simp [mvPowMul]
+  | succ k ih => rw [mvPowMul, mvPolyVal_mulPoly, ih, pow_succ', mul_assoc]
+
+/-- `mvPowSquaring` with enough fuel computes the power: `mvPowSquaring p fuel k` has the value
+of `p` to the power `k` for every `k < 2 ^ fuel`. -/
+theorem mvPolyVal_powSquaring {n : Nat} (x : ℝ^n) (p : MvPoly n) :
+    ∀ fuel k : Nat, k < 2 ^ fuel → mvPolyVal x (mvPowSquaring p fuel k) = mvPolyVal x p ^ k := by
+  have hone : mvPolyVal x (mvPolyOne n) = 1 := by
+    simp [mvPolyOne, mvPolyVal, mvTermVal, mvMonomialVal, mvOne]
+  intro fuel
+  induction fuel with
+  | zero =>
+      intro k hk
+      obtain rfl : k = 0 := by omega
+      simpa [mvPowSquaring] using hone
+  | succ fuel ih =>
+      intro k hk
+      have half := ih (k / 2) (by omega)
+      dsimp only [mvPowSquaring]
+      split_ifs with hzero hsmall heven
+      · rw [hone, hzero, pow_zero]
+      · rw [mvPolyVal_mulPoly, half, ← pow_add]
+        congr 1
+        omega
+      · rw [mvPolyVal_mulPoly, mvPolyVal_mulPoly, half, ← pow_add, ← pow_succ']
+        congr 1
+        omega
+      · rw [mvPolyVal_powMul, half, ← pow_add]
+        congr 1
+        omega
+
 /-- Sparse polynomial powers preserve real evaluation. -/
 theorem mvPolyVal_powPoly {n : Nat} (x : ℝ^n)
     (p : MvPoly n) :
     ∀ k : Nat, mvPolyVal x (mvPowPoly p k) = mvPolyVal x p ^ k := by
   intro k
-  induction k with
-  | zero => simp [mvPowPoly, mvPolyVal, mvTermVal, mvMonomialVal, mvOne]
-  | succ k ih => rw [mvPowPoly, mvPolyVal_mulPoly, ih, pow_succ']
+  unfold mvPowPoly
+  split
+  · simp [mvPolyVal_normalize, mvPolyVal, mvTermVal, mvMonomialVal_pow, mul_pow]
+  · exact mvPolyVal_powSquaring x p _ k Nat.lt_log2_self
 
 private theorem mvMonomialVal_one {n : Nat} (x : ℝ^n) :
     mvMonomialVal x (mvOne n) = 1 := by

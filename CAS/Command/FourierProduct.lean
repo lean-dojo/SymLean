@@ -737,7 +737,7 @@ def logProduct (ref : Syntax) (x n : TSyntax `ident) (input : Syntax) : CommandE
       if a != 0 then
         let h := mkIdent (Name.mkSimple s!"hq{rateFacts.size}")
         rateFacts := rateFacts.push h
-        rateHaves ← `(tactic| (have $h:ident : ($(← ratSyntax a) : ℚ) ≠ 0 := by norm_num
+        rateHaves ← `(tactic| (obtain $h:ident : ($(← ratSyntax a) : ℚ) ≠ 0 := by norm_num
                                $rateHaves:tactic))
     let hfTac ← decomposition x (mkIdent ``FourierProduct.evalL)
       (mkIdent ``FourierProduct.PTerm.eval) (← sinPowInstances xT degree)
@@ -768,7 +768,7 @@ def logProduct (ref : Syntax) (x n : TSyntax `ident) (input : Syntax) : CommandE
       let ne ← `(term| (‹¬ $nT = $mT›))
       facts := facts.push ne
       let fact ← `(term| sub_ne_zero.mpr (by exact_mod_cast $ne))
-      generic ← `(tactic| (have $h':ident : ($nT : ℝ) - $mT ≠ 0 := $fact
+      generic ← `(tactic| (obtain $h':ident : ($nT : ℝ) - $mT ≠ 0 := $fact
                            $generic:tactic))
     let hn0 ← `(term| hn0)
     let genericUnfold ← unfold (facts.push hn0)
@@ -790,14 +790,14 @@ def logProduct (ref : Syntax) (x n : TSyntax `ident) (input : Syntax) : CommandE
     let sinBranch ← branch (← `(hs $nT))
     let meanBranch ← `(tactic| (rw [h₀]; $specialUnfold:tactic; $close:tactic))
     let proofT ← `(by
-      have hf : ∀ $x:ident, $fT $xT = FourierProduct.evalL $D $xT := by $hfTac:tactic
+      obtain hf : ∀ $x:ident, $fT $xT = FourierProduct.evalL $D $xT := by $hfTac:tactic
       $rateHaves:tactic
       obtain ⟨h₀, hc, hs⟩ := FourierProduct.fourier_of_eq $D hf
       refine ⟨?_, fun $n:ident hn ↦ ?_, fun $n:ident hn ↦ ?_⟩
       · $meanBranch:tactic
-      · have hn0 : $nT ≠ 0 := Nat.pos_iff_ne_zero.mp hn
+      · obtain hn0 : $nT ≠ 0 := Nat.pos_iff_ne_zero.mp hn
         $cosBranch:tactic
-      · have hn0 : $nT ≠ 0 := Nat.pos_iff_ne_zero.mp hn
+      · obtain hn0 : $nT ≠ 0 := Nat.pos_iff_ne_zero.mp hn
         $sinBranch:tactic)
     refuseOnFailure m!"fourier: the coefficients of this function could not be proved"
       (finish "fourier" statement proofT)
@@ -907,7 +907,7 @@ def logHalf (ref : Syntax) (sine : Bool) (x n : TSyntax `ident) (Lstx : TSyntax 
     for a in rates do
       let h := mkIdent (Name.mkSimple s!"hq{rateFacts.size}")
       rateFacts := rateFacts.push h
-      rateHaves ← `(tactic| (have $h:ident : ($(← ratSyntax a) : ℚ) ≠ 0 := by norm_num
+      rateHaves ← `(tactic| (obtain $h:ident : ($(← ratSyntax a) : ℚ) ≠ 0 := by norm_num
                              $rateHaves:tactic))
     let lemmas : Array (TSyntax ``Lean.Parser.Tactic.simpLemma) ← rateFacts.mapM
       fun t ↦ `(Lean.Parser.Tactic.simpLemma| $t:term)
@@ -922,11 +922,11 @@ def logHalf (ref : Syntax) (sine : Bool) (x n : TSyntax `ident) (Lstx : TSyntax 
       (mkIdent ``FourierProduct.HTerm.eval) #[]
     let pick ← if sine then `(term| (h hb hs hc).2) else `(term| (h hb hs hc).1)
     let seriesTac ← `(tactic| (
-        have hb : $bT ≠ 0 := by positivity
-        have hs : Real.sin ($bT * $LT) = 0 := by
+        obtain hb : $bT ≠ 0 := by positivity
+        obtain hs : Real.sin ($bT * $LT) = 0 := by
           rw [show $bT * $LT = ($nT : ℝ) * Real.pi by ring]
           exact Real.sin_nat_mul_pi $nT
-        have hc : Real.cos ($bT * $LT) = (-1) ^ $nT := by
+        obtain hc : Real.cos ($bT * $LT) = (-1) ^ $nT := by
           rw [show $bT * $LT = ($nT : ℝ) * Real.pi by ring]
           exact Real.cos_nat_mul_pi $nT
         rw [$pick:term]
@@ -934,14 +934,14 @@ def logHalf (ref : Syntax) (sine : Bool) (x n : TSyntax `ident) (Lstx : TSyntax 
         $close:tactic))
     let proofT ← if sine then
         `(by
-          have hf : ∀ $x:ident, $fT $xT = FourierProduct.hEvalL $D $xT := by $hfTac:tactic
+          obtain hf : ∀ $x:ident, $fT $xT = FourierProduct.hEvalL $D $xT := by $hfTac:tactic
           $rateHaves:tactic
           obtain ⟨-, h⟩ := FourierProduct.half_of_eq $D hf $LT
           intro $n:ident hn
           $seriesTac:tactic)
       else
         `(by
-          have hf : ∀ $x:ident, $fT $xT = FourierProduct.hEvalL $D $xT := by $hfTac:tactic
+          obtain hf : ∀ $x:ident, $fT $xT = FourierProduct.hEvalL $D $xT := by $hfTac:tactic
           $rateHaves:tactic
           obtain ⟨h₀, h⟩ := FourierProduct.half_of_eq $D hf $LT
           refine ⟨?_, fun $n:ident hn ↦ ?_⟩

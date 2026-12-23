@@ -2,7 +2,7 @@
 # Released under Apache 2.0 license as described in the file LICENSE.
 """Tests of the Python programs alone: the computations Lean does not check step by step, and
 the answer lines. Every task runs end to end, through Lean, in tests/oracle/Oracles.lean, the
-edge cases of the numerical searches in tests/oracle/EdgeCases.lean, and the trust boundary is
+edge cases with SymPy and FLINT in tests/oracle/EdgeCases.lean, and the trust boundary is
 tested in tests/oracle/Refusals.lean. Run with
 `python3 -m pytest -q -p no:cacheprovider oracle`.
 """
@@ -36,6 +36,21 @@ def test_tracked_groebner_cofactors():
     for g, cofactors in oracle._tracked_groebner(generators, [x, y]):
         assert sp.expand(g.as_expr() - sum(c.as_expr() * f.as_expr()
                                            for c, f in zip(cofactors, generators))) == 0
+
+
+def test_groebner_in_one_variable():
+    # SymPy takes python-flint's ground types when it is installed, and its polynomials in one
+    # variable are then another class than those in several.
+    sp = pytest.importorskip("sympy")
+    (x,) = oracle.V("v0")
+    generators = [sp.Poly(x ** 2 - 1, x, domain="QQ"), sp.Poly(x ** 3 - 1, x, domain="QQ")]
+    ((g, cofactors),) = oracle._tracked_groebner(generators, [x])
+    assert g.as_expr() == x - 1
+    assert sp.expand(g.as_expr() - sum(c.as_expr() * f.as_expr()
+                                       for c, f in zip(cofactors, generators))) == 0
+    target = sp.Poly(x ** 2 - 1, x, domain="QQ")
+    k, (c,) = oracle._membership_cofactors(target, [sp.Poly(x - 1, x, domain="QQ")], [x], 1)
+    assert k == 1 and sp.expand(c.as_expr() * (x - 1) - (x ** 2 - 1)) == 0
 
 
 def test_membership_cofactors():
@@ -225,6 +240,64 @@ def test_flint_real_roots_at_any_precision(capsys):
     roots = oracle.FlintBackend()._real_roots(
         flint.fmpq_poly([flint.fmpq(1, 10 ** 40), 0, 1]), 10)
     assert roots == []
+
+
+FLINT_INTEGRALS = [
+    ("sqrt( ( 1 + ( v0 ** 2 ) ) )", "0", "3"), ("sqrt( v0 )", "0", "1"), ("sqrt( v0 )", "1", "2"),
+    ("sqrt( ( 1 - ( v0 ** 2 ) ) )", "0", "9/10"), ("asin( v0 )", "0", "9/10"),
+    ("acos( v0 )", "-1/2", "9/10"), ("atan( ( 3 * v0 ) )", "-1", "2"), ("log( v0 )", "1/10", "2"),
+    ("( v0 ** ( 3 / 2 ) )", "0", "2"), ("Abs( ( v0 - ( 1 / 3 ) ) )", "0", "1"),
+    ("exp( ( v0 * sqrt( v0 ) ) )", "0", "1"), ("( 1 / ( 1 + ( v0 ** 2 ) ) )", "0", "5")]
+
+
+@pytest.mark.parametrize("text, lower, upper", FLINT_INTEGRALS)
+def test_flint_integrals_of_functions_with_branch_points(capsys, text, lower, upper):
+    pytest.importorskip("flint")
+    mpmath = pytest.importorskip("mpmath")
+    sp = pytest.importorskip("sympy")
+    (v0,) = oracle.V("v0")
+    f = oracle.read(text, ["v0"])
+    (value,) = payload_values(answer_lines(capsys, lambda: oracle.FlintBackend().nintegrate(
+        f, v0, lower, upper, 10)), "value")
+    with mpmath.workdps(30):
+        g = sp.lambdify(v0, f, "mpmath")
+        ends = [mpmath.mpf(Fraction(e).numerator) / Fraction(e).denominator
+                for e in (lower, "1/3", upper)]
+        if not ends[0] < ends[1] < ends[2]:
+            ends = [ends[0], ends[2]]
+        expected = mpmath.quad(g, ends)
+        assert abs(mpmath.mpf(value.numerator) / value.denominator - expected) < 1e-9
+
+
+def test_places_do_not_depend_on_the_size(capsys):
+    # Every answer has its places after the point, however large the value is.
+    pytest.importorskip("flint")
+    (v0,) = oracle.V("v0")
+    big = 2 * 10 ** 30
+    f = oracle.read(f"( ( v0 ** 2 ) - {big} )", ["v0"])
+    rows = [[0, 2], [10 ** 30, 0]]
+    for backend in (oracle.SympyBackend(), oracle.FlintBackend()):
+        for lines, key in (
+                (answer_lines(capsys, lambda: backend.nroots(f, v0, 10)), "root"),
+                (answer_lines(capsys, lambda: backend.eigenvalues(rows, 10)), "eigenvalue")):
+            low, high = payload_values(lines, key)
+            assert low == -high
+            unit = Fraction(1, 10 ** 10)
+            assert (high - unit) ** 2 < big < (high + unit) ** 2
+        (value,) = payload_values(answer_lines(capsys, lambda: backend.nintegrate(
+            oracle.read("exp( v0 )", ["v0"]), v0, "0", "20", 10)), "value")
+        assert abs(value - Fraction("485165194.4097902779691068")) < Fraction(1, 10 ** 9)
+    root, = sympy_roots(capsys, "( sqrt( v0 ) - 1234567 )", "0", "10000000000000")
+    assert root == 1234567 ** 2
+
+
+def test_an_integral_without_a_finite_value(capsys):
+    pytest.importorskip("flint")
+    (v0,) = oracle.V("v0")
+    f = oracle.read("( 1 / v0 )", ["v0"])
+    for backend in (oracle.SympyBackend(), oracle.FlintBackend()):
+        (line,) = answer_lines(capsys, lambda: backend.nintegrate(f, v0, "-1", "1", 10))
+        assert line.startswith("@@ unsupported "), line
 
 
 def total(terms, gs, n):

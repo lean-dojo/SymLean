@@ -71,6 +71,20 @@ def firstSignChange? (p : DigitsEval.Precision) (expr : Verified.Expr (Fin 1)) (
     | none => pure ()
   return none
 
+/-- Why `firstSignChange?` found nothing on `[a, b]`: the ends where the enclosure of `expr`
+contains `0`, so that a root there has no sign on one of its sides, or no such end. -/
+def noSignChange (p : DigitsEval.Precision) (expr : Verified.Expr (Fin 1)) (a b : ℚ) : String :=
+  let nearZero (q : ℚ) : Bool := match Verified.Expr.valueOn p expr (.const q) with
+    | some I => I.lo ≤ 0 && 0 ≤ I.hi
+    | none => false
+  let search := s!"no sign change of the expression at 65 equally spaced points of [{a}, {b}]"
+  match [a, b].filter nearZero with
+  | [] => search ++ "; a root of even multiplicity, or two roots closer than the sample spacing, \
+      has no certificate here"
+  | ends => search ++ s!", and its value at {" and at ".intercalate (ends.map toString)} is 0 or \
+      too close to 0 for a sign; the certificate of a root needs a sign on both sides of it, so \
+      give an interval with the root inside"
+
 /-- Narrow `[a, b]`, where `expr` has the sign `sa` at `a` and the opposite sign at `b`, toward
 width `width`, choosing points with a known sign near the midpoint. The result may be wider
 when no nearby point has a known sign; the caller checks the width. -/
@@ -146,9 +160,7 @@ def logFindRoot (ref : Syntax) (digits : Nat) (coordinate : TSyntax `ident) (aSt
   let (reified, expr) ← Series.parseUnivariate coordinate function
   let p := DigitsEval.precisionFor (digits + 10)
   let some (a', b', sa) := firstSignChange? p expr a b
-    | throwErrorAt input "findRoot: no sign change of the expression at 65 equally spaced \
-        points of [{a}, {b}]; a root of even multiplicity, or two roots closer than the sample \
-        spacing, has no certificate here"
+    | throwErrorAt input "findRoot: {noSignChange p expr a b}"
   let ε : ℚ := 1 / 10 ^ digits
   let (lo, hi) := bisect p expr a' b' sa (ε / 10)
   unless hi - lo ≤ ε / 10 do

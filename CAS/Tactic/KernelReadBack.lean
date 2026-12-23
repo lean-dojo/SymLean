@@ -25,7 +25,8 @@ compiled code, and certify the statement built from it by one kernel-checked dec
 * `kernelWhnf` reduces a closed term with the kernel's evaluator;
 * `readBackExpression`, `readBackList`, `readBackRun`, and `readBackRequirements` evaluate a
   checked value in one kernel reduction through `Verified.Expr.Serial` and decode the result in
-  compiled code;
+  compiled code; `readBackExpression` reads an explicit constructor tree without the kernel
+  (`explicitExpression?`);
 * `quoteNatExpression` and `quoteNatList` quote the decoded data back as terms over a `Fin`
   index type;
 * `decideByKernel` certifies a decidable statement as `decide +kernel` does, so that the kernel,
@@ -137,8 +138,59 @@ def readBackPair (atomIndex expr side : Expr) :
     | throwError "checked normalization produced an unreadable serialized result"
   return result
 
-/-- Evaluate a checked expression `expr : Verified.Expr (Fin m)` in one kernel reduction. -/
+/-- The data of a quoted checked expression over `Fin m`, for a numeral `m`, that is an explicit
+constructor tree with literal constants, exponents and variables; `none` for any other term. -/
+partial def explicitExpression? (expression : Expr) : Option (Verified.Expr Nat) :=
+  let expression := expression.consumeMData
+  let natural (term : Expr) : Option Nat :=
+    let term := term.consumeMData
+    term.rawNatLit? <|> term.nat?
+  let integer (term : Expr) : Option Int := term.consumeMData.int?
+  match expression with
+  | .app (.const name _) _ =>
+      if name == ``Verified.Expr.pi then some .pi
+      else if name == ``Verified.Expr.e then some .e
+      else none
+  | .app (.app (.const name _) index) a =>
+      if name == ``Verified.Expr.nat then .nat <$> natural a
+      else if name == ``Verified.Expr.int then .int <$> integer a
+      else if name == ``Verified.Expr.var then do
+        let bound ← natural (← index.consumeMData.app1? ``Fin)
+        let (_, literal, _) ← a.consumeMData.app3? ``OfNat.ofNat
+        let position ← natural literal
+        guard (position < bound)
+        return .var position
+      else if name == ``Verified.Expr.neg then .neg <$> explicitExpression? a
+      else if name == ``Verified.Expr.sin then .sin <$> explicitExpression? a
+      else if name == ``Verified.Expr.cos then .cos <$> explicitExpression? a
+      else if name == ``Verified.Expr.atan then .atan <$> explicitExpression? a
+      else if name == ``Verified.Expr.asin then .asin <$> explicitExpression? a
+      else if name == ``Verified.Expr.acos then .acos <$> explicitExpression? a
+      else if name == ``Verified.Expr.exp then .exp <$> explicitExpression? a
+      else if name == ``Verified.Expr.log then .log <$> explicitExpression? a
+      else if name == ``Verified.Expr.sqrt then .sqrt <$> explicitExpression? a
+      else none
+  | .app (.app (.app (.const name _) _) a) b =>
+      if name == ``Verified.Expr.rat then .rat <$> integer a <*> natural b
+      else if name == ``Verified.Expr.pow then .pow <$> explicitExpression? a <*> natural b
+      else if name == ``Verified.Expr.add then
+        .add <$> explicitExpression? a <*> explicitExpression? b
+      else if name == ``Verified.Expr.mul then
+        .mul <$> explicitExpression? a <*> explicitExpression? b
+      else if name == ``Verified.Expr.sub then
+        .sub <$> explicitExpression? a <*> explicitExpression? b
+      else if name == ``Verified.Expr.div then
+        .div <$> explicitExpression? a <*> explicitExpression? b
+      else if name == ``Verified.Expr.rpow then
+        .rpow <$> explicitExpression? a <*> explicitExpression? b
+      else none
+  | _ => none
+
+/-- The data of a checked expression `expr : Verified.Expr (Fin m)`: read off an explicit
+constructor tree (`explicitExpression?`), evaluated in one kernel reduction otherwise. -/
 def readBackExpression (atomIndex expr : Expr) : MetaM (Verified.Expr Nat) := do
+  if let some data := explicitExpression? expr then
+    return data
   let nil ← mkAppOptM ``List.nil #[some (mkApp (mkConst ``Verified.Expr [Level.zero]) atomIndex)]
   return (← readBackPair atomIndex expr nil).1
 

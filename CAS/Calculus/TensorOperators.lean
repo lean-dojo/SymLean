@@ -28,7 +28,8 @@ operators with analytic derivatives.
 * `dotProduct`, `frobeniusInnerProduct`: the dot product of two vectors and the Frobenius inner
   product of two square tensors.
 * `tensorDivergence`: the row-wise divergence `∑ⱼ ∂ⱼ Aᵢⱼ` of continuum mechanics.
-* `vectorLaplacian`: the viscous term of the Stokes and Navier–Stokes residuals.
+* `vectorLaplacian`: the componentwise Laplacian `Δu`, which enters the Stokes and Navier–Stokes
+  residuals as the viscous term `-ν Δu`.
 
 ## Main results
 
@@ -105,7 +106,8 @@ def tensorDivergence {n : Nat} (A : Fin n → Fin n → Verified.Expr (Fin n)) :
 
 /-- Componentwise symbolic vector Laplacian `Δu`.
 
-This is the viscous term of the stationary Stokes and Navier–Stokes residuals. -/
+The viscous term of the stationary Stokes and Navier–Stokes residuals is `-ν Δu`, with the
+viscosity `ν`. -/
 def vectorLaplacian {n : Nat} (u : Fin n → Verified.Expr (Fin n)) : Fin n → Verified.Expr (Fin n) :=
   fun i ↦ Verified.Expr.closedLaplacian (u i)
 

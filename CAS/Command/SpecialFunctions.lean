@@ -70,6 +70,14 @@ def quoteRat (q : ℚ) : MetaM Lean.Expr := do
   if q.den = 1 then return numerator
   mkAppM ``HDiv.hDiv #[numerator, ← mkNumeral ratType q.den]
 
+/-- A list of rationals as a term of type `List ℚ`. -/
+def quoteRats (values : List ℚ) : MetaM Lean.Expr := do
+  mkListLit (mkConst ``Rat) (← values.mapM quoteRat)
+
+/-- The rational `((q : ℚ) : ℝ)`. -/
+def ratCast (q : ℚ) : MetaM Lean.Expr := do
+  mkAppOptM ``Rat.cast #[some (mkConst ``Real), none, some (← quoteRat q)]
+
 /-- The value of the closed calculator expression `stx`, an argument of the mode `command`, by
 `Arguments.rationalValue`: `notRational` when it is not a rational expression or its evaluation
 divides by zero, and `tooLarge` when its evaluation meets a literal, or would form a number, with
@@ -302,7 +310,7 @@ def logLegendreValue (ref : Syntax) (digits : Option Nat) (n : Nat) (argument in
       | none => pure (← `($lhs = ($vTerm : ℝ)), valueProof)
       | some outcome => pure (← `($lhs = ($vTerm : ℝ) ∧ $(← boundsSyntax lhs outcome)),
           ← `(by
-            have hV : $lhs = ($vTerm : ℝ) := $valueProof
+            obtain hV : $lhs = ($vTerm : ℝ) := $valueProof
             exact ⟨hV, by rw [hV] <;> norm_num⟩))
     let proposition ← Term.elabTerm statement none
     let proof ← Term.withoutErrToSorry <| Term.elabTerm proofSyntax (some proposition)

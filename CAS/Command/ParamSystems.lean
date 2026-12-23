@@ -159,8 +159,8 @@ private def genericUnknown (paramIdent : TSyntax `ident) (xi : TSyntax `term)
   let ha : TSyntax `term := ⟨(mkIdent (Name.mkSimple s!"ha{i}")).raw⟩
   let ℓgN' ← poly (Dense.mul (Dense.scale ℓ g) N')
   let backward ← if constantDenominator then
-      `(tactic| have $hx : $xi * $DT = $(← poly N) := by linear_combination ($DT) * $ha)
-    else `(tactic| have $hx : $xi * $DT = $(← poly N) := by
+      `(tactic| obtain $hx : $xi * $DT = $(← poly N) := by linear_combination ($DT) * $ha)
+    else `(tactic| obtain $hx : $xi * $DT = $(← poly N) := by
         linear_combination ($DT) * $ha + ($ℓgN') * (mul_inv_cancel₀ $hden))
   pure (answer, forward, backward, (N', D'))
 

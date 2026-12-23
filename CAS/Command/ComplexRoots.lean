@@ -211,7 +211,7 @@ private def logGaussianRoots (ref : Syntax) (z : TSyntax `ident) (input : Syntax
       rules := rules.push (← `(Lean.Parser.Tactic.rwRule| pow_eq_zero_iff (by norm_num)))
       rules := rules.push (← `(Lean.Parser.Tactic.rwRule| sub_eq_zero))
     let proofT ← `(fun $z:ident ↦ by
-      have $factorization:ident : $product * ($(← ratSyntax lead) : ℂ) = $poly := by
+      obtain $factorization:ident : $product * ($(← ratSyntax lead) : ℂ) = $poly := by
         linear_combination ($(← biSyntax multiple zT)) * Complex.I_sq
       rw [← $factorization:ident, mul_eq_zero, or_iff_left (by norm_num)]
       rw [$rules,*])
@@ -336,7 +336,7 @@ def logComplexRoots (ref : Syntax) (z : TSyntax `ident) (input : Syntax) : Comma
     let complete ← `(∀ $z:ident : ℂ, $poly = 0 ↔ $zT ∈ $listT)
     let statement ← enclosuresT.foldrM (fun e acc ↦ `($e ∧ $acc)) complete
     let completeProof ← `(fun $z:ident ↦ by
-      have e : ((AlgRoot.polyC $RT).eval $zT) * $leadT = $poly := by
+      obtain e : ((AlgRoot.polyC $RT).eval $zT) * $leadT = $poly := by
         simp only [AlgRoot.polyC_cons, AlgRoot.polyC_nil, Polynomial.eval_add, Polynomial.eval_mul,
           Polynomial.eval_C, Polynomial.eval_X, Polynomial.eval_zero]
         push_cast

@@ -11,6 +11,7 @@ public import CAS.Tactic.ConditionalRewrites
 public import CAS.Tactic.GlobalBounds
 public import CAS.Tactic.NonvanishingDischarger
 public import CAS.Tactic.RealExpression
+public meta import CAS.Tactic.CompiledRun
 public meta import CAS.Tactic.ProofCarrier
 public import CAS.Polynomial.Sparse.MultivariateGcd -- shake: keep: quotes `exactQuotientExpr?`
 
@@ -54,10 +55,10 @@ term; ours is the order of the steps and the choice of finisher.
 For an equation hint `h : a = b`, `closeWithEquation` clears denominators in the goal and then
 in `h` with `field_simp`. The multiplier `m` with `goal difference = m * (a - b)` is an exact
 quotient in the sparse multivariate polynomial ring over the shared atoms: we reflect both
-differences with `RealExpression.reifyOverAtoms`, the kernel evaluates
+differences with `RealExpression.reifyOverAtoms` and evaluate
 `Polynomial.Sparse.Multivariate.exactQuotientExpr?` (division by leading terms in graded
-lexicographic order, `CAS/Polynomial/Sparse/MultivariateGcd.lean`) and
-`KernelReadBack.readBackList` reads the quotient back. We trust nothing about it:
+lexicographic order, `CAS/Polynomial/Sparse/MultivariateGcd.lean`) in compiled code, or in the
+kernel when a difference is beyond the bounds of `CompiledRun.input?`. We trust nothing about it:
 `linear_combination m * h` checks the multiplier with `ring1`, and `linarith` and `nlinarith`
 remain the fallback when the division is not exact.
 -/
@@ -325,9 +326,9 @@ The multiplier `m` with `goalLhs - goalRhs = m * (hypLhs - hypRhs)` as an ordina
 found by exact division in the sparse multivariate polynomial ring over the shared atoms of the
 four terms (every maximal subterm that is not a ring operation is an atom); `none` when a
 difference is not a polynomial in the atoms or the division is not exact. The division
-(`Polynomial.Sparse.Multivariate.exactQuotientExpr?`) runs in the kernel and its result is read
-back; nothing about it is trusted, since `linear_combination` certifies the multiplier with
-`ring1`.
+(`Polynomial.Sparse.Multivariate.exactQuotientExpr?`) runs in compiled code, or in the kernel beyond
+the bounds of `CompiledRun.input?`; nothing about it is trusted, since `linear_combination`
+certifies the multiplier with `ring1`.
 -/
 private def polynomialMultiplier? (goalLhs goalRhs hypLhs hypRhs : Expr) :
     MetaM (Option Expr) := do
@@ -337,10 +338,15 @@ private def polynomialMultiplier? (goalLhs goalRhs hypLhs hypRhs : Expr) :
     let (quotations, atoms) ←
       RealExpression.reifyOverAtoms "cas" #[] #[goalDifference, hypothesisDifference]
     let atomIndex := mkApp (mkConst ``Fin) (toExpr atoms.size)
-    let quotient ← mkAppM ``Polynomial.Sparse.Multivariate.exactQuotientExpr?
-      #[quotations[0]!, quotations[1]!]
-    let candidates ←
-      KernelReadBack.readBackList atomIndex (← mkAppM ``Option.toList #[quotient])
+    let inputs ← quotations.mapM (CompiledRun.input? atomIndex)
+    let candidates ← match atoms.size, inputs with
+      | n + 1, #[some dividend, some divisor] =>
+          pure ((Polynomial.Sparse.Multivariate.exactQuotientExpr? (CompiledRun.overFin n dividend)
+            (CompiledRun.overFin n divisor)).map CompiledRun.overNat).toList
+      | _, _ => do
+          let quotient ← mkAppM ``Polynomial.Sparse.Multivariate.exactQuotientExpr?
+            #[quotations[0]!, quotations[1]!]
+          KernelReadBack.readBackList atomIndex (← mkAppM ``Option.toList #[quotient])
     match candidates with
     | [multiplier] => some <$> realPolynomialTerm atoms multiplier
     | _ => return none

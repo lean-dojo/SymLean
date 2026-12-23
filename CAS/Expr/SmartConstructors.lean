@@ -21,7 +21,8 @@ total division, logarithm, square root, and real power.
 
 * `mkIntConst`, `mkRatConst`: the literal constructors for an integer and a rational number.
 * `mkAdd`, `mkSub`, `mkMul`, `mkDiv`, `mkNeg`, `mkPow`, `mkNatMul`, `mkCoeffMul`: the arithmetic
-  constructors.
+  constructors. `mkMul` is `mkMulNat`, `mkMulInt`, `mkMulRat`, `mkMulMul`, `mkMulNeg` or
+  `mkMulAtom`, by the head of its first factor.
 * `mkSin`, `mkCos`, `mkExp`, `mkLog`, `mkSqrt`, `mkRpow`: the elementary-function constructors.
 
 Recursive normalization is in `CAS.Expr.Simplify`; rendering and substitution have no
@@ -130,98 +131,306 @@ def mkCoeffMul {ι : Type*} (coeff expr : Verified.Expr ι) : Verified.Expr ι :
   unfold mkCoeffMul
   split <;> simp
 
+/-- The value of a natural literal. -/
+def natLit? {ι : Type*} : Verified.Expr ι → Option Nat
+  | .nat n => some n
+  | _ => none
+
+/-- The value of an integer literal `.int z`. -/
+def intLit? {ι : Type*} : Verified.Expr ι → Option Int
+  | .int z => some z
+  | _ => none
+
+/-- The value of a rational literal `.rat num den`. -/
+def ratLit? {ι : Type*} : Verified.Expr ι → Option Rat
+  | .rat num den => some (Rat.divInt num (den : Int))
+  | _ => none
+
+/-- The first of the factors `x`, `y` that `lit` reads as a literal, with the other factor. -/
+def factor? {ι : Type*} {α : Type} (lit : Verified.Expr ι → Option α) (x y : Verified.Expr ι) :
+    Option (α × Verified.Expr ι) :=
+  match lit x with
+  | some c => some (c, y)
+  | none =>
+    match lit y with
+    | some c => some (c, x)
+    | none => none
+
+/-- A literal found by `factor?` and the other factor have the product of the two factors. -/
+theorem eval_of_factor? {ι : Type*} {α : Type} {ρ : ι → ℝ} {lit : Verified.Expr ι → Option α}
+    {value : α → ℝ} (hlit : ∀ x c, lit x = some c → x.eval ρ = value c) {x y rest : Verified.Expr ι}
+    {c : α} (h : factor? lit x y = some (c, rest)) :
+    x.eval ρ * y.eval ρ = value c * rest.eval ρ := by
+  unfold factor? at h
+  split at h
+  · next hx =>
+    simp only [Option.some.injEq, Prod.mk.injEq] at h
+    rw [hlit _ _ hx, h.1, h.2]
+  · split at h
+    · next hy =>
+      simp only [Option.some.injEq, Prod.mk.injEq] at h
+      rw [hlit _ _ hy, h.1, h.2, mul_comm]
+    · simp at h
+
+/-- `eval_of_factor?` for natural literals. -/
+theorem eval_of_natFactor {ι : Type*} {ρ : ι → ℝ} {x y rest : Verified.Expr ι} {n : Nat}
+    (h : factor? natLit? x y = some (n, rest)) : x.eval ρ * y.eval ρ = n * rest.eval ρ :=
+  eval_of_factor? (value := fun n : Nat ↦ (n : ℝ))
+    (fun x _ hx ↦ by cases x <;> simp_all [natLit?]) h
+
+/-- `eval_of_factor?` for rational literals. -/
+theorem eval_of_ratFactor {ι : Type*} {ρ : ι → ℝ} {x y rest : Verified.Expr ι} {q : Rat}
+    (h : factor? ratLit? x y = some (q, rest)) : x.eval ρ * y.eval ρ = q * rest.eval ρ :=
+  eval_of_factor? (value := fun q : Rat ↦ (q : ℝ))
+    (fun x _ hx ↦ by
+      cases x <;> simp only [ratLit?, Option.some.injEq, reduceCtorEq] at hx
+      simp [← hx, Rat.divInt_eq_div]) h
+
+/-- A rational literal among the factors `x`, `y`, else a natural one, else an integer one, as a
+rational number, with the other factor. -/
+def literalFactor? {ι : Type*} (x y : Verified.Expr ι) : Option (Rat × Verified.Expr ι) :=
+  match factor? ratLit? x y with
+  | some factor => some factor
+  | none =>
+    match factor? natLit? x y with
+    | some (n, rest) => some ((n : Rat), rest)
+    | none =>
+      match factor? intLit? x y with
+      | some (z, rest) => some ((z : Rat), rest)
+      | none => none
+
+/-- `eval_of_factor?` for `literalFactor?`. -/
+theorem eval_of_literalFactor {ι : Type*} {ρ : ι → ℝ} {x y rest : Verified.Expr ι} {q : Rat}
+    (h : literalFactor? x y = some (q, rest)) : x.eval ρ * y.eval ρ = q * rest.eval ρ := by
+  unfold literalFactor? at h
+  split at h
+  · next hf =>
+    obtain rfl := Option.some.inj h
+    exact eval_of_ratFactor hf
+  · split at h
+    · next hf =>
+      simp only [Option.some.injEq, Prod.mk.injEq] at h
+      simpa [← h.1, ← h.2] using eval_of_natFactor hf
+    · split at h
+      · next hf =>
+        simp only [Option.some.injEq, Prod.mk.injEq] at h
+        simpa [← h.1, ← h.2] using eval_of_factor? (value := fun z : Int ↦ (z : ℝ))
+          (fun x _ hx ↦ by cases x <;> simp_all [intLit?]) hf
+      · simp at h
+
+/-- Whether an expression is the literal `1`. -/
+def isOne {ι : Type*} : Verified.Expr ι → Bool
+  | .nat 1 => true
+  | .int 1 => true
+  | _ => false
+
+/-- The literal `1` evaluates to `1`. -/
+theorem eval_of_isOne {ι : Type*} {ρ : ι → ℝ} {x : Verified.Expr ι} (h : isOne x = true) :
+    x.eval ρ = 1 := by
+  unfold isOne at h
+  split at h <;> simp_all
+
+/-- `mkMul (.nat m) b`. -/
+def mkMulNat {ι : Type*} (m : Nat) (b : Verified.Expr ι) : Verified.Expr ι :=
+  if m = 0 then .nat 0
+  else if m = 1 then
+    match b with
+    | .int 0 => .nat 0
+    | _ => b
+  else
+    match b with
+    | .nat n => .nat (m * n)
+    | .int z => mkIntConst ((m : Int) * z)
+    | .rat num den => mkRatConst ((m : Rat) * Rat.divInt num (den : Int))
+    | .mul x y =>
+      match factor? ratLit? x y with
+      | some (q, rest) => mkCoeffMul (mkRatConst ((m : Rat) * q)) rest
+      | none =>
+        match factor? natLit? x y with
+        | some (n, rest) => mkNatMul (m * n) rest
+        | none => .mul (.nat m) b
+    | .neg c => if isOne c then .neg (.nat m) else .mul (.nat m) b
+    | _ => .mul (.nat m) b
+
+/-- `mkMulNat m b` evaluates to `m * b`. -/
+theorem eval_mkMulNat {ι : Type*} (ρ : ι → ℝ) (m : Nat) (b : Verified.Expr ι) :
+    (mkMulNat m b).eval ρ = (m : ℝ) * b.eval ρ := by
+  unfold mkMulNat
+  repeat' split
+  all_goals subst_vars
+  all_goals first
+    | (next h => simp [eval_of_ratFactor h, mul_assoc])
+    | (next h => simp [eval_of_natFactor h, mul_assoc])
+    | (next h => simp [eval_of_isOne h])
+    | simp
+
+/-- `mkMul (.int z) b`. -/
+def mkMulInt {ι : Type*} (z : Int) (b : Verified.Expr ι) : Verified.Expr ι :=
+  if z = 0 then .nat 0
+  else if z = 1 then
+    match b with
+    | .nat 1 => .int 1
+    | .int 0 => .nat 0
+    | _ => b
+  else
+    match b with
+    | .nat n => if n = 1 then .int z else mkIntConst (z * (n : Int))
+    | .int w => if w = 0 then .nat 0 else .int (z * w)
+    | .rat num den => mkRatConst ((z : Rat) * Rat.divInt num (den : Int))
+    | .mul x y =>
+      match factor? ratLit? x y with
+      | some (q, rest) => mkCoeffMul (mkRatConst ((z : Rat) * q)) rest
+      | none => if z = -1 then .neg b else .mul (.int z) b
+    | .neg c => if isOne c then .neg (.int z) else if z = -1 then .neg b else .mul (.int z) b
+    | _ => if z = -1 then .neg b else .mul (.int z) b
+
+/-- `mkMulInt z b` evaluates to `z * b`. -/
+theorem eval_mkMulInt {ι : Type*} (ρ : ι → ℝ) (z : Int) (b : Verified.Expr ι) :
+    (mkMulInt z b).eval ρ = (z : ℝ) * b.eval ρ := by
+  unfold mkMulInt
+  repeat' split
+  all_goals subst_vars
+  all_goals first
+    | (next h => simp [eval_of_ratFactor h, mul_assoc])
+    | (next h => simp [eval_of_isOne h])
+    | simp
+
+/-- `mkMul (.rat num den) b`. -/
+def mkMulRat {ι : Type*} (num : Int) (den : Nat) (b : Verified.Expr ι) : Verified.Expr ι :=
+  match b with
+  | .nat n =>
+    if n = 1 then .rat num den else mkRatConst (Rat.divInt num (den : Int) * (n : Rat))
+  | .int z =>
+    if z = 1 then .rat num den else mkRatConst (Rat.divInt num (den : Int) * (z : Rat))
+  | .rat num₂ den₂ => mkRatConst (Rat.divInt num (den : Int) * Rat.divInt num₂ (den₂ : Int))
+  | .mul x y =>
+    match literalFactor? x y with
+    | some (q, rest) => mkCoeffMul (mkRatConst (Rat.divInt num (den : Int) * q)) rest
+    | none => .mul (.rat num den) b
+  | .neg c => if isOne c then .neg (.rat num den) else .mul (.rat num den) b
+  | _ => .mul (.rat num den) b
+
+/-- `mkMulRat num den b` evaluates to `num / den * b`. -/
+theorem eval_mkMulRat {ι : Type*} (ρ : ι → ℝ) (num : Int) (den : Nat) (b : Verified.Expr ι) :
+    (mkMulRat num den b).eval ρ = (num : ℝ) / (den : ℝ) * b.eval ρ := by
+  unfold mkMulRat
+  repeat' split
+  all_goals subst_vars
+  all_goals first
+    | (next h => simp [eval_of_literalFactor h, mul_assoc])
+    | (next h => simp [eval_of_isOne h])
+    | simp [mul_div_mul_comm]
+
+/-- `mkMul (.mul x y) b`. -/
+def mkMulMul {ι : Type*} (x y b : Verified.Expr ι) : Verified.Expr ι :=
+  match b with
+  | .nat n =>
+    if n = 0 then .nat 0
+    else if n = 1 then .mul x y
+    else
+      match factor? ratLit? x y with
+      | some (q, rest) => mkCoeffMul (mkRatConst (q * (n : Rat))) rest
+      | none =>
+        match factor? natLit? x y with
+        | some (m, rest) => mkNatMul (m * n) rest
+        | none => .mul (.mul x y) b
+  | .int z =>
+    if z = 0 then .nat 0
+    else if z = 1 then .mul x y
+    else
+      match factor? ratLit? x y with
+      | some (q, rest) => mkCoeffMul (mkRatConst (q * (z : Rat))) rest
+      | none => if z = -1 then .neg (.mul x y) else .mul (.mul x y) b
+  | .rat num den =>
+    match literalFactor? x y with
+    | some (q, rest) => mkCoeffMul (mkRatConst (q * Rat.divInt num (den : Int))) rest
+    | none => .mul (.mul x y) b
+  | .neg c => if isOne c then .neg (.mul x y) else .mul (.mul x y) b
+  | _ => .mul (.mul x y) b
+
+/-- `mkMulMul x y b` evaluates to `x * y * b`. -/
+theorem eval_mkMulMul {ι : Type*} (ρ : ι → ℝ) (x y b : Verified.Expr ι) :
+    (mkMulMul x y b).eval ρ = x.eval ρ * y.eval ρ * b.eval ρ := by
+  unfold mkMulMul
+  repeat' split
+  all_goals subst_vars
+  all_goals first
+    | (next h => simp [eval_of_ratFactor h, mul_right_comm])
+    | (next h => simp [eval_of_natFactor h, mul_right_comm])
+    | (next h => simp [eval_of_literalFactor h, mul_right_comm])
+    | (next h => simp [eval_of_isOne h])
+    | simp
+
+/-- `mkMul a b` for a factor `a` that is no literal, product or negation, and not a second
+exponential. -/
+def mkMulAtom {ι : Type*} (a b : Verified.Expr ι) : Verified.Expr ι :=
+  match b with
+  | .nat n => if n = 0 then .nat 0 else if n = 1 then a else .mul a b
+  | .int z =>
+    if z = 0 then .nat 0 else if z = 1 then a else if z = -1 then .neg a else .mul a b
+  | .neg c => if isOne c then .neg a else .mul a b
+  | _ => .mul a b
+
+/-- `mkMulAtom a b` evaluates to `a * b`. -/
+theorem eval_mkMulAtom {ι : Type*} (ρ : ι → ℝ) (a b : Verified.Expr ι) :
+    (mkMulAtom a b).eval ρ = a.eval ρ * b.eval ρ := by
+  unfold mkMulAtom
+  repeat' split
+  all_goals subst_vars
+  all_goals first
+    | (next h => simp [eval_of_isOne h])
+    | simp
+
+/-- `mkMul (.neg x) b`. -/
+def mkMulNeg {ι : Type*} (x b : Verified.Expr ι) : Verified.Expr ι :=
+  if isOne x then
+    match b with
+    | .nat n => if n = 0 then .nat 0 else if n = 1 then .neg x else .neg b
+    | .int z => if z = 0 then .nat 0 else if z = 1 then .neg x else .neg b
+    | .neg (.nat 1) =>
+      match x with
+      | .nat _ => .neg b
+      | _ => .neg (.neg x)
+    | _ => .neg b
+  else mkMulAtom (.neg x) b
+
+/-- `mkMulNeg x b` evaluates to `-x * b`. -/
+theorem eval_mkMulNeg {ι : Type*} (ρ : ι → ℝ) (x b : Verified.Expr ι) :
+    (mkMulNeg x b).eval ρ = -x.eval ρ * b.eval ρ := by
+  unfold mkMulNeg
+  split
+  · next hx =>
+    have hx := eval_of_isOne (ρ := ρ) hx
+    repeat' split
+    all_goals subst_vars
+    all_goals simp_all
+  · simp [eval_mkMulAtom]
+
 /-- Smart multiplication constructor used by the lightweight expression simplifier.
-Rational literals use total division: a zero denominator denotes zero and folds accordingly. -/
+Rational literals use total division: a zero denominator denotes zero and folds accordingly.
+The first factor decides which of the functions above gives the product, so that each match has
+few cases: the kernel instantiates the whole term of a match whenever it evaluates it, and this
+constructor runs at every product of a certificate. -/
 def mkMul {ι : Type*} (a b : Verified.Expr ι) : Verified.Expr ι :=
-  match a, b with
-  | .exp ea, .exp eb => .exp (mkAdd ea eb)
-  | .nat 0, _ => .nat 0
-  | _, .nat 0 => .nat 0
-  | .int 0, _ => .nat 0
-  | _, .int 0 => .nat 0
-  | .nat 1, expr => expr
-  | expr, .nat 1 => expr
-  | .int 1, expr => expr
-  | expr, .int 1 => expr
-  | .nat m, .nat n => .nat (m * n)
-  | .nat m, .int n => mkIntConst ((m : Int) * n)
-  | .int m, .nat n => mkIntConst (m * (n : Int))
-  | .int m, .int n => .int (m * n)
-  | .rat num den, .nat n =>
-      mkRatConst (Rat.divInt num (den : Int) * (n : Rat))
-  | .nat n, .rat num den =>
-      mkRatConst ((n : Rat) * Rat.divInt num (den : Int))
-  | .rat num den, .int z =>
-      mkRatConst (Rat.divInt num (den : Int) * (z : Rat))
-  | .int z, .rat num den =>
-      mkRatConst ((z : Rat) * Rat.divInt num (den : Int))
-  | .rat num₁ den₁, .rat num₂ den₂ =>
-      mkRatConst (Rat.divInt num₁ (den₁ : Int) * Rat.divInt num₂ (den₂ : Int))
-  | .rat num₁ den₁, .mul (.rat num₂ den₂) expr =>
-      mkCoeffMul
-        (mkRatConst (Rat.divInt num₁ (den₁ : Int) * Rat.divInt num₂ (den₂ : Int))) expr
-  | .rat num₁ den₁, .mul expr (.rat num₂ den₂) =>
-      mkCoeffMul
-        (mkRatConst (Rat.divInt num₁ (den₁ : Int) * Rat.divInt num₂ (den₂ : Int))) expr
-  | .mul (.rat num₁ den₁) expr, .rat num₂ den₂ =>
-      mkCoeffMul
-        (mkRatConst (Rat.divInt num₁ (den₁ : Int) * Rat.divInt num₂ (den₂ : Int))) expr
-  | .mul expr (.rat num₁ den₁), .rat num₂ den₂ =>
-      mkCoeffMul
-        (mkRatConst (Rat.divInt num₁ (den₁ : Int) * Rat.divInt num₂ (den₂ : Int))) expr
-  | .rat num den, .mul (.nat n) expr =>
-      mkCoeffMul (mkRatConst (Rat.divInt num (den : Int) * (n : Rat))) expr
-  | .rat num den, .mul expr (.nat n) =>
-      mkCoeffMul (mkRatConst (Rat.divInt num (den : Int) * (n : Rat))) expr
-  | .mul (.nat n) expr, .rat num den =>
-      mkCoeffMul (mkRatConst ((n : Rat) * Rat.divInt num (den : Int))) expr
-  | .mul expr (.nat n), .rat num den =>
-      mkCoeffMul (mkRatConst ((n : Rat) * Rat.divInt num (den : Int))) expr
-  | .rat num den, .mul (.int z) expr =>
-      mkCoeffMul (mkRatConst (Rat.divInt num (den : Int) * (z : Rat))) expr
-  | .rat num den, .mul expr (.int z) =>
-      mkCoeffMul (mkRatConst (Rat.divInt num (den : Int) * (z : Rat))) expr
-  | .mul (.int z) expr, .rat num den =>
-      mkCoeffMul (mkRatConst ((z : Rat) * Rat.divInt num (den : Int))) expr
-  | .mul expr (.int z), .rat num den =>
-      mkCoeffMul (mkRatConst ((z : Rat) * Rat.divInt num (den : Int))) expr
-  | .nat n, .mul (.rat num den) expr =>
-      mkCoeffMul (mkRatConst ((n : Rat) * Rat.divInt num (den : Int))) expr
-  | .nat n, .mul expr (.rat num den) =>
-      mkCoeffMul (mkRatConst ((n : Rat) * Rat.divInt num (den : Int))) expr
-  | .mul (.rat num den) expr, .nat n =>
-      mkCoeffMul (mkRatConst (Rat.divInt num (den : Int) * (n : Rat))) expr
-  | .mul expr (.rat num den), .nat n =>
-      mkCoeffMul (mkRatConst (Rat.divInt num (den : Int) * (n : Rat))) expr
-  | .int z, .mul (.rat num den) expr =>
-      mkCoeffMul (mkRatConst ((z : Rat) * Rat.divInt num (den : Int))) expr
-  | .int z, .mul expr (.rat num den) =>
-      mkCoeffMul (mkRatConst ((z : Rat) * Rat.divInt num (den : Int))) expr
-  | .mul (.rat num den) expr, .int z =>
-      mkCoeffMul (mkRatConst (Rat.divInt num (den : Int) * (z : Rat))) expr
-  | .mul expr (.rat num den), .int z =>
-      mkCoeffMul (mkRatConst (Rat.divInt num (den : Int) * (z : Rat))) expr
-  | .neg (.nat 1), expr => .neg expr
-  | expr, .neg (.nat 1) => .neg expr
-  | .neg (.int 1), expr => .neg expr
-  | expr, .neg (.int 1) => .neg expr
-  | .int (-1), expr => .neg expr
-  | expr, .int (-1) => .neg expr
-  | .nat m, .mul (.nat n) expr => mkNatMul (m * n) expr
-  | .nat m, .mul expr (.nat n) => mkNatMul (m * n) expr
-  | .mul (.nat m) expr, .nat n => mkNatMul (m * n) expr
-  | .mul expr (.nat m), .nat n => mkNatMul (m * n) expr
-  | _, _ => .mul a b
+  match a with
+  | .nat m => mkMulNat m b
+  | .int z => mkMulInt z b
+  | .rat num den => mkMulRat num den b
+  | .mul x y => mkMulMul x y b
+  | .neg x => mkMulNeg x b
+  | .exp u =>
+    match b with
+    | .exp v => .exp (mkAdd u v)
+    | _ => mkMulAtom a b
+  | _ => mkMulAtom a b
 
 /-- `mkMul` preserves evaluation. -/
 @[simp] theorem eval_mkMul {ι : Type*} (ρ : ι → ℝ)
     (a b : Verified.Expr ι) :
     (mkMul a b).eval ρ = a.eval ρ * b.eval ρ := by
   unfold mkMul
-  repeat split <;>
-    simp [Nat.cast_mul, Int.cast_mul, rat_cast_mkRat_real, mul_div_mul_comm,
-      eval_mkCoeffMul, Real.exp_add, mul_assoc, mul_left_comm, mul_comm]
-
+  split <;> (try split) <;> simp [eval_mkMulNat, eval_mkMulInt, eval_mkMulRat, eval_mkMulMul,
+    eval_mkMulNeg, eval_mkMulAtom, Real.exp_add]
 
 /-- Smart subtraction constructor used by the lightweight expression simplifier. -/
 def mkSub {ι : Type*} [DecidableEq ι] (a b : Verified.Expr ι) : Verified.Expr ι :=

@@ -320,11 +320,8 @@ it does not inspect the other axioms of declarations referenced by the proof.
 -/
 def UncheckedExplanationStep.validate
     (step : UncheckedExplanationStep) : MetaM CheckedExplanationStep := do
-  -- Maximal sharing of the proposition and the proof together, with the primitive that Lean uses
-  -- to prepare definitions for the kernel (`Lean.Elab.shareCommonPreDefs`).
-  let (proposition, proof) :=
-    ShareCommon.shareCommon' (← instantiateMVars step.proposition, ← instantiateMVars step.proof)
-
+  let proposition ← instantiateMVars step.proposition
+  let proof := ProofCarrier.shareSubterms (← instantiateMVars step.proof)
   rejectMVars step.label "proposition" proposition
   rejectMVars step.label "proof" proof
   rejectPlaceholders step.label "proposition" proposition

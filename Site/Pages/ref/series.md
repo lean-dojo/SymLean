@@ -13,7 +13,7 @@ tutorials = ["first-hour"]
 : gives the Taylor polynomial of ‹e› of degree ‹n› at the rational point ‹a›, with exact coefficients, and proves that the remainder is $o((x - a)^n)$. When ‹e› is a quotient whose denominator vanishes at ‹a›, it gives the Laurent series instead.
 :::
 
-`series` computes the first terms of an expansion from the derivatives at the expansion point, with exact rational coefficients. The theorem is a little-o statement about Mathlib’s `Asymptotics.IsLittleO`. It is the precise form of what we usually write as “$e = c_0 + c_1 (x - a) + \dots + c_n (x - a)^n + o((x - a)^n)$”.
+`series` computes the first terms of an expansion with exact rational coefficients, by arithmetic with truncated power series. The theorem is a little-o statement about Mathlib’s `Asymptotics.IsLittleO`. It is the precise form of what we usually write as “$e = c_0 + c_1 (x - a) + \dots + c_n (x - a)^n + o((x - a)^n)$”.
 
 ## Details and Options
 
@@ -21,7 +21,7 @@ tutorials = ["first-hour"]
 - For a quotient $g/h$ whose denominator vanishes at $a$ to order $m$, the sum runs over the powers from $-m$ to $n$, and the remainder holds on the punctured neighborhood `𝓝[≠] a`. When the singularity is removable, the answer is a Taylor series again.
 - The order ‹n› is at most 12, and so is the order $m$ to which a denominator vanishes. ‹e› uses the functions of [[derive]] and no other variable.
 - The center ‹a› is a rational literal such as `1/2`, `-1/2` or `1/10000`, or a closed expression in parentheses with a rational value, such as `(1/2 - 1/3)`. A function value such as `(sqrt 4)` is refused, even when it is rational.
-- The coefficients are exact, so every function must sit at a point where its value is rational: `sin`, `cos`, `exp`, `atan` and `asin` at 0, `log` at 1, and square roots of rational squares. `acos` has the value 0 at 1 but no derivative there, so it is not expanded at 1.
+- The coefficients are exact, so every function must sit at a point where its value is rational: `sin`, `cos`, `exp`, `atan` and `asin` at 0, `log` at 1, and square roots at squares of positive rationals. A real power $f^g$ is expanded where the base $f$ is 1. `acos` has the value 0 at 1 but no derivative there, so it is not expanded at 1.
 - There are no options. The tactic [[cas]] does not prove the little-o statement, so a proof takes the printed theorem as a hypothesis.
 
 ## Examples
@@ -76,10 +76,26 @@ A negative rational center:
 
 ---
 
-A center close to the singularity of the square root. The theorem only needs the derivatives at the point:
+A center close to the singularity of the square root. The expansion only needs a square of a positive rational at the point:
 
 ```lean
 #cas [series x 1/10000 2] (sqrt x)
+```
+
+---
+
+A cube root at 1, as a real power:
+
+```lean
+#cas [series x 0 5] ((1 + x)^(1/3))
+```
+
+---
+
+The full order 12:
+
+```lean
+#cas [series x 0 12] (sqrt (1 + x))
 ```
 
 ---
@@ -138,7 +154,7 @@ The series of $1/(1 - x)$ at 0 is the geometric series:
 
 ### Possible Issues
 
-The expression must be smooth at the center. $|x|$ has no derivative at 0:
+The expression must be smooth at the center. $|x|$ has no derivative at 0, and the message names the part without an expansion:
 
 ```lean error
 #cas [series x 0 3] (abs x)
@@ -146,7 +162,7 @@ The expression must be smooth at the center. $|x|$ has no derivative at 0:
 
 ---
 
-The coefficients must be exact, and the logarithm has a known value at 1, not at 0. The message lists the known values:
+The coefficients must be exact, and the logarithm has a known value at 1, not at 0. The message says which value it needs:
 
 ```lean error
 #cas [series x 0 3] (log x)

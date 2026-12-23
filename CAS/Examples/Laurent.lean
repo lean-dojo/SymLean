@@ -125,3 +125,32 @@ Output (Taylor series of a removable singularity): 1 - 1/6*x^2 + 1/120*x^4 + o(x
 -/
 #guard_msgs (info, substring := true) in
 #cas [series x 0 4] (sin x / x)
+
+/-! ### Poles of high order -/
+
+/--
+Output (Laurent series with a pole of order 10): 1/x^10 + o(x^1)
+-/
+#guard_msgs (info, whitespace := lax, substring := true) in
+#cas [series x 0 1] (1 / x^10)
+
+/--
+Output (Laurent series with a pole of order 2): 1/x^2 - 1/x + 1 - x + x^2 - x^3 + x^4 - x^5 + x^6 +
+o(x^6)
+-/
+#guard_msgs (info, whitespace := lax, substring := true) in
+#cas [series x 0 6] (1 / (x^2 * (1 + x)))
+
+/--
+Output (Laurent series with a pole of order 2): 1/x^2 - 1/(2*x) + 1/4 - 1/8*x + 1/16*x^2 - 1/32*x^3
++ o(x^3)
+-/
+#guard_msgs (info, whitespace := lax, substring := true) in
+#cas [series x 0 3] (1 / (x^2 * (1 + 1/2*x)))
+
+/--
+error: series: no Taylor expansion of |x| with rational coefficients at 0: its argument vanishes
+at 0
+-/
+#guard_msgs (whitespace := lax) in
+#cas [series x 0 2] (sin x / abs x)

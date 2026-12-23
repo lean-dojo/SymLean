@@ -99,7 +99,7 @@ In this example the common factor $x - 1$ is cancelled, and $x - 1 \ne 0$ appear
 
 A failed call restores the goal and says what it lacked: a hypothesis, a regularity proof, more precision, a supported expression. Missing side conditions are never added as assumptions, and the statement is never changed.
 
-A refusal proves nothing about the goal either way. An integration search that finds no candidate doesn’t show that no antiderivative exists, and a certificate that doesn’t reduce to `true` is reported in those words, not as a false statement. Two routes of `cas` go further when the goal is false: the algebra route when it computes another value than the stated one, and the route for closed constants when the certified sign contradicts the goal and every local is a local definition. Then `cas` says that the goal is false and shows the statement it proved. That is a message, not a theorem, and for two constants [[sign|`#cas [sign]`]] of their difference states it as one.
+A refusal proves nothing about the goal either way. An integration search that finds no candidate doesn’t show that no antiderivative exists, and a certificate that doesn’t reduce to `true` is reported in those words, not as a false statement. Two routes of `cas` go further when the goal is false: the algebra route when it computes another value than the stated one, and the route for closed constants when the certified sign contradicts the goal. When the kernel accepts a proof of the negation of the goal, and every local is a local definition, `cas` says that the goal is false and shows the statement it proved, such as the right rank of a matrix. That is a message, not a theorem, and for two constants [[sign|`#cas [sign]`]] of their difference states it as one.
 
 Lean’s total functions still apply: $0/0 = 0$, $\log 0 = 0$, and $\exp(\log x) = x$ needs $0 < x$. For a nonzero $x$ of unknown sign the identity is $\exp(\log x) = \lvert x \rvert$, and the tactics prove the statement you wrote, under these meanings:
 
@@ -110,6 +110,6 @@ example (x : ℝ) (hx : x ≠ 0) : Real.exp (Real.log x) = |x| := by
 
 [[sign]] uses the same values for the degenerate nodes of a constant, so it proves $\log(\sqrt2\sqrt2 - 2) + 1 = 1$ by `Real.log_zero`.
 
-A residual bound gives an error estimate only when combined with a suitable stability theorem. SymLean certifies the bound on the residual, and the stability theorem has to come from the surrounding proof. A result never says more than its statement.
+A residual bound gives an error estimate only when combined with a suitable stability theorem. For linear systems, zeros of nonlinear systems, eigenvalues of Hermitian matrices and initial value problems SymLean has that theorem, and [[linearSolve]] with `digits`, [[findRoot]] and [[ndsolve]] state the error of the answer they print. For any other problem SymLean certifies the bound on the residual, and the stability theorem has to come from the surrounding proof ([Certificates](guide:certificates#residuals)). A result never says more than its statement.
 
 From here, the [documentation](docs:index) has a guide for each area, starting with [Why SymLean](guide:why).
