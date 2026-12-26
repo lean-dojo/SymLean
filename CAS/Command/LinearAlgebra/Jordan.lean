@@ -8,6 +8,7 @@ module
 
 public import CAS.Command.LinearAlgebra.RowReduce
 public import CAS.Command.RootSplit
+public import CAS.Command.Headline
 public import Mathlib.LinearAlgebra.Matrix.Block
 public meta import CAS.Tactic.RouteRegistry
 
@@ -197,6 +198,18 @@ def logJordan (ref : Syntax) (input : Syntax) : CommandElabM Unit := do
   } #[← evidence "jordanForm"
       "A = P * J * P⁻¹ with P invertible and J in Jordan normal form"
       proposition proof]
+  let ptStr := s!"({P.text} : Matrix (Fin {n}) (Fin {n}) ℚ)"
+  let qtStr := s!"({Q.text} : Matrix (Fin {n}) (Fin {n}) ℚ)"
+  let standalone :=
+    "(\n" ++
+    "  refine ⟨?_, ?_, ?_, ?_, ?_⟩\n" ++
+    s!"  · rw [Matrix.inv_eq_left_inv (show {qtStr} * {ptStr} = 1 by decide +kernel)]\n" ++
+    "    decide +kernel\n" ++
+    s!"  · refine ⟨⟨{ptStr}, {qtStr}, ?_, ?_⟩, rfl⟩ <;> decide +kernel\n" ++
+    "  · unfold Matrix.BlockTriangular; simp only [id_eq, Matrix.of_apply]; decide +kernel\n" ++
+    "  · intro i j; simp only [Matrix.of_apply]; revert i j; decide +kernel\n" ++
+    "  · intro i j; simp only [Matrix.of_apply]; revert i j; decide +kernel)"
+  offerExample (some proposition) #[standalone, "cas"]
 
 end CAS.Command.LinearAlgebra
 

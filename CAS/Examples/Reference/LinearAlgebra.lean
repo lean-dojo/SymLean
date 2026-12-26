@@ -659,4 +659,37 @@ jordanForm: the matrix must be square
 #guard_msgs (whitespace := lax, substring := true) in
 #cas [jordanForm] !![1, 2, 3; 4, 5, 6]
 
+
+/--
+Output (Jordan normal form): P = !![1], J = !![5]
+-/
+#guard_msgs (whitespace := lax, substring := true) in
+#cas [jordanForm] !![5]
+
+/--
+Output (Jordan normal form): P = !![1, 0; 0, 1], J = !![0, 0; 0, 0]
+-/
+#guard_msgs (whitespace := lax, substring := true) in
+#cas [jordanForm] !![0, 0; 0, 0]
+
+/--
+Output (Jordan normal form): P = !![1, 0; 0, 1], J = !![1/2, 1; 0, 1/2]
+-/
+#guard_msgs (whitespace := lax, substring := true) in
+#cas [jordanForm] !![1/2, 1; 0, 1/2]
+
+/--
+jordanForm: not all eigenvalues are rational; the characteristic polynomial does not split over ℚ
+(see #cas [eigenvalues])
+-/
+#guard_msgs (whitespace := lax, substring := true) in
+#cas [jordanForm] !![0, 1; 1, 1]
+
+/--
+Try this:
+-/
+#guard_msgs (whitespace := lax, substring := true) in
+set_option cas.suggest true in
+#cas [jordanForm] !![3, 1; -1, 1]
+
 end CAS.Examples.Reference.LinearAlgebra
