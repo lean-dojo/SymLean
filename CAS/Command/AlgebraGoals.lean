@@ -423,20 +423,20 @@ def closeJordan (target : Expr) : TacticM Bool := do
       unless [A.cols, P.rows, P.cols, J.rows, J.cols].all (· == n) do
         throwError "cas Jordan normal form: matrices must be square of the same size"
       let some Q := P.inverse?
-        | refute m!"cas: P = {P.text} is not invertible"
+        | throwError "cas: P = {P.text} is not invertible"
       unless P.mul (J.mul Q) == A do
-        refute m!"cas: P * J * P⁻¹ is {(P.mul (J.mul Q)).text}, not {A.text}"
+        throwError "cas: P * J * P⁻¹ is {(P.mul (J.mul Q)).text}, not {A.text}"
       let upper := (List.range n).all fun i =>
         (List.range i).all fun j => J.get i j = 0
-      unless upper do refute m!"cas: J = {J.text} is not upper triangular"
+      unless upper do throwError "cas: J = {J.text} is not upper triangular"
       let superZero := (List.range n).all fun i =>
         (List.range n).all fun j => !(i + 1 < j) || J.get i j = 0
       unless superZero do
-        refute m!"cas: J = {J.text} has a nonzero entry above the superdiagonal"
+        throwError "cas: J = {J.text} has a nonzero entry above the superdiagonal"
       let superOk := (List.range (n - 1)).all fun i =>
         let e := J.get i (i + 1)
         e = 0 || (e = 1 && J.get i i = J.get (i + 1) (i + 1))
-      unless superOk do refute m!"cas: J = {J.text} is not in Jordan normal form"
+      unless superOk do throwError "cas: J = {J.text} is not in Jordan normal form"
       closeWith "Jordan normal form" (← LinearAlgebra.jordanTactic P Q n)
       return true
     let some A ← matrixLiteral? At
