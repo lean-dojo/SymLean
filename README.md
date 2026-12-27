@@ -136,7 +136,7 @@ Every mode has a page with examples in the
   theorem about Mathlib's definitions. `linearSolve` describes every solution.
   See the [guide](https://lean-dojo.github.io/SymLean/docs/guide/linear-algebra.html).
 - **Eigenvalues.** Exact eigenvalues with their multiplicities and a proof that there are no others,
-  eigenvectors, characteristic polynomials, and `positiveDefinite` from an exact $L D L^T$
+  eigenvectors, characteristic polynomials, `jordanForm` for rational eigenvalues, and `positiveDefinite` from an exact $L D L^T$
   factorization.
   See the [guide](https://lean-dojo.github.io/SymLean/docs/guide/linear-algebra.html#eigenvalues).
 

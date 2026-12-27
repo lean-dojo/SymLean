@@ -14,8 +14,8 @@ public import CAS
 The compiled examples of the docstrings of the LinearAlgebra family: determinants, products,
 transposes, traces, inverses and powers of matrices with rational entries, row reduction, rank,
 null spaces and linear systems, characteristic polynomials, eigenvalues and eigenvectors,
-Rayleigh bounds and positive definiteness. Each section pins the report lines that a docstring
-shows and proves its theorem, and checks the axioms of that proof.
+Rayleigh bounds and positive definiteness, and Jordan normal forms. Each section pins the report
+lines that a docstring shows and proves its theorem, and checks the axioms of that proof.
 -/
 
 @[expose] public section
@@ -610,5 +610,86 @@ positiveDefinite: the matrix must be square
 -/
 #guard_msgs (whitespace := lax, substring := true) in
 #cas [positiveDefinite] !![1, 2, 3; 4, 5, 6]
+
+/-! ## jordanForm -/
+
+/--
+Output (Jordan normal form): P = !![1, 1; -1, 0], J = !![2, 1; 0, 2]
+-/
+#guard_msgs (whitespace := lax, substring := true) in
+#cas [jordanForm] !![3, 1; -1, 1]
+
+/--
+Output (Jordan normal form): P = !![-1/2, 1; 1, 1], J = !![2, 0; 0, 5]
+-/
+#guard_msgs (whitespace := lax, substring := true) in
+#cas [jordanForm] !![4, 1; 2, 3]
+
+/--
+Output (Jordan normal form): P = !![1, 0, 0; 0, 1, 0; 0, 0, 1],
+J = !![2, 1, 0; 0, 2, 0; 0, 0, 2]
+-/
+#guard_msgs (whitespace := lax, substring := true) in
+#cas [jordanForm] !![2, 1, 0; 0, 2, 0; 0, 0, 2]
+
+/-- The rational matrix `!![3, 1; -1, 1]` is similar to a `2 × 2` Jordan block for `2`. -/
+theorem jordan_two : ∃ P J : Matrix (Fin 2) (Fin 2) ℚ, !![3, 1; -1, 1] = P * J * P⁻¹ ∧
+    IsUnit P ∧ J.BlockTriangular id ∧
+    (∀ i j : Fin 2, (i : ℕ) + 1 < (j : ℕ) → J i j = 0) ∧
+    (∀ i j : Fin 2, (i : ℕ) + 1 = (j : ℕ) → J i j = 0 ∨ J i j = 1 ∧ J i i = J j j) := by
+  cas
+
+/--
+info: 'CAS.Examples.Reference.LinearAlgebra.jordan_two' depends on axioms: [propext,
+Classical.choice, Quot.sound]
+-/
+#guard_msgs (whitespace := lax) in
+#print axioms jordan_two
+
+/--
+jordanForm: not all eigenvalues are rational; the characteristic polynomial does not split over ℚ
+(see #cas [eigenvalues])
+-/
+#guard_msgs (whitespace := lax, substring := true) in
+#cas [jordanForm] !![0, -1; 1, 0]
+
+/--
+jordanForm: the matrix must be square
+-/
+#guard_msgs (whitespace := lax, substring := true) in
+#cas [jordanForm] !![1, 2, 3; 4, 5, 6]
+
+
+/--
+Output (Jordan normal form): P = !![1], J = !![5]
+-/
+#guard_msgs (whitespace := lax, substring := true) in
+#cas [jordanForm] !![5]
+
+/--
+Output (Jordan normal form): P = !![1, 0; 0, 1], J = !![0, 0; 0, 0]
+-/
+#guard_msgs (whitespace := lax, substring := true) in
+#cas [jordanForm] !![0, 0; 0, 0]
+
+/--
+Output (Jordan normal form): P = !![1, 0; 0, 1], J = !![1/2, 1; 0, 1/2]
+-/
+#guard_msgs (whitespace := lax, substring := true) in
+#cas [jordanForm] !![1/2, 1; 0, 1/2]
+
+/--
+jordanForm: not all eigenvalues are rational; the characteristic polynomial does not split over ℚ
+(see #cas [eigenvalues])
+-/
+#guard_msgs (whitespace := lax, substring := true) in
+#cas [jordanForm] !![0, 1; 1, 1]
+
+/--
+Try this:
+-/
+#guard_msgs (whitespace := lax, substring := true) in
+set_option cas.suggest true in
+#cas [jordanForm] !![3, 1; -1, 1]
 
 end CAS.Examples.Reference.LinearAlgebra

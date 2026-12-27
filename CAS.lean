@@ -36,6 +36,7 @@ public import CAS.Command.IntervalExtrema
 public import CAS.Command.Laplace
 public import CAS.Command.Laurent
 public import CAS.Command.LinearAlgebra.Eigen
+public import CAS.Command.LinearAlgebra.Jordan
 public import CAS.Command.LinearAlgebra.Operations
 public import CAS.Command.Limits
 public import CAS.Command.Matrix
