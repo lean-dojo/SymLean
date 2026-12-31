@@ -490,7 +490,7 @@ private def substituteCoordinate {n : Nat} (i : Fin n) (value expr : Verified.Ex
   expr.mapVars fun j ↦ if j = i then value else .var j
 
 /-- The rational `q` when `expr` is `q π`, also when it is written as a quotient by a rational. -/
-private def piCoefficient? {n : Nat} : Verified.Expr (Fin n) → Option ℚ
+def piCoefficient? {n : Nat} : Verified.Expr (Fin n) → Option ℚ
   | .div a b => do
       let q ← piCoefficient? a
       let d ← IntegrationPlanner.Bioche.rationalValue? b

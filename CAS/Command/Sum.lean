@@ -41,6 +41,17 @@ open CAS.Command.SpecialFunctions
 open CAS.Verified.Expr
 open CAS.Command.Algebra (Dense)
 
+/-- `b ^ e % m`. -/
+def powMod (b e m : Nat) : Nat := Id.run do
+  let mut result := 1 % m
+  let mut b := b % m
+  let mut e := e
+  while e > 0 do
+    if e % 2 == 1 then result := result * b % m
+    b := b * b % m
+    e := e / 2
+  return result
+
 /-- The interpolating polynomial through `(0, v₀), (1, v₁), …`. -/
 def interpolate (values : Array ℚ) : Array ℚ := Id.run do
   let m := values.size
@@ -235,12 +246,13 @@ partial def equationRhs (e : Lean.Expr) : MetaM (Option String) := do
       else return none
 
 /-- The summand `input` as an expression in the summation variable `k` alone: an error names any
-other variable, since sums take no parameters. -/
+other variable. Sums with parameters and a variable upper bound are those of
+`CAS.Command.DefiniteSum`. -/
 def parseSummand (input : Syntax) (k : Name) : CommandElabM ReifiedExpr := do
   let others := (← parseWithLeading input [k]).names.filter (· != k)
   unless others.isEmpty do
-    throwErrorAt input "sum: the summand may contain only the summation variable {renderName k}; \
-      sums with parameters, here {renderNames others}, are not supported"
+    throwErrorAt input "sum: the summand may contain only the summation variable {renderName k} \
+      here; parameters, such as {renderNames others}, need a variable as the upper bound"
   parseExact input [k]
 
 /-- Run `#cas [sum k a b] f`. -/
@@ -324,25 +336,37 @@ namespace CAS.Command
 
 open Lean Elab Command
 
-/-- `#cas [sum k a b] e` sums `e` for `k` from the natural number `a` to `b`, in closed form when
-`b` is a variable and by its exact value when `b` is a numeral.
+/-- `#cas [sum k a b] e` sums `e` for `k` from the natural number `a` to `b`: in closed form or by a
+recurrence when `b` contains a variable `n`, and by its exact value when `b` is a numeral.
+`#cas [sum k a b, h, …] e` uses the assumptions `h` on the parameters of `e`.
 
 ## Theorem
 For a variable upper bound `n` and the printed closed form `F`, the report proves
-`∀ n : ℕ, ∑ k ∈ Finset.Icc a n, e = F` by induction on `n`, and
-`∀ n : ℕ, a - 1 ≤ n → ∑ k ∈ Finset.Icc a n, e = F` when `a ≥ 2`; the output then ends in
-`for n ≥ a - 1`. For a numeral `b` it proves `∑ k ∈ Finset.Icc a b, e = v` with the exact rational
-`v`.
+`∀ n : ℕ, ∑ k ∈ Finset.Icc a n, e = F`, and the same for `a - 1 ≤ n` or a later first `n` when
+the equation needs this; the output then ends in `for n ≥ a - 1`, for instance. For a sum without a
+closed form the report proves the recurrence
+`∀ S, (∀ n, S n = ∑ k ∈ Finset.Icc a n, e) → ∀ n, c₀ * S n + ⋯ + c_J * S (n + J) = R`. For a
+numeral `b` it proves `∑ k ∈ Finset.Icc a b, e = v` with the exact rational `v`.
 
 ## Conditions and limits
-A closed form is found for sums of terms `c * k ^ j * r ^ k` with rational `c` and `r` (polynomials,
-geometric terms and their products, also divided by a geometric term, as in `k ^ 11 / 2 ^ k` or
-`2 ^ k / 6 ^ k`, and with exponents such as `k + 1`), and by Gosper's algorithm for hypergeometric
-terms `c ^ k * R k` with a rational function `R` and a rational `c > 0`, such as the telescoping
-`1 / (k * (k + 1))`. The summand contains the summation variable and no other variable: a summand
-with a parameter is refused. A summand that is undefined in the range is refused. A numeral upper
-bound sums at most 200 terms one by one, and each term must be an exact rational number, as
-`2 ^ k / k` and `sqrt (k ^ 2)` are for `k ≥ 1`. `#cas [sum k a ∞] e` sums a series.
+A summand in `k` alone is a sum of terms `c * k ^ j * r ^ k` with rational `c` and `r`
+(polynomials, geometric terms and their products, also divided by a geometric term, as in
+`k ^ 11 / 2 ^ k` or `2 ^ k / 6 ^ k`, and with exponents such as `k + 1`), or a hypergeometric term
+`c ^ k * R k` with a rational function `R` and a rational `c > 0`, by Gosper's algorithm.
+
+A summand with `n`, parameters, `factorial m` or `binomial m j` is summed by creative
+telescoping, and then `b` is a linear form `u * n + v`. The summand is a polynomial times
+factorials, binomial coefficients and powers, and divisors may also have positive linear factors.
+The arguments of factorials and binomial coefficients and the exponents are linear forms in `k`,
+`n` and natural parameters with integer coefficients; a difference such as `n - k` must not be
+negative in the range. A parameter is a natural number when it occurs in such an argument or when
+`m ∈ ℕ` is an assumption, and a real number otherwise. The other assumptions are inequalities
+such as `x > 0`, and a condition that the closed form needs and that they do not give is printed.
+The recurrence has order at most `4`.
+
+A summand that is undefined in the range is refused. A numeral upper bound sums at most 200 terms
+one by one, and each term must be an exact rational number, as `2 ^ k / k` and `sqrt (k ^ 2)` are
+for `k ≥ 1`. `#cas [sum k a ∞] e` sums a series.
 
 ## Options
 None.
@@ -361,6 +385,19 @@ Output (closed form): n*(n + 1)*(2*n + 1)/6
 Output (closed form (Gosper)): n/(n + 1)
 ```
 ```lean
+#cas [sum k 0 n] (binomial n k ^ 2)
+```
+```output
+Output (closed form): choose(2*n, n)
+```
+```lean
+#cas [sum k 0 n] (x ^ k)
+```
+```output
+Output (closed form): (x^(n + 1) - 1)/(x - 1)
+Conditions: x ≠ 1
+```
+```lean
 #cas [sum k 1 ∞] (1/k^2)
 ```
 ```output
@@ -371,6 +408,9 @@ Output (sum of the series (ζ value)): pi^2/6
 ```lean
 theorem sum_squares :
     ∀ n : ℕ, ∑ k ∈ Finset.Icc 1 n, (k : ℝ) ^ 2 = n * (n + 1) * (2 * n + 1) / 6 := by
+  cas
+theorem sum_choose_sq (n : ℕ) :
+    ∑ k ∈ Finset.range (n + 1), n.choose k ^ 2 = (2 * n).choose n := by
   cas
 ```
 
@@ -402,7 +442,8 @@ sum: the summand is not a sum of terms c k ^ j r ^ k with rational c and r
 ```
 The closed forms cover polynomial, geometric and hypergeometric terms only.
 -/
-syntax (name := casSumCommand) "#cas" "[" &"sum" ident term:max term:max "]" term : command
+syntax (name := casSumCommand)
+  "#cas" "[" &"sum" ident term:max term:max (", " term)* "]" term : command
 
 elab_rules : command
   | `(#cas [sum $k:ident $a:term $b:term] $f:term) => Sum.logSum f k a b f

@@ -14,8 +14,9 @@ public import CAS
 Each command below runs in the build inside `#guard_msgs`, which checks its report; each report's
 theorem is kernel-checked when the command runs. The summands are sums of terms `c kʲ rᵏ` with
 `|r| < 1`; the sums come from Mathlib's `hasSum_pow_mul_geometric_of_norm_lt_one`. The same
-command sums `c / k ^ (2m)` by the zeta values (`ZetaValues.lean`). The refusals are a divergent
-geometric series and the harmonic series `∑ 1 / k`, which is in neither fragment.
+command sums `c / k ^ (2m)` by the zeta values (`ZetaValues.lean`) and other series with rational
+sums by telescoping (`NSum.lean`). The refusals are a divergent geometric series and the harmonic
+series `∑ 1 / k`.
 -/
 
 /-! ## Executed checks -/
@@ -93,7 +94,7 @@ error: sum: the term with ratio 2 has |2| ≥ 1, so the series diverges (Mathlib
 #cas [sum k 0 ∞] (2^k)
 
 /--
-error: sum: infinite sums are computed for sums of terms c k ^ j r ^ k with rational c and r
+error: sum: the terms have the size of k^(-1) for large k, so that the series diverges
 -/
 #guard_msgs (error, drop info) in
 #cas [sum k 1 ∞] (1/k)

@@ -6,32 +6,56 @@ Authors: SymLean Team
 
 module
 
+public import CAS.Expr.RationalEvaluation
 public import CAS.Expr.Substitution
-public import Mathlib.Algebra.Polynomial.Eval.Degree
-public import Mathlib.Algebra.Polynomial.RingDivision
+public import Mathlib.Algebra.MvPolynomial.Equiv
+public import Mathlib.Algebra.Polynomial.Inductions
 
 /-!
-# Polynomial identities in one variable from one value
+# Polynomial identities from one evaluation at integers
 
-A polynomial with integer coefficients that is `0` at a natural number above the sum of the absolute
-values of its coefficients is the zero polynomial (`Majorizes.eq_zero`). `Verified.Expr.vanishes`
-decides with it whether an expression in one variable is `0` everywhere: `majorantAt` bounds that
-sum, and `fractionAt` evaluates the expression at one integer above the bound. The kernel computes
-sums, products and powers of natural numbers of any size in one step each, so the check costs a few
-such operations for each node of the expression, whatever its degree, and expands no product.
+A polynomial with rational coefficients that vanishes at one point with large integer coordinates
+is zero, when the coordinates are large compared with the coefficients. So a polynomial identity in
+several variables, given by an expression with products and powers that nobody has expanded, is
+checked by evaluating the expression at one integer point, with the integer arithmetic that the
+kernel has built in. The exponents of the point belong in the certificate as numerals: the kernel
+would compute them again at each use.
 
-`telescopes F f` checks this way, with the numerators and denominators of `F` and `f` read off the
-expressions, the identity `F (x) + f (x + 1) = F (x + 1)` with the denominators cleared, and
-`eval_add_eval_eq_of_telescopes` gives the identity wherever the three denominators are nonzero.
-It is the induction step of a closed form `F` of `∑ f`, as in `#cas [sum k a n]`, where `ring` would
-build a proof term for each product of two monomials.
+The coordinates are chosen one after the other. Let `A` be the expression with every coefficient
+replaced by its absolute value and every subtraction by an addition. The absolute value of each
+coefficient of `P` is at most `A(1, …, 1)`, and that of each coefficient of `P(x₀, ·)` at most
+`A(x₀, 1, …, 1)`. If each `xⱼ` is larger than `A(x₀, …, xⱼ₋₁, 1, …, 1)`, then `P(x₀, …, xₙ₋₁) = 0`
+implies `P = 0`: a polynomial in one variable whose coefficients are smaller in absolute value than
+`x` vanishes at `x` only if `x` divides its constant coefficient, which is then `0`, and so on.
+
+## Main definitions
+
+* `evalScaled`: the value of an expression at integers, with a common denominator that does not
+  depend on the point; with `absolute := true`, the value of `A`.
+* `vanishesAt`: the check, at the powers of two with given exponents.
+* `pointExponents`: exponents for which the check decides the identity.
+* `commonExponents`: the same for all identities of a larger check.
+* `Verified.Expr.vanishes`: the check with these exponents.
+* `Verified.Expr.telescopes`: the check of `F (x) + f (x + 1) = F (x + 1)` with the denominators
+  cleared, the induction step of a closed form `F` of `∑ f`, as in `#cas [sum k a n]`, where `ring`
+  would build a proof term for each product of two monomials.
+
+## Main results
+
+* `exists_polynomial`: the polynomial, the bound of its coefficients and the denominator behind
+  `evalScaled`.
+* `eval_eq_zero_of_vanishesAt`: an expression that passes the check is `0` at every real point.
+* `Verified.Expr.eval_add_eval_eq_of_telescopes`: the telescoping identity, wherever the three
+  denominators are nonzero.
 -/
 
 @[expose] public section
 
-namespace CAS.Verified.Expr
+namespace CAS.Polynomial
 
-open Polynomial
+open CAS.Verified
+
+/-! ## The check -/
 
 /-- The power `z ^ k`, through the power of the natural number `|z|`, which the kernel computes in
 one step. -/
@@ -48,274 +72,411 @@ theorem intPow_eq (z : ℤ) (k : ℕ) : intPow z k = z ^ k := by
   · push_cast
     rw [abs_of_neg (not_le.mp hz), (Nat.odd_iff.mpr (Nat.mod_two_ne_zero.mp hk)).neg_pow, neg_neg]
 
-/-- The value of an expression in one variable at the integer `x`, as a numerator and a denominator
-that are not reduced. The denominator does not depend on `x`. It is `0` when the expression is not
-built from numerals, the variable, `+`, `-`, `*`, natural powers and division by an expression
-without the variable. -/
-def fractionAt (x : ℤ) : Expr (Fin 1) → ℤ × ℕ
-  | .nat n => (n, 1)
-  | .int n => (n, 1)
-  | .rat p q => (p, q)
-  | .var _ => (x, 1)
-  | .add a b =>
-      let (p, q) := fractionAt x a
-      let (r, s) := fractionAt x b
-      (p * s + r * q, q * s)
-  | .sub a b =>
-      let (p, q) := fractionAt x a
-      let (r, s) := fractionAt x b
-      (p * s - r * q, q * s)
-  | .mul a b =>
-      let (p, q) := fractionAt x a
-      let (r, s) := fractionAt x b
-      (p * r, q * s)
-  | .neg a =>
-      let (p, q) := fractionAt x a
-      (-p, q)
-  | .pow a n =>
-      let (p, q) := fractionAt x a
-      (intPow p n, q ^ n)
-  | .div a b =>
-      let (p, q) := fractionAt x a
-      let (r, s) := fractionAt 0 b
-      if b.containsVar 0 = true ∨ s = 0 then (0, 0)
-      else (if 0 ≤ r then p * s else -(p * s), q * r.natAbs)
-  | _ => (0, 0)
+/-- The value of a polynomial expression at the integers `x`, as a numerator and a positive
+denominator that does not depend on `x`. With `absolute` the coefficients are replaced by their
+absolute values, and differences by sums. A divisor must be a nonzero constant expression. An
+expression that is not a polynomial with rational coefficients has no value. -/
+def evalScaled {n : ℕ} (absolute : Bool) (x : Fin n → ℤ) : Expr (Fin n) → Option (ℤ × ℤ)
+  | .nat n => some (n, 1)
+  | .int c => some (if absolute then |c| else c, 1)
+  | .rat p q => if q = 0 then none else some (if absolute then |p| else p, q)
+  | .var i => some (x i, 1)
+  | .add a b => (evalScaled absolute x a).bind fun (p, c) ↦
+      (evalScaled absolute x b).map fun (q, d) ↦
+        if c = d then (p + q, c) else (p * d + q * c, c * d)
+  | .sub a b => (evalScaled absolute x a).bind fun (p, c) ↦
+      (evalScaled absolute x b).map fun (q, d) ↦
+        let q := if absolute then q else -q
+        if c = d then (p + q, c) else (p * d + q * c, c * d)
+  | .neg a => (evalScaled absolute x a).map fun (p, d) ↦ (if absolute then p else -p, d)
+  | .mul a b => (evalScaled absolute x a).bind fun (p, c) ↦
+      (evalScaled absolute x b).map fun (q, d) ↦ (p * q, c * d)
+  | .pow a k => (evalScaled absolute x a).map fun (p, d) ↦ (intPow p k, intPow d k)
+  | .div a b => match b.constant? with
+      | none => none
+      | some r => if r = 0 then none else (evalScaled absolute x a).map fun (p, d) ↦
+          (p * (if absolute then |r⁻¹.num| else r⁻¹.num), d * r⁻¹.den)
+  | _ => none
 
-/-- The numerator and the denominator of `fractionAt` at the natural number `y`, with every numeral
-replaced by its absolute value and every difference by a sum: the value of a polynomial whose
-coefficients bound the absolute values of those of the numerator (`Majorizes`). -/
-def majorantAt (y : ℕ) : Expr (Fin 1) → ℕ × ℕ
-  | .nat n => (n, 1)
-  | .int n => (n.natAbs, 1)
-  | .rat p q => (p.natAbs, q)
-  | .var _ => (y, 1)
-  | .add a b | .sub a b =>
-      let (p, q) := majorantAt y a
-      let (r, s) := majorantAt y b
-      (p * s + r * q, q * s)
-  | .mul a b =>
-      let (p, q) := majorantAt y a
-      let (r, s) := majorantAt y b
-      (p * r, q * s)
-  | .neg a => majorantAt y a
-  | .pow a n =>
-      let (p, q) := majorantAt y a
-      (p ^ n, q ^ n)
-  | .div a b =>
-      let (p, q) := majorantAt y a
-      let (r, s) := fractionAt 0 b
-      (p * s, q * r.natAbs)
-  | _ => (0, 0)
+/-- The point whose first coordinates are the powers of two with the exponents `es`, and whose
+other coordinates are `1`. -/
+def powerPoint {n : ℕ} (es : List ℕ) (i : Fin n) : ℤ := (2 ^ es.getD i 0 : ℕ)
 
-/-- Whether an expression in one variable is a polynomial that is `0` everywhere, by its value at
-one integer that exceeds the sum of the absolute values of its coefficients. -/
-def vanishes (expr : Expr (Fin 1)) : Bool :=
-  let (value, den) := fractionAt ((majorantAt 1 expr).1 + 1 : ℕ) expr
-  decide (den ≠ 0) && decide (value = 0)
+/-- The check of `f = 0`: with `xⱼ = 2 ^ esⱼ`, each `xⱼ` is larger than the absolute expression at
+`(x₀, …, xⱼ₋₁, 1, …, 1)`, and the expression is `0` at `x`. -/
+def vanishesAt {n : ℕ} (f : Expr (Fin n)) (es : List ℕ) : Bool :=
+  (match evalScaled false (powerPoint es) f with
+    | some (p, _) => p == 0
+    | none => false) &&
+  (List.finRange n).all fun j ↦
+    match evalScaled true (powerPoint (n := n) (es.take j)) f with
+    | some (a, _) => decide (a < powerPoint es j)
+    | none => false
 
-/-- The coefficients of `Q` bound the absolute values of the coefficients of `P`. -/
-def Majorizes (Q : ℕ[X]) (P : ℤ[X]) : Prop := ∀ i, (P.coeff i).natAbs ≤ Q.coeff i
+/-- Exponents that pass the bounds of `vanishesAt`. -/
+def pointExponents {n : ℕ} (f : Expr (Fin n)) : List ℕ :=
+  (List.finRange n).foldl (fun es _ ↦
+    es ++ [((evalScaled true (powerPoint (n := n) es) f).elim 0 fun (a, _) ↦ a.toNat.log2) + 1]) []
 
-/-- The sum of two bounds bounds the sum. -/
-theorem Majorizes.add {Q R : ℕ[X]} {P S : ℤ[X]} (h : Majorizes Q P) (k : Majorizes R S) :
-    Majorizes (Q + R) (P + S) := fun i ↦ by
-  rw [coeff_add, coeff_add]
-  exact (Int.natAbs_add_le _ _).trans (add_le_add (h i) (k i))
+/-- The least `k > low` with `large k`, where `large (low + 2 ^ fuel)` holds and `large` stays true
+once it is, by bisection. -/
+def leastLarge (large : ℕ → Bool) (low : ℕ) : ℕ → ℕ
+  | 0 => low + 1
+  | fuel + 1 =>
+      if large (low + 2 ^ fuel) then leastLarge large low fuel
+      else leastLarge large (low + 2 ^ fuel) fuel
 
-/-- A bound of `P` bounds `-P`. -/
-theorem Majorizes.neg {Q : ℕ[X]} {P : ℤ[X]} (h : Majorizes Q P) : Majorizes Q (-P) := fun i ↦ by
-  simpa using h i
+/-- The least positive exponents that pass the bounds of `vanishesAt` for all identities of a check,
+which is given as a function of the test that it applies to an identity. There are none when the
+check fails for another reason, or when an exponent over `2 ^ 20` is needed. -/
+def commonExponents {n : ℕ} (check : (Expr (Fin n) → Bool) → Bool) : Option (List ℕ) := do
+  guard (check fun _ ↦ true)
+  (List.finRange n).foldlM (init := []) fun es _ ↦ do
+    let large (k : ℕ) : Bool := check fun f ↦
+      (evalScaled true (powerPoint (n := n) es) f).any fun (a, _) ↦ a < 2 ^ k
+    -- Look for the first power of two that is large enough.
+    let some fuel := (List.range 21).find? fun fuel ↦ large (2 ^ fuel) | none
+    return es ++ [leastLarge large 0 fuel]
 
-/-- The product of two bounds bounds the product. -/
-theorem Majorizes.mul {Q R : ℕ[X]} {P S : ℤ[X]} (h : Majorizes Q P) (k : Majorizes R S) :
-    Majorizes (Q * R) (P * S) := fun i ↦ by
-  rw [coeff_mul, coeff_mul]
-  refine (Int.natAbs_sum_le _ _).trans (Finset.sum_le_sum fun p _ ↦ ?_)
-  rw [Int.natAbs_mul]
-  exact Nat.mul_le_mul (h _) (k _)
+/-! ## Correctness -/
 
-/-- The absolute value of a constant bounds it. -/
-theorem majorizes_C {z : ℤ} : Majorizes (C z.natAbs) (C z) := fun i ↦ by
-  rw [coeff_C, coeff_C]
-  split_ifs <;> simp
+/-- The coefficients of `A` bound the absolute values of the coefficients of `P`. -/
+def Majorizes {ι : Type*} (A P : MvPolynomial ι ℤ) : Prop :=
+  ∀ m, |P.coeff m| ≤ A.coeff m
 
-/-- A natural number bounds itself. -/
-theorem majorizes_natCast (n : ℕ) : Majorizes (n : ℕ[X]) (n : ℤ[X]) := by
-  simpa using majorizes_C (z := n)
+namespace Majorizes
 
-/-- The variable bounds itself. -/
-theorem majorizes_X : Majorizes X X := fun i ↦ by
-  rw [coeff_X, coeff_X]
-  split_ifs <;> simp
+variable {ι : Type*} {A B P Q : MvPolynomial ι ℤ}
 
-/-- The power of a bound bounds the power. -/
-theorem Majorizes.pow {Q : ℕ[X]} {P : ℤ[X]} (h : Majorizes Q P) :
-    ∀ n : ℕ, Majorizes (Q ^ n) (P ^ n)
-  | 0 => by simpa using majorizes_natCast 1
-  | n + 1 => by simpa only [pow_succ] using (h.pow n).mul h
+/-- A bound of a sum. -/
+theorem add (hP : Majorizes A P) (hQ : Majorizes B Q) : Majorizes (A + B) (P + Q) :=
+  fun m ↦ by
+    rw [AddMonoidAlgebra.coeff_add, AddMonoidAlgebra.coeff_add]
+    exact (abs_add_le _ _).trans (add_le_add (hP m) (hQ m))
 
-/-- An integer polynomial that is `0` at a natural number `x` above the sum of the absolute values
-of its coefficients is the zero polynomial: `x` divides its lowest nonzero coefficient. -/
-theorem Majorizes.eq_zero {Q : ℕ[X]} {P : ℤ[X]} (h : Majorizes Q P) {x : ℕ}
-    (hx : Q.eval 1 < x) (hP : P.eval (x : ℤ) = 0) : P = 0 := by
-  by_contra hne
-  obtain ⟨R, hR⟩ := X_pow_dvd_iff.mpr (fun d hd ↦ coeff_eq_zero_of_lt_natTrailingDegree hd :
-    ∀ d < P.natTrailingDegree, P.coeff d = 0)
-  have hx0 : (x : ℤ) ≠ 0 := by exact_mod_cast (Nat.zero_le _).trans_lt hx |>.ne'
-  have hR0 : R.eval (x : ℤ) = 0 := by
-    rw [hR, eval_mul, eval_pow, eval_X] at hP
-    exact (mul_eq_zero.mp hP).resolve_left (pow_ne_zero _ hx0)
-  have hcoeff : R.coeff 0 = P.coeff P.natTrailingDegree := by
-    have := coeff_X_pow_mul R P.natTrailingDegree 0
-    rw [zero_add, ← hR] at this
-    exact this.symm
-  have hdvd : (x : ℤ) ∣ R.coeff 0 := by
-    have := sub_dvd_eval_sub (x : ℤ) 0 R
-    rw [hR0, sub_zero, zero_sub, dvd_neg, ← coeff_zero_eq_eval_zero] at this
-    exact this
-  have hle : (R.coeff 0).natAbs ≤ Q.eval 1 := by
-    rw [hcoeff]
-    refine (h _).trans ?_
-    rw [eval_eq_sum, sum_def]
-    by_cases hmem : P.natTrailingDegree ∈ Q.support
-    · simpa using Finset.single_le_sum (f := fun i ↦ Q.coeff i * 1 ^ i)
-        (fun _ _ ↦ Nat.zero_le _) hmem
-    · simp [notMem_support_iff.mp hmem]
-  have hzero : R.coeff 0 = 0 := by
-    have := Int.natAbs_dvd_natAbs.mpr hdvd
-    rw [Int.natAbs_natCast] at this
-    exact Int.natAbs_eq_zero.mp (Nat.eq_zero_of_dvd_of_lt this (hle.trans_lt hx))
-  rw [hcoeff] at hzero
-  exact hne (trailingCoeff_eq_zero.mp hzero)
+/-- A bound of an opposite. -/
+theorem neg (hP : Majorizes A P) : Majorizes A (-P) := fun m ↦ by
+  have : (-P).coeff m = -P.coeff m := rfl
+  rw [this, abs_neg]
+  exact hP m
 
-/-- An expression of nonzero denominator `d` is `P / d` for an integer polynomial `P`: `fractionAt`
-gives the values of `P`, and `majorantAt` those of a bound `Q` of `P`. -/
-theorem exists_polynomial (expr : Expr (Fin 1)) (x₀ : ℤ) (hden : (fractionAt x₀ expr).2 ≠ 0) :
-    ∃ (P : ℤ[X]) (Q : ℕ[X]) (d : ℕ), d ≠ 0 ∧ Majorizes Q P ∧ (∀ x, fractionAt x expr =
-      (P.eval x, d)) ∧
-      (∀ y, majorantAt y expr = (Q.eval y, d)) ∧
-      ∀ r : ℝ, expr.eval ![r] * d = P.eval₂ (Int.castRingHom ℝ) r := by
-  induction expr generalizing x₀ with
-  | nat n => exact ⟨n, n, 1, one_ne_zero, majorizes_natCast n, by simp [fractionAt],
-      by simp [majorantAt], by simp⟩
-  | int z => exact ⟨C z, C z.natAbs, 1, one_ne_zero, majorizes_C, by simp [fractionAt],
-      by simp [majorantAt], fun r ↦ by rw [eval₂_C]; simp⟩
+/-- A bound of a product. -/
+theorem mul (hP : Majorizes A P) (hQ : Majorizes B Q) : Majorizes (A * B) (P * Q) := by
+  classical
+  intro m
+  rw [MvPolynomial.coeff_mul, MvPolynomial.coeff_mul]
+  refine (Finset.abs_sum_le_sum_abs _ _).trans (Finset.sum_le_sum fun i _ ↦ ?_)
+  rw [abs_mul]
+  exact mul_le_mul (hP _) (hQ _) (abs_nonneg _) ((abs_nonneg _).trans (hP _))
+
+/-- A bound of a constant. -/
+theorem C (c : ℤ) :
+    Majorizes (MvPolynomial.C |c|) (MvPolynomial.C c : MvPolynomial ι ℤ) := by
+  classical
+  intro m
+  rw [MvPolynomial.coeff_C, MvPolynomial.coeff_C]
+  split <;> simp
+
+/-- A bound of a variable. -/
+theorem X (i : ι) : Majorizes (MvPolynomial.X i) (MvPolynomial.X i) := by
+  classical
+  intro m
+  rw [MvPolynomial.coeff_X]
+  split <;> simp
+
+/-- A bound of a power. -/
+theorem pow (hP : Majorizes A P) (n : ℕ) : Majorizes (A ^ n) (P ^ n) := by
+  induction n with
+  | zero => simpa using C (ι := ι) 1
+  | succ n ih => rw [pow_succ, pow_succ]; exact ih.mul hP
+
+end Majorizes
+
+/-- What `evalScaled` computes for `f`: the values of a polynomial `P` and of a bound `A` of its
+coefficients, with the common denominator `d`. -/
+private structure Model {n : ℕ} (f : Expr (Fin n)) (P A : MvPolynomial (Fin n) ℤ) (d : ℤ) :
+    Prop where
+  pos : 0 < d
+  bound : Majorizes A P
+  signed : ∀ y, evalScaled false y f = some (MvPolynomial.eval y P, d)
+  absolute : ∀ y, evalScaled true y f = some (MvPolynomial.eval y A, d)
+  value : ∀ ρ : Fin n → ℝ, f.eval ρ * d = MvPolynomial.aeval ρ P
+
+private theorem Model.neg {n : ℕ} {a : Expr (Fin n)} {P A : MvPolynomial (Fin n) ℤ} {d : ℤ}
+    (h : Model a P A d) : Model a.neg (-P) A d :=
+  ⟨h.pos, h.bound.neg, by simp [evalScaled, h.signed], by simp [evalScaled, h.absolute],
+    fun ρ ↦ by simp [← h.value]⟩
+
+private theorem Model.add {n : ℕ} {a b : Expr (Fin n)} {P A Q B : MvPolynomial (Fin n) ℤ} {c d : ℤ}
+    (h : Model a P A c) (h' : Model b Q B d) :
+    ∃ R S r, Model (a.add b) R S r := by
+  by_cases hcd : c = d
+  · subst hcd
+    refine ⟨P + Q, A + B, c, h.pos, h.bound.add h'.bound, by simp [evalScaled, h.signed, h'.signed],
+      by simp [evalScaled, h.absolute, h'.absolute], fun ρ ↦ ?_⟩
+    simp only [Expr.eval, map_add, ← h.value, ← h'.value]
+    ring
+  · have hc := h.pos
+    have hd := h'.pos
+    refine ⟨P * .C d + Q * .C c, A * .C |d| + B * .C |c|, c * d, by positivity,
+      (h.bound.mul (.C _)).add (h'.bound.mul (.C _)),
+      by simp [evalScaled, h.signed, h'.signed, hcd],
+      by simp [evalScaled, h.absolute, h'.absolute, hcd, abs_of_pos hc, abs_of_pos hd],
+      fun ρ ↦ ?_⟩
+    simp only [Expr.eval, map_add, map_mul, ← h.value, ← h'.value, Int.cast_mul,
+      MvPolynomial.aeval_C, algebraMap_int_eq, Int.coe_castRingHom]
+    ring
+
+private theorem evalScaled_sub {n : ℕ} (absolute : Bool) (x : Fin n → ℤ) (a b : Expr (Fin n)) :
+    evalScaled absolute x (a.sub b) = evalScaled absolute x (a.add b.neg) := by
+  cases ha : evalScaled absolute x a <;> cases hb : evalScaled absolute x b <;>
+    simp [evalScaled, ha, hb]
+
+private theorem exists_model {n : ℕ} (f : Expr (Fin n)) (absolute : Bool) (x : Fin n → ℤ)
+    (h : (evalScaled absolute x f).isSome) : ∃ P A d, Model f P A d := by
+  induction f with
+  | nat c =>
+      exact ⟨.C c, .C c, 1, one_pos, by simpa using Majorizes.C (ι := Fin n) c,
+        by simp [evalScaled], by simp [evalScaled], by simp⟩
+  | int c =>
+      exact ⟨.C c, .C |c|, 1, one_pos, Majorizes.C c, by simp [evalScaled],
+        by simp [evalScaled], by simp⟩
   | rat p q =>
-    have hq : q ≠ 0 := hden
-    exact ⟨C p, C p.natAbs, q, hq, majorizes_C, by simp [fractionAt],
-      by simp [majorantAt], fun r ↦ by
+      have hq : q ≠ 0 := by
+        rintro rfl
+        simp [evalScaled] at h
       have : (q : ℝ) ≠ 0 := by exact_mod_cast hq
-      rw [eval₂_C]; simp [this]⟩
+      exact ⟨.C p, .C |p|, q, by positivity, Majorizes.C p, by simp [evalScaled, hq],
+        by simp [evalScaled, hq], fun ρ ↦ by simp [this]⟩
   | var i =>
-    obtain rfl : i = 0 := Subsingleton.elim i 0
-    exact ⟨X, X, 1, one_ne_zero, majorizes_X, by simp [fractionAt], by simp [majorantAt], by simp⟩
-  | add a b iha ihb =>
-    simp only [fractionAt, mul_ne_zero_iff] at hden
-    obtain ⟨P, Q, d, hd, hPQ, hf, hm, hr⟩ := iha x₀ hden.1
-    obtain ⟨S, R, e, he, hSR, hg, hn, hs⟩ := ihb x₀ hden.2
-    refine ⟨P * e + S * d, Q * e + R * d, d * e, mul_ne_zero hd he,
-      (hPQ.mul (majorizes_natCast e)).add (hSR.mul (majorizes_natCast d)),
-      fun x ↦ by simp [fractionAt, hf, hg], fun y ↦ by simp [majorantAt, hm, hn], fun r ↦ ?_⟩
-    rw [eval₂_add, eval₂_mul, eval₂_mul, ← hr, ← hs]
-    simp only [eval, eval₂_natCast]; push_cast; ring
-  | sub a b iha ihb =>
-    simp only [fractionAt, mul_ne_zero_iff] at hden
-    obtain ⟨P, Q, d, hd, hPQ, hf, hm, hr⟩ := iha x₀ hden.1
-    obtain ⟨S, R, e, he, hSR, hg, hn, hs⟩ := ihb x₀ hden.2
-    refine ⟨P * e + -(S * d), Q * e + R * d, d * e, mul_ne_zero hd he,
-      (hPQ.mul (majorizes_natCast e)).add (hSR.mul (majorizes_natCast d)).neg,
-      fun x ↦ by simp [fractionAt, hf, hg, sub_eq_add_neg], fun y ↦ by simp [majorantAt, hm, hn],
-      fun r ↦ ?_⟩
-    rw [eval₂_add, eval₂_neg, eval₂_mul, eval₂_mul, ← hr, ← hs]
-    simp only [eval, eval₂_natCast]; push_cast; ring
+      exact ⟨.X i, .X i, 1, one_pos, Majorizes.X i, by simp [evalScaled], by simp [evalScaled],
+        by simp⟩
+  | neg a iha =>
+      obtain ⟨P, A, d, ha⟩ := iha (by simpa [evalScaled] using h)
+      exact ⟨_, _, _, ha.neg⟩
+  | pow a k iha =>
+      obtain ⟨P, A, d, ha⟩ := iha (by simpa [evalScaled] using h)
+      have := ha.pos
+      exact ⟨P ^ k, A ^ k, d ^ k, by positivity, ha.bound.pow k,
+        by simp [evalScaled, ha.signed, intPow_eq], by simp [evalScaled, ha.absolute, intPow_eq],
+        fun ρ ↦ by simp [← ha.value, mul_pow]⟩
   | mul a b iha ihb =>
-    simp only [fractionAt, mul_ne_zero_iff] at hden
-    obtain ⟨P, Q, d, hd, hPQ, hf, hm, hr⟩ := iha x₀ hden.1
-    obtain ⟨S, R, e, he, hSR, hg, hn, hs⟩ := ihb x₀ hden.2
-    refine ⟨P * S, Q * R, d * e, mul_ne_zero hd he, hPQ.mul hSR,
-      fun x ↦ by simp [fractionAt, hf, hg], fun y ↦ by simp [majorantAt, hm, hn], fun r ↦ ?_⟩
-    rw [eval₂_mul, ← hr, ← hs]
-    simp only [eval]; push_cast; ring
-  | neg a ih =>
-    obtain ⟨P, Q, d, hd, hPQ, hf, hm, hr⟩ := ih x₀ hden
-    refine ⟨-P, Q, d, hd, hPQ.neg, fun x ↦ by simp [fractionAt, hf],
-      fun y ↦ by simp [majorantAt, hm], fun r ↦ ?_⟩
-    rw [eval₂_neg, ← hr]
-    simp only [eval]; ring
-  | pow a n ih =>
-    rcases Nat.eq_zero_or_pos n with rfl | hn
-    · exact ⟨1, 1, 1, one_ne_zero, by simpa using majorizes_natCast 1,
-        by simp [fractionAt, intPow_eq], by simp [majorantAt], by simp⟩
-    · obtain ⟨P, Q, d, hd, hPQ, hf, hm, hr⟩ := ih x₀ (by simpa [fractionAt, hn.ne'] using hden)
-      refine ⟨P ^ n, Q ^ n, d ^ n, pow_ne_zero n hd, hPQ.pow n,
-        fun x ↦ by simp [fractionAt, hf, intPow_eq], fun y ↦ by simp [majorantAt, hm], fun r ↦ ?_⟩
-      rw [eval₂_pow, ← hr]
-      simp only [eval]; push_cast; ring
-  | div a b iha ihb =>
-    by_cases hb : b.containsVar 0 = true ∨ (fractionAt 0 b).2 = 0
-    · simp [fractionAt, hb] at hden
-    simp only [fractionAt, ite_eq_right hb, mul_ne_zero_iff] at hden
-    simp only [not_or, Bool.not_eq_true] at hb
-    obtain ⟨P, Q, d, hd, hPQ, hf, hm, hr⟩ := iha x₀ hden.1
-    obtain ⟨S, R, e, he, -, hg, -, hs⟩ := ihb 0 hb.2
-    have hz : S.eval 0 ≠ 0 := by simpa [hg] using hden.2
-    have hbe (r : ℝ) : b.eval ![r] * e = (S.eval 0 : ℤ) := by
-      have hconst := eval_eq_eval_update_of_not_containsVar ![r] 0 b hb.1 0
-      rw [show Function.update ![r] 0 (0 : ℝ) = ![0] by ext i; fin_cases i; simp] at hconst
-      rw [← hconst, hs, eval₂_at_zero, coeff_zero_eq_eval_zero]
-      rfl
-    have hz' : ((S.eval 0 : ℤ) : ℝ) ≠ 0 := by exact_mod_cast hz
-    refine ⟨P * (if 0 ≤ S.eval 0 then (e : ℤ[X]) else -e), Q * e, d * (S.eval 0).natAbs,
-      mul_ne_zero hd (Int.natAbs_ne_zero.mpr hz), hPQ.mul ?_, fun x ↦ ?_, fun y ↦ ?_, fun r ↦ ?_⟩
-    · split_ifs
-      · exact majorizes_natCast e
-      · exact (majorizes_natCast e).neg
-    · simp only [fractionAt, hf, hg, hb.1, he]
-      split_ifs <;> simp_all
-    · simp [majorantAt, hm, hg]
-    · have hb0 : b.eval ![r] ≠ 0 := fun h ↦ hz' (by rw [← hbe r, h, zero_mul])
-      rw [eval₂_mul, ← hr]
-      have hsign : (if 0 ≤ S.eval 0 then (e : ℤ[X]) else -e).eval₂ (Int.castRingHom ℝ) r =
-          (if 0 ≤ S.eval 0 then (e : ℝ) else -e) := by split_ifs <;> simp
-      have habs : ((S.eval 0).natAbs : ℝ) =
-          (if 0 ≤ S.eval 0 then (e : ℝ) else -e) * b.eval ![r] := by
-        rw [Nat.cast_natAbs, Int.cast_abs, ← hbe r]
-        split_ifs with h
-        · rw [abs_of_nonneg (by rw [hbe r]; exact_mod_cast h), mul_comm]
-        · rw [abs_of_neg (by rw [hbe r]; exact_mod_cast not_le.mp h)]; ring
-      rw [hsign]
-      push_cast [habs]
-      simp only [eval]
-      field_simp
-  | _ => simp [fractionAt] at hden
+      obtain ⟨ha, hb⟩ : (evalScaled absolute x a).isSome ∧ (evalScaled absolute x b).isSome := by
+        cases ha : evalScaled absolute x a <;> cases hb : evalScaled absolute x b <;>
+          simp_all [evalScaled]
+      obtain ⟨P, A, c, ha⟩ := iha ha
+      obtain ⟨Q, B, d, hb⟩ := ihb hb
+      refine ⟨P * Q, A * B, c * d, mul_pos ha.pos hb.pos, ha.bound.mul hb.bound,
+        by simp [evalScaled, ha.signed, hb.signed], by simp [evalScaled, ha.absolute, hb.absolute],
+        fun ρ ↦ ?_⟩
+      simp only [Expr.eval, map_mul, ← ha.value, ← hb.value, Int.cast_mul]
+      ring
+  | add a b iha ihb =>
+      obtain ⟨ha, hb⟩ : (evalScaled absolute x a).isSome ∧ (evalScaled absolute x b).isSome := by
+        cases ha : evalScaled absolute x a <;> cases hb : evalScaled absolute x b <;>
+          simp_all [evalScaled]
+      obtain ⟨P, A, c, ha⟩ := iha ha
+      obtain ⟨Q, B, d, hb⟩ := ihb hb
+      exact ha.add hb
+  | sub a b iha ihb =>
+      obtain ⟨ha, hb⟩ : (evalScaled absolute x a).isSome ∧ (evalScaled absolute x b).isSome := by
+        cases ha : evalScaled absolute x a <;> cases hb : evalScaled absolute x b <;>
+          simp_all [evalScaled]
+      obtain ⟨P, A, c, ha⟩ := iha ha
+      obtain ⟨Q, B, d, hb⟩ := ihb hb
+      obtain ⟨R, S, r, h⟩ := ha.add hb.neg
+      exact ⟨R, S, r, h.pos, h.bound, fun y ↦ by rw [evalScaled_sub, h.signed],
+        fun y ↦ by rw [evalScaled_sub, h.absolute],
+        fun ρ ↦ by rw [← h.value]; simp [sub_eq_add_neg]⟩
+  | div a b iha _ =>
+      cases hr : b.constant? with
+      | none => simp [evalScaled, hr] at h
+      | some r =>
+      by_cases h0 : r = 0
+      · simp [evalScaled, hr, h0] at h
+      obtain ⟨P, A, d, ha⟩ := iha (by simpa [evalScaled, hr, h0] using h)
+      have hd := ha.pos
+      refine ⟨P * .C r⁻¹.num, A * .C |r⁻¹.num|, d * r⁻¹.den, by positivity, ha.bound.mul (.C _),
+        by simp [evalScaled, hr, h0, ha.signed], by simp [evalScaled, hr, h0, ha.absolute],
+        fun ρ ↦ ?_⟩
+      have hden : ((r⁻¹.den : ℕ) : ℝ) ≠ 0 := by exact_mod_cast r⁻¹.den_nz
+      have hr' : ((r⁻¹.num : ℤ) : ℝ) = (r : ℝ)⁻¹ * (r⁻¹.den : ℕ) := by
+        rw [← Rat.cast_inv, eq_comm, ← eq_div_iff hden, ← Rat.cast_def]
+      simp only [Expr.eval, map_mul, ← ha.value, Expr.eval_eq_of_constant? hr, Int.cast_mul,
+        Int.cast_natCast, MvPolynomial.aeval_C, algebraMap_int_eq, Int.coe_castRingHom, hr']
+      ring
+  | _ => simp [evalScaled] at h
 
-/-- An expression that `vanishes` accepts is `0` at every real number. -/
-theorem eval_eq_zero_of_vanishes {expr : Expr (Fin 1)} (h : expr.vanishes = true) (r : ℝ) :
-    expr.eval ![r] = 0 := by
-  simp only [vanishes, Bool.and_eq_true, decide_eq_true_eq] at h
-  obtain ⟨hden, hzero⟩ := h
-  obtain ⟨P, Q, d, hd, hPQ, hf, hm, hr⟩ := exists_polynomial expr
-    ((majorantAt 1 expr).1 + 1 : ℕ) hden
-  have hP : P = 0 := hPQ.eq_zero (x := (majorantAt 1 expr).1 + 1) (by simp [hm])
-    (by simpa [hf] using hzero)
-  have := hr r
-  rw [hP, eval₂_zero] at this
-  exact (mul_eq_zero.mp this).resolve_right (by exact_mod_cast hd)
+/-- An expression `f` that `evalScaled` accepts at one point is `P / d` for an integer polynomial
+`P` and a positive integer `d`. At every integer point `evalScaled false` gives the value of `P`
+with `d`, and `evalScaled true` that of a polynomial `A` whose coefficients bound those of `P`. At
+every real point `f * d = P`. -/
+theorem exists_polynomial {n : ℕ} (f : Expr (Fin n)) (absolute : Bool) (x : Fin n → ℤ)
+    (h : (evalScaled absolute x f).isSome) :
+    ∃ (P A : MvPolynomial (Fin n) ℤ) (d : ℤ), 0 < d ∧ Majorizes A P ∧
+      (∀ y, evalScaled false y f = some (MvPolynomial.eval y P, d)) ∧
+      (∀ y, evalScaled true y f = some (MvPolynomial.eval y A, d)) ∧
+      ∀ ρ : Fin n → ℝ, f.eval ρ * d = MvPolynomial.aeval ρ P :=
+  have ⟨P, A, d, h⟩ := exists_model f absolute x h
+  ⟨P, A, d, h.pos, h.bound, h.signed, h.absolute, h.value⟩
+
+/-- A polynomial in one variable over `ℤ[x₁, …]` whose integer coefficients are smaller than `c` in
+absolute value is `0` when it vanishes at `c`. -/
+private theorem eq_zero_of_eval_C {ι : Type*} {c : ℤ} (d : ℕ)
+    (f : Polynomial (MvPolynomial ι ℤ)) (hd : f.natDegree < d)
+    (hf : ∀ i m, |(f.coeff i).coeff m| < c) (h : f.eval (MvPolynomial.C c) = 0) : f = 0 := by
+  induction d generalizing f with
+  | zero => omega
+  | succ d ih =>
+    have hc : 0 < c := (abs_nonneg _).trans_lt (hf 0 0)
+    have split := Polynomial.divX_mul_X_add f
+    have value : f.divX.eval (MvPolynomial.C c) * MvPolynomial.C c + f.coeff 0 = 0 := by
+      rw [← h]
+      conv_rhs => rw [← split]
+      simp
+    have constant : f.coeff 0 = 0 := by
+      ext m
+      have hm := congrArg (AddMonoidAlgebra.coeff · m) value
+      rw [AddMonoidAlgebra.coeff_add, add_apply, mul_comm, MvPolynomial.coeff_C_mul,
+        AddMonoidAlgebra.coeff_zero, zero_apply] at hm
+      rw [AddMonoidAlgebra.coeff_zero, zero_apply]
+      exact Int.eq_zero_of_abs_lt_dvd (m := c)
+        ⟨-(f.divX.eval (MvPolynomial.C c)).coeff m, by linarith⟩ (hf 0 m)
+    have hX : f.divX = 0 := by
+      by_cases h0 : f.natDegree = 0
+      · rw [Polynomial.eq_C_of_natDegree_eq_zero h0, Polynomial.divX_C]
+      refine ih _ (by rw [Polynomial.natDegree_divX_eq_natDegree_tsub_one]; omega)
+        (fun i m ↦ by rw [Polynomial.coeff_divX]; exact hf _ _) ?_
+      rw [constant, add_zero] at value
+      exact (mul_eq_zero.mp value).resolve_right
+        fun h ↦ hc.ne' ((MvPolynomial.C_eq_zero (R := ℤ)).mp h)
+    rw [← split, hX, constant]
+    simp
+
+/-- A polynomial that is `0` at the integer point `x` is `0`, when the coordinates `x` are chosen
+one after the other, each larger than the sum of the coefficients that are left. -/
+theorem eq_zero_of_eval_eq_zero {n : ℕ} {A P : MvPolynomial (Fin n) ℤ}
+    (hA : Majorizes A P) (x : Fin n → ℤ)
+    (hx : ∀ j, MvPolynomial.eval (fun i ↦ if i < j then x i else 1) A < x j)
+    (h : MvPolynomial.eval x P = 0) : P = 0 := by
+  induction n with
+  | zero =>
+    rw [MvPolynomial.eq_C_of_isEmpty P, MvPolynomial.eval_C] at h
+    rw [MvPolynomial.eq_C_of_isEmpty P, h, map_zero]
+  | succ n ih =>
+    set c := x 0
+    have hc : MvPolynomial.eval (fun _ ↦ 1) A < c := by simpa using hx 0
+    -- The coefficients of `P` are smaller than `c`.
+    have small (m) : |P.coeff m| < c := by
+      refine (hA m).trans_lt (lt_of_le_of_lt ?_ hc)
+      rw [MvPolynomial.eval_eq]
+      simp only [one_pow, Finset.prod_const_one, mul_one]
+      by_cases hm : m ∈ A.support
+      · exact Finset.single_le_sum (f := fun d ↦ A.coeff d)
+          (fun i _ ↦ (abs_nonneg _).trans (hA i)) hm
+      · rw [MvPolynomial.notMem_support_iff.mp hm]
+        exact Finset.sum_nonneg fun i _ ↦ (abs_nonneg _).trans (hA i)
+    have hcpos : 0 < c := (abs_nonneg _).trans_lt (small 0)
+    set s : MvPolynomial (Fin (n + 1)) ℤ → MvPolynomial (Fin n) ℤ := fun Q ↦
+      (MvPolynomial.finSuccEquiv ℤ n Q).eval (.C c) with hs
+    have value (Q : MvPolynomial (Fin (n + 1)) ℤ) (y : Fin n → ℤ) :
+        MvPolynomial.eval y (s Q) = MvPolynomial.eval (Fin.cons c y) Q := by
+      rw [MvPolynomial.eval_eq_eval_mv_eval', hs, Polynomial.eval_map, ← Polynomial.eval₂_hom]
+      simp
+    have coefficient (Q : MvPolynomial (Fin (n + 1)) ℤ) (d : ℕ)
+        (hd : (MvPolynomial.finSuccEquiv ℤ n Q).natDegree < d) (m) :
+        (s Q).coeff m = ∑ i ∈ Finset.range d, Q.coeff (m.cons i) * c ^ i := by
+      rw [hs]
+      simp only
+      rw [Polynomial.eval_eq_sum_range' hd, MvPolynomial.coeff_sum]
+      refine Finset.sum_congr rfl fun i _ ↦ ?_
+      rw [← map_pow, mul_comm, MvPolynomial.coeff_C_mul,
+        MvPolynomial.finSuccEquiv_coeff_coeff, mul_comm]
+    have hsA : Majorizes (s A) (s P) := by
+      intro m
+      set d := max (MvPolynomial.finSuccEquiv ℤ n P).natDegree
+        (MvPolynomial.finSuccEquiv ℤ n A).natDegree + 1
+      rw [coefficient P d (by omega), coefficient A d (by omega)]
+      refine (Finset.abs_sum_le_sum_abs _ _).trans (Finset.sum_le_sum fun i _ ↦ ?_)
+      rw [abs_mul, abs_of_nonneg (pow_nonneg hcpos.le i)]
+      exact mul_le_mul_of_nonneg_right (hA _) (pow_nonneg hcpos.le i)
+    have zero : s P = 0 := by
+      refine ih hsA (fun i ↦ x i.succ) (fun j ↦ ?_) ?_
+      · rw [value]
+        convert hx j.succ using 3
+        funext i
+        refine Fin.cases ?_ (fun i ↦ ?_) i
+        · simp [c]
+        · simp
+      · rw [value, ← h]
+        congr 2
+        funext i
+        refine Fin.cases ?_ (fun i ↦ ?_) i <;> simp [c]
+    have := eq_zero_of_eval_C _ (MvPolynomial.finSuccEquiv ℤ n P) (Nat.lt_succ_self _)
+      (fun i m ↦ by rw [MvPolynomial.finSuccEquiv_coeff_coeff]; exact small _) zero
+    simpa using this
+
+/-- An expression that passes the check of `vanishesAt` is `0` at every real point. -/
+theorem eval_eq_zero_of_vanishesAt {n : ℕ} {f : Expr (Fin n)} {es : List ℕ}
+    (h : vanishesAt f es = true) (ρ : Fin n → ℝ) : f.eval ρ = 0 := by
+  rw [vanishesAt, Bool.and_eq_true, List.all_eq_true] at h
+  obtain ⟨h₀, bounds⟩ := h
+  split at h₀
+  · next p d' hp =>
+    obtain ⟨P, A, d, hd, hA, hP, hA', value⟩ :=
+      exists_polynomial f _ _ (Option.isSome_of_eq_some hp)
+    have zero : P = 0 := by
+      refine eq_zero_of_eval_eq_zero hA (powerPoint es) (fun j ↦ ?_) ?_
+      · have := bounds j (List.mem_finRange j)
+        rw [hA'] at this
+        refine lt_of_eq_of_lt ?_ (of_decide_eq_true this)
+        congr 2
+        funext i
+        have hj : ((List.take j es)[(i : ℕ)]?.getD 0) =
+            if i < j then es[(i : ℕ)]?.getD 0 else 0 := by
+          rw [List.getElem?_take]
+          split <;> simp_all
+        simp only [powerPoint, List.getD_eq_getElem?_getD, hj]
+        split <;> simp
+      · rw [hP] at hp
+        rw [(Prod.mk.inj (Option.some.inj hp)).1]
+        exact eq_of_beq h₀
+    have := value ρ
+    rw [zero, map_zero] at this
+    exact (mul_eq_zero.mp this).resolve_right (by exact_mod_cast hd.ne')
+  · cases h₀
+
+end CAS.Polynomial
+
+namespace CAS.Verified.Expr
+
+open CAS.Polynomial
+
+/-- Whether an expression is a polynomial that is `0` everywhere, by its value at one integer
+point. -/
+def vanishes {n : ℕ} (expr : Expr (Fin n)) : Bool := vanishesAt expr (pointExponents expr)
+
+/-- An expression that `vanishes` accepts is `0` at every real point. -/
+theorem eval_eq_zero_of_vanishes {n : ℕ} {expr : Expr (Fin n)} (h : expr.vanishes = true)
+    (ρ : Fin n → ℝ) : expr.eval ρ = 0 :=
+  eval_eq_zero_of_vanishesAt h ρ
+
+variable {ι : Type*}
+
 /-- The numerator of an expression read as a quotient: `a` for `a / b`, and the expression
 itself otherwise. -/
-def num : Expr (Fin 1) → Expr (Fin 1)
+def num : Expr ι → Expr ι
   | .div a _ => a
   | expr => expr
 
 /-- The denominator of an expression read as a quotient: `b` for `a / b`, and `1` otherwise. -/
-def den : Expr (Fin 1) → Expr (Fin 1)
+def den : Expr ι → Expr ι
   | .div _ b => b
   | _ => .nat 1
 
-/-- Every expression in one variable evaluates, in every environment `ρ`, to the quotient of the
+/-- Every expression evaluates, in every environment `ρ`, to the quotient of the
 values of its numerator `num` and denominator `den`. -/
-theorem eval_eq_num_div_den (expr : Expr (Fin 1)) (ρ : Fin 1 → ℝ) :
+theorem eval_eq_num_div_den (expr : Expr ι) (ρ : ι → ℝ) :
     expr.eval ρ = expr.num.eval ρ / expr.den.eval ρ := by
   cases expr with
   | div a b => rfl
@@ -339,7 +500,7 @@ theorem eval_add_eval_eq_of_telescopes {F f : Expr (Fin 1)} {x y : ℝ} (hy : y 
     (h : telescopes F f = true) (hx : F.den.eval ![x] ≠ 0) (hFy : F.den.eval ![y] ≠ 0)
     (hfy : f.den.eval ![y] ≠ 0) : F.eval ![x] + f.eval ![y] = F.eval ![y] := by
   simp only [telescopes] at h
-  have identity := eval_eq_zero_of_vanishes h x
+  have identity := eval_eq_zero_of_vanishes h ![x]
   have hshift : (fun i : Fin 1 ↦ (.add (.nat 1) (.var 0) : Expr (Fin 1)).eval ![x]) = ![y] := by
     ext i
     fin_cases i
@@ -351,3 +512,4 @@ theorem eval_add_eval_eq_of_telescopes {F f : Expr (Fin 1)} {x y : ℝ} (hy : y 
   linear_combination identity
 
 end CAS.Verified.Expr
+

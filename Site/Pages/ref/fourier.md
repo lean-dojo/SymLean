@@ -4,7 +4,7 @@ kind = "mode"
 title = "fourier"
 summary = "The Fourier coefficients of a function on [-π, π] as exact functions of n, with a theorem about the integrals."
 forms = ["CAS.Command.casFourierCommand"]
-see_also = ["fourierSin", "fourierCos", "fourierTransform", "integrate", "nintegrate"]
+see_also = ["fourierSeries", "fourierSin", "fourierCos", "fourierTransform", "integrate", "nintegrate"]
 tutorials = ["proving"]
 +++
 
@@ -13,7 +13,7 @@ tutorials = ["proving"]
 : gives the Fourier coefficients $a_0$, $a_n$ and $b_n$ of ‹f› on $[-\pi, \pi]$ as exact functions of ‹n› for $n \ge 1$, and proves the integrals.
 :::
 
-`fourier` computes the Fourier coefficients of a concrete function and proves their integral formulas. The theorem is about Mathlib’s interval integrals over $[-\pi, \pi]$, with one statement for $a_0$ and one each for $a_n$ and $b_n$ that holds at every $n \ge 1$. So you get the coefficients as functions of $n$, not a table of the first few.
+`fourier` computes the Fourier coefficients of a concrete function and proves their integral formulas. The theorem is about Mathlib’s interval integrals over $[-\pi, \pi]$, with one statement for $a_0$ and one each for $a_n$ and $b_n$ that holds at every $n \ge 1$. So you get the coefficients as functions of $n$, not a table of the first few. [[fourierSeries]] gives the whole series, on any interval and for functions with jumps, with the proof that it converges.
 
 The method is the one you would use by hand. The function is split into terms $c\,x^j e^{ax} \cos kx$ and $c\,x^j e^{ax} \sin kx$, and each one is integrated by parts. The case I always have to be careful with by hand is resonance. When a term has a frequency $k \ge 1$ and no exponential, the coefficients at $n = k$ differ from the general formula, and the report gives them by an `if` instead of leaving a formula that divides by zero there.
 
@@ -126,7 +126,7 @@ Other functions are refused, here $e^{x^2}$:
 
 ---
 
-On $[-\pi, \pi]$ the frequencies are integers, as in `sin (k * x)`:
+On $[-\pi, \pi]$ the frequencies are integers, as in `sin (k * x)`. [[fourierSeries]] takes any frequency:
 
 ```lean error
 #cas [fourier x n] (sin (x / 2))

@@ -30,6 +30,10 @@ bases of `#cas [groebner]` are certified this way.
   of a linearly ordered index type.
 * `CAS.Polynomial.Buchberger.exists_leadingTerm_dvd_of_sPolynomial`: the conclusion with leading
   terms, `m.leadingTerm (g i) ∣ m.leadingTerm p`.
+* `CAS.Polynomial.Buchberger.PairReduces.of_disjoint`: an S-polynomial with coprime leading
+  monomials has a standard representation (the product criterion).
+* `CAS.Polynomial.Buchberger.PairReducesAt.trans`: the pairs that have one are transitive below a
+  common multiple of the leading monomials (the chain criterion).
 
 ## Implementation notes
 
@@ -45,6 +49,9 @@ S-polynomials of shifted members, `MonomialOrder.sPolynomial_monomial_mul` takes
 and the standard representations put the whole element below `δ`. Well-founded induction on `δ`
 ends at a member whose leading monomial divides that of `p`.
 
+The two criteria for fewer pairs are about standard representations as well, so they need no order
+in which the pairs are treated.
+
 ## References
 
 * Bruno Buchberger, "Ein algorithmisches Kriterium für die Lösbarkeit eines algebraischen
@@ -58,6 +65,10 @@ ends at a member whose leading monomial divides that of `p`.
   Winkler (eds.), *Gröbner Bases and Applications*, London Mathematical Society Lecture Note
   Series 251, Cambridge University Press, Cambridge, 1998,
   <https://doi.org/10.1017/CBO9780511565847.034>. The English translation of the 1970 article.
+* Bruno Buchberger, "A criterion for detecting unnecessary reductions in the construction of
+  Gröbner-bases", *Symbolic and Algebraic Computation* (EUROSAM 1979), Lecture Notes in Computer
+  Science 72, Springer, 1979, pp. 3-21, <https://doi.org/10.1007/3-540-09519-5_52>. The product
+  and the chain criterion.
 -/
 
 public section
@@ -417,6 +428,217 @@ theorem exists_leadingTerm_dvd_of_sPolynomial [LinearOrder ι]
   refine ⟨i, ?_⟩
   rw [MonomialOrder.leadingTerm, MonomialOrder.leadingTerm, MvPolynomial.monomial_dvd_monomial]
   exact ⟨Or.inr hle, (m.isUnit_leadingCoeff.mpr hgi).dvd⟩
+
+/-! ## Fewer pairs
+
+An S-polynomial that reduces to zero makes others reduce to zero: that of a pair with coprime
+leading monomials always does (the product criterion), and that of `g i` and `g j` does when those
+of `g i`, `g k` and of `g k`, `g j` do and the leading monomial of `g k` divides the least common
+multiple of the other two (the chain criterion), or along a longer chain. -/
+
+variable (m g) in
+/-- `f` is a combination `∑ l, q l * g l` in which every term `t` of every `q l` has
+`t + m.degree (g l)` below `δ`. -/
+def CombinationBelow (δ : m.syn) (f : MvPolynomial σ K) : Prop :=
+  ∃ q : ι → MvPolynomial σ K, f = ∑ l, q l * g l ∧
+    ∀ l, ∀ t ∈ (q l).support, m.toSyn (t + m.degree (g l)) < δ
+
+variable (m g) in
+/-- The S-polynomial of `g i` and `g j` reduces to zero: it is a combination of the family below
+the least common multiple of the two leading monomials. -/
+def PairReduces (i j : ι) : Prop :=
+  CombinationBelow m g (m.toSyn (m.degree (g i) ⊔ m.degree (g j)))
+    (m.sPolynomial (g i) (g j))
+
+namespace CombinationBelow
+
+variable {δ : m.syn} {f f' : MvPolynomial σ K}
+
+variable (m g δ) in
+/-- The empty combination is below every `δ`. -/
+theorem zero : CombinationBelow m g δ 0 :=
+  ⟨0, by simp, fun l t ht ↦ by simp at ht⟩
+
+/-- A multiple `q * g l` is below `δ` when the products of the terms of `q` with the leading
+monomial of `g l` are. -/
+theorem mul {q : MvPolynomial σ K} {l : ι}
+    (h : ∀ t ∈ q.support, m.toSyn (t + m.degree (g l)) < δ) :
+    CombinationBelow m g δ (q * g l) := by
+  classical
+  refine ⟨Pi.single l q, by simp [Pi.single_apply], fun i t ht ↦ ?_⟩
+  rcases eq_or_ne i l with rfl | hi
+  · rw [Pi.single_eq_same] at ht
+    exact h t ht
+  · simp [hi] at ht
+
+/-- The sum of two combinations below `δ` is one. -/
+theorem add (h : CombinationBelow m g δ f) (h' : CombinationBelow m g δ f') :
+    CombinationBelow m g δ (f + f') := by
+  classical
+  obtain ⟨q, rfl, hq⟩ := h
+  obtain ⟨r, rfl, hr⟩ := h'
+  refine ⟨q + r, by simp [add_mul, Finset.sum_add_distrib], fun l t ht ↦ ?_⟩
+  rcases Finset.mem_union.mp (MvPolynomial.support_add ht) with h | h
+  exacts [hq l t h, hr l t h]
+
+/-- A combination below `δ` times `c * x ^ u` is a combination below `u + δ`. -/
+theorem monomial_mul (h : CombinationBelow m g δ f) (u : σ →₀ ℕ) (c : K) :
+    CombinationBelow m g (m.toSyn u + δ) (monomial u c * f) := by
+  classical
+  obtain ⟨q, rfl, hq⟩ := h
+  refine ⟨fun l ↦ monomial u c * q l, by simp [Finset.mul_sum, mul_assoc], fun l t ht ↦ ?_⟩
+  rw [MvPolynomial.mem_support_iff, MvPolynomial.coeff_monomial_mul'] at ht
+  split at ht
+  · next hut =>
+    have := hq l (t - u) (MvPolynomial.mem_support_iff.mpr (right_ne_zero_of_mul ht))
+    calc m.toSyn (t + m.degree (g l))
+        = m.toSyn u + m.toSyn (t - u + m.degree (g l)) := by
+          rw [← map_add, ← add_assoc, add_tsub_cancel_of_le hut]
+      _ < _ := add_lt_add_right this _
+  · exact absurd rfl ht
+
+/-- A nonzero constant factor of a combination below `δ` can be cancelled. -/
+theorem of_smul {c : K} (hc : c ≠ 0) (h : CombinationBelow m g δ (monomial 0 c * f)) :
+    CombinationBelow m g δ f := by
+  have := h.monomial_mul 0 c⁻¹
+  rwa [map_zero, zero_add, ← mul_assoc, MvPolynomial.monomial_mul_monomial, inv_mul_cancel₀ hc,
+    add_zero, ← MvPolynomial.C_apply, MvPolynomial.C_1, one_mul] at this
+
+end CombinationBelow
+
+namespace PairReduces
+
+variable {i j k : ι}
+
+/-- A pair reduces when multiples `a x ^ u * g i` and `b x ^ v * g j` with the same leading
+monomial, the least common multiple, and leading terms that cancel add up to a combination below
+it. -/
+theorem of_identity {a b : K} (ha : a ≠ 0)
+    (hab : a * m.leadingCoeff (g i) + b * m.leadingCoeff (g j) = 0) {f : MvPolynomial σ K}
+    (h : monomial (m.degree (g i) ⊔ m.degree (g j) - m.degree (g i)) a * g i +
+      monomial (m.degree (g i) ⊔ m.degree (g j) - m.degree (g j)) b * g j + f = 0)
+    (hf : CombinationBelow m g (m.toSyn (m.degree (g i) ⊔ m.degree (g j))) f) :
+    PairReduces m g i j := by
+  refine CombinationBelow.of_smul ha ?_
+  have := hf.monomial_mul 0 (-m.leadingCoeff (g j))
+  rw [map_zero, zero_add] at this
+  convert this using 1
+  rw [m.sPolynomial_def, eq_neg_of_add_eq_zero_right h, mul_sub, mul_neg, mul_add]
+  simp only [← mul_assoc, MvPolynomial.monomial_mul_monomial, zero_add]
+  rw [neg_mul, neg_mul, mul_comm (m.leadingCoeff (g j)) b, ← eq_neg_of_add_eq_zero_left hab,
+    mul_comm (m.leadingCoeff (g j)) a]
+  simp only [map_neg, neg_mul]
+  ring
+
+/-- The product criterion: a pair with coprime leading monomials reduces. -/
+theorem of_disjoint (h : Disjoint (m.degree (g i)) (m.degree (g j))) : PairReduces m g i j := by
+  classical
+  have hsup : m.degree (g i) ⊔ m.degree (g j) = m.degree (g i) + m.degree (g j) := by
+    ext a
+    have h0 : m.degree (g i) ⊓ m.degree (g j) = 0 := h.eq_bot
+    have := DFunLike.congr_fun h0 a
+    rw [Finsupp.inf_apply, zero_apply] at this
+    rw [Finsupp.sup_apply, add_apply]
+    omega
+  have tail (f : MvPolynomial σ K) (t : σ →₀ ℕ) (ht : t ∈ (f - m.leadingTerm f).support) :
+      m.toSyn t < m.toSyn (m.degree f) := by
+    rw [MvPolynomial.mem_support_iff, coeff_sub, MonomialOrder.leadingTerm,
+      MvPolynomial.coeff_monomial] at ht
+    split at ht
+    · next h => exact absurd (by rw [h]; exact sub_self _) ht
+    · next h =>
+      rw [sub_zero] at ht
+      exact lt_of_le_of_ne (m.le_degree (MvPolynomial.mem_support_iff.mpr ht))
+        fun h' ↦ h (m.toSyn.injective h')
+  refine ⟨Pi.single j (g i - m.leadingTerm (g i)) + Pi.single i (m.leadingTerm (g j) - g j),
+    ?_, fun l t ht ↦ ?_⟩
+  · rw [m.sPolynomial_def, hsup, add_tsub_cancel_left, add_tsub_cancel_right]
+    simp only [Pi.add_apply, add_mul, Finset.sum_add_distrib, Pi.single_apply, ite_mul, zero_mul,
+      Finset.sum_ite_eq', Finset.mem_univ, ↓reduceIte, MonomialOrder.leadingTerm]
+    ring
+  · rw [hsup]
+    rcases Finset.mem_union.mp (MvPolynomial.support_add ht) with h | h
+    · rcases eq_or_ne l j with rfl | hl
+      · rw [Pi.single_eq_same] at h
+        rw [map_add, map_add]
+        exact add_lt_add_left (tail _ t h) _
+      · simp [hl] at h
+    · rcases eq_or_ne l i with rfl | hl
+      · rw [Pi.single_eq_same, ← neg_sub, MvPolynomial.support_neg] at h
+        rw [add_comm, map_add, map_add]
+        exact add_lt_add_right (tail _ t h) _
+      · simp [hl] at h
+
+/-- The order of the two members does not matter. -/
+theorem symm (h : PairReduces m g i j) : PairReduces m g j i := by
+  have := CombinationBelow.monomial_mul h 0 (-1)
+  rw [map_zero, zero_add, ← MvPolynomial.C_apply, map_neg, MvPolynomial.C_1, neg_one_mul,
+    ← m.sPolynomial_antisymm, sup_comm] at this
+  exact this
+
+variable (m g i) in
+/-- The S-polynomial of a member with itself is zero. -/
+theorem refl : PairReduces m g i i :=
+  (congrArg _ (m.sPolynomial_self (g i))).mpr (CombinationBelow.zero m g _)
+
+end PairReduces
+
+variable (m g) in
+/-- The multiples of `g i` and `g j` with leading monomial `δ` and leading terms that cancel differ
+by a combination below `δ`. -/
+def PairReducesAt (δ : σ →₀ ℕ) (i j : ι) : Prop :=
+  CombinationBelow m g (m.toSyn δ) (monomial (δ - m.degree (g i)) (m.leadingCoeff (g j)) * g i -
+    monomial (δ - m.degree (g j)) (m.leadingCoeff (g i)) * g j)
+
+variable {i j k : ι} {δ : σ →₀ ℕ}
+
+/-- At the least common multiple of the leading monomials, `PairReducesAt` is `PairReduces`. -/
+theorem pairReducesAt_sup_iff :
+    PairReducesAt m g (m.degree (g i) ⊔ m.degree (g j)) i j ↔ PairReduces m g i j := by
+  rw [PairReducesAt, PairReduces, m.sPolynomial_def]
+
+/-- A pair that reduces does so at every multiple of the least common multiple. -/
+theorem PairReduces.at (h : PairReduces m g i j) (hi : m.degree (g i) ≤ δ)
+    (hj : m.degree (g j) ≤ δ) : PairReducesAt m g δ i j := by
+  have hδ : m.degree (g i) ⊔ m.degree (g j) ≤ δ := sup_le hi hj
+  have := h.monomial_mul (δ - m.degree (g i) ⊔ m.degree (g j)) 1
+  rw [← map_add, tsub_add_cancel_of_le hδ] at this
+  unfold PairReducesAt
+  convert this using 1
+  simp only [m.sPolynomial_def, mul_sub, ← mul_assoc, MvPolynomial.monomial_mul_monomial, one_mul,
+    tsub_add_tsub_cancel hδ le_sup_left, tsub_add_tsub_cancel hδ le_sup_right]
+
+/-- The chain criterion: at a fixed `δ`, the pairs that reduce are transitive through nonzero
+members. So the S-polynomial of `g i` and `g j` reduces to zero when a chain of pairs that reduce,
+with leading monomials that divide the least common multiple of theirs, joins them. -/
+theorem PairReducesAt.trans (h : PairReducesAt m g δ i k) (h' : PairReducesAt m g δ k j)
+    (hk : g k ≠ 0) : PairReducesAt m g δ i j := by
+  have h₁ := h.monomial_mul 0 (m.leadingCoeff (g j))
+  have h₂ := h'.monomial_mul 0 (m.leadingCoeff (g i))
+  rw [map_zero, zero_add] at h₁ h₂
+  refine CombinationBelow.of_smul (m.leadingCoeff_ne_zero_iff.mpr hk) ?_
+  convert h₁.add h₂ using 1
+  simp only [mul_sub, ← mul_assoc, MvPolynomial.monomial_mul_monomial, zero_add]
+  rw [mul_comm (m.leadingCoeff (g j)) (m.leadingCoeff (g i)),
+    mul_comm (m.leadingCoeff (g j)) (m.leadingCoeff (g k)),
+    mul_comm (m.leadingCoeff (g i)) (m.leadingCoeff (g k))]
+  ring
+
+/-- Buchberger's criterion for a family whose pairs all reduce: the degree of some nonzero member
+is below the degree of a nonzero element of the ideal. -/
+theorem exists_degree_le_of_pairReduces (h : ∀ i j, PairReduces m g i j) {p : MvPolynomial σ K}
+    (hp : p ∈ Ideal.span (Set.range g)) (hp0 : p ≠ 0) :
+    ∃ i, g i ≠ 0 ∧ m.degree (g i) ≤ m.degree p :=
+  exists_degree_le_of_sPolynomial h hp hp0
+
+/-- Buchberger's criterion as the defining property of a Gröbner basis, for a family indexed by a
+linear order whose pairs `i < j` all reduce, by `PairReduces.of_disjoint` or by chains for
+example. -/
+theorem exists_leadingTerm_dvd_of_pairReduces [LinearOrder ι]
+    (h : ∀ i j, i < j → PairReduces m g i j) {p : MvPolynomial σ K}
+    (hp : p ∈ Ideal.span (Set.range g)) (hp0 : p ≠ 0) :
+    ∃ i, m.leadingTerm (g i) ∣ m.leadingTerm p :=
+  exists_leadingTerm_dvd_of_sPolynomial h hp hp0
 
 end CAS.Polynomial.Buchberger
 

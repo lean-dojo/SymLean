@@ -23,19 +23,21 @@ docstring shows and proves its theorem, and checks the axioms of that proof.
 polynomials `fᵢ`, each element scaled to coprime integer coefficients with a positive leading
 coefficient, and proves, in `MvPolynomial (Fin n) ℚ`, that it spans the same ideal as they do and
 that it is a Gröbner basis for `MonomialOrder.lex`. `#cas [member x, y] f [g₁, ..., gₘ]`
-proves that `f` lies in the ideal of the `gᵢ` and prints `f` as a combination of them. The
-equalities of ideals and the memberships are combinations with explicit cofactors, checked by
-`ring`. The Gröbner property follows from Buchberger's criterion and a division of every
-S-polynomial of the basis, which the kernel checks. A nonzero remainder in `member` is reported
-as a failure to find a certificate, not as a proof of non-membership.
+proves that `f` lies in the ideal of the `gᵢ` and prints `f` as a combination of them, with explicit
+cofactors that `ring` checks, or proves that `f` is not in the ideal. The theorems of `groebner`
+come from a certificate that the kernel checks, the Gröbner property by Buchberger's criterion.
+
+`#cas [eliminate t] (x = f ∧ y = g)` prints the polynomial relations between rational functions, and
+the consequences of other systems without the listed variables. `#cas [express a = g] f` writes one
+function in terms of others.
 
 In a proof, the bare `cas` tactic closes `Ideal.span {f₁, ..., fₘ} = Ideal.span {g₁, ..., gₖ}` and
 `f ∈ Ideal.span {g₁, ..., gₘ}` in a commutative ring with the same certificates, and the Gröbner
 property `∀ p ∈ Ideal.span S, p ≠ 0 → ∃ g ∈ S, MonomialOrder.lex.leadingTerm g ∣ …` of a set
 literal `S` in `MvPolynomial (Fin n) ℚ`, refusing a set that is not a Gröbner basis and the
 property for another monomial order. The example for `MonomialOrder.degLex` needs
-`import Mathlib.Data.Finsupp.MonomialOrder.DegLex`. The last section evaluates the checker
-`CAS.Polynomial.Sparse.groebnerCertified` in the kernel on small lists.
+`import Mathlib.Data.Finsupp.MonomialOrder.DegLex`. The last section evaluates the checks of
+`CAS.Polynomial.IntegerPoint.Certificate` in the kernel on a small certificate.
 -/
 
 @[expose] public section
@@ -918,6 +920,117 @@ Output (a combination of the generators (checked)): x^3 - y^3 = (x^2 + x*y + y^2
 #guard_msgs (whitespace := lax, substring := true) in
 #cas [member x, y, z] (x^3 - y^3) [x - y, z]
 
+/--
+Output (not in the ideal (checked)): the remainder modulo the Gröbner basis x^2, y is x
+-/
+#guard_msgs (whitespace := lax, substring := true) in
+#cas [member x, y] x [x^2, y]
+
+/--
+member: sin y is not a polynomial with rational coefficients
+-/
+#guard_msgs (whitespace := lax, substring := true) in
+#cas [member x, y] (sin y) [x^2, y]
+
+/-! ## eliminate -/
+
+/--
+Output (generators of all polynomial relations): x^3 - y^2 = 0
+-/
+#guard_msgs (whitespace := lax, substring := true) in
+#cas [eliminate t] (x = t^2 ∧ y = t^3)
+
+/--
+Output (generators of all polynomial relations): s^2 - 2*p - q = 0
+-/
+#guard_msgs (whitespace := lax, substring := true) in
+#cas [eliminate x, y] (x + y = s ∧ x*y = p ∧ x^2 + y^2 = q)
+
+/--
+Output (generators of the elimination ideal without θ): x^2 - r^2 + y^2 = 0
+-/
+#guard_msgs (whitespace := lax, substring := true) in
+#cas [eliminate θ] (x = r * cos θ ∧ y = r * sin θ)
+
+/-- The rational parametrization of the unit circle satisfies its equation. -/
+theorem eliminate_circle (t x y : ℝ) (hx : x = 2 * t / (1 + t ^ 2))
+    (hy : y = (1 - t ^ 2) / (1 + t ^ 2)) : x ^ 2 + y ^ 2 = 1 := by
+  cas
+
+open MvPolynomial in
+/-- The polynomials that vanish on the cusp `(t^2, t^3)` are the multiples of `y^2 - x^3`. -/
+theorem eliminate_cusp (P : MvPolynomial (Fin 2) ℚ) :
+    (∀ t : ℝ, aeval ![t ^ 2, t ^ 3] P = 0) ↔ P ∈ Ideal.span {X 1 ^ 2 - X 0 ^ 3} := by
+  cas
+
+/--
+eliminate: exp(t) is not a rational function with rational coefficients of the variables and of
+sines and cosines
+-/
+#guard_msgs (whitespace := lax, substring := true) in
+#cas [eliminate t] (x = exp t ∧ y = t)
+
+/--
+eliminate: t occurs in the arguments of two different sines or cosines. Write them in terms of one
+angle, such as sin (2*t) = 2 * sin t * cos t
+-/
+#guard_msgs (whitespace := lax, substring := true) in
+#cas [eliminate t] (x = sin t ∧ y = cos (2*t))
+
+/-! ## express -/
+
+/--
+Output (polynomial in the given functions): x^2 + y^2 = a^2 - 2*b
+-/
+#guard_msgs (whitespace := lax, substring := true) in
+#cas [express a = x + y, b = x*y] (x^2 + y^2)
+
+/--
+Output (quotient of polynomials in the given functions): 1/x + 1/y = a/b
+Conditions: x ≠ 0, y ≠ 0, b ≠ 0
+-/
+#guard_msgs (whitespace := lax, substring := true) in
+#cas [express a = x + y, b = x*y] (1/x + 1/y)
+
+/--
+Output (no polynomial in the given functions; an equation for the function):
+f^2 - a^2 + 4*b = 0 for f = x - y
+-/
+#guard_msgs (whitespace := lax, substring := true) in
+#cas [express a = x + y, b = x*y] (x - y)
+
+/-- The sum of two squares in the sum and the product. -/
+theorem express_power_sum (x y a b : ℝ) (ha : a = x + y) (hb : b = x * y) :
+    x ^ 2 + y ^ 2 = a ^ 2 - 2 * b := by
+  cas
+
+/--
+express: p is the name of a function and occurs in one
+-/
+#guard_msgs (whitespace := lax, substring := true) in
+#cas [express p = 2*x] (p*x)
+
+/--
+info: 'CAS.Examples.Reference.Algebra.eliminate_circle' depends on axioms: [propext,
+Classical.choice, Quot.sound]
+-/
+#guard_msgs (whitespace := lax) in
+#print axioms eliminate_circle
+
+/--
+info: 'CAS.Examples.Reference.Algebra.eliminate_cusp' depends on axioms: [propext, Classical.choice,
+Quot.sound]
+-/
+#guard_msgs (whitespace := lax) in
+#print axioms eliminate_cusp
+
+/--
+info: 'CAS.Examples.Reference.Algebra.express_power_sum' depends on axioms: [propext,
+Classical.choice, Quot.sound]
+-/
+#guard_msgs (whitespace := lax) in
+#print axioms express_power_sum
+
 /-! ## Gröbner bases -/
 
 /--
@@ -983,8 +1096,8 @@ Output (Gröbner basis of the same ideal (checked)): 1
 #guard_msgs (info, substring := true) in
 #cas [groebner x, y] [x*y - 1, x]
 
--- The elementary symmetric polynomials of three variables, the last one shifted by one. The kernel
--- checks a division of the S-polynomial of each of the three pairs of the basis.
+-- The elementary symmetric polynomials of three variables, the last one shifted by one. The
+-- leading monomials of the basis are coprime in pairs, so its Gröbner property needs no division.
 /--
 info: #cas [groebner x, y, z]
 Domain: ℚ[x, y, z] as MvPolynomial (Fin 3) ℚ, with x = X 0, y = X 1, z = X 2
@@ -1027,14 +1140,32 @@ Output (a combination of the generators (checked)): x^2 - 1 = (x*y - 1) + x*(x -
 #guard_msgs in
 #cas [member x, y] (x^2 - 1) [x*y - 1, x - y]
 
--- A polynomial with a nonzero remainder is refused, without a claim of non-membership.
+-- A polynomial with a nonzero remainder is not in the ideal.
 /--
-error: member: x is not shown to be in the ideal: its remainder modulo the computed lexicographic
-basis is x. The basis is not proved to be a Gröbner basis, so this proves nothing about
-non-membership
+info: #cas [member x, y]
+Domain: ℚ[x, y] as MvPolynomial (Fin 2) ℚ, with x = X 0, y = X 1
+Input (polynomial and ideal): x^3*y + x/7 and ⟨x^2/3 - y, y^2/5 - x⟩
+Output (not in the ideal (checked)): the remainder modulo the Gröbner basis 5*x - y^2, y^4 - 75*y is
+1/35*y^2 + 45*y
+
+[CAS.Command.details] More details
+  [CAS.explanation] Proof evidence
+    [CAS.explanation.checkedEvidence] Checked proof steps
+      [CAS.explanation.checkedStep] Not a member of the ideal of the generators
+        Proposition: X 0 ^ 3 * X 1 + C (1 / 7) * X 0 ∉
+          Ideal.span {C (1 / 3) * X 0 ^ 2 - X 1, C (1 / 5) * X 1 ^ 2 - X 0}
+        Validation: proof term checked by the kernel against this proposition
+    [CAS.explanation.plannerMetadata] Planner metadata (not proof)
 -/
-#guard_msgs (error, whitespace := lax) in
-#cas [member x, y] x [x^2, y]
+#guard_msgs (info, whitespace := lax) in
+#cas [member x, y] (x^3*y + x/7) [x^2/3 - y, y^2/5 - x]
+
+-- The zero ideal has the empty basis.
+/--
+Output (not in the ideal (checked)): the remainder modulo the Gröbner basis 0 is x
+-/
+#guard_msgs (info, whitespace := lax, substring := true) in
+#cas [member x, y] x [y - y]
 
 /-! ## In a proof -/
 
@@ -1071,6 +1202,22 @@ example :
       ∃ g ∈ ({X 0 ^ 2 - X 1, X 1 ^ 2 - X 0} : Set (MvPolynomial (Fin 2) ℚ)),
         MonomialOrder.lex.leadingTerm g ∣ MonomialOrder.lex.leadingTerm p := by
   cas
+
+open CAS.Polynomial.Buchberger in
+/-- The variables are a Gröbner basis of their ideal for every monomial order and over every field:
+their leading monomials are coprime in pairs, so every S-polynomial reduces to zero. -/
+theorem variables_isGroebner {K : Type*} [Field K] {n : ℕ} (m : MonomialOrder (Fin n))
+    {p : MvPolynomial (Fin n) K} (hp : p ∈ Ideal.span (Set.range (X (R := K)))) (hp0 : p ≠ 0) :
+    ∃ i, m.leadingTerm (X i : MvPolynomial (Fin n) K) ∣ m.leadingTerm p := by
+  refine exists_leadingTerm_dvd_of_pairReduces (g := (X : Fin n → MvPolynomial (Fin n) K))
+    (fun i j hij ↦ ?_) hp hp0
+  refine PairReduces.of_disjoint (disjoint_iff.mpr ?_)
+  change _ = (0 : Fin n →₀ ℕ)
+  ext a
+  rw [MonomialOrder.degree_X, MonomialOrder.degree_X, Finsupp.inf_apply]
+  rcases eq_or_ne i a with rfl | h
+  · simp [hij.ne]
+  · simp [h]
 
 /-- Zero and repeated elements of the set are allowed. -/
 theorem groebner_basis_zero_duplicate :
@@ -1137,6 +1284,33 @@ theorem mem_span_real (a b : ℝ) : a ^ 2 - 1 ∈ Ideal.span {a * b - 1, a - b} 
 theorem mem_span_int (a b : ℤ) : a ^ 2 - 1 ∈ Ideal.span {a * b - 1, a - b} := by
   cas
 
+/-- The polynomials `x y - 1` and `x + y` have a common zero over the complex numbers, so they do
+not generate the whole ring. -/
+theorem one_notMem_span :
+    (1 : MvPolynomial (Fin 2) ℚ) ∉ Ideal.span {X 0 * X 1 - 1, X 0 + X 1} := by
+  cas
+
+/-- A polynomial outside an ideal, with rational constants `C q`. -/
+theorem notMem_span_rational : (C (1 / 2) * X 0 + X 1 : MvPolynomial (Fin 2) ℚ) ∉
+    Ideal.span {X 0 ^ 2 - C 3 * X 1, X 1 ^ 2} := by
+  cas
+
+-- The element is in the ideal.
+/--
+cas: X 0 ^ 2 is in the ideal: its remainder modulo a basis of the ideal is zero
+-/
+#guard_msgs (error, whitespace := lax, substring := true) in
+example : (X 0 ^ 2 : MvPolynomial (Fin 2) ℚ) ∉ Ideal.span {X 0 - X 1, X 1} := by
+  cas
+
+-- Every nonzero real number generates the ideal `ℝ`, so a remainder says nothing.
+/--
+cas: `f ∉ Ideal.span S` is proved in `MvPolynomial (Fin n) ℚ` for a numeral `n`
+-/
+#guard_msgs (error, whitespace := lax, substring := true) in
+example (a : ℝ) : a ∉ Ideal.span {a ^ 2} := by
+  cas
+
 -- A certificate that divides by 2 needs a ℚ-algebra, so `cas` refuses it in `ℤ`.
 /-- the certificate divides by 2, and ℤ is not a ℚ-algebra -/
 #guard_msgs (error, substring := true) in
@@ -1179,6 +1353,13 @@ Classical.choice, Quot.sound]
 #print axioms mem_span_mvPolynomial
 
 /--
+info: 'CAS.Examples.Reference.Algebra.notMem_span_rational' depends on axioms: [propext,
+Classical.choice, Quot.sound]
+-/
+#guard_msgs (whitespace := lax) in
+#print axioms notMem_span_rational
+
+/--
 info: 'CAS.Examples.Reference.Algebra.mem_span_real' depends on axioms: [propext, Classical.choice,
 Quot.sound]
 -/
@@ -1189,39 +1370,48 @@ Quot.sound]
 #guard_msgs (whitespace := lax) in
 #print axioms mem_span_int
 
-/-! ## Gröbner certificates
+/-! ## Ideal certificates
 
-`CAS.Polynomial.Sparse.groebnerCertified`, the checker behind the Gröbner property, evaluated by
-the kernel on small lists: a missing quotient counts as zero, and zero and repeated elements are
-allowed. -/
+The kernel checks `Certificate.isValid`, `spans`, `isGroebner` and `isGivenGroebner` of
+`CAS.Polynomial.IntegerPoint.Certificate` on a certificate for the ideal of `x + y` and `y`, whose
+reduced basis is `x`, `y`. A certificate with a wrong coefficient, a point that is too small or a
+missing pair is refused. -/
 
 section
 
-open CAS.Polynomial.Sparse
+open CAS.Polynomial.IntegerPoint
 
--- The S-polynomial of `x` and `y` is zero, so the empty certificate is accepted.
-example :
-    groebnerCertified [ofTerms (n := 2) [(1, [1, 0])], ofTerms [(1, [0, 1])]] [] = true := by
+/-- The inputs are `x + y` and `y`, the derived polynomial `x` is their difference. -/
+def sumCertificate : Certificate where
+  point := { bits := 5, weights := [10, 5], left := [0, 0], right := [1, 1], size := 2 }
+  polys := [[(1, [1, 0]), (1, [0, 1])], [(1, [0, 1])], [(1, [1, 0])]]
+  inputs := 2
+  derivations := [(1, [([(-1, [0, 0])], 0), ([(1, [0, 0])], 1)])]
+  basis := [2, 1]
+  reductions := [(1, [([(-1, [0, 0])], 2), ([(-1, [0, 0])], 1)]), (1, [([(-1, [0, 0])], 1)])]
+  edges := []
+  paths := [[]]
+
+example : (sumCertificate.isValid 2 && sumCertificate.spans && sumCertificate.isGroebner &&
+    sumCertificate.isGivenGroebner) = true := by
   decide +kernel
 
--- The S-polynomial of `y` and `x + y` is `-y ^ 2 = (-y) * y`. The certificate gives only the
--- quotient `-y` of `y`; the missing quotient of `x + y` counts as zero.
-example :
-    groebnerCertified [ofTerms (n := 2) [(1, [0, 1])], ofTerms [(1, [1, 0]), (1, [0, 1])]]
-      [[[], [ofTerms [(-1, [0, 1])]]]] = true := by
+-- The derivation `x = (x + y) + y` is wrong.
+example : { sumCertificate with
+    derivations := [(1, [([(-1, [0, 0])], 0), ([(-1, [0, 0])], 1)])] }.spans = false := by
   decide +kernel
 
--- Missing quotients count as zero and are not skipped: the empty certificate of `y, x + y` is
--- refused.
-example :
-    groebnerCertified [ofTerms (n := 2) [(1, [0, 1])], ofTerms [(1, [1, 0]), (1, [0, 1])]]
-      [] = false := by
+-- The third variable has no weight.
+example : sumCertificate.isValid 3 = false := by
   decide +kernel
 
--- The zero polynomial and a repeated element: every S-polynomial is zero.
-example :
-    groebnerCertified [ofTerms (n := 2) [(1, [1, 0])], ofTerms [], ofTerms [(1, [1, 0])]]
-      [] = true := by
+-- With a base of one bit, different monomials take the same value.
+example : { sumCertificate with
+    point := { sumCertificate.point with bits := 1 } }.spans = false := by
+  decide +kernel
+
+-- Every pair of the basis needs a path.
+example : { sumCertificate with paths := [] }.isGroebner = false := by
   decide +kernel
 
 end

@@ -23,7 +23,7 @@ theorem is kernel-checked when the command runs.
   rational multiple of `π ^ s` is known for them).
 * `#cas [sum k a ∞] (c / k ^ (2m))` for `1 ≤ a ≤ 50` is Mathematica's
   `Sum[c/k^(2m), {k, a, Infinity}]`, stated as a `HasSum` over `k + a`, `k ∈ ℕ`. The same command
-  sums the geometric series of `CAS.Command.InfiniteSum`, as the last checks show.
+  sums the series of `CAS.Command.InfiniteSum`, as the last checks show.
 -/
 
 /-! ## Executed checks -/
@@ -345,7 +345,7 @@ Output (sum of the series (ζ value)): 2*pi^6/945
 #cas [sum k 1 ∞] (2 * (1/k^6))
 
 /--
-error: sum: unsupported formula for the odd exponent 3 (ζ(3))
+error: sum: unsupported formula for the odd exponent 3 (ζ(3)); `#cas [nsum k 1 ∞]` computes its digits
 -/
 #guard_msgs in
 #cas [sum k 1 ∞] (1/k^3)
@@ -357,7 +357,7 @@ error: sum: the summand 1/k^2 is undefined at k = 0; start the sum at 1
 #cas [sum k 0 ∞] (1/k^2)
 
 /--
-error: sum: infinite sums are computed for sums of terms c k ^ j r ^ k with rational c and r
+error: sum: the terms have the size of k^(-1) for large k, so that the series diverges
 -/
 #guard_msgs in
 #cas [sum k 1 ∞] (1/k)

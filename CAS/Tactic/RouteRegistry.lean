@@ -224,10 +224,18 @@ def accepts (entry : Registration) : TacticM Bool := do
 def closer (entry : Registration) : CoreM Closer :=
   evalCloser entry.declaration
 
+/-- The tag of a failure after which no further closer of the same route is tried (`throwFinal`). -/
+def finalTag : Name := `CAS.Tactic.RouteRegistry.final
+
+/-- Fail for a closer that has already tried what the closers of lower priority do, so that its own
+message is reported. -/
+def throwFinal {α : Type} (message : MessageData) : MetaM α := do
+  throw (.error (← getRef) (.tagged finalTag (← addMessageContext message)))
+
 /-- The route `route` of `cas` as one closer: its registered closers that accept the main goal,
 tried in order of priority until one succeeds, with the state restored after each failure. When
-all fail, the failure of the last one is reported. `none` when no registered closer accepts the
-goal. -/
+all fail, the failure of the last one is reported, or the first one of `throwFinal`, which ends the
+search. `none` when no registered closer accepts the goal. -/
 def closer? (route : Name) : TacticM (Option Closer) := do
   let mut found := #[]
   for entry in registrationsOf (← getEnv) route .closer do
@@ -239,7 +247,9 @@ def closer? (route : Name) : TacticM (Option Closer) := do
     for run in found.pop do
       try
         return ← run side?
-      catch _ =>
+      catch error =>
+        if let .error _ (.tagged tag _) := error then
+          if tag == finalTag then throw error
         saved.restore
     last side?
 

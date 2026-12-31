@@ -531,16 +531,19 @@ def render_report(r: PageRenderer, report: sitelean.Report, compact: bool = Fals
             rows.append(f"<dt>{html.escape(f.label)}{q}</dt><dd>{value}</dd>")
         out.append(f'<dl class="fields">{"".join(rows)}</dl>')
     if steps:
-        head = sitelean.step_parts(steps[0])
-        prop = sitelean.dedent_continuation(head.get("Proposition", ""))
-        level, badge = _VALIDATION.get(head.get("Validation", "").strip(), ("other", head.get("Validation", "")))
-        thm = head.get("Theorem", "").strip()
-        by = f'<p class="by">from <code>{html.escape(thm)}</code></p>' if thm and not compact else ""
-        # A card joins Lean's lines of the statement and wraps it at its own width.
-        statement = lean_pre(" ".join(prop.split()) if compact else prop)
-        out.append(f'<div class="theorem"><p class="badge {level}"><span class="tick" aria-hidden="true">✓</span> '
-                   f'{html.escape(badge)}: {ticks_html(steps[0].text)}</p>'
-                   f"{statement}{by}</div>")
+        # A report by cases has one theorem for each case, "…, the case …", and all of them are the result.
+        for main in [s for s in steps if ", the case " in s.text] or steps[:1]:
+            head = sitelean.step_parts(main)
+            prop = sitelean.dedent_continuation(head.get("Proposition", ""))
+            level, badge = _VALIDATION.get(head.get("Validation", "").strip(),
+                                           ("other", head.get("Validation", "")))
+            thm = head.get("Theorem", "").strip()
+            by = f'<p class="by">from <code>{html.escape(thm)}</code></p>' if thm and not compact else ""
+            # A card joins Lean's lines of the statement and wraps it at its own width.
+            statement = lean_pre(" ".join(prop.split()) if compact else prop)
+            out.append(f'<div class="theorem"><p class="badge {level}"><span class="tick" aria-hidden="true">✓'
+                       f'</span> {html.escape(badge)}: {ticks_html(main.text)}</p>'
+                       f"{statement}{by}</div>")
         if not compact:
             items = []
             for s in steps:

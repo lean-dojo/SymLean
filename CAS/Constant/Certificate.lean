@@ -9,7 +9,7 @@ module
 public import CAS.ClosedForm.Canonical
 public import CAS.Constant.Sign
 public import CAS.Expr.RationalEvaluation
-public import CAS.Polynomial.Sparse.Groebner
+public import CAS.Polynomial.Sparse.Combination
 
 /-!
 # Certified zeros of closed real expressions

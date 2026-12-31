@@ -310,8 +310,7 @@ def termSyntax (t : TSyntax `term) (b : Basis) (c : ℚ) : TermElabM (TSyntax `t
 /-- The checks on the syntax of `#cas [inverseLaplace s t] F` before reading `F`. -/
 private def checkInputLimits (s t : TSyntax `ident) (input : TSyntax `term) :
     CommandElabM Unit := do
-  if t.getId == s.getId then
-    throwErrorAt t "inverseLaplace: the variables s and t must be different"
+  discard <| declareVariables "inverseLaplace" #[s, t]
   unless (← getScope).varDecls.isEmpty do
     throwErrorAt input "inverseLaplace is not supported in a section with `variable`s"
   if hasTanh input then throwErrorAt input "inverseLaplace: tanh is not supported"

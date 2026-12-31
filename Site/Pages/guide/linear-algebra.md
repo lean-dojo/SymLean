@@ -23,10 +23,13 @@ You write matrices with rational entries in Mathlib’s own notation, such as `!
 - rowReduce
 - nullSpace
 - linearSolve
+- leastSquares
 ### Eigenvalues
 - characteristicPolynomial
 - eigenvalues
 - eigenvectors
+- stable
+- schurStable
 ### Symmetric matrices
 - positiveDefinite
 - eigenvalueBounds
@@ -54,4 +57,10 @@ A linear system may also have entries such as $\sqrt 2$ or $\pi$. With `digits`,
 
 One thing to watch is that Mathlib’s inverse is total. For a singular matrix `A⁻¹` is the zero matrix, so a theorem `A⁻¹ = 0` would be true and tell you nothing about an inverse. That’s why `inverse` proves `A.det = 0` for a singular matrix instead.
 
-Apart from `linearSolve` with `digits`, the `#cas` modes take rational entries, so a determinant with variables, like the one above, goes in as a goal for `cas`. `eigenvalueBounds` takes symmetric matrices only, and `matrixPower` takes exponents up to 1000. `eigenvalues` and `eigenvectors` put no limit on the size of the matrix, but their proofs run with `maxHeartbeats`, Lean’s budget for one command, raised to at least one million, so a large matrix can take a long time or exhaust that budget. A factor of the characteristic polynomial of degree three or more comes from a squarefree decomposition and need not be irreducible.
+The entries may also contain parameters when the question is where the eigenvalues lie. [[stable]] gives the condition for all of them to have negative real part, from a characteristic polynomial that is proved for all values of the parameters:
+
+```lean
+#cas [stable] !![0, 1; -k, -b]
+```
+
+Apart from these stability tests, `linearSolve` with `digits`, `leastSquares` and the modes for Markov chains, the `#cas` modes take rational entries, so a determinant with variables, like the one above, goes in as a goal for `cas`. `eigenvalueBounds` takes symmetric matrices only, and `matrixPower` takes exponents up to 1000. `eigenvalues` and `eigenvectors` put no limit on the size of the matrix, but their proofs run with `maxHeartbeats`, Lean’s budget for one command, raised to at least one million, so a large matrix can take a long time or exhaust that budget. A factor of the characteristic polynomial of degree three or more comes from a squarefree decomposition and need not be irreducible.

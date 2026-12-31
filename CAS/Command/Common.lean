@@ -376,6 +376,10 @@ def proofStep
     MetaM UncheckedExplanationStep :=
   UncheckedExplanationStep.ofProof label proof (some theoremName)
 
+/-- The first one of `theorems` that a proof uses, for `theoremName?` of a step. -/
+def usedTheorem? (proof : Lean.Expr) (theorems : List Name) : Option Name :=
+  theorems.find? fun name ↦ (proof.find? (·.isConstOf name)).isSome
+
 /-- Resolve a displayed coordinate name to its bounded expression index. -/
 def coordinateAt (ref : Syntax) (reified : ReifiedExpr) (name : Name) :
     CommandElabM (Fin reified.names.length) := do
@@ -676,7 +680,8 @@ are atoms printed by the same printer, any other application of a constant print
 `name(arguments)` with the explicit arguments and the last component of the name, escaped as Lean
 escapes it (`sinh(x)`, `Gamma(x)`, `«a-b»`), or with the full name when the calculator printer
 prints one of its own functions or constants under that component (`Nat.sqrt(8)`, see
-`printerName`), and any other subterm by `ppExpr`.
+`printerName`), an application of a free variable as `f(arguments)`, and any other subterm by
+`ppExpr`.
 
 A cast is dropped, since every operation read under it means the same in the target type: a
 subtraction in `ℕ` and a division or a remainder in `ℕ` or `ℤ` are read as one atom, a typed group
@@ -712,6 +717,9 @@ partial def termDisplay (e : Lean.Expr) : MetaM (Verified.Expr String) := do
         | _ => name.toString
       return .var (if shown.isEmpty then function
         else function ++ "(" ++ ", ".intercalate shown.toList ++ ")")
+    if let .fvar id := e.getAppFn then
+      let shown ← args.toList.mapM renderTerm
+      return .var s!"{(← id.getUserName).eraseMacroScopes}({", ".intercalate shown})"
     let printed := toString (← ppExpr e)
     return .var (if printed.contains ' ' then s!"({printed})" else printed)
   match e.getAppFnArgs with

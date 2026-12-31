@@ -4,7 +4,7 @@ kind = "mode"
 title = "matrixPower"
 summary = "The power $A^k$ of a square matrix with rational entries, for $k$ up to 1000, with a theorem that it is right."
 forms = ["CAS.Command.casMatrixPowerCommand"]
-see_also = ["dot", "inverse", "eigenvalues", "characteristicPolynomial", "fibonacci"]
+see_also = ["dot", "inverse", "eigenvalues", "characteristicPolynomial", "stationary", "fibonacci"]
 tutorials = ["proving"]
 +++
 

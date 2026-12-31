@@ -12,6 +12,7 @@ Sooner or later a proof needs an actual number: some digits of a constant, the r
 ::: commands
 ### Digits
 - N
+- nsum
 ### Constants
 - sign
 - round

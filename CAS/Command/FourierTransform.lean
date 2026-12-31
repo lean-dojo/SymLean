@@ -112,8 +112,7 @@ def logFourier (ref : Syntax) (x ξ : TSyntax `ident) (input : TSyntax `term) :
     CommandElabM Unit := do
   let shape := "fourierTransform: expected c * exp (-α x ^ 2 + β x + γ) with rational c, α, β, γ \
     and α > 0 (parameters are not supported)"
-  if x.getId == ξ.getId then
-    throwErrorAt ξ "fourierTransform: the variables x and ξ must be different"
+  discard <| declareVariables "fourierTransform" #[x, ξ]
   -- As in `#cas [laplace t s]`: the statement is elaborated without the section variables.
   unless (← getScope).varDecls.isEmpty do
     throwErrorAt input "fourierTransform is not supported in a section with `variable`s"

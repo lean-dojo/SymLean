@@ -256,14 +256,14 @@ private def tidySign (e : Expr) : Simp.SimpM Simp.Step := do
 
 /-- The proposition `p` with every `a + -b` written `a - b` and every `a - -b` written `a + b`,
 where the negation may lead a product or a quotient, together with a proof of the equation of
-`p` with it when the rewrite changed `p`. -/
+`p` with it when the rewrite changed `p`. No `@[congr]` theorems are used: the rewrite needs no
+side conditions, and `Finset.sum_congr` would rename the index of a sum. -/
 def tidySigns (p : Expr) : MetaM (Expr × Option Expr) := do
   unless (p.find? isSignedSum).isSome do return (p, none)
   let context ← Simp.mkContext
     { zeta := false, beta := false, eta := false, etaStruct := .none, iota := false,
       proj := false, decide := false, arith := false, dsimp := false, ground := false,
       failIfUnchanged := false, autoUnfold := false }
-    (congrTheorems := ← getSimpCongrTheorems)
   let (result, _) ← Simp.main p context (methods := { post := tidySign })
   return (result.expr, result.proof?)
 

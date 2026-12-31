@@ -4,7 +4,7 @@ kind = "mode"
 title = "rsolve"
 summary = "The general solution of a linear recurrence with constant coefficients, or the sequence with given initial values, with a theorem."
 forms = ["CAS.Command.casRSolveCommand"]
-see_also = ["dsolve", "sum", "product", "fibonacci", "roots", "hex"]
+see_also = ["dsolve", "sum", "product", "generatingFunction", "fibonacci", "roots", "hex"]
 tutorials = ["proving"]
 +++
 

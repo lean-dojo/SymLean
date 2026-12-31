@@ -4,7 +4,7 @@ kind = "mode"
 title = "fourierSin"
 summary = "The coefficients of the sine series on [0, L] as exact functions of n, with a theorem about the integrals."
 forms = ["CAS.Command.casFourierSinCommand"]
-see_also = ["fourierCos", "fourier", "fourierTransform", "integrate"]
+see_also = ["fourierSinSeries", "fourierCos", "fourier", "fourierTransform", "integrate"]
 tutorials = ["proving"]
 +++
 
@@ -96,7 +96,7 @@ The length is a positive rational number or a positive rational multiple of $\pi
 
 ---
 
-Other functions are refused on $[0, L]$, here $e^{x^2}$. [[fourier]] takes sines and cosines with integer frequencies on $[-\pi, \pi]$:
+Other functions are refused on $[0, L]$, here $e^{x^2}$. [[fourierSinSeries]] takes sines, cosines and functions with several formulas:
 
 ```lean error
 #cas [fourierSin x n pi] (exp (x ^ 2))

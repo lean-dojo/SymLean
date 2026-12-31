@@ -1026,6 +1026,7 @@ polynomial with `RootSplit.rootsHere`, and prove the general solution or, with i
 `d` consecutive indices, the solution with these values. -/
 def logRSolve (ref : Syntax) (seqId indexId : TSyntax `ident) (initialStx : Array Syntax)
     (equation : Syntax) : CommandElabM Unit := do
+  discard <| declareVariables "rsolve" #[seqId, indexId]
   let seq := seqId.getId
   let index := indexId.getId
   let equation := LinearAlgebra.unparen equation

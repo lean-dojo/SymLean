@@ -13,7 +13,8 @@ public import CAS
 
 The compiled examples of the docstrings of the Equations family: the real solutions of polynomial
 equations and systems, the reduction of polynomial and rational relations to intervals, and the
-certified real roots of a polynomial. Each section pins the report lines that a docstring shows
+certified real roots of a polynomial, and the conditions for all complex roots to have negative
+real part or absolute value less than `1`. Each section pins the report lines that a docstring shows
 and proves its theorem, and checks the axioms of that proof. The last part proves inequalities
 between polynomials by sums of squares.
 -/
@@ -358,5 +359,84 @@ Classical.choice, Quot.sound]
 -/
 #guard_msgs (whitespace := lax) in
 #print axioms not_attained
+
+/-! ## stable -/
+
+/--
+Output (equivalent to Re s < 0 for every root): 0 < K ∧ K < 6
+-/
+#guard_msgs (whitespace := lax, substring := true) in
+#cas [stable s] (s^3 + 2*s^2 + 3*s + K = 0)
+
+/--
+Output (equivalent to Re s < 0 for every root): 0 < b
+-/
+#guard_msgs (whitespace := lax, substring := true) in
+#cas [stable s, m > 0, k > 0] (m*s^2 + b*s + k = 0)
+
+/--
+Output (equivalent to Re μ < 0 for every eigenvalue): 0 < k ∧ 0 < b
+-/
+#guard_msgs (whitespace := lax, substring := true) in
+#cas [stable] !![0, 1; -k, -b]
+
+/-- For `0 < K < 6` every complex root of `s ^ 3 + 2 * s ^ 2 + 3 * s + K` has negative real
+part. -/
+theorem stable_cubic (K : ℝ) (h₀ : 0 < K) (h₁ : K < 6) (s : ℂ)
+    (hs : s ^ 3 + 2 * s ^ 2 + 3 * s + K = 0) : s.re < 0 := by
+  cas
+
+/--
+stable: the equation is not polynomial in s and its parameters: a divisor must be a number, so
+multiply the equation by its denominators first
+-/
+#guard_msgs (whitespace := lax, substring := true) in
+#cas [stable s] (s + 1/K)
+
+/--
+stable: s occurs inside exp, and the equation must be polynomial in s
+-/
+#guard_msgs (whitespace := lax, substring := true) in
+#cas [stable s] (s^2 + exp (-s))
+
+/-! ## schurStable -/
+
+/--
+Output (equivalent to |z| < 1 for every root): b < 1 ∧ a < b + 1 ∧ 0 < a + b + 1
+-/
+#guard_msgs (whitespace := lax, substring := true) in
+#cas [schurStable z] (z^2 + a*z + b = 0)
+
+/--
+Output (stability): stable: every root has |z| < 1
+-/
+#guard_msgs (whitespace := lax, substring := true) in
+#cas [schurStable z] (z^2 = z/2 + 1/4)
+
+/-- Both complex roots of `z ^ 2 + a * z + b` have absolute value less than `1` exactly when
+`|a| < 1 + b` and `b < 1`. -/
+theorem schurStable_triangle (a b : ℝ) :
+    (∀ z : ℂ, z ^ 2 + a * z + b = 0 → ‖z‖ < 1) ↔ |a| < 1 + b ∧ b < 1 := by
+  cas
+
+/--
+schurStable: the matrix is 2 × 3, and it must be square
+-/
+#guard_msgs (whitespace := lax, substring := true) in
+#cas [schurStable] !![1/2, a, 0; 0, 1/3, 1]
+
+/--
+info: 'CAS.Examples.Reference.Equations.stable_cubic' depends on axioms: [propext,
+Classical.choice, Quot.sound]
+-/
+#guard_msgs (whitespace := lax) in
+#print axioms stable_cubic
+
+/--
+info: 'CAS.Examples.Reference.Equations.schurStable_triangle' depends on axioms: [propext,
+Classical.choice, Quot.sound]
+-/
+#guard_msgs (whitespace := lax) in
+#print axioms schurStable_triangle
 
 end CAS.Examples.Reference.Equations

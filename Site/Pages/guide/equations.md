@@ -2,7 +2,7 @@
 id = "equations"
 kind = "guide"
 title = "Equations"
-summary = "Polynomial equations, systems and inequalities solved completely, equations with parameters under their conditions, and certified roots of other equations and systems in an interval or a box."
+summary = "Polynomial equations, systems and inequalities solved completely, equations with parameters under their conditions, certified roots of other equations and systems in an interval or a box, and the form of a law from the dimensions of its quantities."
 related_guides = ["polynomials", "numerics", "linear-algebra", "algebra"]
 tutorials = ["first-hour", "proving"]
 +++
@@ -16,6 +16,8 @@ Before I solve anything, I ask myself whether I need every solution or one root 
 ### Roots
 - roots
 - findRoot
+### Laws of physics
+- dimensionless
 :::
 
 Newton showed his method on this cubic. It has one real solution, and the theorem says that there are no others. The decimal is truncated to 20 places, and the theorem puts the root in a rational interval of width $10^{-20}$:
@@ -40,6 +42,12 @@ With other symbols in the equation, `solve` treats them as parameters. The kinem
 
 ```lean
 #cas [solve t] (x1 = x0 + v0*t + a*t^2/2)
+```
+
+Sometimes the equation itself is unknown. If you only know which quantities a physical law relates, their dimensions already determine most of its form, because the law has to hold in all units. `dimensionless` finds this form and proves that there is no other. For the period of a pendulum only a constant is left:
+
+```lean
+#cas [dimensionless ℓ : L, g : L/T^2, m : M] (t : T)
 ```
 
 The exact modes stop at polynomials. `solve` and `roots` take polynomial equations with rational coefficients, `reduce` takes polynomial relations and quotients compared with 0, and for other equations `findRoot` is the mode. With parameters, `solve` takes one equation of degree 1 or 2 in the unknown, as on the [[solve]] page. A nonlinear system goes through a Gröbner basis and needs finitely many complex solutions, so a circle on its own is refused. `findRoot` finds one simple root at a time. It samples the function at 65 points of the interval and narrows the first sign change from the left, and then the kernel checks opposite signs at the ends of a small interval and a derivative of one sign on it. That’s also where it stops. It refuses a double root, or any root where the derivative vanishes, two roots closer than the sample spacing, and a sign change across a pole. For a polynomial with a multiple root, `roots` is the mode to use. For a system, `findRoot` searches the box with Newton’s method, and the kernel checks an approximate inverse of the Jacobian near the printed point, so a solution where the Jacobian is singular is refused.

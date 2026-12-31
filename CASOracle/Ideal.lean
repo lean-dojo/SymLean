@@ -34,8 +34,8 @@ The oracle finds cofactors; Lean checks one ring identity.
   `#cas [groebner x, y]`, and the theorem `Ideal.span {f₁, …} = Ideal.span {g₁, …}` in
   `MvPolynomial (Fin n) ℚ`, the declared variables standing for `X 0`, `X 1`, … in that order.
   The Gröbner property
-  of the `gⱼ` for `MonomialOrder.lex` is proved as well, from a division of every S-polynomial
-  that the kernel checks (`CAS.Command.Ideal.basisGroebnerProperty`). Each `gⱼ` is scaled to
+  of the `gⱼ` for `MonomialOrder.lex` is proved as well, from a certificate that the kernel
+  checks (`CAS.Command.Ideal.basisGroebnerProperty`). Each `gⱼ` is scaled to
   coprime integer coefficients with a positive leading coefficient. Zero elements are accepted,
   and the empty basis of the zero ideal is printed `0` and written `{0}` in the theorems. That
   the basis is the reduced one is the oracle's claim, shown as a hint.
@@ -60,8 +60,8 @@ cofactors with Singular. The `singular` oracle runs Singular itself, with the pr
 `oracle/symlean_oracle.sing`: `liftstd` gives the basis with the matrix that writes it in the
 generators, and `lift` the cofactors of each generator in the basis and of `f ^ k` in the
 generators. None of these computations is trusted: the kernel
-checks the identity, and for `groebner` the cofactors both ways and the division of every
-S-polynomial.
+checks the identity, and for `groebner` the cofactors both ways and a certificate for the Gröbner
+property.
 
 ## References
 

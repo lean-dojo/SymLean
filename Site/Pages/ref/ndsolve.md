@@ -4,7 +4,7 @@ kind = "mode"
 title = "ndsolve"
 summary = "Certified enclosures of the solution of a polynomial initial-value problem, with a theorem of existence and uniqueness."
 forms = ["CAS.Command.casNDSolveCommand"]
-see_also = ["dsolve", "nintegrate", "findRoot", "enclose", "N"]
+see_also = ["dsolve", "nintegrate", "findRoot", "enclose", "N", "equilibria"]
 guide = "differential-equations"
 tutorials = ["trust"]
 +++

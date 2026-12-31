@@ -27,20 +27,41 @@ SymLean only ever sets that option to `false` (`CAS/Tactic/ProofCarrier.lean`, a
   the relations `EnclosedOn`, `BoundOn`, `ApproxOn` and `ResidualBound` of
   `CAS/Certificate/Relations.lean`, `CAS.Exact.exprFn` with
   `CAS.Verified.Expr` and its evaluation, and the rational boxes.
-- `Model.roundReal` and `Model.ofNatBits` of FloatLib 4.5.0 (b8cb141), which the theorems of
+- The SymLean definitions in the statements about dynamics, Markov chains and Fourier series, which
+  Mathlib doesn't have in this form:
+  - `CAS.Dynamics.StableEquilibrium` and `UnstableEquilibrium` for `x' = f x`. Stable means that
+    solutions from starts near the point exist for all `t ≥ 0` and tend to it with an exponential
+    rate, so it is more than Lyapunov stability. Unstable means that there is a ball which every
+    solution from suitable starts, as near to the point as one likes, leaves if it exists for long
+    enough. `StableFixedPoint` and `UnstableFixedPoint` say the same about the iterates of a map.
+  - `CAS.Probability.Markov.IsMarkovChain P X μ`: the variables `X n` are measurable, and the
+    probability of a path is the one of its first `n` steps times the entry of `P` for the last one.
+    `exists_isMarkovChain` proves that there is such a process for every transition matrix and
+    every first state.
+  - `CAS.Probability.Markov.hittingTime A x`: Mathlib's `hittingAfter x A 0`, with values in `ℕ∞`
+    and not in `WithTop ℕ`, so that the statements can take its expected value.
+  - `CAS.Fourier.cosCoeff`, `sinCoeff`, `halfCosCoeff` and `halfSinCoeff`: the integrals over
+    `[p, q]` and `[0, L]` with the factors `2 / (q - p)` and `2 / L`.
+- The special functions of FloatLib that the values of probabilities and quantiles contain:
+  `ndtr` and `ndtri`, the distribution function of the standard normal law and its inverse, the
+  regularized incomplete gamma functions `igamma` and `igammac`, and the regularized incomplete beta
+  function `betainc`. They are real functions with the names of Cephes and SciPy, and theorems of
+  SymLean connect them to the measures of Mathlib.
+- `Model.roundReal` and `Model.ofNatBits` of FloatLib 4.6.0 (fdbbf09), which the theorems of
   `#cas [round]` and the rounding goals of `cas` state: the rounding of a real number in a format
   and a direction, with `zeroSign := false`, and the float of a storage word, which reads the word
   modulo the width of the format. The report's hexadecimal word, its exact value `m · 2^k` and its
   decimal are read off the proved word outside the kernel and are checked by nothing; only the
   theorem is. A `#cas [sign]` report prints its enclosure and the size of its certificate the
   same way: the kernel checked the certificate, not the printed text.
-- The refutations of bare `cas`. When the algebra route computes another value than the stated
-  one, or the certified sign of two closed constants contradicts the goal, `cas` fails with "this
-  goal is false" and the statement it proved, such as the rank of the matrix. Both do so only when
-  the kernel has accepted a proof of the negation of the goal and every local of the context is a
-  local definition, since another local, such as a hypothesis, may prove the goal; otherwise the
-  route fails and `cas` goes on. `cas` keeps no declaration of that proof, so the claim is a
-  message and not a theorem; `#cas [sign]` of the difference of two constants states it as one.
+- The refutations of bare `cas`. A route that computes another value than the stated one, bounds
+  that contradict the goal, or a point where it fails, makes `cas` fail with "this goal is false"
+  and the statement it proved, such as the rank of the matrix. It does so only when the kernel has
+  accepted a proof of the negation of the goal for all values of the locals, `¬ ∀ x …, goal`, or of
+  `¬ goal` when every local is a local definition, since another local, such as a hypothesis, may
+  prove the goal. Otherwise the route fails and `cas` goes on. `cas` keeps no declaration of that
+  proof, so the claim is a message and not a theorem; `#cas [sign]` of the difference of two
+  constants states it as one.
 - Embedded inputs. A theorem proved from `include_str` or `json_data%` is about the file's content
   when the module was built, and the `SymLean.embeddedInputs` facet makes Lake rebuild when the file
   changes, within the exclusions documented in `CAS/IncludeStr.lean`. `pinned_hex%` also compares
@@ -219,7 +240,7 @@ checkers of v4.37.0-rc2 or later. Once Lean's `Nat.repr` is fast, the export won
   `propext`, `Classical.choice` and `Quot.sound` that the goal does not already use, and
   `bash scripts/audit.sh CAS CASHex` checks the axioms of the constants of `CASHex`, its examples
   included.
-- FloatLib 4.5.0 (b8cb141): its executable arithmetic can run in compiled searches and `#eval`, and
+- FloatLib 4.6.0 (fdbbf09): its executable arithmetic can run in compiled searches and `#eval`, and
   the enclosure theorems are kernel-checked.
 
 ## Documentation

@@ -103,19 +103,25 @@ def isRefutation : Exception → Bool
   | _ => false
 
 /-- Fail with "this goal is false" and the statement of `proved`, when `negation` proves the
-negation of `target`, the kernel accepts that proof, and every local is a local definition; bare
-`cas` reports this error and tries no other route (`refutedTag`). A local other than a definition,
-such as `h : PLift (π < 3)` or `x : Empty`, may prove the goal, so in such a context, or when
-`negation` proves something else, as for `a < b` under another order than the standard one, the error
-is an ordinary failure of the route `route`, which says which of the two it is. The declaration that
-the kernel checks is not kept. -/
+negation of the goal `target` and the kernel accepts that proof; bare `cas` reports this error and
+tries no other route (`refutedTag`). The goal is the statement for all locals, so `negation` proves
+`¬ ∀ x …, target` over the locals `x …` of the context, or `¬ target` when every local is a local
+definition. A local such as `h : PLift (π < 3)` or `x : Empty` may prove the goal, so a proof of
+`¬ target` in such a context is an ordinary failure of the route `route`, and so is a proof of
+something else, as for `a < b` under another order than the standard one; the error says which of the
+two it is. The declaration that the kernel checks is not kept. -/
 def refute {α : Type} (route : String) (target negation proved : Expr) : MetaM α := do
   let statement ← instantiateMVars (← inferType proved)
-  let locals := (← getLCtx).any fun d ↦ !d.isImplementationDetail && !d.isLet
-  let refuted ← isDefEq (← inferType negation) (mkNot target)
-  if !locals && refuted then
+  let locals := (← getLCtx).foldl (init := #[]) fun found d ↦
+    if d.isImplementationDetail then found else found.push d
+  let type ← inferType negation
+  let refuted ← isDefEq type (mkNot target)
+  let closed := mkNot (← mkForallFVars (locals.map (·.toExpr)) target)
+  let proposition? ← if refuted && locals.all (·.isLet) then pure (some (mkNot target))
+    else if ← isDefEq type closed then pure (some closed) else pure none
+  if let some proposition := proposition? then
     withoutModifyingEnv <| discard <|
-      kernelCheckedProof s!"cas {route}" (mkNot target) (← instantiateMVars negation)
+      kernelCheckedProof s!"cas {route}" proposition (← instantiateMVars negation)
     throw <| .error (← getRef) <| .tagged refutedTag
       m!"this goal is false: cas proved{indentExpr statement}"
   let consequence := if refuted then "contradicts the goal, unless a local of the context proves it"

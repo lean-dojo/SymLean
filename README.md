@@ -123,8 +123,15 @@ Every mode has a page with examples in the
   and interpolation, all about Mathlib's `ℚ[X]`.
   See the [polynomials guide](https://lean-dojo.github.io/SymLean/docs/guide/polynomials.html).
 - **Gröbner bases.** `groebner` proves that its basis spans the same ideal and, by Buchberger's
-  criterion, that it is a Gröbner basis. `member` proves ideal membership with explicit cofactors.
+  criterion, that it is a Gröbner basis. `member` decides ideal membership, with explicit
+  cofactors or a proof that there are none.
   See [`groebner`](https://lean-dojo.github.io/SymLean/docs/ref/groebner.html).
+- **Elimination.** `eliminate` turns a parametrization into an implicit equation, such as
+  $x^3 + y^3 = 3xy$ for the folium of Descartes. For rational functions it proves that every
+  polynomial relation follows from the printed ones. `express` writes a function as a polynomial in
+  others, such as $x^3 + y^3$ in $x + y$ and $xy$, or proves for rational functions that it isn't
+  one.
+  See [`eliminate`](https://lean-dojo.github.io/SymLean/docs/ref/eliminate.html).
 
 ### Equations and linear algebra
 
@@ -139,6 +146,11 @@ Every mode has a page with examples in the
   eigenvectors, characteristic polynomials, and `positiveDefinite` from an exact $L D L^T$
   factorization.
   See the [guide](https://lean-dojo.github.io/SymLean/docs/guide/linear-algebra.html#eigenvalues).
+- **Stability.** `stable` gives the exact condition on the parameters of a polynomial or a matrix
+  for every root or eigenvalue to have negative real part, and `schurStable` for absolute value less
+  than $1$. For $s^3 + 2s^2 + 3s + K$ it proves $0 < K < 6$. Separate theorems prove that these are
+  the conditions for every solution of the differential equation or the recurrence to tend to $0$.
+  See [`stable`](https://lean-dojo.github.io/SymLean/docs/ref/stable.html).
 
 ### Calculus
 
@@ -150,15 +162,54 @@ Every mode has a page with examples in the
   definite integral, also over infinite intervals. It doesn't factor a general denominator, so
   `1 / (x ^ 3 - 1)` is refused, unless the optional `CASHex` library factors it with Hex.
   See [`integrate`](https://lean-dojo.github.io/SymLean/docs/ref/integrate.html).
+- **Expectations.** `expectation`, `variance` and `covariance` of functions of independent random
+  variables, in the parameters of their laws, such as $E[X^4] = m^4 + 6m^2v + 3v^2$ for a normal
+  variable. The conditions come with the formula, and `cas` proves the same for variables whose laws
+  are hypotheses. See [`expectation`](https://lean-dojo.github.io/SymLean/docs/ref/expectation.html).
+- **Probabilities and quantiles.** `probability` gives $P(|X| \ge 2)$ and other events for the same
+  laws, exactly and with certified digits, also far in the tail, and `quantile` inverts the
+  distribution function. `cas` uses both for bounds in a proof. See
+  [`probability`](https://lean-dojo.github.io/SymLean/docs/ref/probability.html).
+- **Markov chains.** For a finite chain with a transition matrix or a matrix of rates, also with
+  parameters, `stationary` gives the stationary distributions and the limit of the powers,
+  `hittingProbability` the probability to reach a set of states, and `hittingTime` the expected time
+  until then. The theorems hold for every random process with these transition probabilities. See
+  [`stationary`](https://lean-dojo.github.io/SymLean/docs/ref/stationary.html).
+- **Equilibria.** `equilibria` finds all equilibria of a system of differential equations with
+  parameters, when factoring and linear or quadratic steps solve it, and the conditions under which
+  each one is stable or unstable. `fixedPoints` does the same for a map. The theorems are about the
+  solutions and the iterates, by Lyapunov's indirect method. See
+  [`equilibria`](https://lean-dojo.github.io/SymLean/docs/ref/equilibria.html).
+- **Dimensional analysis.** `dimensionless` finds the dimensionless products of physical quantities
+  and the most general law between them that holds in all units, by Buckingham's theorem for an
+  arbitrary function, and `cas` uses it for scaling laws. See
+  [`dimensionless`](https://lean-dojo.github.io/SymLean/docs/ref/dimensionless.html).
+- **Least squares and quadratic minima.** `fit` finds the best values of the unknowns of a linear
+  model for data points, for a function on an interval, or for random variables, `leastSquares` does
+  it for a matrix, and `minimize` for any quadratic or linear function with parameters, under linear
+  equations and inequalities. For a function with parameters or several unknowns the theorem gives
+  all minimizers. See
+  [`fit`](https://lean-dojo.github.io/SymLean/docs/ref/fit.html) and
+  [`minimize`](https://lean-dojo.github.io/SymLean/docs/ref/minimize.html).
 - **Series and limits.** Taylor and Laurent series with a little-o remainder, and limits at a point,
   from either side, or at $\pm\infty$, as Mathlib's `Tendsto`. See the
   [guide](https://lean-dojo.github.io/SymLean/docs/guide/series-limits.html).
 
 ### Sums, recurrences and number theory
 
-- **Sums.** Closed forms of finite sums and products, proved by induction, including terms
-  $c^k R(k)$ by Gosper's algorithm, and infinite sums such as $\sum 1/k^2 = \pi^2/6$ with a `HasSum`
-  theorem. See the [guide](https://lean-dojo.github.io/SymLean/docs/guide/sums.html).
+- **Sums.** Closed forms of finite sums and products for every upper bound. Sums with binomial
+  coefficients, factorials and parameters, such as $\sum_k \binom{n}{k}^2 = \binom{2n}{n}$, go to
+  creative telescoping, which gives a recurrence when it finds no closed form. Infinite sums such as
+  $\sum 1/k^2 = \pi^2/6$ come with a `HasSum` theorem.
+  See the [guide](https://lean-dojo.github.io/SymLean/docs/guide/sums.html).
+- **Digits of series.** `nsum` gives up to 500 digits of a series such as $\zeta(3) = \sum 1/k^3$, with
+  rational functions, factorials, binomial coefficients and powers in its terms, and proves that it
+  converges. In a proof, `cas` proves bounds for such series. See
+  [`nsum`](https://lean-dojo.github.io/SymLean/docs/ref/nsum.html).
+- **Generating functions and the Z-transform.** `generatingFunction` and `zTransform` find the sum of
+  $\sum a_n x^n$ or $\sum a_n z^{-n}$ from a formula or a recurrence for $a_n$, and prove it on a disc,
+  or outside one. `seriesCoefficient` and `inverseZTransform` go back from rational functions. See
+  [`generatingFunction`](https://lean-dojo.github.io/SymLean/docs/ref/generatingFunction.html).
 - **Recurrences.** `rsolve` solves linear recurrences with constant coefficients and proves that
   every solution has the printed form. In a proof, `cas` gets the closed form from the recurrence
   and the initial values in your hypotheses.
@@ -174,6 +225,9 @@ Every mode has a page with examples in the
   $n$ times differentiable functions, the printed family is exactly the set of solutions, or with
   initial values the only one. `ndsolve` proves that a solution exists and is unique, and encloses
   it. See the [guide](https://lean-dojo.github.io/SymLean/docs/guide/differential-equations.html).
+- **Fourier series.** `fourierSeries` gives the Fourier series of a function on an interval, also
+  with jumps, corners and parameters, and proves at which points it converges to the function.
+  `fourierSinSeries` and `fourierCosSeries` do the same on $[0, L]$.
 - **Transforms.** Laplace and inverse Laplace transforms, Fourier transforms of Gaussians, and
   Fourier coefficients as exact functions of $n$.
 - **Special functions.** Exact values of `gamma`, `zeta` and the Bernoulli numbers; the Chebyshev,
@@ -332,16 +386,30 @@ Here's what we use, and where it comes from :)
   1872](https://www.numdam.org/item/NAM_1872_2_11__145_0/); Bronstein, [2005](https://doi.org/10.1007/b138171).
 - **Gosper's algorithm**, for hypergeometric sums in `sum`: Gosper,
   [PNAS 1978](https://doi.org/10.1073/pnas.75.1.40).
+- **Creative telescoping**, for sums with binomial coefficients and parameters in `sum` and `cas`:
+  Zeilberger, [J. Symbolic Comput. 1991](https://doi.org/10.1016/S0747-7171\(08\)80044-2).
+- **Expansions in inverse factorials**, for the tails of series in `nsum`: Nörlund, *Vorlesungen über
+  Differenzenrechnung* ([1924](https://doi.org/10.1007/978-3-642-50824-0)).
+- **Generating functions**, for their equations from recurrences in `generatingFunction`: Flajolet and
+  Sedgewick, *Analytic Combinatorics* ([2009](https://doi.org/10.1017/CBO9780511801655)).
 - **C-finite recurrences**, for the general solution of `rsolve`: Stanley, *Enumerative
   Combinatorics* 1 ([2012](https://doi.org/10.1017/CBO9781139058520)).
 - **Linear differential equations with constant coefficients**, for `dsolve`: Teschl, *Ordinary
   Differential Equations and Dynamical Systems* ([2012](https://doi.org/10.1090/gsm/140)).
-- **Buchberger's algorithm**, for `groebner` and polynomial systems in `solve`: Buchberger,
-  [Aequationes Math. 1970](https://doi.org/10.1007/BF01844169).
+- **Buchberger's algorithm**, for `groebner`, `eliminate` and polynomial systems in `solve`:
+  Buchberger, [Aequationes Math. 1970](https://doi.org/10.1007/BF01844169) and, for the criteria that
+  spare pairs, [EUROSAM 1979](https://doi.org/10.1007/3-540-09519-5_52).
+- **Buckingham's theorem**, for `dimensionless`: Buckingham, [Physical Review 4,
+  1914](https://doi.org/10.1103/PhysRev.4.345).
+- **Elimination by Gröbner bases**, for `eliminate` and `express`: Cox, Little and O'Shea, *Ideals,
+  Varieties, and Algorithms* ([2015](https://doi.org/10.1007/978-3-319-16721-3)).
 - **Sturm sequences**, for counting and isolating real roots: Sturm, [Mém. Savans Étrangers
   1835](https://archive.org/details/mmoirespresent06scie); Basu, Pollack and Roy, [2006](https://doi.org/10.1007/3-540-33099-2).
-- **The Faddeev–LeVerrier recursion**, for `characteristicPolynomial`: Hou,
-  [SIAM Review 1998](https://doi.org/10.1137/S003614459732076X).
+- **Routh's criterion**, for `stable` and `schurStable`: Routh, [A Treatise on the Stability of a
+  Given State of Motion, 1877](https://archive.org/details/treatiseonstabil00routuoft); Gantmacher,
+  *The Theory of Matrices* 2, Chapter XV (1959).
+- **The Faddeev–LeVerrier recursion**, for `characteristicPolynomial`, `stable` and
+  `schurStable`: Hou, [SIAM Review 1998](https://doi.org/10.1137/S003614459732076X).
 - **$L D L^T$ factorization**, the certificate of `positiveDefinite`: Golub and Van Loan, *Matrix
   Computations* ([2013](https://doi.org/10.56021/9781421407944)).
 - **Interval arithmetic** with subdivision and the monotonicity test, for `cega`: Moore, Kearfott

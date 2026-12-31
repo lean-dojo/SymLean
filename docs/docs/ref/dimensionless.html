@@ -1,0 +1,563 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>dimensionless · SymLean</title>
+<meta name="description" content="Finds the dimensionless products of physical quantities and the most general law for another quantity that holds in all units.">
+<link rel="stylesheet" href="../../static/site.css">
+<link rel="icon" type="image/png" href="../../static/brand/favicon.png">
+<link rel="apple-touch-icon" href="../../static/brand/apple-touch-icon.png">
+<meta property="og:title" content="dimensionless · SymLean">
+<meta property="og:description" content="Finds the dimensionless products of physical quantities and the most general law for another quantity that holds in all units.">
+<meta property="og:image" content="https://lean-dojo.github.io/SymLean/static/brand/social-preview.png">
+<meta name="twitter:card" content="summary_large_image">
+</head>
+<body class="kind-mode">
+<a class="skip" href="#main">Skip to the content</a>
+<header class="topbar"><div class="topbar-inner"><a class="brand" href="../../index.html"><picture class="brand-logo"><source media="(prefers-color-scheme: dark)" srcset="../../static/brand/symlean-logo-dark.png"><img src="../../static/brand/symlean-logo.png" alt="SymLean" width="960" height="252"></picture></a><nav class="top-nav"><a href="../index.html" aria-current="page">Docs</a><a href="../tutorial/first-hour.html">Getting started</a><a href="../all.html">Index</a><a class="code-button" href="https://github.com/lean-dojo/SymLean">Code</a></nav></div></header>
+<div class="docs"><nav class="sidebar" aria-label="Documentation"><p class="nav-home"><a href="../index.html">Documentation</a></p><p class="nav-heading">Guides</p><details><summary><a href="../guide/why.html">Why SymLean</a></summary><ul></ul></details><details><summary><a href="../guide/algebra.html">Algebra</a></summary><ul><li><a href="simplify.html"><code class="lean">simplify</code></a></li><li><a href="fullSimplify.html"><code class="lean">fullSimplify</code></a></li><li><a href="expand.html"><code class="lean">expand</code></a></li><li><a href="factor.html"><code class="lean">factor</code></a></li><li><a href="collect.html"><code class="lean">collect</code></a></li><li><a href="trigExpand.html"><code class="lean">trigExpand</code></a></li><li><a href="together.html"><code class="lean">together</code></a></li><li><a href="cancel.html"><code class="lean">cancel</code></a></li><li><a href="apart.html"><code class="lean">apart</code></a></li><li><a href="numerator.html"><code class="lean">numerator</code></a></li><li><a href="denominator.html"><code class="lean">denominator</code></a></li></ul></details><details><summary><a href="../guide/polynomials.html">Polynomials</a></summary><ul><li><a href="coefficient.html"><code class="lean">coefficient</code></a></li><li><a href="coefficientList.html"><code class="lean">coefficientList</code></a></li><li><a href="exponent.html"><code class="lean">exponent</code></a></li><li><a href="polynomialGCD.html"><code class="lean">polynomialGCD</code></a></li><li><a href="polynomialLCM.html"><code class="lean">polynomialLCM</code></a></li><li><a href="polynomialQuotient.html"><code class="lean">polynomialQuotient</code></a></li><li><a href="polynomialRemainder.html"><code class="lean">polynomialRemainder</code></a></li><li><a href="polynomialQuotientRemainder.html"><code class="lean">polynomialQuotientRemainder</code></a></li><li><a href="interpolatingPolynomial.html"><code class="lean">interpolatingPolynomial</code></a></li><li><a href="groebner.html"><code class="lean">groebner</code></a></li><li><a href="member.html"><code class="lean">member</code></a></li><li><a href="eliminate.html"><code class="lean">eliminate</code></a></li><li><a href="express.html"><code class="lean">express</code></a></li></ul></details><details><summary><a href="../guide/calculus.html">Calculus</a></summary><ul><li><a href="derive.html"><code class="lean">derive</code></a></li><li><a href="grad.html"><code class="lean">grad</code></a></li><li><a href="integrate.html"><code class="lean">integrate</code></a></li><li><a href="nintegrate.html"><code class="lean">nintegrate</code></a></li><li><a href="cas-integrate-primitive.html"><code class="lean"><span class="t">cas</span> [integrate primitive := F]</code></a></li><li><a href="maximize.html"><code class="lean">maximize</code></a></li><li><a href="minimize.html"><code class="lean">minimize</code></a></li><li><a href="fit.html"><code class="lean">fit</code></a></li><li><a href="expectation.html"><code class="lean">expectation</code></a></li><li><a href="variance.html"><code class="lean">variance</code></a></li><li><a href="covariance.html"><code class="lean">covariance</code></a></li><li><a href="probability.html"><code class="lean">probability</code></a></li><li><a href="quantile.html"><code class="lean">quantile</code></a></li><li><a href="stationary.html"><code class="lean">stationary</code></a></li><li><a href="hittingProbability.html"><code class="lean">hittingProbability</code></a></li><li><a href="hittingTime.html"><code class="lean">hittingTime</code></a></li></ul></details><details><summary><a href="../guide/series-limits.html">Series and limits</a></summary><ul><li><a href="series.html"><code class="lean">series</code></a></li><li><a href="limit.html"><code class="lean">limit</code></a></li></ul></details><details open><summary><a href="../guide/equations.html">Equations</a></summary><ul><li><a href="solve.html"><code class="lean">solve</code></a></li><li><a href="reduce.html"><code class="lean">reduce</code></a></li><li><a href="roots.html"><code class="lean">roots</code></a></li><li><a href="findRoot.html"><code class="lean">findRoot</code></a></li><li><a href="dimensionless.html" aria-current="page"><code class="lean">dimensionless</code></a></li></ul></details><details><summary><a href="../guide/sums.html">Sums and recurrences</a></summary><ul><li><a href="sum.html"><code class="lean">sum</code></a></li><li><a href="product.html"><code class="lean">product</code></a></li><li><a href="nsum.html"><code class="lean">nsum</code></a></li><li><a href="rsolve.html"><code class="lean">rsolve</code></a></li><li><a href="schurStable.html"><code class="lean">schurStable</code></a></li><li><a href="generatingFunction.html"><code class="lean">generatingFunction</code></a></li><li><a href="seriesCoefficient.html"><code class="lean">seriesCoefficient</code></a></li><li><a href="zTransform.html"><code class="lean">zTransform</code></a></li><li><a href="inverseZTransform.html"><code class="lean">inverseZTransform</code></a></li></ul></details><details><summary><a href="../guide/special-functions.html">Special functions</a></summary><ul><li><a href="gamma.html"><code class="lean">gamma</code></a></li><li><a href="zeta.html"><code class="lean">zeta</code></a></li><li><a href="BernoulliB.html"><code class="lean">BernoulliB</code></a></li><li><a href="erf.html"><code class="lean">erf</code></a></li><li><a href="BesselJ.html"><code class="lean">BesselJ</code></a></li><li><a href="LegendreP.html"><code class="lean">LegendreP</code></a></li><li><a href="ChebyshevT.html"><code class="lean">ChebyshevT</code></a></li><li><a href="ChebyshevU.html"><code class="lean">ChebyshevU</code></a></li><li><a href="HermiteH.html"><code class="lean">HermiteH</code></a></li><li><a href="HermiteHe.html"><code class="lean">HermiteHe</code></a></li><li><a href="LaguerreL.html"><code class="lean">LaguerreL</code></a></li><li><a href="JacobiP.html"><code class="lean">JacobiP</code></a></li><li><a href="GegenbauerC.html"><code class="lean">GegenbauerC</code></a></li></ul></details><details><summary><a href="../guide/number-theory.html">Number theory</a></summary><ul><li><a href="divisors.html"><code class="lean">divisors</code></a></li><li><a href="divisorSigma.html"><code class="lean">divisorSigma</code></a></li><li><a href="eulerPhi.html"><code class="lean">eulerPhi</code></a></li><li><a href="powerMod.html"><code class="lean">powerMod</code></a></li><li><a href="modularInverse.html"><code class="lean">modularInverse</code></a></li><li><a href="chineseRemainder.html"><code class="lean">chineseRemainder</code></a></li><li><a href="extendedGCD.html"><code class="lean">extendedGCD</code></a></li><li><a href="jacobiSymbol.html"><code class="lean">jacobiSymbol</code></a></li><li><a href="integerDigits.html"><code class="lean">integerDigits</code></a></li><li><a href="continuedFraction.html"><code class="lean">continuedFraction</code></a></li><li><a href="fromContinuedFraction.html"><code class="lean">fromContinuedFraction</code></a></li><li><a href="binomial.html"><code class="lean">binomial</code></a></li><li><a href="factorial.html"><code class="lean">factorial</code></a></li><li><a href="fibonacci.html"><code class="lean">fibonacci</code></a></li><li><a href="primeQ.html"><code class="lean">primeQ</code></a></li><li><a href="factorInteger.html"><code class="lean">factorInteger</code></a></li><li><a href="moebiusMu.html"><code class="lean">moebiusMu</code></a></li></ul></details><details><summary><a href="../guide/linear-algebra.html">Linear algebra</a></summary><ul><li><a href="dot.html"><code class="lean">dot</code></a></li><li><a href="matrixPower.html"><code class="lean">matrixPower</code></a></li><li><a href="transpose.html"><code class="lean">transpose</code></a></li><li><a href="trace.html"><code class="lean">trace</code></a></li><li><a href="det.html"><code class="lean">det</code></a></li><li><a href="inverse.html"><code class="lean">inverse</code></a></li><li><a href="matrixRank.html"><code class="lean">matrixRank</code></a></li><li><a href="rowReduce.html"><code class="lean">rowReduce</code></a></li><li><a href="nullSpace.html"><code class="lean">nullSpace</code></a></li><li><a href="linearSolve.html"><code class="lean">linearSolve</code></a></li><li><a href="leastSquares.html"><code class="lean">leastSquares</code></a></li><li><a href="characteristicPolynomial.html"><code class="lean">characteristicPolynomial</code></a></li><li><a href="eigenvalues.html"><code class="lean">eigenvalues</code></a></li><li><a href="eigenvectors.html"><code class="lean">eigenvectors</code></a></li><li><a href="stable.html"><code class="lean">stable</code></a></li><li><a href="schurStable.html"><code class="lean">schurStable</code></a></li><li><a href="positiveDefinite.html"><code class="lean">positiveDefinite</code></a></li><li><a href="eigenvalueBounds.html"><code class="lean">eigenvalueBounds</code></a></li></ul></details><details><summary><a href="../guide/differential-equations.html">Differential equations</a></summary><ul><li><a href="dsolve.html"><code class="lean">dsolve</code></a></li><li><a href="ndsolve.html"><code class="lean">ndsolve</code></a></li><li><a href="stable.html"><code class="lean">stable</code></a></li><li><a href="schurStable.html"><code class="lean">schurStable</code></a></li><li><a href="equilibria.html"><code class="lean">equilibria</code></a></li><li><a href="fixedPoints.html"><code class="lean">fixedPoints</code></a></li><li><a href="laplace.html"><code class="lean">laplace</code></a></li><li><a href="inverseLaplace.html"><code class="lean">inverseLaplace</code></a></li><li><a href="fourierTransform.html"><code class="lean">fourierTransform</code></a></li><li><a href="fourierSeries.html"><code class="lean">fourierSeries</code></a></li><li><a href="fourierSinSeries.html"><code class="lean">fourierSinSeries</code></a></li><li><a href="fourierCosSeries.html"><code class="lean">fourierCosSeries</code></a></li><li><a href="fourier.html"><code class="lean">fourier</code></a></li><li><a href="fourierCos.html"><code class="lean">fourierCos</code></a></li><li><a href="fourierSin.html"><code class="lean">fourierSin</code></a></li></ul></details><details><summary><a href="../guide/numerics.html">Numerics</a></summary><ul><li><a href="N.html"><code class="lean">N</code></a></li><li><a href="nsum.html"><code class="lean">nsum</code></a></li><li><a href="sign.html"><code class="lean">sign</code></a></li><li><a href="round.html"><code class="lean">round</code></a></li><li><a href="enclose.html"><code class="lean">enclose</code></a></li><li><a href="maximize.html"><code class="lean">maximize</code></a></li><li><a href="minimize.html"><code class="lean">minimize</code></a></li><li><a href="nintegrate.html"><code class="lean">nintegrate</code></a></li><li><a href="findRoot.html"><code class="lean">findRoot</code></a></li><li><a href="ndsolve.html"><code class="lean">ndsolve</code></a></li><li><a href="eigenvalueBounds.html"><code class="lean">eigenvalueBounds</code></a></li><li><a href="cega.html"><code class="lean"><span class="t">cega</span></code></a></li><li><a href="cega-using.html"><code class="lean"><span class="t">cega</span> <span class="t">using</span></code></a></li><li><a href="cega-query.html"><code class="lean"><span class="t">cega?</span></code></a></li><li><a href="options.html"><code class="lean">Options</code></a></li></ul></details><details><summary><a href="../guide/certificates.html">Certificates</a></summary><ul><li><a href="cega.html"><code class="lean"><span class="t">cega</span></code></a></li><li><a href="enclose.html"><code class="lean">enclose</code></a></li><li><a href="cega-using.html"><code class="lean"><span class="t">cega</span> <span class="t">using</span></code></a></li><li><a href="cega-query.html"><code class="lean"><span class="t">cega?</span></code></a></li><li><a href="options.html"><code class="lean">Options</code></a></li></ul></details><details><summary><a href="../guide/tactics.html">Tactics</a></summary><ul><li><a href="cas.html"><code class="lean"><span class="t">cas</span></code></a></li><li><a href="cas-using.html"><code class="lean"><span class="t">cas</span> <span class="t">using</span></code></a></li><li><a href="cega.html"><code class="lean"><span class="t">cega</span></code></a></li><li><a href="cega-using.html"><code class="lean"><span class="t">cega</span> <span class="t">using</span></code></a></li><li><a href="cas-query.html"><code class="lean"><span class="t">cas?</span></code></a></li><li><a href="cega-query.html"><code class="lean"><span class="t">cega?</span></code></a></li><li><a href="cas_nf.html"><code class="lean"><span class="t">cas_nf</span></code></a></li><li><a href="options.html"><code class="lean">Options</code></a></li></ul></details><details><summary><a href="../guide/oracles.html">Oracles</a></summary><ul><li><a href="oracle.html"><code class="lean">oracle</code></a></li><li><a href="cas.html"><code class="lean"><span class="t">cas</span></code></a></li><li><a href="cas-integrate-primitive.html"><code class="lean"><span class="t">cas</span> [integrate primitive := F]</code></a></li><li><a href="options.html"><code class="lean">Options</code></a></li></ul></details><details><summary><a href="../guide/hex.html">Hex</a></summary><ul><li><a href="cas.html"><code class="lean"><span class="t">cas</span></code></a></li><li><a href="factor.html"><code class="lean">factor</code></a></li><li><a href="apart.html"><code class="lean">apart</code></a></li><li><a href="integrate.html"><code class="lean">integrate</code></a></li><li><a href="product.html"><code class="lean">product</code></a></li><li><a href="rsolve.html"><code class="lean">rsolve</code></a></li><li><a href="dsolve.html"><code class="lean">dsolve</code></a></li><li><a href="inverseLaplace.html"><code class="lean">inverseLaplace</code></a></li><li><a href="eigenvalues.html"><code class="lean">eigenvalues</code></a></li><li><a href="eigenvectors.html"><code class="lean">eigenvectors</code></a></li><li><a href="primeQ.html"><code class="lean">primeQ</code></a></li><li><a href="moebiusMu.html"><code class="lean">moebiusMu</code></a></li><li><a href="factorInteger.html"><code class="lean">factorInteger</code></a></li><li><a href="eulerPhi.html"><code class="lean">eulerPhi</code></a></li><li><a href="det.html"><code class="lean">det</code></a></li><li><a href="sign.html"><code class="lean">sign</code></a></li><li><a href="round.html"><code class="lean">round</code></a></li><li><a href="options.html"><code class="lean">Options</code></a></li></ul></details><details><summary><a href="../guide/library.html">The library</a></summary><ul></ul></details><p class="nav-heading">Tutorials</p><ul class="nav-flat"><li><a href="../tutorial/first-hour.html">Getting started with SymLean</a></li><li><a href="../tutorial/proving.html">Proving with <code class="lean"><span class="t">cas</span></code></a></li><li><a href="../tutorial/trust.html">What you trust</a></li></ul><p class="nav-heading"><a href="../all.html">Index A to Z</a></p></nav><main class="doc" id="main"><nav class="crumbs" aria-label="Breadcrumb"><a href="../index.html">Documentation</a> <span class="sep">›</span> <a href="../guide/equations.html">Equations</a> <span class="sep">›</span> <span aria-current="page"><code class="lean">dimensionless</code></span></nav><header class="page-head"><p class="kind">Mode of #cas</p><h1><code class="lean">dimensionless</code></h1><p class="summary">Finds the dimensionless products of physical quantities and the most general law for another quantity that holds in all units.</p></header><section class="usage" aria-label="Usage"><div class="usage-row"><div class="usage-form"><code class="lean"><span class="k">#cas</span> [<span class="m">dimensionless</span> <var>x</var> : <var>d</var>, <var>y</var> : <var>e</var>, …] (<var>F</var> : <var>D</var>)</code></div><div class="usage-meaning">finds the most general law for a quantity <var>F</var> of the dimension <var>D</var> that depends on <var>x</var>, <var>y</var>, ….</div></div><div class="usage-row"><div class="usage-form"><code class="lean"><span class="k">#cas</span> [<span class="m">dimensionless</span> <var>x</var> : <var>d</var>, …, <var>x</var> ∈ <span class="ty">ℝ</span>] (<var>F</var> : <var>D</var>)</code></div><div class="usage-meaning">lets the quantity <var>x</var> have any sign.</div></div><div class="usage-row"><div class="usage-form"><code class="lean"><span class="k">#cas</span> [<span class="m">dimensionless</span> <var>x</var> : <var>d</var>, <var>y</var> : <var>e</var>, …]</code></div><div class="usage-meaning">finds the independent dimensionless products of the quantities.</div></div></section>
+<p>A formula in physics can’t depend on whether you measure in meters or in feet. That sounds harmless, but it says a lot. If the period of a pendulum depends only on its length <span class="inline-math"><math alttext="\ell" xmlns="http://www.w3.org/1998/Math/MathML" display="inline"><mrow><mi>&#x02113;</mi></mrow></math></span>, the mass and the gravitational acceleration <span class="inline-math"><math alttext="g" xmlns="http://www.w3.org/1998/Math/MathML" display="inline"><mrow><mi>g</mi></mrow></math></span>, then the period is a constant times <span class="inline-math"><math alttext="\sqrt{\ell/g}" xmlns="http://www.w3.org/1998/Math/MathML" display="inline"><mrow><msqrt><mrow><mi>&#x02113;</mi><mo>&#x0002F;</mo><mi>g</mi></mrow></msqrt></mrow></math></span>, and the mass has no influence. No equation of motion is needed. Buckingham’s theorem is the general statement: a law that holds in all units is a relation between dimensionless products, such as the Reynolds number.</p>
+<p>You give the quantities with their dimensions, and <code class="lean">dimensionless</code> finds the products. The theorem is about an arbitrary function <span class="inline-math"><math alttext="F" xmlns="http://www.w3.org/1998/Math/MathML" display="inline"><mrow><mi>F</mi></mrow></math></span> of real numbers. It says that <span class="inline-math"><math alttext="F" xmlns="http://www.w3.org/1998/Math/MathML" display="inline"><mrow><mi>F</mi></mrow></math></span> changes with the units as its dimension says if and only if it has the printed form.</p>
+<details class="section details-options" id="details" open><summary><h2>Details and Options</h2></summary><ul><li>A dimension is a product of powers of names, such as <code class="lean">M*L/T^<span class="n">2</span></code>, and the exponents can be fractions. The names are the base dimensions, and you can choose any names. The dimension <code class="lean"><span class="n">1</span></code> is for a number without dimension, such as an angle.</li><li>The quantities are positive. The exceptions are quantities of dimension <code class="lean"><span class="n">1</span></code> and those listed as <code class="lean"><var>x</var> ∈ <span class="ty">ℝ</span></code>, which can be any real number. The dimension of such a quantity has to be a product of powers of the dimensions of the positive ones.</li><li>In the theorem the factors of the units are positive numbers <code class="lean">M</code>, <code class="lean">L</code>, …, one for each base dimension. For the drag force below the hypothesis is <code class="lean">F (M / L ^ <span class="n">3</span> * ρ) (L / T * v) (L * d) (M / (L * T) * μ) = M * L / T ^ <span class="n">2</span> * F ρ v d μ</code>, for all of them.</li><li>The report also proves that the function of the products is <var>F</var> itself, with some of the quantities equal to <code class="lean"><span class="n">1</span></code>.</li><li>The first quantities with independent dimensions serve as units, and each other quantity gives one product. So the order of the quantities decides which products you see. Any other choice describes the same laws.</li><li>When there is no dimensionless product, the law has a constant <var>c</var> that dimensional analysis can’t find.</li><li>When the dimension of <var>F</var> is not a product of powers of the other dimensions, the report proves that <var>F</var> is <code class="lean"><span class="n">0</span></code>.</li><li>Without <var>F</var> the theorem is about a relation between the quantities, and a second one says that the products take all positive values, so none of them is a function of the others.</li><li>There are no options. In a proof, <a class="sym" href="cas.html"><code class="lean"><span class="t">cas</span></code></a> uses the hypothesis about the units. The products and the monomial are then those of the goal.</li></ul></details>
+<section class="examples" id="examples"><h2>Examples <span class="count">(15)</span><a class="anchor" href="#examples" aria-label="Link to this section">#</a></h2><details class="ex-section" id="basic-examples" open><summary><h3>Basic Examples <span class="count">(2)</span></h3></summary><div class="ex-body"><p>The drag force on a body of size <span class="inline-math"><math alttext="d" xmlns="http://www.w3.org/1998/Math/MathML" display="inline"><mrow><mi>d</mi></mrow></math></span> in a flow. It depends on one number, the inverse of the Reynolds number:</p>
+<div class="cells"><div class="cell in" id="in-1"><a class="label" href="#in-1">In[1]:=</a><div class="cell-body"><pre class="lean"><span class="lean-hover" tabindex="0" data-lean-hover="`#cas [dimensionless ρ : M/L^3, v : L/T, …] (F : M*L/T^2)` finds the most general law for a
+quantity `F` that depends on quantities with the given dimensions and holds in all units: a monomial
+times a function of dimensionless products (Buckingham&#x27;s theorem). Without `F` it gives the
+products, which describe every relation between the quantities that holds in all units." title="`#cas [dimensionless ρ : M/L^3, v : L/T, …] (F : M*L/T^2)` finds the most general law for a
+quantity `F` that depends on quantities with the given dimensions and holds in all units: a monomial
+times a function of dimensionless products (Buckingham&#x27;s theorem). Without `F` it gives the
+products, which describe every relation between the quantities that holds in all units."><span class="k">#cas</span></span> [<span class="m">dimensionless</span> ρ : M/L^<span class="n">3</span>, v : L/T, d : L, μ : M/(L*T)] (F : M*L/T^<span class="n">2</span>)</pre></div></div><div class="cell out" id="out-1"><span class="label">Out[1]=</span><div class="cell-body"><div class="report"><div class="result"><p class="qual">in dimensionless products</p><div class="tf"><math alttext="\displaystyle F = \rho\,{v}^{2}\,{d}^{2}\,g\left(\frac{\mu}{\rho\,v\,d}\right)" xmlns="http://www.w3.org/1998/Math/MathML" display="block"><mrow><mstyle displaystyle="true" scriptlevel="0"><mi>F</mi><mo>&#x0003D;</mo><mi>&#x003C1;</mi><mspace width="0.167em" /><msup><mrow><mi>v</mi></mrow><mrow><mn>2</mn></mrow></msup><mspace width="0.167em" /><msup><mrow><mi>d</mi></mrow><mrow><mn>2</mn></mrow></msup><mspace width="0.167em" /><mi>g</mi><mrow><mo stretchy="true" fence="true" form="prefix">&#x00028;</mo><mfrac><mrow><mi>&#x003BC;</mi></mrow><mrow><mi>&#x003C1;</mi><mspace width="0.167em" /><mi>v</mi><mspace width="0.167em" /><mi>d</mi></mrow></mfrac><mo stretchy="true" fence="true" form="postfix">&#x00029;</mo></mrow></mstyle></mrow></math></div><code class="plain">F = ρ*v^2*d^2*g(μ/(ρ*v*d))</code></div><dl class="fields"><dt>Domain</dt><dd><code>ρ, v, d, μ &gt; 0</code></dd><dt>Input <span class="qual-inline">(quantities with their dimensions)</span></dt><dd><code>F : M*L/T^2, from ρ : M/L^3, v : L/T, d : L, μ : M/(L*T)</code></dd></dl><div class="theorem"><p class="badge kernel"><span class="tick" aria-hidden="true">✓</span> Checked by Lean’s kernel: Every law of this kind</p><pre class="lean">∀ (F : <span class="ty">ℝ</span> → <span class="ty">ℝ</span> → <span class="ty">ℝ</span> → <span class="ty">ℝ</span> → <span class="ty">ℝ</span>),
+  (∀ (M L T : <span class="ty">ℝ</span>),
+      <span class="n">0</span> &lt; M →
+        <span class="n">0</span> &lt; L →
+          <span class="n">0</span> &lt; T →
+            ∀ (ρ v d μ : <span class="ty">ℝ</span>),
+              <span class="n">0</span> &lt; ρ →
+                <span class="n">0</span> &lt; v →
+                  <span class="n">0</span> &lt; d →
+                    <span class="n">0</span> &lt; μ →
+                      F (M / L ^ <span class="n">3</span> * ρ) (L / T * v) (L * d) (M / (L * T) * μ) = M * L / T ^ <span class="n">2</span> * F ρ v d μ) ↔
+    ∃ g, ∀ (ρ v d μ : <span class="ty">ℝ</span>), <span class="n">0</span> &lt; ρ → <span class="n">0</span> &lt; v → <span class="n">0</span> &lt; d → <span class="n">0</span> &lt; μ → F ρ v d μ = ρ * v ^ <span class="n">2</span> * d ^ <span class="n">2</span> * g (μ / (ρ * v * d))</pre><p class="by">from <code>CAS.Analysis.Dimension.Law.equivariant_iff</code></p></div><details class="cert"><summary>The certificate: 2 checked steps</summary><ol class="steps"><li><p class="step-title">Every law of this kind</p><pre class="lean">∀ (F : <span class="ty">ℝ</span> → <span class="ty">ℝ</span> → <span class="ty">ℝ</span> → <span class="ty">ℝ</span> → <span class="ty">ℝ</span>),
+  (∀ (M L T : <span class="ty">ℝ</span>),
+      <span class="n">0</span> &lt; M →
+        <span class="n">0</span> &lt; L →
+          <span class="n">0</span> &lt; T →
+            ∀ (ρ v d μ : <span class="ty">ℝ</span>),
+              <span class="n">0</span> &lt; ρ →
+                <span class="n">0</span> &lt; v →
+                  <span class="n">0</span> &lt; d →
+                    <span class="n">0</span> &lt; μ →
+                      F (M / L ^ <span class="n">3</span> * ρ) (L / T * v) (L * d) (M / (L * T) * μ) = M * L / T ^ <span class="n">2</span> * F ρ v d μ) ↔
+    ∃ g, ∀ (ρ v d μ : <span class="ty">ℝ</span>), <span class="n">0</span> &lt; ρ → <span class="n">0</span> &lt; v → <span class="n">0</span> &lt; d → <span class="n">0</span> &lt; μ → F ρ v d μ = ρ * v ^ <span class="n">2</span> * d ^ <span class="n">2</span> * g (μ / (ρ * v * d))</pre><p class="step-meta"><span class="badge kernel">Checked by Lean’s kernel</span> · <code>CAS.Analysis.Dimension.Law.equivariant_iff</code></p></li><li><p class="step-title">The function in terms of the quantity itself</p><pre class="lean">∀ (F : <span class="ty">ℝ</span> → <span class="ty">ℝ</span> → <span class="ty">ℝ</span> → <span class="ty">ℝ</span> → <span class="ty">ℝ</span>),
+  (∀ (M L T : <span class="ty">ℝ</span>),
+      <span class="n">0</span> &lt; M →
+        <span class="n">0</span> &lt; L →
+          <span class="n">0</span> &lt; T →
+            ∀ (ρ v d μ : <span class="ty">ℝ</span>),
+              <span class="n">0</span> &lt; ρ →
+                <span class="n">0</span> &lt; v →
+                  <span class="n">0</span> &lt; d →
+                    <span class="n">0</span> &lt; μ →
+                      F (M / L ^ <span class="n">3</span> * ρ) (L / T * v) (L * d) (M / (L * T) * μ) = M * L / T ^ <span class="n">2</span> * F ρ v d μ) →
+    ∀ (ρ v d μ : <span class="ty">ℝ</span>), <span class="n">0</span> &lt; ρ → <span class="n">0</span> &lt; v → <span class="n">0</span> &lt; d → <span class="n">0</span> &lt; μ → F ρ v d μ = ρ * v ^ <span class="n">2</span> * d ^ <span class="n">2</span> * F <span class="n">1</span> <span class="n">1</span> <span class="n">1</span> (μ / (ρ * v * d))</pre><p class="step-meta"><span class="badge kernel">Checked by Lean’s kernel</span> · <code>CAS.Analysis.Dimension.Law.eq_of_equivariant</code></p></li></ol></details></div></div></div></div>
+<hr class="sep">
+<p>The period of a pendulum. The mass is in the list, and it doesn’t appear in the answer:</p>
+<div class="cells"><div class="cell in" id="in-2"><a class="label" href="#in-2">In[2]:=</a><div class="cell-body"><pre class="lean"><span class="lean-hover" tabindex="0" data-lean-hover="`#cas [dimensionless ρ : M/L^3, v : L/T, …] (F : M*L/T^2)` finds the most general law for a
+quantity `F` that depends on quantities with the given dimensions and holds in all units: a monomial
+times a function of dimensionless products (Buckingham&#x27;s theorem). Without `F` it gives the
+products, which describe every relation between the quantities that holds in all units." title="`#cas [dimensionless ρ : M/L^3, v : L/T, …] (F : M*L/T^2)` finds the most general law for a
+quantity `F` that depends on quantities with the given dimensions and holds in all units: a monomial
+times a function of dimensionless products (Buckingham&#x27;s theorem). Without `F` it gives the
+products, which describe every relation between the quantities that holds in all units."><span class="k">#cas</span></span> [<span class="m">dimensionless</span> ℓ : L, g : L/T^<span class="n">2</span>, m : M] (t : T)</pre></div></div><div class="cell out" id="out-2"><span class="label">Out[2]=</span><div class="cell-body"><div class="report"><div class="result"><p class="qual">up to a constant</p><code class="plain only">t = c*sqrt(ℓ/g)</code></div><dl class="fields"><dt>Domain</dt><dd><code>ℓ, g, m &gt; 0</code></dd><dt>Input <span class="qual-inline">(quantities with their dimensions)</span></dt><dd><code>t : T, from ℓ : L, g : L/T^2, m : M</code></dd></dl><div class="theorem"><p class="badge kernel"><span class="tick" aria-hidden="true">✓</span> Checked by Lean’s kernel: Every law of this kind</p><pre class="lean">∀ (t : <span class="ty">ℝ</span> → <span class="ty">ℝ</span> → <span class="ty">ℝ</span> → <span class="ty">ℝ</span>),
+  (∀ (L T M : <span class="ty">ℝ</span>),
+      <span class="n">0</span> &lt; L →
+        <span class="n">0</span> &lt; T →
+          <span class="n">0</span> &lt; M → ∀ (ℓ g m : <span class="ty">ℝ</span>), <span class="n">0</span> &lt; ℓ → <span class="n">0</span> &lt; g → <span class="n">0</span> &lt; m → t (L * ℓ) (L / T ^ <span class="n">2</span> * g) (M * m) = T * t ℓ g m) ↔
+    ∃ c, ∀ (ℓ g m : <span class="ty">ℝ</span>), <span class="n">0</span> &lt; ℓ → <span class="n">0</span> &lt; g → <span class="n">0</span> &lt; m → t ℓ g m = √(ℓ / g) * c</pre><p class="by">from <code>CAS.Analysis.Dimension.Law.equivariant_iff</code></p></div><details class="cert"><summary>The certificate: 1 checked step</summary><ol class="steps"><li><p class="step-title">Every law of this kind</p><pre class="lean">∀ (t : <span class="ty">ℝ</span> → <span class="ty">ℝ</span> → <span class="ty">ℝ</span> → <span class="ty">ℝ</span>),
+  (∀ (L T M : <span class="ty">ℝ</span>),
+      <span class="n">0</span> &lt; L →
+        <span class="n">0</span> &lt; T →
+          <span class="n">0</span> &lt; M → ∀ (ℓ g m : <span class="ty">ℝ</span>), <span class="n">0</span> &lt; ℓ → <span class="n">0</span> &lt; g → <span class="n">0</span> &lt; m → t (L * ℓ) (L / T ^ <span class="n">2</span> * g) (M * m) = T * t ℓ g m) ↔
+    ∃ c, ∀ (ℓ g m : <span class="ty">ℝ</span>), <span class="n">0</span> &lt; ℓ → <span class="n">0</span> &lt; g → <span class="n">0</span> &lt; m → t ℓ g m = √(ℓ / g) * c</pre><p class="step-meta"><span class="badge kernel">Checked by Lean’s kernel</span> · <code>CAS.Analysis.Dimension.Law.equivariant_iff</code></p></li></ol></details></div></div></div></div></div></details><details class="ex-section" id="scope"><summary><h3>Scope <span class="count">(4)</span></h3></summary><div class="ex-body"><p>An angle has the dimension <code class="lean"><span class="n">1</span></code>. With the amplitude <span class="inline-math"><math alttext="\theta" xmlns="http://www.w3.org/1998/Math/MathML" display="inline"><mrow><mi>&#x003B8;</mi></mrow></math></span> in the list, the constant becomes a function:</p>
+<div class="cells"><div class="cell in" id="in-3"><a class="label" href="#in-3">In[3]:=</a><div class="cell-body"><pre class="lean"><span class="lean-hover" tabindex="0" data-lean-hover="`#cas [dimensionless ρ : M/L^3, v : L/T, …] (F : M*L/T^2)` finds the most general law for a
+quantity `F` that depends on quantities with the given dimensions and holds in all units: a monomial
+times a function of dimensionless products (Buckingham&#x27;s theorem). Without `F` it gives the
+products, which describe every relation between the quantities that holds in all units." title="`#cas [dimensionless ρ : M/L^3, v : L/T, …] (F : M*L/T^2)` finds the most general law for a
+quantity `F` that depends on quantities with the given dimensions and holds in all units: a monomial
+times a function of dimensionless products (Buckingham&#x27;s theorem). Without `F` it gives the
+products, which describe every relation between the quantities that holds in all units."><span class="k">#cas</span></span> [<span class="m">dimensionless</span> ℓ : L, g : L/T^<span class="n">2</span>, m : M, θ : <span class="n">1</span>] (t : T)</pre></div></div><div class="cell out" id="out-3"><span class="label">Out[3]=</span><div class="cell-body"><div class="report"><div class="result"><p class="qual">in dimensionless products</p><code class="plain only">t = sqrt(ℓ/g)*h(θ)</code></div><dl class="fields"><dt>Domain</dt><dd><code>ℓ, g, m &gt; 0, θ ∈ ℝ</code></dd><dt>Input <span class="qual-inline">(quantities with their dimensions)</span></dt><dd><code>t : T, from ℓ : L, g : L/T^2, m : M, θ : 1</code></dd></dl><div class="theorem"><p class="badge kernel"><span class="tick" aria-hidden="true">✓</span> Checked by Lean’s kernel: Every law of this kind</p><pre class="lean">∀ (t : <span class="ty">ℝ</span> → <span class="ty">ℝ</span> → <span class="ty">ℝ</span> → <span class="ty">ℝ</span> → <span class="ty">ℝ</span>),
+  (∀ (L T M : <span class="ty">ℝ</span>),
+      <span class="n">0</span> &lt; L →
+        <span class="n">0</span> &lt; T →
+          <span class="n">0</span> &lt; M →
+            ∀ (ℓ g m θ : <span class="ty">ℝ</span>), <span class="n">0</span> &lt; ℓ → <span class="n">0</span> &lt; g → <span class="n">0</span> &lt; m → t (L * ℓ) (L / T ^ <span class="n">2</span> * g) (M * m) θ = T * t ℓ g m θ) ↔
+    ∃ h, ∀ (ℓ g m θ : <span class="ty">ℝ</span>), <span class="n">0</span> &lt; ℓ → <span class="n">0</span> &lt; g → <span class="n">0</span> &lt; m → t ℓ g m θ = √(ℓ / g) * h θ</pre><p class="by">from <code>CAS.Analysis.Dimension.Law.equivariant_iff</code></p></div><details class="cert"><summary>The certificate: 2 checked steps</summary><ol class="steps"><li><p class="step-title">Every law of this kind</p><pre class="lean">∀ (t : <span class="ty">ℝ</span> → <span class="ty">ℝ</span> → <span class="ty">ℝ</span> → <span class="ty">ℝ</span> → <span class="ty">ℝ</span>),
+  (∀ (L T M : <span class="ty">ℝ</span>),
+      <span class="n">0</span> &lt; L →
+        <span class="n">0</span> &lt; T →
+          <span class="n">0</span> &lt; M →
+            ∀ (ℓ g m θ : <span class="ty">ℝ</span>), <span class="n">0</span> &lt; ℓ → <span class="n">0</span> &lt; g → <span class="n">0</span> &lt; m → t (L * ℓ) (L / T ^ <span class="n">2</span> * g) (M * m) θ = T * t ℓ g m θ) ↔
+    ∃ h, ∀ (ℓ g m θ : <span class="ty">ℝ</span>), <span class="n">0</span> &lt; ℓ → <span class="n">0</span> &lt; g → <span class="n">0</span> &lt; m → t ℓ g m θ = √(ℓ / g) * h θ</pre><p class="step-meta"><span class="badge kernel">Checked by Lean’s kernel</span> · <code>CAS.Analysis.Dimension.Law.equivariant_iff</code></p></li><li><p class="step-title">The function in terms of the quantity itself</p><pre class="lean">∀ (t : <span class="ty">ℝ</span> → <span class="ty">ℝ</span> → <span class="ty">ℝ</span> → <span class="ty">ℝ</span> → <span class="ty">ℝ</span>),
+  (∀ (L T M : <span class="ty">ℝ</span>),
+      <span class="n">0</span> &lt; L →
+        <span class="n">0</span> &lt; T →
+          <span class="n">0</span> &lt; M →
+            ∀ (ℓ g m θ : <span class="ty">ℝ</span>), <span class="n">0</span> &lt; ℓ → <span class="n">0</span> &lt; g → <span class="n">0</span> &lt; m → t (L * ℓ) (L / T ^ <span class="n">2</span> * g) (M * m) θ = T * t ℓ g m θ) →
+    ∀ (ℓ g m θ : <span class="ty">ℝ</span>), <span class="n">0</span> &lt; ℓ → <span class="n">0</span> &lt; g → <span class="n">0</span> &lt; m → t ℓ g m θ = √(ℓ / g) * t <span class="n">1</span> <span class="n">1</span> <span class="n">1</span> θ</pre><p class="step-meta"><span class="badge kernel">Checked by Lean’s kernel</span> · <code>CAS.Analysis.Dimension.Law.eq_of_equivariant</code></p></li></ol></details></div></div></div></div>
+<hr class="sep">
+<p>Several products. This is the pressure drop in a rough pipe for each unit of its length, with the Reynolds number and the relative roughness:</p>
+<div class="cells"><div class="cell in" id="in-4"><a class="label" href="#in-4">In[4]:=</a><div class="cell-body"><pre class="lean"><span class="lean-hover" tabindex="0" data-lean-hover="`#cas [dimensionless ρ : M/L^3, v : L/T, …] (F : M*L/T^2)` finds the most general law for a
+quantity `F` that depends on quantities with the given dimensions and holds in all units: a monomial
+times a function of dimensionless products (Buckingham&#x27;s theorem). Without `F` it gives the
+products, which describe every relation between the quantities that holds in all units." title="`#cas [dimensionless ρ : M/L^3, v : L/T, …] (F : M*L/T^2)` finds the most general law for a
+quantity `F` that depends on quantities with the given dimensions and holds in all units: a monomial
+times a function of dimensionless products (Buckingham&#x27;s theorem). Without `F` it gives the
+products, which describe every relation between the quantities that holds in all units."><span class="k">#cas</span></span> [<span class="m">dimensionless</span> d : L, v : L/T, ρ : M/L^<span class="n">3</span>, μ : M/(L*T), ε : L] (p : M/(L^<span class="n">2</span>*T^<span class="n">2</span>))</pre></div></div><div class="cell out" id="out-4"><span class="label">Out[4]=</span><div class="cell-body"><div class="report"><div class="result"><p class="qual">in dimensionless products</p><div class="tf"><math alttext="\displaystyle p = \frac{{v}^{2}\,\rho}{d}\,g\left(\frac{\mu}{d\,v\,\rho},\ \frac{\varepsilon}{d}\right)" xmlns="http://www.w3.org/1998/Math/MathML" display="block"><mrow><mstyle displaystyle="true" scriptlevel="0"><mi>p</mi><mo>&#x0003D;</mo><mfrac><mrow><msup><mrow><mi>v</mi></mrow><mrow><mn>2</mn></mrow></msup><mspace width="0.167em" /><mi>&#x003C1;</mi></mrow><mrow><mi>d</mi></mrow></mfrac><mspace width="0.167em" /><mi>g</mi><mrow><mo stretchy="true" fence="true" form="prefix">&#x00028;</mo><mfrac><mrow><mi>&#x003BC;</mi></mrow><mrow><mi>d</mi><mspace width="0.167em" /><mi>v</mi><mspace width="0.167em" /><mi>&#x003C1;</mi></mrow></mfrac><mo>&#x0002C;</mo><mtext>&#x000A0;</mtext><mfrac><mrow><mi>&#x003B5;</mi></mrow><mrow><mi>d</mi></mrow></mfrac><mo stretchy="true" fence="true" form="postfix">&#x00029;</mo></mrow></mstyle></mrow></math></div><code class="plain">p = v^2*ρ/d*g(μ/(d*v*ρ), ε/d)</code></div><dl class="fields"><dt>Domain</dt><dd><code>d, v, ρ, μ, ε &gt; 0</code></dd><dt>Input <span class="qual-inline">(quantities with their dimensions)</span></dt><dd><code>p : M/(L^2*T^2), from d : L, v : L/T, ρ : M/L^3, μ : M/(L*T), ε : L</code></dd></dl><div class="theorem"><p class="badge kernel"><span class="tick" aria-hidden="true">✓</span> Checked by Lean’s kernel: Every law of this kind</p><pre class="lean">∀ (p : <span class="ty">ℝ</span> → <span class="ty">ℝ</span> → <span class="ty">ℝ</span> → <span class="ty">ℝ</span> → <span class="ty">ℝ</span> → <span class="ty">ℝ</span>),
+  (∀ (L T M : <span class="ty">ℝ</span>),
+      <span class="n">0</span> &lt; L →
+        <span class="n">0</span> &lt; T →
+          <span class="n">0</span> &lt; M →
+            ∀ (d v ρ μ ε : <span class="ty">ℝ</span>),
+              <span class="n">0</span> &lt; d →
+                <span class="n">0</span> &lt; v →
+                  <span class="n">0</span> &lt; ρ →
+                    <span class="n">0</span> &lt; μ →
+                      <span class="n">0</span> &lt; ε →
+                        p (L * d) (L / T * v) (M / L ^ <span class="n">3</span> * ρ) (M / (L * T) * μ) (L * ε) =
+                          M / (L ^ <span class="n">2</span> * T ^ <span class="n">2</span>) * p d v ρ μ ε) ↔
+    ∃ g,
+      ∀ (d v ρ μ ε : <span class="ty">ℝ</span>),
+        <span class="n">0</span> &lt; d → <span class="n">0</span> &lt; v → <span class="n">0</span> &lt; ρ → <span class="n">0</span> &lt; μ → <span class="n">0</span> &lt; ε → p d v ρ μ ε = v ^ <span class="n">2</span> * ρ / d * g (μ / (d * v * ρ)) (ε / d)</pre><p class="by">from <code>CAS.Analysis.Dimension.Law.equivariant_iff</code></p></div><details class="cert"><summary>The certificate: 2 checked steps</summary><ol class="steps"><li><p class="step-title">Every law of this kind</p><pre class="lean">∀ (p : <span class="ty">ℝ</span> → <span class="ty">ℝ</span> → <span class="ty">ℝ</span> → <span class="ty">ℝ</span> → <span class="ty">ℝ</span> → <span class="ty">ℝ</span>),
+  (∀ (L T M : <span class="ty">ℝ</span>),
+      <span class="n">0</span> &lt; L →
+        <span class="n">0</span> &lt; T →
+          <span class="n">0</span> &lt; M →
+            ∀ (d v ρ μ ε : <span class="ty">ℝ</span>),
+              <span class="n">0</span> &lt; d →
+                <span class="n">0</span> &lt; v →
+                  <span class="n">0</span> &lt; ρ →
+                    <span class="n">0</span> &lt; μ →
+                      <span class="n">0</span> &lt; ε →
+                        p (L * d) (L / T * v) (M / L ^ <span class="n">3</span> * ρ) (M / (L * T) * μ) (L * ε) =
+                          M / (L ^ <span class="n">2</span> * T ^ <span class="n">2</span>) * p d v ρ μ ε) ↔
+    ∃ g,
+      ∀ (d v ρ μ ε : <span class="ty">ℝ</span>),
+        <span class="n">0</span> &lt; d → <span class="n">0</span> &lt; v → <span class="n">0</span> &lt; ρ → <span class="n">0</span> &lt; μ → <span class="n">0</span> &lt; ε → p d v ρ μ ε = v ^ <span class="n">2</span> * ρ / d * g (μ / (d * v * ρ)) (ε / d)</pre><p class="step-meta"><span class="badge kernel">Checked by Lean’s kernel</span> · <code>CAS.Analysis.Dimension.Law.equivariant_iff</code></p></li><li><p class="step-title">The function in terms of the quantity itself</p><pre class="lean">∀ (p : <span class="ty">ℝ</span> → <span class="ty">ℝ</span> → <span class="ty">ℝ</span> → <span class="ty">ℝ</span> → <span class="ty">ℝ</span> → <span class="ty">ℝ</span>),
+  (∀ (L T M : <span class="ty">ℝ</span>),
+      <span class="n">0</span> &lt; L →
+        <span class="n">0</span> &lt; T →
+          <span class="n">0</span> &lt; M →
+            ∀ (d v ρ μ ε : <span class="ty">ℝ</span>),
+              <span class="n">0</span> &lt; d →
+                <span class="n">0</span> &lt; v →
+                  <span class="n">0</span> &lt; ρ →
+                    <span class="n">0</span> &lt; μ →
+                      <span class="n">0</span> &lt; ε →
+                        p (L * d) (L / T * v) (M / L ^ <span class="n">3</span> * ρ) (M / (L * T) * μ) (L * ε) =
+                          M / (L ^ <span class="n">2</span> * T ^ <span class="n">2</span>) * p d v ρ μ ε) →
+    ∀ (d v ρ μ ε : <span class="ty">ℝ</span>),
+      <span class="n">0</span> &lt; d → <span class="n">0</span> &lt; v → <span class="n">0</span> &lt; ρ → <span class="n">0</span> &lt; μ → <span class="n">0</span> &lt; ε → p d v ρ μ ε = v ^ <span class="n">2</span> * ρ / d * p <span class="n">1</span> <span class="n">1</span> <span class="n">1</span> (μ / (d * v * ρ)) (ε / d)</pre><p class="step-meta"><span class="badge kernel">Checked by Lean’s kernel</span> · <code>CAS.Analysis.Dimension.Law.eq_of_equivariant</code></p></li></ol></details></div></div></div></div>
+<hr class="sep">
+<p>The products alone. The elementary charge <span class="inline-math"><math alttext="q" xmlns="http://www.w3.org/1998/Math/MathML" display="inline"><mrow><mi>q</mi></mrow></math></span> and three other constants of nature give one number, the inverse of the fine-structure constant up to a factor <span class="inline-math"><math alttext="4\pi" xmlns="http://www.w3.org/1998/Math/MathML" display="inline"><mrow><mn>4</mn><mi>&#x003C0;</mi></mrow></math></span>:</p>
+<div class="cells"><div class="cell in" id="in-5"><a class="label" href="#in-5">In[5]:=</a><div class="cell-body"><pre class="lean"><span class="lean-hover" tabindex="0" data-lean-hover="`#cas [dimensionless ρ : M/L^3, v : L/T, …] (F : M*L/T^2)` finds the most general law for a
+quantity `F` that depends on quantities with the given dimensions and holds in all units: a monomial
+times a function of dimensionless products (Buckingham&#x27;s theorem). Without `F` it gives the
+products, which describe every relation between the quantities that holds in all units." title="`#cas [dimensionless ρ : M/L^3, v : L/T, …] (F : M*L/T^2)` finds the most general law for a
+quantity `F` that depends on quantities with the given dimensions and holds in all units: a monomial
+times a function of dimensionless products (Buckingham&#x27;s theorem). Without `F` it gives the
+products, which describe every relation between the quantities that holds in all units."><span class="k">#cas</span></span> [<span class="m">dimensionless</span> q : I*T, ε₀ : I^<span class="n">2</span>*T^<span class="n">4</span>/(M*L^<span class="n">3</span>), ħ : M*L^<span class="n">2</span>/T, c : L/T]</pre></div></div><div class="cell out" id="out-5"><span class="label">Out[5]=</span><div class="cell-body"><div class="report"><div class="result"><p class="qual">independent dimensionless products</p><code class="plain only">ε₀*ħ*c/q^2</code></div><dl class="fields"><dt>Domain</dt><dd><code>q, ε₀, ħ, c &gt; 0</code></dd><dt>Input <span class="qual-inline">(quantities with their dimensions)</span></dt><dd><code>q : I*T, ε₀ : I^2*T^4/(M*L^3), ħ : M*L^2/T, c : L/T</code></dd></dl><div class="theorem"><p class="badge kernel"><span class="tick" aria-hidden="true">✓</span> Checked by Lean’s kernel: Every relation that holds in all units</p><pre class="lean">∀ (R : <span class="ty">ℝ</span> → <span class="ty">ℝ</span> → <span class="ty">ℝ</span> → <span class="ty">ℝ</span> → <span class="ty">Prop</span>),
+  (∀ (I T M L : <span class="ty">ℝ</span>),
+      <span class="n">0</span> &lt; I →
+        <span class="n">0</span> &lt; T →
+          <span class="n">0</span> &lt; M →
+            <span class="n">0</span> &lt; L →
+              ∀ (q ε₀ ħ c : <span class="ty">ℝ</span>),
+                <span class="n">0</span> &lt; q →
+                  <span class="n">0</span> &lt; ε₀ →
+                    <span class="n">0</span> &lt; ħ →
+                      <span class="n">0</span> &lt; c →
+                        (R (I * T * q) (I ^ <span class="n">2</span> * T ^ <span class="n">4</span> / (M * L ^ <span class="n">3</span>) * ε₀) (M * L ^ <span class="n">2</span> / T * ħ) (L / T * c) ↔
+                          R q ε₀ ħ c)) ↔
+    ∃ g, ∀ (q ε₀ ħ c : <span class="ty">ℝ</span>), <span class="n">0</span> &lt; q → <span class="n">0</span> &lt; ε₀ → <span class="n">0</span> &lt; ħ → <span class="n">0</span> &lt; c → (R q ε₀ ħ c ↔ g (ε₀ * ħ * c / q ^ <span class="n">2</span>))</pre><p class="by">from <code>CAS.Analysis.Dimension.Groups.invariant_iff</code></p></div><details class="cert"><summary>The certificate: 2 checked steps</summary><ol class="steps"><li><p class="step-title">Every relation that holds in all units</p><pre class="lean">∀ (R : <span class="ty">ℝ</span> → <span class="ty">ℝ</span> → <span class="ty">ℝ</span> → <span class="ty">ℝ</span> → <span class="ty">Prop</span>),
+  (∀ (I T M L : <span class="ty">ℝ</span>),
+      <span class="n">0</span> &lt; I →
+        <span class="n">0</span> &lt; T →
+          <span class="n">0</span> &lt; M →
+            <span class="n">0</span> &lt; L →
+              ∀ (q ε₀ ħ c : <span class="ty">ℝ</span>),
+                <span class="n">0</span> &lt; q →
+                  <span class="n">0</span> &lt; ε₀ →
+                    <span class="n">0</span> &lt; ħ →
+                      <span class="n">0</span> &lt; c →
+                        (R (I * T * q) (I ^ <span class="n">2</span> * T ^ <span class="n">4</span> / (M * L ^ <span class="n">3</span>) * ε₀) (M * L ^ <span class="n">2</span> / T * ħ) (L / T * c) ↔
+                          R q ε₀ ħ c)) ↔
+    ∃ g, ∀ (q ε₀ ħ c : <span class="ty">ℝ</span>), <span class="n">0</span> &lt; q → <span class="n">0</span> &lt; ε₀ → <span class="n">0</span> &lt; ħ → <span class="n">0</span> &lt; c → (R q ε₀ ħ c ↔ g (ε₀ * ħ * c / q ^ <span class="n">2</span>))</pre><p class="step-meta"><span class="badge kernel">Checked by Lean’s kernel</span> · <code>CAS.Analysis.Dimension.Groups.invariant_iff</code></p></li><li><p class="step-title">The products are independent</p><pre class="lean">∀ (x : <span class="ty">ℝ</span>), <span class="n">0</span> &lt; x → ∃ q ε₀ ħ c, <span class="n">0</span> &lt; q ∧ <span class="n">0</span> &lt; ε₀ ∧ <span class="n">0</span> &lt; ħ ∧ <span class="n">0</span> &lt; c ∧ ε₀ * ħ * c / q ^ <span class="n">2</span> = x</pre><p class="step-meta"><span class="badge kernel">Checked by Lean’s kernel</span> · <code>CAS.Analysis.Dimension.Groups.values_representative</code></p></li></ol></details></div></div></div></div>
+<hr class="sep">
+<p>A velocity <span class="inline-math"><math alttext="x" xmlns="http://www.w3.org/1998/Math/MathML" display="inline"><mrow><mi>x</mi></mrow></math></span> that can be negative:</p>
+<div class="cells"><div class="cell in" id="in-6"><a class="label" href="#in-6">In[6]:=</a><div class="cell-body"><pre class="lean"><span class="lean-hover" tabindex="0" data-lean-hover="`#cas [dimensionless ρ : M/L^3, v : L/T, …] (F : M*L/T^2)` finds the most general law for a
+quantity `F` that depends on quantities with the given dimensions and holds in all units: a monomial
+times a function of dimensionless products (Buckingham&#x27;s theorem). Without `F` it gives the
+products, which describe every relation between the quantities that holds in all units." title="`#cas [dimensionless ρ : M/L^3, v : L/T, …] (F : M*L/T^2)` finds the most general law for a
+quantity `F` that depends on quantities with the given dimensions and holds in all units: a monomial
+times a function of dimensionless products (Buckingham&#x27;s theorem). Without `F` it gives the
+products, which describe every relation between the quantities that holds in all units."><span class="k">#cas</span></span> [<span class="m">dimensionless</span> v x : L/T, m : M, x ∈ <span class="ty">ℝ</span>] (E : M*L^<span class="n">2</span>/T^<span class="n">2</span>)</pre></div></div><div class="cell out" id="out-6"><span class="label">Out[6]=</span><div class="cell-body"><div class="report"><div class="result"><p class="qual">in dimensionless products</p><div class="tf"><math alttext="\displaystyle E = {v}^{2}\,m\,g\left(\frac{x}{v}\right)" xmlns="http://www.w3.org/1998/Math/MathML" display="block"><mrow><mstyle displaystyle="true" scriptlevel="0"><mi>E</mi><mo>&#x0003D;</mo><msup><mrow><mi>v</mi></mrow><mrow><mn>2</mn></mrow></msup><mspace width="0.167em" /><mi>m</mi><mspace width="0.167em" /><mi>g</mi><mrow><mo stretchy="true" fence="true" form="prefix">&#x00028;</mo><mfrac><mrow><mi>x</mi></mrow><mrow><mi>v</mi></mrow></mfrac><mo stretchy="true" fence="true" form="postfix">&#x00029;</mo></mrow></mstyle></mrow></math></div><code class="plain">E = v^2*m*g(x/v)</code></div><dl class="fields"><dt>Domain</dt><dd><code>v, m &gt; 0, x ∈ ℝ</code></dd><dt>Input <span class="qual-inline">(quantities with their dimensions)</span></dt><dd><code>E : M*L^2/T^2, from v : L/T, x : L/T, m : M</code></dd></dl><div class="theorem"><p class="badge kernel"><span class="tick" aria-hidden="true">✓</span> Checked by Lean’s kernel: Every law of this kind</p><pre class="lean">∀ (E : <span class="ty">ℝ</span> → <span class="ty">ℝ</span> → <span class="ty">ℝ</span> → <span class="ty">ℝ</span>),
+  (∀ (L T M : <span class="ty">ℝ</span>),
+      <span class="n">0</span> &lt; L →
+        <span class="n">0</span> &lt; T →
+          <span class="n">0</span> &lt; M →
+            ∀ (v x m : <span class="ty">ℝ</span>), <span class="n">0</span> &lt; v → <span class="n">0</span> &lt; m → E (L / T * v) (L / T * x) (M * m) = M * L ^ <span class="n">2</span> / T ^ <span class="n">2</span> * E v x m) ↔
+    ∃ g, ∀ (v x m : <span class="ty">ℝ</span>), <span class="n">0</span> &lt; v → <span class="n">0</span> &lt; m → E v x m = v ^ <span class="n">2</span> * m * g (x / v)</pre><p class="by">from <code>CAS.Analysis.Dimension.Law.equivariant_iff</code></p></div><details class="cert"><summary>The certificate: 2 checked steps</summary><ol class="steps"><li><p class="step-title">Every law of this kind</p><pre class="lean">∀ (E : <span class="ty">ℝ</span> → <span class="ty">ℝ</span> → <span class="ty">ℝ</span> → <span class="ty">ℝ</span>),
+  (∀ (L T M : <span class="ty">ℝ</span>),
+      <span class="n">0</span> &lt; L →
+        <span class="n">0</span> &lt; T →
+          <span class="n">0</span> &lt; M →
+            ∀ (v x m : <span class="ty">ℝ</span>), <span class="n">0</span> &lt; v → <span class="n">0</span> &lt; m → E (L / T * v) (L / T * x) (M * m) = M * L ^ <span class="n">2</span> / T ^ <span class="n">2</span> * E v x m) ↔
+    ∃ g, ∀ (v x m : <span class="ty">ℝ</span>), <span class="n">0</span> &lt; v → <span class="n">0</span> &lt; m → E v x m = v ^ <span class="n">2</span> * m * g (x / v)</pre><p class="step-meta"><span class="badge kernel">Checked by Lean’s kernel</span> · <code>CAS.Analysis.Dimension.Law.equivariant_iff</code></p></li><li><p class="step-title">The function in terms of the quantity itself</p><pre class="lean">∀ (E : <span class="ty">ℝ</span> → <span class="ty">ℝ</span> → <span class="ty">ℝ</span> → <span class="ty">ℝ</span>),
+  (∀ (L T M : <span class="ty">ℝ</span>),
+      <span class="n">0</span> &lt; L →
+        <span class="n">0</span> &lt; T →
+          <span class="n">0</span> &lt; M →
+            ∀ (v x m : <span class="ty">ℝ</span>), <span class="n">0</span> &lt; v → <span class="n">0</span> &lt; m → E (L / T * v) (L / T * x) (M * m) = M * L ^ <span class="n">2</span> / T ^ <span class="n">2</span> * E v x m) →
+    ∀ (v x m : <span class="ty">ℝ</span>), <span class="n">0</span> &lt; v → <span class="n">0</span> &lt; m → E v x m = v ^ <span class="n">2</span> * m * E <span class="n">1</span> (x / v) <span class="n">1</span></pre><p class="step-meta"><span class="badge kernel">Checked by Lean’s kernel</span> · <code>CAS.Analysis.Dimension.Law.eq_of_equivariant</code></p></li></ol></details></div></div></div></div></div></details><details class="ex-section" id="applications"><summary><h3>Applications <span class="count">(2)</span></h3></summary><div class="ex-body"><p>A law in the form that engineers use, with a drag coefficient that depends on the Reynolds number. The constants <span class="inline-math"><math alttext="1/2" xmlns="http://www.w3.org/1998/Math/MathML" display="inline"><mrow><mn>1</mn><mo>&#x0002F;</mo><mn>2</mn></mrow></math></span> and <span class="inline-math"><math alttext="\pi/4" xmlns="http://www.w3.org/1998/Math/MathML" display="inline"><mrow><mi>&#x003C0;</mi><mo>&#x0002F;</mo><mn>4</mn></mrow></math></span> are part of the goal:</p>
+<div class="cells"><div class="cell in" id="in-7"><a class="label" href="#in-7">In[7]:=</a><div class="cell-body"><pre class="lean"><span class="k">theorem</span> <span class="lean-hover" tabindex="0" data-lean-hover="drag_coefficient : ∀ (F : ℝ → ℝ → ℝ → ℝ → ℝ),
+  (∀ (M L T : ℝ),
+      0 &lt; M →
+        0 &lt; L →
+          0 &lt; T →
+            ∀ (ρ v d μ : ℝ),
+              0 &lt; ρ →
+                0 &lt; v →
+                  0 &lt; d → 0 &lt; μ → F (M / L ^ 3 * ρ) (L / T * v) (L * d) (M / (L * T) * μ) = M * L / T ^ 2 * F ρ v d μ) →
+    ∃ C,
+      ∀ (ρ v d μ : ℝ),
+        0 &lt; ρ → 0 &lt; v → 0 &lt; d → 0 &lt; μ → F ρ v d μ = C (ρ * v * d / μ) * (ρ * v ^ 2 / 2) * (Real.pi * d ^ 2 / 4)" title="drag_coefficient : ∀ (F : ℝ → ℝ → ℝ → ℝ → ℝ),
+  (∀ (M L T : ℝ),
+      0 &lt; M →
+        0 &lt; L →
+          0 &lt; T →
+            ∀ (ρ v d μ : ℝ),
+              0 &lt; ρ →
+                0 &lt; v →
+                  0 &lt; d → 0 &lt; μ → F (M / L ^ 3 * ρ) (L / T * v) (L * d) (M / (L * T) * μ) = M * L / T ^ 2 * F ρ v d μ) →
+    ∃ C,
+      ∀ (ρ v d μ : ℝ),
+        0 &lt; ρ → 0 &lt; v → 0 &lt; d → 0 &lt; μ → F ρ v d μ = C (ρ * v * d / μ) * (ρ * v ^ 2 / 2) * (Real.pi * d ^ 2 / 4)">drag_coefficient</span> (<span class="lean-hover" tabindex="0" data-lean-hover="F : ℝ → ℝ → ℝ → ℝ → ℝ" title="F : ℝ → ℝ → ℝ → ℝ → ℝ">F</span> : <span class="ty">ℝ</span> → <span class="ty">ℝ</span> → <span class="ty">ℝ</span> → <span class="ty">ℝ</span> → <span class="ty">ℝ</span>)
+    (<span class="lean-hover" tabindex="0" data-lean-hover="h : ∀ (M L T : ℝ),
+  0 &lt; M →
+    0 &lt; L →
+      0 &lt; T →
+        ∀ (ρ v d μ : ℝ),
+          0 &lt; ρ →
+            0 &lt; v → 0 &lt; d → 0 &lt; μ → F (M / L ^ 3 * ρ) (L / T * v) (L * d) (M / (L * T) * μ) = M * L / T ^ 2 * F ρ v d μ" title="h : ∀ (M L T : ℝ),
+  0 &lt; M →
+    0 &lt; L →
+      0 &lt; T →
+        ∀ (ρ v d μ : ℝ),
+          0 &lt; ρ →
+            0 &lt; v → 0 &lt; d → 0 &lt; μ → F (M / L ^ 3 * ρ) (L / T * v) (L * d) (M / (L * T) * μ) = M * L / T ^ 2 * F ρ v d μ">h</span> : ∀ <span class="lean-hover" tabindex="0" data-lean-hover="M : ℝ" title="M : ℝ">M</span> <span class="lean-hover" tabindex="0" data-lean-hover="L : ℝ" title="L : ℝ">L</span> <span class="lean-hover" tabindex="0" data-lean-hover="T : ℝ" title="T : ℝ">T</span> : <span class="ty">ℝ</span>, <span class="n">0</span> &lt; <span class="lean-hover" tabindex="0" data-lean-hover="M : ℝ" title="M : ℝ">M</span> → <span class="n">0</span> &lt; <span class="lean-hover" tabindex="0" data-lean-hover="L : ℝ" title="L : ℝ">L</span> → <span class="n">0</span> &lt; <span class="lean-hover" tabindex="0" data-lean-hover="T : ℝ" title="T : ℝ">T</span> → ∀ <span class="lean-hover" tabindex="0" data-lean-hover="ρ : ℝ" title="ρ : ℝ">ρ</span> <span class="lean-hover" tabindex="0" data-lean-hover="v : ℝ" title="v : ℝ">v</span> <span class="lean-hover" tabindex="0" data-lean-hover="d : ℝ" title="d : ℝ">d</span> <span class="lean-hover" tabindex="0" data-lean-hover="μ : ℝ" title="μ : ℝ">μ</span> : <span class="ty">ℝ</span>, <span class="n">0</span> &lt; <span class="lean-hover" tabindex="0" data-lean-hover="ρ : ℝ" title="ρ : ℝ">ρ</span> → <span class="n">0</span> &lt; <span class="lean-hover" tabindex="0" data-lean-hover="v : ℝ" title="v : ℝ">v</span> → <span class="n">0</span> &lt; <span class="lean-hover" tabindex="0" data-lean-hover="d : ℝ" title="d : ℝ">d</span> → <span class="n">0</span> &lt; <span class="lean-hover" tabindex="0" data-lean-hover="μ : ℝ" title="μ : ℝ">μ</span> →
+      <span class="lean-hover" tabindex="0" data-lean-hover="F : ℝ → ℝ → ℝ → ℝ → ℝ" title="F : ℝ → ℝ → ℝ → ℝ → ℝ">F</span> (<span class="lean-hover" tabindex="0" data-lean-hover="M : ℝ" title="M : ℝ">M</span> / <span class="lean-hover" tabindex="0" data-lean-hover="L : ℝ" title="L : ℝ">L</span> ^ <span class="n">3</span> * <span class="lean-hover" tabindex="0" data-lean-hover="ρ : ℝ" title="ρ : ℝ">ρ</span>) (<span class="lean-hover" tabindex="0" data-lean-hover="L : ℝ" title="L : ℝ">L</span> / <span class="lean-hover" tabindex="0" data-lean-hover="T : ℝ" title="T : ℝ">T</span> * <span class="lean-hover" tabindex="0" data-lean-hover="v : ℝ" title="v : ℝ">v</span>) (<span class="lean-hover" tabindex="0" data-lean-hover="L : ℝ" title="L : ℝ">L</span> * <span class="lean-hover" tabindex="0" data-lean-hover="d : ℝ" title="d : ℝ">d</span>) (<span class="lean-hover" tabindex="0" data-lean-hover="M : ℝ" title="M : ℝ">M</span> / (<span class="lean-hover" tabindex="0" data-lean-hover="L : ℝ" title="L : ℝ">L</span> * <span class="lean-hover" tabindex="0" data-lean-hover="T : ℝ" title="T : ℝ">T</span>) * <span class="lean-hover" tabindex="0" data-lean-hover="μ : ℝ" title="μ : ℝ">μ</span>) = <span class="lean-hover" tabindex="0" data-lean-hover="M : ℝ" title="M : ℝ">M</span> * <span class="lean-hover" tabindex="0" data-lean-hover="L : ℝ" title="L : ℝ">L</span> / <span class="lean-hover" tabindex="0" data-lean-hover="T : ℝ" title="T : ℝ">T</span> ^ <span class="n">2</span> * <span class="lean-hover" tabindex="0" data-lean-hover="F : ℝ → ℝ → ℝ → ℝ → ℝ" title="F : ℝ → ℝ → ℝ → ℝ → ℝ">F</span> <span class="lean-hover" tabindex="0" data-lean-hover="ρ : ℝ" title="ρ : ℝ">ρ</span> <span class="lean-hover" tabindex="0" data-lean-hover="v : ℝ" title="v : ℝ">v</span> <span class="lean-hover" tabindex="0" data-lean-hover="d : ℝ" title="d : ℝ">d</span> <span class="lean-hover" tabindex="0" data-lean-hover="μ : ℝ" title="μ : ℝ">μ</span>) :
+    ∃ <span class="lean-hover" tabindex="0" data-lean-hover="C : ℝ → ℝ" title="C : ℝ → ℝ">C</span> : <span class="ty">ℝ</span> → <span class="ty">ℝ</span>, ∀ <span class="lean-hover" tabindex="0" data-lean-hover="ρ : ℝ" title="ρ : ℝ">ρ</span> <span class="lean-hover" tabindex="0" data-lean-hover="v : ℝ" title="v : ℝ">v</span> <span class="lean-hover" tabindex="0" data-lean-hover="d : ℝ" title="d : ℝ">d</span> <span class="lean-hover" tabindex="0" data-lean-hover="μ : ℝ" title="μ : ℝ">μ</span> : <span class="ty">ℝ</span>, <span class="n">0</span> &lt; <span class="lean-hover" tabindex="0" data-lean-hover="ρ : ℝ" title="ρ : ℝ">ρ</span> → <span class="n">0</span> &lt; <span class="lean-hover" tabindex="0" data-lean-hover="v : ℝ" title="v : ℝ">v</span> → <span class="n">0</span> &lt; <span class="lean-hover" tabindex="0" data-lean-hover="d : ℝ" title="d : ℝ">d</span> → <span class="n">0</span> &lt; <span class="lean-hover" tabindex="0" data-lean-hover="μ : ℝ" title="μ : ℝ">μ</span> →
+      <span class="lean-hover" tabindex="0" data-lean-hover="F : ℝ → ℝ → ℝ → ℝ → ℝ" title="F : ℝ → ℝ → ℝ → ℝ → ℝ">F</span> <span class="lean-hover" tabindex="0" data-lean-hover="ρ : ℝ" title="ρ : ℝ">ρ</span> <span class="lean-hover" tabindex="0" data-lean-hover="v : ℝ" title="v : ℝ">v</span> <span class="lean-hover" tabindex="0" data-lean-hover="d : ℝ" title="d : ℝ">d</span> <span class="lean-hover" tabindex="0" data-lean-hover="μ : ℝ" title="μ : ℝ">μ</span> = <span class="lean-hover" tabindex="0" data-lean-hover="C : ℝ → ℝ" title="C : ℝ → ℝ">C</span> (<span class="lean-hover" tabindex="0" data-lean-hover="ρ : ℝ" title="ρ : ℝ">ρ</span> * <span class="lean-hover" tabindex="0" data-lean-hover="v : ℝ" title="v : ℝ">v</span> * <span class="lean-hover" tabindex="0" data-lean-hover="d : ℝ" title="d : ℝ">d</span> / <span class="lean-hover" tabindex="0" data-lean-hover="μ : ℝ" title="μ : ℝ">μ</span>) * (<span class="lean-hover" tabindex="0" data-lean-hover="ρ : ℝ" title="ρ : ℝ">ρ</span> * <span class="lean-hover" tabindex="0" data-lean-hover="v : ℝ" title="v : ℝ">v</span> ^ <span class="n">2</span> / <span class="n">2</span>) * (<span class="lean-hover" tabindex="0" data-lean-hover="Real.pi : ℝ
+
+The number π = 3.14159265... Defined here using choice as twice a zero of cos in [1,2],
+from which one can derive all its properties. For explicit bounds on π,
+see `Mathlib/Analysis/Real/Pi/Bounds.lean`.
+
+Denoted `π`, once the `Real` namespace is opened." title="Real.pi : ℝ
+
+The number π = 3.14159265... Defined here using choice as twice a zero of cos in [1,2],
+from which one can derive all its properties. For explicit bounds on π,
+see `Mathlib/Analysis/Real/Pi/Bounds.lean`.
+
+Denoted `π`, once the `Real` namespace is opened.">Real.pi</span> * <span class="lean-hover" tabindex="0" data-lean-hover="d : ℝ" title="d : ℝ">d</span> ^ <span class="n">2</span> / <span class="n">4</span>) := <span class="lean-hover" tabindex="0" data-lean-hover="Before
+
+F : ℝ → ℝ → ℝ → ℝ → ℝ
+h :
+  ∀ (M L T : ℝ),
+    0 &lt; M →
+      0 &lt; L →
+        0 &lt; T →
+          ∀ (ρ v d μ : ℝ),
+            0 &lt; ρ →
+              0 &lt; v →
+                0 &lt; d → 0 &lt; μ → F (M / L ^ 3 * ρ) (L / T * v) (L * d) (M / (L * T) * μ) = M * L / T ^ 2 * F ρ v d μ
+⊢ ∃ C,
+    ∀ (ρ v d μ : ℝ),
+      0 &lt; ρ → 0 &lt; v → 0 &lt; d → 0 &lt; μ → F ρ v d μ = C (ρ * v * d / μ) * (ρ * v ^ 2 / 2) * (Real.pi * d ^ 2 / 4)
+
+After
+no goals" title="Before
+
+F : ℝ → ℝ → ℝ → ℝ → ℝ
+h :
+  ∀ (M L T : ℝ),
+    0 &lt; M →
+      0 &lt; L →
+        0 &lt; T →
+          ∀ (ρ v d μ : ℝ),
+            0 &lt; ρ →
+              0 &lt; v →
+                0 &lt; d → 0 &lt; μ → F (M / L ^ 3 * ρ) (L / T * v) (L * d) (M / (L * T) * μ) = M * L / T ^ 2 * F ρ v d μ
+⊢ ∃ C,
+    ∀ (ρ v d μ : ℝ),
+      0 &lt; ρ → 0 &lt; v → 0 &lt; d → 0 &lt; μ → F ρ v d μ = C (ρ * v * d / μ) * (ρ * v ^ 2 / 2) * (Real.pi * d ^ 2 / 4)
+
+After
+no goals"><span class="k">by</span></span>
+  <span class="lean-hover" tabindex="0" data-lean-hover="Before
+
+F : ℝ → ℝ → ℝ → ℝ → ℝ
+h :
+  ∀ (M L T : ℝ),
+    0 &lt; M →
+      0 &lt; L →
+        0 &lt; T →
+          ∀ (ρ v d μ : ℝ),
+            0 &lt; ρ →
+              0 &lt; v →
+                0 &lt; d → 0 &lt; μ → F (M / L ^ 3 * ρ) (L / T * v) (L * d) (M / (L * T) * μ) = M * L / T ^ 2 * F ρ v d μ
+⊢ ∃ C,
+    ∀ (ρ v d μ : ℝ),
+      0 &lt; ρ → 0 &lt; v → 0 &lt; d → 0 &lt; μ → F ρ v d μ = C (ρ * v * d / μ) * (ρ * v ^ 2 / 2) * (Real.pi * d ^ 2 / 4)
+
+After
+no goals" title="Before
+
+F : ℝ → ℝ → ℝ → ℝ → ℝ
+h :
+  ∀ (M L T : ℝ),
+    0 &lt; M →
+      0 &lt; L →
+        0 &lt; T →
+          ∀ (ρ v d μ : ℝ),
+            0 &lt; ρ →
+              0 &lt; v →
+                0 &lt; d → 0 &lt; μ → F (M / L ^ 3 * ρ) (L / T * v) (L * d) (M / (L * T) * μ) = M * L / T ^ 2 * F ρ v d μ
+⊢ ∃ C,
+    ∀ (ρ v d μ : ℝ),
+      0 &lt; ρ → 0 &lt; v → 0 &lt; d → 0 &lt; μ → F ρ v d μ = C (ρ * v * d / μ) * (ρ * v ^ 2 / 2) * (Real.pi * d ^ 2 / 4)
+
+After
+no goals"><span class="t">cas</span></span>
+
+<span class="lean-hover" tabindex="0" data-lean-hover="Prints the axioms used by a declaration, directly or indirectly.
+Please consult [the reference manual](https://lean-lang.org/doc/reference/4.37.0/find/?domain=Verso.Genre.Manual.section&amp;name=validating-proofs) to understand the significance of the output." title="Prints the axioms used by a declaration, directly or indirectly.
+Please consult [the reference manual](https://lean-lang.org/doc/reference/4.37.0/find/?domain=Verso.Genre.Manual.section&amp;name=validating-proofs) to understand the significance of the output."><span class="k">#print</span></span> axioms <span class="lean-hover" tabindex="0" data-lean-hover="drag_coefficient : ∀ (F : ℝ → ℝ → ℝ → ℝ → ℝ),
+  (∀ (M L T : ℝ),
+      0 &lt; M →
+        0 &lt; L →
+          0 &lt; T →
+            ∀ (ρ v d μ : ℝ),
+              0 &lt; ρ →
+                0 &lt; v →
+                  0 &lt; d → 0 &lt; μ → F (M / L ^ 3 * ρ) (L / T * v) (L * d) (M / (L * T) * μ) = M * L / T ^ 2 * F ρ v d μ) →
+    ∃ C,
+      ∀ (ρ v d μ : ℝ),
+        0 &lt; ρ → 0 &lt; v → 0 &lt; d → 0 &lt; μ → F ρ v d μ = C (ρ * v * d / μ) * (ρ * v ^ 2 / 2) * (Real.pi * d ^ 2 / 4)" title="drag_coefficient : ∀ (F : ℝ → ℝ → ℝ → ℝ → ℝ),
+  (∀ (M L T : ℝ),
+      0 &lt; M →
+        0 &lt; L →
+          0 &lt; T →
+            ∀ (ρ v d μ : ℝ),
+              0 &lt; ρ →
+                0 &lt; v →
+                  0 &lt; d → 0 &lt; μ → F (M / L ^ 3 * ρ) (L / T * v) (L * d) (M / (L * T) * μ) = M * L / T ^ 2 * F ρ v d μ) →
+    ∃ C,
+      ∀ (ρ v d μ : ℝ),
+        0 &lt; ρ → 0 &lt; v → 0 &lt; d → 0 &lt; μ → F ρ v d μ = C (ρ * v * d / μ) * (ρ * v ^ 2 / 2) * (Real.pi * d ^ 2 / 4)">drag_coefficient</span></pre></div></div><div class="cell out" id="out-7"><span class="label">Out[7]=</span><div class="cell-body"><div class="msg axioms"><p><code>drag_coefficient</code> depends on the axioms <code>propext</code>, <code>Classical.choice</code>, <code>Quot.sound</code>.</p></div></div></div></div>
+<hr class="sep">
+<p>A test with a model. A tenth of the size at ten times the speed in the same fluid has the same Reynolds number, and the same drag:</p>
+<div class="cells"><div class="cell in" id="in-8"><a class="label" href="#in-8">In[8]:=</a><div class="cell-body"><pre class="lean"><span class="k">example</span> (<span class="lean-hover" tabindex="0" data-lean-hover="F : ℝ → ℝ → ℝ → ℝ → ℝ" title="F : ℝ → ℝ → ℝ → ℝ → ℝ">F</span> : <span class="ty">ℝ</span> → <span class="ty">ℝ</span> → <span class="ty">ℝ</span> → <span class="ty">ℝ</span> → <span class="ty">ℝ</span>)
+    (<span class="lean-hover" tabindex="0" data-lean-hover="h : ∀ (M L T : ℝ),
+  0 &lt; M →
+    0 &lt; L →
+      0 &lt; T →
+        ∀ (ρ v d μ : ℝ),
+          0 &lt; ρ →
+            0 &lt; v → 0 &lt; d → 0 &lt; μ → F (M / L ^ 3 * ρ) (L / T * v) (L * d) (M / (L * T) * μ) = M * L / T ^ 2 * F ρ v d μ" title="h : ∀ (M L T : ℝ),
+  0 &lt; M →
+    0 &lt; L →
+      0 &lt; T →
+        ∀ (ρ v d μ : ℝ),
+          0 &lt; ρ →
+            0 &lt; v → 0 &lt; d → 0 &lt; μ → F (M / L ^ 3 * ρ) (L / T * v) (L * d) (M / (L * T) * μ) = M * L / T ^ 2 * F ρ v d μ">h</span> : ∀ <span class="lean-hover" tabindex="0" data-lean-hover="M : ℝ" title="M : ℝ">M</span> <span class="lean-hover" tabindex="0" data-lean-hover="L : ℝ" title="L : ℝ">L</span> <span class="lean-hover" tabindex="0" data-lean-hover="T : ℝ" title="T : ℝ">T</span> : <span class="ty">ℝ</span>, <span class="n">0</span> &lt; <span class="lean-hover" tabindex="0" data-lean-hover="M : ℝ" title="M : ℝ">M</span> → <span class="n">0</span> &lt; <span class="lean-hover" tabindex="0" data-lean-hover="L : ℝ" title="L : ℝ">L</span> → <span class="n">0</span> &lt; <span class="lean-hover" tabindex="0" data-lean-hover="T : ℝ" title="T : ℝ">T</span> → ∀ <span class="lean-hover" tabindex="0" data-lean-hover="ρ : ℝ" title="ρ : ℝ">ρ</span> <span class="lean-hover" tabindex="0" data-lean-hover="v : ℝ" title="v : ℝ">v</span> <span class="lean-hover" tabindex="0" data-lean-hover="d : ℝ" title="d : ℝ">d</span> <span class="lean-hover" tabindex="0" data-lean-hover="μ : ℝ" title="μ : ℝ">μ</span> : <span class="ty">ℝ</span>, <span class="n">0</span> &lt; <span class="lean-hover" tabindex="0" data-lean-hover="ρ : ℝ" title="ρ : ℝ">ρ</span> → <span class="n">0</span> &lt; <span class="lean-hover" tabindex="0" data-lean-hover="v : ℝ" title="v : ℝ">v</span> → <span class="n">0</span> &lt; <span class="lean-hover" tabindex="0" data-lean-hover="d : ℝ" title="d : ℝ">d</span> → <span class="n">0</span> &lt; <span class="lean-hover" tabindex="0" data-lean-hover="μ : ℝ" title="μ : ℝ">μ</span> →
+      <span class="lean-hover" tabindex="0" data-lean-hover="F : ℝ → ℝ → ℝ → ℝ → ℝ" title="F : ℝ → ℝ → ℝ → ℝ → ℝ">F</span> (<span class="lean-hover" tabindex="0" data-lean-hover="M : ℝ" title="M : ℝ">M</span> / <span class="lean-hover" tabindex="0" data-lean-hover="L : ℝ" title="L : ℝ">L</span> ^ <span class="n">3</span> * <span class="lean-hover" tabindex="0" data-lean-hover="ρ : ℝ" title="ρ : ℝ">ρ</span>) (<span class="lean-hover" tabindex="0" data-lean-hover="L : ℝ" title="L : ℝ">L</span> / <span class="lean-hover" tabindex="0" data-lean-hover="T : ℝ" title="T : ℝ">T</span> * <span class="lean-hover" tabindex="0" data-lean-hover="v : ℝ" title="v : ℝ">v</span>) (<span class="lean-hover" tabindex="0" data-lean-hover="L : ℝ" title="L : ℝ">L</span> * <span class="lean-hover" tabindex="0" data-lean-hover="d : ℝ" title="d : ℝ">d</span>) (<span class="lean-hover" tabindex="0" data-lean-hover="M : ℝ" title="M : ℝ">M</span> / (<span class="lean-hover" tabindex="0" data-lean-hover="L : ℝ" title="L : ℝ">L</span> * <span class="lean-hover" tabindex="0" data-lean-hover="T : ℝ" title="T : ℝ">T</span>) * <span class="lean-hover" tabindex="0" data-lean-hover="μ : ℝ" title="μ : ℝ">μ</span>) = <span class="lean-hover" tabindex="0" data-lean-hover="M : ℝ" title="M : ℝ">M</span> * <span class="lean-hover" tabindex="0" data-lean-hover="L : ℝ" title="L : ℝ">L</span> / <span class="lean-hover" tabindex="0" data-lean-hover="T : ℝ" title="T : ℝ">T</span> ^ <span class="n">2</span> * <span class="lean-hover" tabindex="0" data-lean-hover="F : ℝ → ℝ → ℝ → ℝ → ℝ" title="F : ℝ → ℝ → ℝ → ℝ → ℝ">F</span> <span class="lean-hover" tabindex="0" data-lean-hover="ρ : ℝ" title="ρ : ℝ">ρ</span> <span class="lean-hover" tabindex="0" data-lean-hover="v : ℝ" title="v : ℝ">v</span> <span class="lean-hover" tabindex="0" data-lean-hover="d : ℝ" title="d : ℝ">d</span> <span class="lean-hover" tabindex="0" data-lean-hover="μ : ℝ" title="μ : ℝ">μ</span>)
+    (<span class="lean-hover" tabindex="0" data-lean-hover="ρ : ℝ" title="ρ : ℝ">ρ</span> <span class="lean-hover" tabindex="0" data-lean-hover="v : ℝ" title="v : ℝ">v</span> <span class="lean-hover" tabindex="0" data-lean-hover="d : ℝ" title="d : ℝ">d</span> <span class="lean-hover" tabindex="0" data-lean-hover="μ : ℝ" title="μ : ℝ">μ</span> : <span class="ty">ℝ</span>) (<span class="lean-hover" tabindex="0" data-lean-hover="hρ : 0 &lt; ρ" title="hρ : 0 &lt; ρ">hρ</span> : <span class="n">0</span> &lt; <span class="lean-hover" tabindex="0" data-lean-hover="ρ : ℝ" title="ρ : ℝ">ρ</span>) (<span class="lean-hover" tabindex="0" data-lean-hover="hv : 0 &lt; v" title="hv : 0 &lt; v">hv</span> : <span class="n">0</span> &lt; <span class="lean-hover" tabindex="0" data-lean-hover="v : ℝ" title="v : ℝ">v</span>) (<span class="lean-hover" tabindex="0" data-lean-hover="hd : 0 &lt; d" title="hd : 0 &lt; d">hd</span> : <span class="n">0</span> &lt; <span class="lean-hover" tabindex="0" data-lean-hover="d : ℝ" title="d : ℝ">d</span>) (<span class="lean-hover" tabindex="0" data-lean-hover="hμ : 0 &lt; μ" title="hμ : 0 &lt; μ">hμ</span> : <span class="n">0</span> &lt; <span class="lean-hover" tabindex="0" data-lean-hover="μ : ℝ" title="μ : ℝ">μ</span>) :
+    <span class="lean-hover" tabindex="0" data-lean-hover="F : ℝ → ℝ → ℝ → ℝ → ℝ" title="F : ℝ → ℝ → ℝ → ℝ → ℝ">F</span> <span class="lean-hover" tabindex="0" data-lean-hover="ρ : ℝ" title="ρ : ℝ">ρ</span> (<span class="n">10</span> * <span class="lean-hover" tabindex="0" data-lean-hover="v : ℝ" title="v : ℝ">v</span>) (<span class="lean-hover" tabindex="0" data-lean-hover="d : ℝ" title="d : ℝ">d</span> / <span class="n">10</span>) <span class="lean-hover" tabindex="0" data-lean-hover="μ : ℝ" title="μ : ℝ">μ</span> = <span class="lean-hover" tabindex="0" data-lean-hover="F : ℝ → ℝ → ℝ → ℝ → ℝ" title="F : ℝ → ℝ → ℝ → ℝ → ℝ">F</span> <span class="lean-hover" tabindex="0" data-lean-hover="ρ : ℝ" title="ρ : ℝ">ρ</span> <span class="lean-hover" tabindex="0" data-lean-hover="v : ℝ" title="v : ℝ">v</span> <span class="lean-hover" tabindex="0" data-lean-hover="d : ℝ" title="d : ℝ">d</span> <span class="lean-hover" tabindex="0" data-lean-hover="μ : ℝ" title="μ : ℝ">μ</span> := <span class="lean-hover" tabindex="0" data-lean-hover="Before
+
+F : ℝ → ℝ → ℝ → ℝ → ℝ
+h :
+  ∀ (M L T : ℝ),
+    0 &lt; M →
+      0 &lt; L →
+        0 &lt; T →
+          ∀ (ρ v d μ : ℝ),
+            0 &lt; ρ →
+              0 &lt; v →
+                0 &lt; d → 0 &lt; μ → F (M / L ^ 3 * ρ) (L / T * v) (L * d) (M / (L * T) * μ) = M * L / T ^ 2 * F ρ v d μ
+ρ v d μ : ℝ
+hρ : 0 &lt; ρ
+hv : 0 &lt; v
+hd : 0 &lt; d
+hμ : 0 &lt; μ
+⊢ F ρ (10 * v) (d / 10) μ = F ρ v d μ
+
+After
+no goals" title="Before
+
+F : ℝ → ℝ → ℝ → ℝ → ℝ
+h :
+  ∀ (M L T : ℝ),
+    0 &lt; M →
+      0 &lt; L →
+        0 &lt; T →
+          ∀ (ρ v d μ : ℝ),
+            0 &lt; ρ →
+              0 &lt; v →
+                0 &lt; d → 0 &lt; μ → F (M / L ^ 3 * ρ) (L / T * v) (L * d) (M / (L * T) * μ) = M * L / T ^ 2 * F ρ v d μ
+ρ v d μ : ℝ
+hρ : 0 &lt; ρ
+hv : 0 &lt; v
+hd : 0 &lt; d
+hμ : 0 &lt; μ
+⊢ F ρ (10 * v) (d / 10) μ = F ρ v d μ
+
+After
+no goals"><span class="k">by</span></span>
+  <span class="lean-hover" tabindex="0" data-lean-hover="Before
+
+F : ℝ → ℝ → ℝ → ℝ → ℝ
+h :
+  ∀ (M L T : ℝ),
+    0 &lt; M →
+      0 &lt; L →
+        0 &lt; T →
+          ∀ (ρ v d μ : ℝ),
+            0 &lt; ρ →
+              0 &lt; v →
+                0 &lt; d → 0 &lt; μ → F (M / L ^ 3 * ρ) (L / T * v) (L * d) (M / (L * T) * μ) = M * L / T ^ 2 * F ρ v d μ
+ρ v d μ : ℝ
+hρ : 0 &lt; ρ
+hv : 0 &lt; v
+hd : 0 &lt; d
+hμ : 0 &lt; μ
+⊢ F ρ (10 * v) (d / 10) μ = F ρ v d μ
+
+After
+no goals" title="Before
+
+F : ℝ → ℝ → ℝ → ℝ → ℝ
+h :
+  ∀ (M L T : ℝ),
+    0 &lt; M →
+      0 &lt; L →
+        0 &lt; T →
+          ∀ (ρ v d μ : ℝ),
+            0 &lt; ρ →
+              0 &lt; v →
+                0 &lt; d → 0 &lt; μ → F (M / L ^ 3 * ρ) (L / T * v) (L * d) (M / (L * T) * μ) = M * L / T ^ 2 * F ρ v d μ
+ρ v d μ : ℝ
+hρ : 0 &lt; ρ
+hv : 0 &lt; v
+hd : 0 &lt; d
+hμ : 0 &lt; μ
+⊢ F ρ (10 * v) (d / 10) μ = F ρ v d μ
+
+After
+no goals"><span class="t">cas</span></span></pre></div></div><div class="cell out" id="out-8"><span class="label">Out[8]=</span><div class="cell-body"><div class="msg ok"><p><span class="tick" aria-hidden="true">✓</span> Lean accepts the proof.</p></div></div></div></div></div></details><details class="ex-section" id="properties-and-relations"><summary><h3>Properties and Relations <span class="count">(2)</span></h3></summary><div class="ex-body"><p>A function that satisfies <code class="lean">f (c * x) (c * y) = c ^ <span class="n">2</span> * f x y</code> for positive <code class="lean">c</code> is a law with one base dimension. So the theorem also describes homogeneous functions:</p>
+<div class="cells"><div class="cell in" id="in-9"><a class="label" href="#in-9">In[9]:=</a><div class="cell-body"><pre class="lean"><span class="lean-hover" tabindex="0" data-lean-hover="`#cas [dimensionless ρ : M/L^3, v : L/T, …] (F : M*L/T^2)` finds the most general law for a
+quantity `F` that depends on quantities with the given dimensions and holds in all units: a monomial
+times a function of dimensionless products (Buckingham&#x27;s theorem). Without `F` it gives the
+products, which describe every relation between the quantities that holds in all units." title="`#cas [dimensionless ρ : M/L^3, v : L/T, …] (F : M*L/T^2)` finds the most general law for a
+quantity `F` that depends on quantities with the given dimensions and holds in all units: a monomial
+times a function of dimensionless products (Buckingham&#x27;s theorem). Without `F` it gives the
+products, which describe every relation between the quantities that holds in all units."><span class="k">#cas</span></span> [<span class="m">dimensionless</span> x y : L] (f : L^<span class="n">2</span>)</pre></div></div><div class="cell out" id="out-9"><span class="label">Out[9]=</span><div class="cell-body"><div class="report"><div class="result"><p class="qual">in dimensionless products</p><div class="tf"><math alttext="\displaystyle f = {x}^{2}\,g\left(\frac{y}{x}\right)" xmlns="http://www.w3.org/1998/Math/MathML" display="block"><mrow><mstyle displaystyle="true" scriptlevel="0"><mi>f</mi><mo>&#x0003D;</mo><msup><mrow><mi>x</mi></mrow><mrow><mn>2</mn></mrow></msup><mspace width="0.167em" /><mi>g</mi><mrow><mo stretchy="true" fence="true" form="prefix">&#x00028;</mo><mfrac><mrow><mi>y</mi></mrow><mrow><mi>x</mi></mrow></mfrac><mo stretchy="true" fence="true" form="postfix">&#x00029;</mo></mrow></mstyle></mrow></math></div><code class="plain">f = x^2*g(y/x)</code></div><dl class="fields"><dt>Domain</dt><dd><code>x, y &gt; 0</code></dd><dt>Input <span class="qual-inline">(quantities with their dimensions)</span></dt><dd><code>f : L^2, from x : L, y : L</code></dd></dl><div class="theorem"><p class="badge kernel"><span class="tick" aria-hidden="true">✓</span> Checked by Lean’s kernel: Every law of this kind</p><pre class="lean">∀ (f : <span class="ty">ℝ</span> → <span class="ty">ℝ</span> → <span class="ty">ℝ</span>),
+  (∀ (L : <span class="ty">ℝ</span>), <span class="n">0</span> &lt; L → ∀ (x y : <span class="ty">ℝ</span>), <span class="n">0</span> &lt; x → <span class="n">0</span> &lt; y → f (L * x) (L * y) = L ^ <span class="n">2</span> * f x y) ↔
+    ∃ g, ∀ (x y : <span class="ty">ℝ</span>), <span class="n">0</span> &lt; x → <span class="n">0</span> &lt; y → f x y = x ^ <span class="n">2</span> * g (y / x)</pre><p class="by">from <code>CAS.Analysis.Dimension.Law.equivariant_iff</code></p></div><details class="cert"><summary>The certificate: 2 checked steps</summary><ol class="steps"><li><p class="step-title">Every law of this kind</p><pre class="lean">∀ (f : <span class="ty">ℝ</span> → <span class="ty">ℝ</span> → <span class="ty">ℝ</span>),
+  (∀ (L : <span class="ty">ℝ</span>), <span class="n">0</span> &lt; L → ∀ (x y : <span class="ty">ℝ</span>), <span class="n">0</span> &lt; x → <span class="n">0</span> &lt; y → f (L * x) (L * y) = L ^ <span class="n">2</span> * f x y) ↔
+    ∃ g, ∀ (x y : <span class="ty">ℝ</span>), <span class="n">0</span> &lt; x → <span class="n">0</span> &lt; y → f x y = x ^ <span class="n">2</span> * g (y / x)</pre><p class="step-meta"><span class="badge kernel">Checked by Lean’s kernel</span> · <code>CAS.Analysis.Dimension.Law.equivariant_iff</code></p></li><li><p class="step-title">The function in terms of the quantity itself</p><pre class="lean">∀ (f : <span class="ty">ℝ</span> → <span class="ty">ℝ</span> → <span class="ty">ℝ</span>),
+  (∀ (L : <span class="ty">ℝ</span>), <span class="n">0</span> &lt; L → ∀ (x y : <span class="ty">ℝ</span>), <span class="n">0</span> &lt; x → <span class="n">0</span> &lt; y → f (L * x) (L * y) = L ^ <span class="n">2</span> * f x y) →
+    ∀ (x y : <span class="ty">ℝ</span>), <span class="n">0</span> &lt; x → <span class="n">0</span> &lt; y → f x y = x ^ <span class="n">2</span> * f <span class="n">1</span> (y / x)</pre><p class="step-meta"><span class="badge kernel">Checked by Lean’s kernel</span> · <code>CAS.Analysis.Dimension.Law.eq_of_equivariant</code></p></li></ol></details></div></div></div></div>
+<hr class="sep">
+<p><a class="sym" href="eliminate.html"><code class="lean">eliminate</code></a> finds relations between functions that you know. <code class="lean">dimensionless</code> knows only how the functions change with the units.</p></div></details><details class="ex-section" id="possible-issues"><summary><h3>Possible Issues <span class="count">(3)</span></h3></summary><div class="ex-body"><p>A force can’t be computed from a velocity and a length alone, because neither contains a mass. The theorem says that the only such law is <span class="inline-math"><math alttext="F = 0" xmlns="http://www.w3.org/1998/Math/MathML" display="inline"><mrow><mi>F</mi><mo>&#x0003D;</mo><mn>0</mn></mrow></math></span>:</p>
+<div class="cells"><div class="cell in" id="in-10"><a class="label" href="#in-10">In[10]:=</a><div class="cell-body"><pre class="lean"><span class="lean-hover" tabindex="0" data-lean-hover="`#cas [dimensionless ρ : M/L^3, v : L/T, …] (F : M*L/T^2)` finds the most general law for a
+quantity `F` that depends on quantities with the given dimensions and holds in all units: a monomial
+times a function of dimensionless products (Buckingham&#x27;s theorem). Without `F` it gives the
+products, which describe every relation between the quantities that holds in all units." title="`#cas [dimensionless ρ : M/L^3, v : L/T, …] (F : M*L/T^2)` finds the most general law for a
+quantity `F` that depends on quantities with the given dimensions and holds in all units: a monomial
+times a function of dimensionless products (Buckingham&#x27;s theorem). Without `F` it gives the
+products, which describe every relation between the quantities that holds in all units."><span class="k">#cas</span></span> [<span class="m">dimensionless</span> v : L/T, d : L] (F : M*L/T^<span class="n">2</span>)</pre></div></div><div class="cell out" id="out-10"><span class="label">Out[10]=</span><div class="cell-body"><div class="report"><div class="result"><p class="qual">its dimension is not a product of powers of those of the quantities</p><code class="plain only">F = 0</code></div><dl class="fields"><dt>Domain</dt><dd><code>v, d &gt; 0</code></dd><dt>Input <span class="qual-inline">(quantities with their dimensions)</span></dt><dd><code>F : M*L/T^2, from v : L/T, d : L</code></dd></dl><div class="theorem"><p class="badge kernel"><span class="tick" aria-hidden="true">✓</span> Checked by Lean’s kernel: The quantity is zero</p><pre class="lean">∀ (F : <span class="ty">ℝ</span> → <span class="ty">ℝ</span> → <span class="ty">ℝ</span>),
+  (∀ (L T M : <span class="ty">ℝ</span>),
+      <span class="n">0</span> &lt; L → <span class="n">0</span> &lt; T → <span class="n">0</span> &lt; M → ∀ (v d : <span class="ty">ℝ</span>), <span class="n">0</span> &lt; v → <span class="n">0</span> &lt; d → F (L / T * v) (L * d) = M * L / T ^ <span class="n">2</span> * F v d) →
+    ∀ (v d : <span class="ty">ℝ</span>), <span class="n">0</span> &lt; v → <span class="n">0</span> &lt; d → F v d = <span class="n">0</span></pre><p class="by">from <code>CAS.Analysis.Dimension.Quantities.eq_zero_of_excludes</code></p></div><details class="cert"><summary>The certificate: 1 checked step</summary><ol class="steps"><li><p class="step-title">The quantity is zero</p><pre class="lean">∀ (F : <span class="ty">ℝ</span> → <span class="ty">ℝ</span> → <span class="ty">ℝ</span>),
+  (∀ (L T M : <span class="ty">ℝ</span>),
+      <span class="n">0</span> &lt; L → <span class="n">0</span> &lt; T → <span class="n">0</span> &lt; M → ∀ (v d : <span class="ty">ℝ</span>), <span class="n">0</span> &lt; v → <span class="n">0</span> &lt; d → F (L / T * v) (L * d) = M * L / T ^ <span class="n">2</span> * F v d) →
+    ∀ (v d : <span class="ty">ℝ</span>), <span class="n">0</span> &lt; v → <span class="n">0</span> &lt; d → F v d = <span class="n">0</span></pre><p class="step-meta"><span class="badge kernel">Checked by Lean’s kernel</span> · <code>CAS.Analysis.Dimension.Quantities.eq_zero_of_excludes</code></p></li></ol></details></div></div></div></div>
+<hr class="sep">
+<p>A sum isn’t a dimension:</p>
+<div class="cells"><div class="cell in" id="in-11"><a class="label" href="#in-11">In[11]:=</a><div class="cell-body"><pre class="lean"><span class="lean-hover" tabindex="0" data-lean-hover="`#cas [dimensionless ρ : M/L^3, v : L/T, …] (F : M*L/T^2)` finds the most general law for a
+quantity `F` that depends on quantities with the given dimensions and holds in all units: a monomial
+times a function of dimensionless products (Buckingham&#x27;s theorem). Without `F` it gives the
+products, which describe every relation between the quantities that holds in all units." title="`#cas [dimensionless ρ : M/L^3, v : L/T, …] (F : M*L/T^2)` finds the most general law for a
+quantity `F` that depends on quantities with the given dimensions and holds in all units: a monomial
+times a function of dimensionless products (Buckingham&#x27;s theorem). Without `F` it gives the
+products, which describe every relation between the quantities that holds in all units."><span class="k">#cas</span></span> [<span class="m">dimensionless</span> x : L + T] (E : L^<span class="n">2</span>)</pre></div></div><div class="cell out" id="out-11"><span class="label">Out[11]=</span><div class="cell-body"><div class="msg error"><p class="sev">Error</p><pre>dimensionless: the dimension L + T is not a product of powers of base dimensions</pre></div></div></div></div>
+<hr class="sep">
+<p>A quantity of any sign can’t serve as a unit, so another one has to have its dimension:</p>
+<div class="cells"><div class="cell in" id="in-12"><a class="label" href="#in-12">In[12]:=</a><div class="cell-body"><pre class="lean"><span class="lean-hover" tabindex="0" data-lean-hover="`#cas [dimensionless ρ : M/L^3, v : L/T, …] (F : M*L/T^2)` finds the most general law for a
+quantity `F` that depends on quantities with the given dimensions and holds in all units: a monomial
+times a function of dimensionless products (Buckingham&#x27;s theorem). Without `F` it gives the
+products, which describe every relation between the quantities that holds in all units." title="`#cas [dimensionless ρ : M/L^3, v : L/T, …] (F : M*L/T^2)` finds the most general law for a
+quantity `F` that depends on quantities with the given dimensions and holds in all units: a monomial
+times a function of dimensionless products (Buckingham&#x27;s theorem). Without `F` it gives the
+products, which describe every relation between the quantities that holds in all units."><span class="k">#cas</span></span> [<span class="m">dimensionless</span> x : L, y : T, y ∈ <span class="ty">ℝ</span>] (E : L)</pre></div></div><div class="cell out" id="out-12"><span class="label">Out[12]=</span><div class="cell-body"><div class="msg error"><p class="sev">Error</p><pre>dimensionless: y may be negative, and its dimension T is not a product of powers of those of the positive quantities; without y ∈ ℝ it is positive</pre></div></div></div></div></div></details><details class="ex-section" id="neat-examples"><summary><h3>Neat Examples <span class="count">(2)</span></h3></summary><div class="ex-body"><p>In 1950 G. I. Taylor published an estimate of the energy of the first atomic bomb, from photographs that showed the radius of the blast at given times. This is the law he used, and the constant is close to <span class="inline-math"><math alttext="1" xmlns="http://www.w3.org/1998/Math/MathML" display="inline"><mrow><mn>1</mn></mrow></math></span>:</p>
+<div class="cells"><div class="cell in" id="in-13"><a class="label" href="#in-13">In[13]:=</a><div class="cell-body"><pre class="lean"><span class="lean-hover" tabindex="0" data-lean-hover="`#cas [dimensionless ρ : M/L^3, v : L/T, …] (F : M*L/T^2)` finds the most general law for a
+quantity `F` that depends on quantities with the given dimensions and holds in all units: a monomial
+times a function of dimensionless products (Buckingham&#x27;s theorem). Without `F` it gives the
+products, which describe every relation between the quantities that holds in all units." title="`#cas [dimensionless ρ : M/L^3, v : L/T, …] (F : M*L/T^2)` finds the most general law for a
+quantity `F` that depends on quantities with the given dimensions and holds in all units: a monomial
+times a function of dimensionless products (Buckingham&#x27;s theorem). Without `F` it gives the
+products, which describe every relation between the quantities that holds in all units."><span class="k">#cas</span></span> [<span class="m">dimensionless</span> E : M*L^<span class="n">2</span>/T^<span class="n">2</span>, ρ : M/L^<span class="n">3</span>, t : T] (R : L)</pre></div></div><div class="cell out" id="out-13"><span class="label">Out[13]=</span><div class="cell-body"><div class="report"><div class="result"><p class="qual">up to a constant</p><div class="tf"><math alttext="\displaystyle R = \frac{c\,{E}^{\frac{1}{5}}\,{t}^{\frac{2}{5}}}{{\rho}^{\frac{1}{5}}}" xmlns="http://www.w3.org/1998/Math/MathML" display="block"><mrow><mstyle displaystyle="true" scriptlevel="0"><mi>R</mi><mo>&#x0003D;</mo><mfrac><mrow><mi>c</mi><mspace width="0.167em" /><msup><mrow><mi>E</mi></mrow><mrow><mfrac><mrow><mn>1</mn></mrow><mrow><mn>5</mn></mrow></mfrac></mrow></msup><mspace width="0.167em" /><msup><mrow><mi>t</mi></mrow><mrow><mfrac><mrow><mn>2</mn></mrow><mrow><mn>5</mn></mrow></mfrac></mrow></msup></mrow><mrow><msup><mrow><mi>&#x003C1;</mi></mrow><mrow><mfrac><mrow><mn>1</mn></mrow><mrow><mn>5</mn></mrow></mfrac></mrow></msup></mrow></mfrac></mstyle></mrow></math></div><code class="plain">R = c*E^(1/5)*t^(2/5)/ρ^(1/5)</code></div><dl class="fields"><dt>Domain</dt><dd><code>E, ρ, t &gt; 0</code></dd><dt>Input <span class="qual-inline">(quantities with their dimensions)</span></dt><dd><code>R : L, from E : M*L^2/T^2, ρ : M/L^3, t : T</code></dd></dl><div class="theorem"><p class="badge kernel"><span class="tick" aria-hidden="true">✓</span> Checked by Lean’s kernel: Every law of this kind</p><pre class="lean">∀ (R : <span class="ty">ℝ</span> → <span class="ty">ℝ</span> → <span class="ty">ℝ</span> → <span class="ty">ℝ</span>),
+  (∀ (M L T : <span class="ty">ℝ</span>),
+      <span class="n">0</span> &lt; M →
+        <span class="n">0</span> &lt; L →
+          <span class="n">0</span> &lt; T →
+            ∀ (E ρ t : <span class="ty">ℝ</span>),
+              <span class="n">0</span> &lt; E → <span class="n">0</span> &lt; ρ → <span class="n">0</span> &lt; t → R (M * L ^ <span class="n">2</span> / T ^ <span class="n">2</span> * E) (M / L ^ <span class="n">3</span> * ρ) (T * t) = L * R E ρ t) ↔
+    ∃ c,
+      ∀ (E ρ t : <span class="ty">ℝ</span>), <span class="n">0</span> &lt; E → <span class="n">0</span> &lt; ρ → <span class="n">0</span> &lt; t → R E ρ t = E ^ (<span class="n">1</span> / <span class="n">5</span> : <span class="ty">ℝ</span>) * t ^ (<span class="n">2</span> / <span class="n">5</span> : <span class="ty">ℝ</span>) / ρ ^ (<span class="n">1</span> / <span class="n">5</span> : <span class="ty">ℝ</span>) * c</pre><p class="by">from <code>CAS.Analysis.Dimension.Law.equivariant_iff</code></p></div><details class="cert"><summary>The certificate: 1 checked step</summary><ol class="steps"><li><p class="step-title">Every law of this kind</p><pre class="lean">∀ (R : <span class="ty">ℝ</span> → <span class="ty">ℝ</span> → <span class="ty">ℝ</span> → <span class="ty">ℝ</span>),
+  (∀ (M L T : <span class="ty">ℝ</span>),
+      <span class="n">0</span> &lt; M →
+        <span class="n">0</span> &lt; L →
+          <span class="n">0</span> &lt; T →
+            ∀ (E ρ t : <span class="ty">ℝ</span>),
+              <span class="n">0</span> &lt; E → <span class="n">0</span> &lt; ρ → <span class="n">0</span> &lt; t → R (M * L ^ <span class="n">2</span> / T ^ <span class="n">2</span> * E) (M / L ^ <span class="n">3</span> * ρ) (T * t) = L * R E ρ t) ↔
+    ∃ c,
+      ∀ (E ρ t : <span class="ty">ℝ</span>), <span class="n">0</span> &lt; E → <span class="n">0</span> &lt; ρ → <span class="n">0</span> &lt; t → R E ρ t = E ^ (<span class="n">1</span> / <span class="n">5</span> : <span class="ty">ℝ</span>) * t ^ (<span class="n">2</span> / <span class="n">5</span> : <span class="ty">ℝ</span>) / ρ ^ (<span class="n">1</span> / <span class="n">5</span> : <span class="ty">ℝ</span>) * c</pre><p class="step-meta"><span class="badge kernel">Checked by Lean’s kernel</span> · <code>CAS.Analysis.Dimension.Law.equivariant_iff</code></p></li></ol></details></div></div></div></div>
+<hr class="sep">
+<p>Kepler’s third law, from Newton’s constant and the mass of the sun:</p>
+<div class="cells"><div class="cell in" id="in-14"><a class="label" href="#in-14">In[14]:=</a><div class="cell-body"><pre class="lean"><span class="lean-hover" tabindex="0" data-lean-hover="`#cas [dimensionless ρ : M/L^3, v : L/T, …] (F : M*L/T^2)` finds the most general law for a
+quantity `F` that depends on quantities with the given dimensions and holds in all units: a monomial
+times a function of dimensionless products (Buckingham&#x27;s theorem). Without `F` it gives the
+products, which describe every relation between the quantities that holds in all units." title="`#cas [dimensionless ρ : M/L^3, v : L/T, …] (F : M*L/T^2)` finds the most general law for a
+quantity `F` that depends on quantities with the given dimensions and holds in all units: a monomial
+times a function of dimensionless products (Buckingham&#x27;s theorem). Without `F` it gives the
+products, which describe every relation between the quantities that holds in all units."><span class="k">#cas</span></span> [<span class="m">dimensionless</span> G : L^<span class="n">3</span>/(M*T^<span class="n">2</span>), M : M, a : L] (T : T)</pre></div></div><div class="cell out" id="out-14"><span class="label">Out[14]=</span><div class="cell-body"><div class="report"><div class="result"><p class="qual">up to a constant</p><div class="tf"><math alttext="\displaystyle T = c\,a\,\sqrt{\frac{a}{G\,M}}" xmlns="http://www.w3.org/1998/Math/MathML" display="block"><mrow><mstyle displaystyle="true" scriptlevel="0"><mi>T</mi><mo>&#x0003D;</mo><mi>c</mi><mspace width="0.167em" /><mi>a</mi><mspace width="0.167em" /><msqrt><mrow><mfrac><mrow><mi>a</mi></mrow><mrow><mi>G</mi><mspace width="0.167em" /><mi>M</mi></mrow></mfrac></mrow></msqrt></mstyle></mrow></math></div><code class="plain">T = c*a*sqrt(a/(G*M))</code></div><dl class="fields"><dt>Domain</dt><dd><code>G, M, a &gt; 0</code></dd><dt>Input <span class="qual-inline">(quantities with their dimensions)</span></dt><dd><code>T : T, from G : L^3/(M*T^2), M : M, a : L</code></dd></dl><div class="theorem"><p class="badge kernel"><span class="tick" aria-hidden="true">✓</span> Checked by Lean’s kernel: Every law of this kind</p><pre class="lean">∀ (T : <span class="ty">ℝ</span> → <span class="ty">ℝ</span> → <span class="ty">ℝ</span> → <span class="ty">ℝ</span>),
+  (∀ (L M' T' : <span class="ty">ℝ</span>),
+      <span class="n">0</span> &lt; L →
+        <span class="n">0</span> &lt; M' →
+          <span class="n">0</span> &lt; T' →
+            ∀ (G M a : <span class="ty">ℝ</span>),
+              <span class="n">0</span> &lt; G → <span class="n">0</span> &lt; M → <span class="n">0</span> &lt; a → T (L ^ <span class="n">3</span> / (M' * T' ^ <span class="n">2</span>) * G) (M' * M) (L * a) = T' * T G M a) ↔
+    ∃ c, ∀ (G M a : <span class="ty">ℝ</span>), <span class="n">0</span> &lt; G → <span class="n">0</span> &lt; M → <span class="n">0</span> &lt; a → T G M a = a * √(a / (G * M)) * c</pre><p class="by">from <code>CAS.Analysis.Dimension.Law.equivariant_iff</code></p></div><details class="cert"><summary>The certificate: 1 checked step</summary><ol class="steps"><li><p class="step-title">Every law of this kind</p><pre class="lean">∀ (T : <span class="ty">ℝ</span> → <span class="ty">ℝ</span> → <span class="ty">ℝ</span> → <span class="ty">ℝ</span>),
+  (∀ (L M' T' : <span class="ty">ℝ</span>),
+      <span class="n">0</span> &lt; L →
+        <span class="n">0</span> &lt; M' →
+          <span class="n">0</span> &lt; T' →
+            ∀ (G M a : <span class="ty">ℝ</span>),
+              <span class="n">0</span> &lt; G → <span class="n">0</span> &lt; M → <span class="n">0</span> &lt; a → T (L ^ <span class="n">3</span> / (M' * T' ^ <span class="n">2</span>) * G) (M' * M) (L * a) = T' * T G M a) ↔
+    ∃ c, ∀ (G M a : <span class="ty">ℝ</span>), <span class="n">0</span> &lt; G → <span class="n">0</span> &lt; M → <span class="n">0</span> &lt; a → T G M a = a * √(a / (G * M)) * c</pre><p class="step-meta"><span class="badge kernel">Checked by Lean’s kernel</span> · <code>CAS.Analysis.Dimension.Law.equivariant_iff</code></p></li></ol></details></div></div></div></div></div></details></section><section class="see-also" id="see-also"><h2>See Also</h2><p class="sym-row"><a class="sym" href="eliminate.html"><code class="lean">eliminate</code></a> <span class="dot">·</span> <a class="sym" href="fit.html"><code class="lean">fit</code></a> <span class="dot">·</span> <a class="sym" href="solve.html"><code class="lean">solve</code></a> <span class="dot">·</span> <a class="sym" href="cas.html"><code class="lean"><span class="t">cas</span></code></a></p></section><section class="related" id="related-guides"><h2>Related Guides</h2><ul><li><a href="../guide/equations.html">Equations</a></li></ul></section><section class="related" id="tutorials"><h2>Tutorials</h2><ul><li><a href="../tutorial/proving.html">Proving with <code class="lean"><span class="t">cas</span></code></a></li></ul></section></main></div>
+<script defer src="../../static/site.js"></script>
+</body>
+</html>

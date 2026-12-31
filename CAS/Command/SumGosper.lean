@@ -232,17 +232,6 @@ def trimMod (p : Array Nat) : Array Nat := Id.run do
   while p.back? == some 0 do p := p.pop
   return p
 
-/-- `b ^ e` modulo `m`. -/
-def powMod (b e m : Nat) : Nat := Id.run do
-  let mut result := 1
-  let mut b := b % m
-  let mut e := e
-  while e > 0 do
-    if e % 2 == 1 then result := result * b % m
-    b := b * b % m
-    e := e / 2
-  return result
-
 /-- `p (k + h)` modulo `m`, by Horner's rule. -/
 def shiftMod (m : Nat) (p : Array Nat) (h : Nat) : Array Nat := Id.run do
   let mut result : Array Nat := #[]
@@ -264,7 +253,7 @@ def gcdDegreeMod (m : Nat) (p q : Array Nat) : Nat := Id.run do
   while q.size > 0 && fuel > 0 do
     fuel := fuel - 1
     -- `p mod q`.
-    let inverse := powMod q.back! (m - 2) m
+    let inverse := Sum.powMod q.back! (m - 2) m
     let mut r := p
     let mut steps := r.size + 1
     while r.size ≥ q.size && steps > 0 do

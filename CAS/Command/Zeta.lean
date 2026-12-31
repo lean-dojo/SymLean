@@ -202,7 +202,8 @@ def logZetaSum (ref : Syntax) (k : TSyntax `ident) (aStx : Syntax) (input : Synt
   if a > 50 then throwErrorAt aStx "sum: the lower bound is at most 50"
   if e < 2 then throwErrorAt input "sum: the series of 1/{k.getId}^{e} diverges"
   if e % 2 = 1 then
-    throwErrorAt input "sum: unsupported formula for the odd exponent {e} (ζ({e}))"
+    throwErrorAt input "sum: unsupported formula for the odd exponent {e} (ζ({e})); \
+      `#cas [nsum {k.getId} {a} ∞]` computes its digits"
   if e > maxBernoulliIndex then
     throwErrorAt input "sum: exponents up to {maxBernoulliIndex} are supported"
   if c = 0 then throwErrorAt input "sum: the summand is zero"

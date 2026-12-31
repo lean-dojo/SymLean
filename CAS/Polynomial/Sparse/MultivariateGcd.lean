@@ -43,9 +43,19 @@ that the kernel evaluates them without well-founded recursion.
 
 @[expose] public section
 
-namespace CAS.Polynomial.Sparse.Multivariate
+namespace CAS.Polynomial.Sparse
 
 open CAS.Verified.Expr.Alg
+
+/-- The same polynomial with its exponents stored in arrays. A monomial is a function, and the
+arithmetic of monomials composes these functions, so that a long computation with the results of
+earlier steps slows down at each step unless they are stored. -/
+def storeExponents {n : Nat} (p : MvPoly n) : MvPoly n :=
+  p.map fun (c, m) ↦
+    let exponents := Array.ofFn m
+    (c, fun i ↦ exponents.getD i 0)
+
+namespace Multivariate
 
 /-- Degree of a sparse polynomial in the coordinate `i`; the zero polynomial has degree `0`. -/
 def degreeIn {n : Nat} (i : Fin n) (p : MvPoly n) : Nat :=
@@ -97,7 +107,7 @@ def pseudoRemainderAux {n : Nat} (i : Fin n) (b leadB : MvPoly n) (degreeB : Nat
         if degreeR < degreeB then
           r
         else
-          pseudoRemainderAux i b leadB degreeB fuel
+          pseudoRemainderAux i b leadB degreeB fuel <| storeExponents
             (mvSub (mvMulPoly leadB r)
               (mvMulPoly (shiftIn i (degreeR - degreeB) (leadingCoefficientIn i r)) b))
 
@@ -120,8 +130,8 @@ def exactQuotientAux {n : Nat} (b : MvPoly n) (leadB : Rat × MvMonomial n) :
       | some leadR => do
           let mono ← mvQuotient? leadB.2 leadR.2
           let coeff := leadR.1 / leadB.1
-          exactQuotientAux b leadB fuel (mvAdd quotient [(coeff, mono)])
-            (mvSub remainder (mvScaleMonomial coeff mono b))
+          exactQuotientAux b leadB fuel (storeExponents (mvAdd quotient [(coeff, mono)]))
+            (storeExponents (mvSub remainder (mvScaleMonomial coeff mono b)))
 
 /-- Upper bound `(d + 1) ^ n` on the number of monomials of total degree at most `d` in `n`
 variables; it bounds the steps of an exact division whose dividend has leading total degree `d`,
@@ -132,8 +142,8 @@ def monomialBound (n d : Nat) : Nat :=
 /-- Exact quotient `a / b` of sparse polynomials, or `none` when `b` is zero or does not divide
 `a`. -/
 def exactQuotient? {n : Nat} (a b : MvPoly n) : Option (MvPoly n) :=
-  let a := mvNormalize a
-  let b := mvNormalize b
+  let a := storeExponents (mvNormalize a)
+  let b := storeExponents (mvNormalize b)
   match mvLeadingTerm? b with
   | none => none
   | some leadB =>
@@ -162,7 +172,7 @@ fails, which only a defect of the candidate generation could cause, `p` itself i
 monic. -/
 def primitivePartWith {n : Nat} (gcd : MvPoly n → MvPoly n → MvPoly n) (i : Fin n)
     (p : MvPoly n) : MvPoly n :=
-  monic ((exactQuotient? p (contentWith gcd i p)).getD p)
+  storeExponents (monic ((exactQuotient? p (contentWith gcd i p)).getD p))
 
 /-- Fuel-bounded primitive pseudo-remainder sequence in `x_i`.
 
@@ -182,10 +192,17 @@ def primitiveRemainderSequence {n : Nat} (gcd : MvPoly n → MvPoly n → MvPoly
         primitiveRemainderSequence gcd i fuel b
           (primitivePartWith gcd i (pseudoRemainder i a b))
 
+/-- Whether a canonical polynomial is a nonzero constant. -/
+def isUnit {n : Nat} : MvPoly n → Bool
+  | [(_, m)] => mvTotalDegree m = 0
+  | _ => false
+
 /-- Gcd candidate of two sparse polynomials in the listed variables, by recursion on the list.
 
-With no variables left the inputs are constants, whose gcd is `1` unless both are zero. Otherwise
-the first listed variable is the main variable: the contents of the two inputs are extracted with
+With no variables left the inputs are constants, whose gcd is `1` unless both are zero, and the gcd
+with a nonzero constant is `1`. Otherwise the first listed variable is the main variable. When it
+does not occur in one of the inputs, the gcd is that of this input and the content of the other one.
+When it occurs in both, the contents of the two inputs are extracted with
 the gcd of the remaining variables, and the primitive parts enter the primitive remainder
 sequence. The result is canonical and monic: the gcd of the contents and the last primitive
 remainder are monic, and so is their product, because the leading term of a product is the
@@ -194,23 +211,29 @@ def gcdIn {n : Nat} : List (Fin n) → MvPoly n → MvPoly n → MvPoly n
   | [], a, b =>
       if (mvNormalize a).isEmpty && (mvNormalize b).isEmpty then [] else [(1, mvOne n)]
   | i :: rest, a, b =>
-      let a := mvNormalize a
-      let b := mvNormalize b
+      let a := storeExponents (mvNormalize a)
+      let b := storeExponents (mvNormalize b)
       if a.isEmpty then
         monic b
       else if b.isEmpty then
         monic a
+      else if isUnit a || isUnit b then
+        [(1, mvOne n)]
       else
         let gcdRest : MvPoly n → MvPoly n → MvPoly n := fun p q ↦ gcdIn rest p q
+        if degreeIn i a = 0 then gcdRest a (contentWith gcdRest i b) else
+        if degreeIn i b = 0 then gcdRest (contentWith gcdRest i a) b else
         let contentA := contentWith gcdRest i a
         let contentB := contentWith gcdRest i b
         mvMulPoly (gcdRest contentA contentB)
           (primitiveRemainderSequence gcdRest i (degreeIn i a + degreeIn i b + 2)
-            (monic ((exactQuotient? a contentA).getD a))
-            (monic ((exactQuotient? b contentB).getD b)))
+            (storeExponents (monic ((exactQuotient? a contentA).getD a)))
+            (storeExponents (monic ((exactQuotient? b contentB).getD b))))
 
 /-- Monic gcd candidate of two sparse polynomials in all `n` coordinates. -/
 def gcd {n : Nat} (a b : MvPoly n) : MvPoly n :=
   gcdIn (List.finRange n) a b
 
-end CAS.Polynomial.Sparse.Multivariate
+end Multivariate
+
+end CAS.Polynomial.Sparse

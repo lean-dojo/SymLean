@@ -18,7 +18,7 @@ zero, and division by zero return `none`.
 
 `evalRat?_sound` relates every successful computation to the real-valued `Verified.Expr.eval`
 semantics. Numerical backends can therefore use successful rational results without
-a second semantics for expressions.
+a second semantics for expressions. `constant?` is the value of an expression without variables.
 -/
 
 @[expose] public section
@@ -95,5 +95,16 @@ theorem evalRat?_sound {ι : Type*} (ρ : ι → ℚ)
       Option.some.injEq] at h
     rcases h with ⟨x, ha, rfl⟩
     simp only [Verified.Expr.eval, ih ha, Rat.cast_neg, Rat.cast_pow]
+
+/-- The rational value of an expression without variables, in the fragment of `evalRat?`. -/
+def constant? {n : ℕ} (expr : Verified.Expr (Fin n)) : Option ℚ :=
+  if (List.finRange n).any fun i ↦ expr.containsVar i then none else evalRat? 0 expr
+
+/-- An expression with a `constant?` has this value everywhere. -/
+theorem eval_eq_of_constant? {n : ℕ} {expr : Verified.Expr (Fin n)} {r : ℚ}
+    (h : expr.constant? = some r) (ρ : Fin n → ℝ) : expr.eval ρ = r := by
+  obtain ⟨free, value⟩ := Option.ite_none_left_eq_some.mp h
+  rw [expr.eval_eq_of_forall_containsVar_eq_false (by simpa using free) ρ fun i ↦ ((0 : ℚ) : ℝ)]
+  exact evalRat?_sound 0 value
 
 end CAS.Verified.Expr

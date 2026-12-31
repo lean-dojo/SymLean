@@ -4,7 +4,7 @@ kind = "mode"
 title = "series"
 summary = "A Taylor or Laurent expansion at a rational point, with exact coefficients and a little-o remainder theorem."
 forms = ["CAS.Command.casSeriesCommand"]
-see_also = ["limit", "derive", "sum", "integrate"]
+see_also = ["limit", "derive", "seriesCoefficient", "sum", "integrate"]
 tutorials = ["first-hour"]
 +++
 

@@ -452,10 +452,16 @@ error: inverseLaplace: expected a proper rational function of s with rational co
 #cas [inverseLaplace s t] (1 / (s - a))
 
 /--
-error: inverseLaplace: the variables s and t must be different
+error: inverseLaplace: s is named twice
 -/
 #guard_msgs in
 #cas [inverseLaplace s s] (1 / s)
+
+/--
+error: inverseLaplace: e is the name of a constant
+-/
+#guard_msgs in
+#cas [inverseLaplace s e] (1 / s ^ 2)
 
 /--
 error: inverseLaplace: a divisor is itself a quotient; write F with polynomial divisors

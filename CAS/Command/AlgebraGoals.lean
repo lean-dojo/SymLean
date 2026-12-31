@@ -105,14 +105,6 @@ def isRatPolynomial (type : Expr) : MetaM Bool := do
   Elaboration.DefEq.agree (type.getArg! 0) (mkConst ``Rat) <&&>
     Elaboration.DefEq.agree (type.getArg! 1) (mkConst ``Nat)
 
-/-- The entries of a vector literal `![a, b, …]`. -/
-partial def vectorEntries? (e : Expr) : Option (List Expr) :=
-  let e := e.consumeMData
-  if e.isAppOf ``Matrix.vecEmpty then some []
-  else if e.isAppOfArity ``Matrix.vecCons 4 then
-    (vectorEntries? e.appArg!).map (e.getArg! 2 :: ·)
-  else none
-
 /-- The entry ring `K` of a type `Matrix m n K`. A function type `m → n → K`, whose inverse and
 products are those of functions, is not one. -/
 def entryRing? (type : Expr) : MetaM (Option Expr) := do
@@ -134,10 +126,10 @@ def matrixLiteral? (e : Expr) : MetaM (Option QMatrix) := do
   let e := e.consumeMData
   -- `Matrix.of v` is a coercion of the equivalence `Matrix.of` applied to `v`.
   let v := if e.isAppOfArity ``DFunLike.coe 6 then e.appArg! else e
-  let some rows := vectorEntries? v | return none
+  let some rows := Tactic.RealExpression.vectorEntries? v | return none
   let mut out : QMatrix := #[]
   for row in rows do
-    let some entries := vectorEntries? row | return none
+    let some entries := Tactic.RealExpression.vectorEntries? row | return none
     let mut values : Array ℚ := #[]
     for entry in entries do
       let some q ← Tactic.Classify.rationalLiteral? entry | return none

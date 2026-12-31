@@ -291,6 +291,20 @@ def vectorLiteral (type : Lean.Expr) (entries : Array Lean.Expr) : MetaM Lean.Ex
     vector ← mkAppM ``Matrix.vecCons #[entry, vector]
   return vector
 
+/-- The entries of a vector literal `![a, b, …]`. -/
+partial def vectorEntries? (e : Lean.Expr) : Option (List Lean.Expr) :=
+  let e := e.consumeMData
+  if e.isAppOf ``Matrix.vecEmpty then some []
+  else if e.isAppOfArity ``Matrix.vecCons 4 then
+    (vectorEntries? e.appArg!).map (e.getArg! 2 :: ·)
+  else none
+
+/-- The entries of `!![…]`, by rows. -/
+def matrixEntries? (e : Lean.Expr) : Option (Array (Array Lean.Expr)) := do
+  let rows ← vectorEntries? (if e.isAppOfArity ``DFunLike.coe 6 then e.appArg! else e)
+  let rows ← rows.mapM vectorEntries?
+  return (rows.map List.toArray).toArray
+
 /-- Build the vector literal `![c₀, …, c_{k-1}] : Fin k → ℝ`. -/
 def parameterVector (parameters : Array Lean.Expr) : MetaM Lean.Expr :=
   vectorLiteral (mkConst ``Real) parameters

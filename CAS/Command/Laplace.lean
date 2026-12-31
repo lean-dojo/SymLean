@@ -376,8 +376,7 @@ def logLaplace (ref : Syntax) (t s : TSyntax `ident) (input : TSyntax `term) :
     CommandElabM Unit := do
   let shape := "laplace: expected a sum of terms c tⁿ e ^ (a t) g (b t) with g one of cos, sin, \
     cosh, sinh, or c tⁿ e ^ (a t), with rational a, b, c and b ≠ 0 (parameters are not supported)"
-  if t.getId == s.getId then
-    throwErrorAt s "laplace: the variables t and s must be different"
+  discard <| declareVariables "laplace" #[t, s]
   -- `liftTermElabM` elaborates the statement without the section variables, so a section variable
   -- named like a function of the input (e.g. `exp`) would silently change its meaning.
   unless (← getScope).varDecls.isEmpty do

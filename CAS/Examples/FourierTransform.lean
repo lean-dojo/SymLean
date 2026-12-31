@@ -281,10 +281,16 @@ error: fourierTransform: a decimal literal has a power of ten over 256
 #cas [fourierTransform x ξ] (exp (-x ^ 2 + 1e-300 * x))
 
 /--
-error: fourierTransform: the variables x and ξ must be different
+error: fourierTransform: x is named twice
 -/
 #guard_msgs in
 #cas [fourierTransform x x] (exp (-x ^ 2))
+
+/--
+error: fourierTransform: pi is the name of a constant
+-/
+#guard_msgs in
+#cas [fourierTransform x pi] (exp (-x ^ 2))
 
 section
 

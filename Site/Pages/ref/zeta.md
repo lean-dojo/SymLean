@@ -103,7 +103,7 @@ Euler’s formula $\zeta(2k) = (-1)^{k+1} B_{2k} (2\pi)^{2k} / (2\,(2k)!)$ ties 
 
 ### Possible Issues
 
-At the odd integers $s \ge 3$ the call has no formula and refuses:
+At the odd integers $s \ge 3$ the call has no formula and refuses. [[nsum]] gives the digits of the series:
 
 ```lean error
 #cas (zeta 3)

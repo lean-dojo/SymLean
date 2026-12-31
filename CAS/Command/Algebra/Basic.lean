@@ -132,6 +132,8 @@ denominator `1`; the leading term of a canonical polynomial is its first. The ex
 (`mvStore`), so that the operations of an expression do not nest. -/
 def reduce (r : RatFun n) : RatFun n :=
   if r.num.isEmpty then ⟨[], constPoly n 1⟩ else
+  let r : RatFun n := ⟨CAS.Polynomial.Sparse.storeExponents r.num,
+    CAS.Polynomial.Sparse.storeExponents r.den⟩
   let g := gcdPoly r.num r.den
   let (num, den) := match exactDiv? r.num g, exactDiv? r.den g with
     | some a, some b => (a, b)
@@ -163,6 +165,36 @@ def pow (a : RatFun n) (k : Nat) : RatFun n := ⟨mvPowPoly a.num k, mvPowPoly a
 
 /-- Whether this is a polynomial. -/
 def isPoly (a : RatFun n) : Bool := isConstant a.den
+
+/-- Whether this is zero. -/
+def isZero (a : RatFun n) : Bool := (mvNormalize a.num).isEmpty
+
+/-- A solution of a linear system over the rational functions. Each row has the coefficients of the
+`unknowns` and the right side. An unknown that the equations and the unknowns before it do not
+determine is `0` in the solution when `free` is true, and otherwise the result is `none`, as it is
+for a system without solutions. -/
+def solveSystem (rows : List (List (RatFun n) × RatFun n)) (unknowns : Nat)
+    (free : Bool := false) : Option (List (RatFun n)) := Id.run do
+  let zero : RatFun n := .ofPoly []
+  let mut rows : List (Array (RatFun n)) := rows.map fun (row, right) ↦
+    (row ++ [right]).toArray
+  let mut solved : List (Nat × Array (RatFun n)) := []
+  for j in [0:unknowns] do
+    let some k := rows.findIdx? fun row ↦ !(row.getD j zero).isZero
+      | if free then continue else return none
+    let some pivot := rows[k]? | return none
+    rows := rows.eraseIdx k
+    let inverse := pivot.getD j zero
+    let pivot := pivot.map fun c ↦ (c.div inverse).reduce
+    let clear (row : Array (RatFun n)) : Array (RatFun n) :=
+      let factor := row.getD j zero
+      if factor.isZero then row else
+        row.zipWith (fun a b ↦ (a.add (factor.mul b).neg).reduce) pivot
+    rows := rows.map clear
+    solved := solved.map (fun (i, row) ↦ (i, clear row)) ++ [(j, pivot)]
+  if rows.any fun row ↦ !(row.getD unknowns zero).isZero then return none
+  return some <| (List.range unknowns).map fun j ↦
+    ((solved.find? (·.1 = j)).map (·.2.getD unknowns zero)).getD zero
 
 end RatFun
 

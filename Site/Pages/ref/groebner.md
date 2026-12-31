@@ -4,7 +4,7 @@ kind = "mode"
 title = "groebner"
 summary = "Gives the reduced lexicographic Gröbner basis of a polynomial ideal, with theorems about `Ideal.span` in `MvPolynomial`."
 forms = ["CAS.Command.casGroebnerCommand"]
-see_also = ["member", "solve", "cas", "oracle", "polynomialRemainder"]
+see_also = ["member", "eliminate", "solve", "cas", "oracle", "polynomialRemainder"]
 guide = "polynomials"
 tutorials = ["proving"]
 +++
@@ -21,7 +21,7 @@ The report proves two theorems about Mathlib’s `Ideal.span` in `MvPolynomial (
 ## Details and Options
 
 - The theorems are `Ideal.span {f₁, …, fₘ} = Ideal.span {g₁, …, gₖ}` and `∀ p ∈ Ideal.span {g₁, …, gₖ}, p ≠ 0 → ∃ g ∈ {g₁, …, gₖ}, MonomialOrder.lex.leadingTerm g ∣ MonomialOrder.lex.leadingTerm p`, in `MvPolynomial (Fin n) ℚ` with the listed variables read as `X 0`, `X 1`, … in that order, so the first one is the largest.
-- The equality of the ideals comes with explicit cofactors both ways, checked by Mathlib’s tactic `ring`. The Gröbner property follows from Buchberger’s criterion ([Buchberger 1970](https://doi.org/10.1007/BF01844169)) and a division of the S-polynomial of every pair of the basis, which the kernel checks (`CAS.Polynomial.Sparse.groebnerCertified`). That the basis is the reduced one is not part of the theorem.
+- Both theorems come from certificates that the kernel checks (`CAS.Polynomial.IntegerPoint.Certificate`), with cofactors both ways for the equality of the ideals and with what Buchberger’s criterion needs for the Gröbner property ([Buchberger 1970](https://doi.org/10.1007/BF01844169)), by the product and chain criteria that spare most pairs ([Buchberger 1979](https://doi.org/10.1007/3-540-09519-5_52)). The kernel checks all its polynomial identities by evaluating at a single integer point. That the basis is the reduced one is not part of the theorem.
 - The inputs are polynomials with rational coefficients in the listed variables. Division is allowed by nonzero constants only.
 - Each element of the basis is scaled to coprime integer coefficients with a positive leading coefficient. An ideal that contains a nonzero constant has the basis $1$. The zero ideal has the empty basis, printed $0$ and written `{0}` in the theorems.
 - The search stops after 400 polynomials or 4000 pairs, with a message that suggests an oracle.
@@ -121,6 +121,14 @@ In the first example $y$ is a root of $y^4 - 5y^2 + 4 = (y^2 - 1)(y^2 - 4)$, and
 
 ```lean
 #cas [member x, y] (y^4 - 5*y^2 + 4) [x^2 + y^2 - 5, x*y - 2]
+```
+
+---
+
+[[eliminate]] keeps only the elements without some of the variables, and proves that they generate all polynomials in the others that lie in the ideal:
+
+```lean
+#cas [eliminate x] (x^2 + y^2 = 5 ∧ x * y = 2)
 ```
 
 ---

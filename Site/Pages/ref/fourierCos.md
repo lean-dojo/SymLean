@@ -4,7 +4,7 @@ kind = "mode"
 title = "fourierCos"
 summary = "The coefficients of the cosine series on [0, L] as exact functions of n, with a theorem about the integrals."
 forms = ["CAS.Command.casFourierCosCommand"]
-see_also = ["fourierSin", "fourier", "fourierTransform", "integrate"]
+see_also = ["fourierCosSeries", "fourierSin", "fourier", "fourierTransform", "integrate"]
 tutorials = ["proving"]
 +++
 
@@ -81,7 +81,7 @@ The sine series of $x(\pi - x)$ decays faster than its cosine series. The odd ex
 
 ### Possible Issues
 
-Sines and cosines are refused on $[0, L]$. [[fourier]] takes them on $[-\pi, \pi]$:
+Sines and cosines are refused on $[0, L]$. [[fourierCosSeries]] takes them:
 
 ```lean error
 #cas [fourierCos x n pi] (sin x)

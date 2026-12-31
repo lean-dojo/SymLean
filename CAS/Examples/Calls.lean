@@ -733,6 +733,15 @@ Output (decimal enclosure of width at most 10^-10, with 10 terms of the series):
 
 end
 
+-- The parser reads the names of the constants as numbers, so no mode takes them as variables.
+/-- error: e is the name of a constant -/
+#guard_msgs in
+#cas [derive e] e^2
+
+/-- π is the name of a constant -/
+#guard_msgs (error, whitespace := lax, substring := true) in
+#cas [integrate π] π^2
+
 /-! ## Axioms of the library theorems -/
 
 /--

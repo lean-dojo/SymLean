@@ -317,6 +317,79 @@ example (u : ℕ → ℝ) (h : ∀ k, u (k + 1) = u k + k) (h₀ : u 0 = 1) :
     ∀ m, u m = m ^ 2 / 2 - m / 2 + 1 := by
   cas
 
+/-! ## Stability
+
+The route of `stable` searches in compiled code and evaluates its certificate in the kernel, for an
+equation and for a matrix. -/
+
+example (K : ℝ) : (∀ s : ℂ, s ^ 3 + 2 * s ^ 2 + 3 * s + K = 0 → s.re < 0) ↔ 0 < K ∧ K < 6 := by
+  cas
+
+example (k b : ℝ) (hk : 0 < k) (hb : k < b) :
+    ∀ μ ∈ spectrum ℂ (!![0, 1; -k, -b].map ((↑) : ℝ → ℂ)), μ.re < 0 := by
+  cas
+
+/-! ## Elimination
+
+The route of `eliminate` searches in compiled code and evaluates its certificate in the kernel. -/
+
+example (t x y : ℝ) (hx : x = 3 * t / (1 + t ^ 2)) (hy : y = 3 * t ^ 2 / (1 + t ^ 2)) :
+    x ^ 2 + y ^ 2 = 3 * y := by
+  cas
+
+open MvPolynomial in
+example (P : MvPolynomial (Fin 2) ℚ) :
+    (∀ t : ℝ, aeval ![t ^ 2, t ^ 3] P = 0) ↔ P ∈ Ideal.span {X 0 ^ 3 - X 1 ^ 2} := by
+  cas
+
+/-! ## Expectations
+
+The route of `expectation` finds the moments of a law by unification with registered theorems. -/
+
+open MeasureTheory ProbabilityTheory in
+example (m : ℝ) (v : NNReal) : Var[id; gaussianReal m v] = v := by
+  cas
+
+open MeasureTheory ProbabilityTheory in
+example {Ω : Type*} [MeasurableSpace Ω] {P : Measure Ω} {X Y : Ω → ℝ} {r : ℝ} (hr : 0 < r)
+    (hX : HasLaw X (gaussianReal 0 1) P) (hY : HasLaw Y (expMeasure r) P) (h : IndepFun X Y P) :
+    ∫ ω, X ω ^ 2 * Y ω ∂P = 1 / r := by
+  cas
+
+/-! ## Probabilities and quantiles
+
+The routes of `probability` and `quantile` read the tails of a law from registered theorems. -/
+
+open MeasureTheory ProbabilityTheory in
+example {Ω : Type*} [MeasurableSpace Ω] {P : Measure Ω} {X : Ω → ℝ}
+    (hX : HasLaw X (gaussianReal 0 1) P) : P.real {ω | X ω > 6} < 1 / 10 ^ 9 := by
+  cas
+
+open MeasureTheory ProbabilityTheory in
+example (r : ℝ) (hr : 0 < r) :
+    IsLeast {y | 1 / 2 ≤ (expMeasure r).real (Set.Iic y)} (Real.log 2 / r) := by
+  cas
+
+/-! ## Minima of quadratic functions
+
+The routes `extremum` and `quadratic` complete squares and prove identities by `ring1`. -/
+
+example (x y s : ℝ) (h : x + y = s) :
+    s ^ 2 / 2 ≤ x ^ 2 + y ^ 2 ∧ (x ^ 2 + y ^ 2 = s ^ 2 / 2 ↔ x = s / 2 ∧ y = s / 2) := by
+  cas
+
+example (a b c : ℝ) : a * b + b * c + a * c ≤ a ^ 2 + b ^ 2 + c ^ 2 := by cas
+
+/-! ## Dimensional analysis
+
+The route `dimensionless` evaluates a certificate of rational matrices. -/
+
+example (t : ℝ → ℝ → ℝ)
+    (h : ∀ L T : ℝ, 0 < L → 0 < T → ∀ ℓ g : ℝ, 0 < ℓ → 0 < g →
+      t (L * ℓ) (L / T ^ 2 * g) = T * t ℓ g) :
+    ∃ c : ℝ, ∀ ℓ g : ℝ, 0 < ℓ → 0 < g → t ℓ g = c * √(ℓ / g) := by
+  cas
+
 /-! ## Commands -/
 
 /--
@@ -356,3 +429,312 @@ Output (certified simple root): x = 0.6948196907, y = 0.7681691567, each ± 10^-
 -/
 #guard_msgs (substring := true) in
 #cas [findRoot x in [0, 1], y in [0, 1]] (cos x = y ∧ sin y = x)
+
+/-! ## Definite sums
+
+The route of `definiteSum` searches in compiled code and evaluates its certificates in the kernel.
+The values are natural numbers, with a sum over an antidiagonal, and real numbers, with a parameter
+and a condition on it. -/
+
+example (n : ℕ) : ∑ k ∈ Finset.range (n + 1), n.choose k ^ 2 = (2 * n).choose n := by
+  cas
+
+example (m n r : ℕ) :
+    (m + n).choose r = ∑ p ∈ Finset.antidiagonal r, m.choose p.1 * n.choose p.2 := by
+  cas
+
+example (n : ℕ) (x : ℝ) (hx : x ≠ 1) :
+    ∑ k ∈ Finset.range n, x ^ k = (x ^ n - 1) / (x - 1) := by
+  cas
+
+/--
+cas definiteSum route: the hypotheses do not give
+-/
+#guard_msgs (error, substring := true) in
+example (n : ℕ) (x : ℝ) : ∑ k ∈ Finset.range n, x ^ k = (x ^ n - 1) / (x - 1) := by
+  cas
+
+/-- Output (closed form): choose(2*n, n) -/
+#guard_msgs (whitespace := lax, substring := true) in
+#cas [sum k 0 n] (binomial n k ^ 2)
+
+/-! ## Digits of series
+
+The route of `series` searches in compiled code and evaluates its certificates in the kernel, also
+for the refutation of a false bound. -/
+
+example : |∑' k : ℕ, (1 : ℝ) / (k + 1) ^ 3 - 1.2020569| < 1e-7 := by
+  cas
+
+example : HasSum (fun k : ℕ ↦ (k : ℝ) ^ 2 / 3 ^ k) (3 / 2) := by
+  cas
+
+/--
+this goal is false: cas proved
+-/
+#guard_msgs (error, substring := true) in
+example : ∑' k : ℕ, (1 : ℝ) / k.factorial < 2.7 := by
+  cas
+
+/-- Output (first 10 significant digits, truncated): 1.202056903 -/
+#guard_msgs (whitespace := lax, substring := true) in
+#cas [nsum k 1 ∞] (1/k^3)
+
+/-! ## Generating functions
+
+The route of `generatingFunction` finds the function in compiled code and proves it by the
+recurrence of the sequence, also for a sequence with a recurrence among the hypotheses. -/
+
+example (r : ℝ) (h : |r| < 1) : ∑' n : ℕ, (n : ℝ) * r ^ n = r / (1 - r) ^ 2 := by
+  cas
+
+example (a : ℕ → ℝ) (h : ∀ n, a (n + 2) = a (n + 1) + a n) (h₀ : a 0 = 0) (h₁ : a 1 = 1) :
+    ∑' n, a n / 2 ^ n = 2 := by
+  cas
+
+/-- Output (generating function): 1/sqrt(1 - 4*x) -/
+#guard_msgs (whitespace := lax, substring := true) in
+#cas [generatingFunction x n] (binomial (2*n) n)
+
+/-- Output (sequence): 2 - 2/2^n -/
+#guard_msgs (whitespace := lax, substring := true) in
+#cas [inverseZTransform z n] (z/((z-1)*(z-1/2)))
+
+/-! ## Quadratic functions under linear inequalities
+
+The commands keep the signs that they proved for a problem, and the route `extremum` solves the
+problem of the goal again. -/
+
+/-- Output (exact minimum): min = 5/9 at x = 2/3, y = 1/3 -/
+#guard_msgs (whitespace := lax, substring := true) in
+#cas [minimize x y, x + y ≥ 1, x ≥ 2/3] (x^2 + y^2)
+
+/-- Output (exact minimum): min = (2*a - l)*l/2 at x = a - l if l ≤ a; min = a^2/2 at x = 0 if a < l -/
+#guard_msgs (whitespace := lax, substring := true) in
+#cas [minimize x, x ≥ 0] ((x - a)^2/2 + l*x)
+
+example (x y : ℝ) (hx : 0 ≤ x) (hy : 0 ≤ y) (h : x + y ≤ 1) :
+    x ^ 2 + y ^ 2 ≤ 1 ∧ (x ^ 2 + y ^ 2 = 1 ↔ x = 0 ∧ y = 1 ∨ x = 1 ∧ y = 0) := by
+  cas
+
+/--
+this goal is false: cas proved
+-/
+#guard_msgs (error, substring := true) in
+example (x y : ℝ) (hx : 0 ≤ x) (hy : 0 ≤ y) (h : x + y ≤ 1) : x * y ≤ 1 / 5 := by
+  cas
+
+/-! ## Fourier series
+
+The solver computes the coefficients with a natural number in the context, and the routes
+`fourierSeries` and `integral` solve the problem of the goal again. -/
+
+/-- Output (Fourier series): pi^2/3 + ∑ (n ≥ 1) 4*(-1)^n/n^2*cos(n*x) -/
+#guard_msgs (whitespace := lax, substring := true) in
+#cas [fourierSeries x n in [-pi, pi]] x^2
+
+/-- Value at x = -pi, 0, pi: 0 -/
+#guard_msgs (whitespace := lax, substring := true) in
+#cas [fourierSeries x n in [-pi, pi]] (if x < 0 then -1 else 1)
+
+/-- fourierCosSeries: the interval needs 0 < -1: the formula needs 0 < -1, which is false here -/
+#guard_msgs (error, substring := true) in
+#cas [fourierCosSeries x n in [0, -1]] x
+
+example (x : ℝ) (hx : x ∈ Set.Icc 0 Real.pi) :
+    Filter.Tendsto (fun N : ℕ ↦ Real.pi / 2 + ∑ n ∈ Finset.Icc 1 N,
+      2 * ((-1 : ℝ) ^ n - 1) / (n ^ 2 * Real.pi) * Real.cos (n * x)) Filter.atTop (nhds x) := by
+  cas
+
+example (n : ℕ) (hn : 0 < n) :
+    ∫ x in (0 : ℝ)..Real.pi, |x - 1| * Real.cos (n * x) =
+      ((-1) ^ n + 1 - 2 * Real.cos n) / n ^ 2 := by
+  cas
+
+/-! ## Markov chains
+
+The solver proves the signs of the entries and of the denominators, and decides the patterns of the
+powers. The route `markovChain` solves the chain of the goal again. -/
+
+/-- Output (stationary distribution): ![b/(a + b), a/(a + b)] -/
+#guard_msgs (whitespace := lax, substring := true) in
+#cas [stationary] !![1 - a, a; b, 1 - b]
+
+/-- Output (stationary distribution): ![b/(a + b), a/(a + b)] -/
+#guard_msgs (whitespace := lax, substring := true) in
+#cas [stationary] !![-a, a; b, -b]
+
+/-- Output (expected number of steps, for each first state): ![10, 8, 6, 0] -/
+#guard_msgs (whitespace := lax, substring := true) in
+#cas [hittingTime {3}] !![1/2, 1/2, 0, 0; 0, 1/2, 1/2, 0; 1/2, 0, 0, 1/2; 0, 0, 0, 1]
+
+/-- hittingProbability: the entry -(1/2) in the row 0 is negative, and it should be a probability -/
+#guard_msgs (error, whitespace := lax, substring := true) in
+#cas [hittingProbability {1}] !![3/2, -1/2; 1, 0]
+
+open Matrix in
+example (a b : ℝ) (ha : 0 < a) (hb : 0 < b) (q : Fin 2 → ℝ) (h : q ᵥ* !![-a, a; b, -b] = 0)
+    (sum : ∑ i, q i = 1) : q = ![b / (a + b), a / (a + b)] := by
+  cas
+
+open MeasureTheory CAS.Probability.Markov in
+example {Ω : Type*} [MeasurableSpace Ω] {μ : Measure Ω} [IsProbabilityMeasure μ] {X : ℕ → Ω → Fin 3}
+    (h : IsMarkovChain !![1, 0, 0; 1 / 3, 1 / 3, 1 / 3; 0, 0, 1] X μ)
+    (h0 : ∀ᵐ ω ∂μ, X 0 ω = 1) : μ.real {ω | ∃ n, X n ω = 2} = 1 / 2 := by
+  cas
+
+open MeasureTheory CAS.Probability.Markov Filter Topology in
+/-- The states are the coordinates of a path, and only one of the hypotheses is about the first. -/
+example {μ : Measure (ℕ → Fin 3)} [IsProbabilityMeasure μ] {f : Fin 3 → ℝ} (_ : ∀ i, f i = 0)
+    (h : IsMarkovChain !![1 / 2, 1 / 6, 1 / 3; 0, 1, 0; 0, 0, 1] (fun n x ↦ x n) μ)
+    (h0 : ∀ᵐ x ∂μ, x 0 = 0) : Tendsto (fun n ↦ μ.real {x | x n = 1}) atTop (𝓝 (1 / 3)) ∧
+      μ.real {x | ∃ n, x n = 1} = 1 / 3 := by
+  constructor <;> cas
+
+/-! ## Equilibria and fixed points
+
+The search splits products and quadratic equations with parameters, and the Routh table of the
+characteristic polynomial decides the stability of each point. The route `equilibria` proves the
+statements about one point, and `parameterSystem` the solutions of the system. -/
+
+/--
+Output (equilibria): -sqrt(m) if 0 ≤ m; sqrt(m) if 0 ≤ m
+Stability of -sqrt(m) for 0 < m: unstable
+Stability of sqrt(m) for 0 < m: stable
+-/
+#guard_msgs (whitespace := lax, substring := true) in
+#cas [equilibria x] (x' = m - x^2)
+
+/--
+Output (equilibrium): (a, b/a)
+Stability of (a, b/a): stable when b < a^2 + 1, unstable when a^2 + 1 < b
+-/
+#guard_msgs (whitespace := lax, substring := true) in
+#cas [equilibria x y, 0 < a, 0 < b] (x' = a - (b + 1)*x + x^2*y ∧ y' = b*x - x^2*y)
+
+/-- Stability of 1: stable when 0 < r ∧ r < 2, unstable when 2 < r ∨ r < 0 -/
+#guard_msgs (whitespace := lax, substring := true) in
+#cas [fixedPoints x, x = 1] (x' = x*exp (r*(1 - x)))
+
+/-- equilibria: there is no equation for y' -/
+#guard_msgs (error, whitespace := lax, substring := true) in
+#cas [equilibria x y] (x' = y)
+
+/-- fixedPoints: the point does not solve the system: 1/2 is not 1 for the given assumptions -/
+#guard_msgs (error, whitespace := lax, substring := true) in
+#cas [fixedPoints x, x = 1] (x' = x/2)
+
+open CAS.Dynamics in
+example (d : ℝ) (hd : 0 < d) :
+    StableEquilibrium (fun v : Fin 2 → ℝ ↦ ![v 1, -Real.sin (v 0) - d * v 1]) ![0, 0] ∧
+      ¬ StableEquilibrium (fun v : Fin 2 → ℝ ↦ ![v 1, -Real.sin (v 0) - d * v 1])
+        ![Real.pi, 0] := by
+  constructor <;> cas
+
+example (r x : ℝ) (hr : 0 < r) : r * x * (1 - x) = x ↔ x = 1 - 1 / r ∨ x = 0 := by
+  cas
+
+/-! ## A parameter with the name `h`
+
+The assumptions about the parameters are local hypotheses, whose names are different from every name
+in the input. -/
+
+/-- Output (equilibrium): h -/
+#guard_msgs (whitespace := lax, substring := true) in
+#cas [equilibria x, 0 < h] (x' = h - x)
+
+/-- Output (stationary distribution): ![1/(2*h + 1), 2*h/(2*h + 1)] -/
+#guard_msgs (whitespace := lax, substring := true) in
+#cas [stationary, 0 < h, h < 1] !![1 - h, h; 1/2, 1/2]
+
+/-- Conditions: 0 < h -/
+#guard_msgs (whitespace := lax, substring := true) in
+#cas [minimize x y, x + y = h, 0 < h] h*x^2 + y^2 - x
+
+/-! ## One case for each further mode of the same kinds
+
+The same questions as in the reference of the modes. -/
+
+/-- Output (equivalent to Re s < 0 for every root): 0 < K ∧ K < 6 -/
+#guard_msgs (whitespace := lax, substring := true) in
+#cas [stable s] (s^3 + 2*s^2 + 3*s + K = 0)
+
+/-- Output (equivalent to |z| < 1 for every root): b < 1 ∧ a < b + 1 ∧ 0 < a + b + 1 -/
+#guard_msgs (whitespace := lax, substring := true) in
+#cas [schurStable z] (z^2 + a*z + b = 0)
+
+/-- Output (Z-transform): z*r/(z - r)^2 -/
+#guard_msgs (whitespace := lax, substring := true) in
+#cas [zTransform n z] (n * r^n)
+
+/-- Output (coefficient): 3*3^n - 2*2^n -/
+#guard_msgs (whitespace := lax, substring := true) in
+#cas [seriesCoefficient x n] (1/((1-2*x)*(1-3*x)))
+
+/-- Output (generators of all polynomial relations): x^3 - y^2 = 0 -/
+#guard_msgs (whitespace := lax, substring := true) in
+#cas [eliminate t] (x = t^2 ∧ y = t^3)
+
+/-- Output (polynomial in the given functions): x^2 + y^2 = a^2 - 2*b -/
+#guard_msgs (whitespace := lax, substring := true) in
+#cas [express a = x + y, b = x*y] (x^2 + y^2)
+
+/-- Output (Gröbner basis of the same ideal (checked)): 2*x + y^3 - 5*y, y^4 - 5*y^2 + 4 -/
+#guard_msgs (whitespace := lax, substring := true) in
+#cas [groebner x, y] [x^2 + y^2 - 5, x*y - 2]
+
+/-- Output (not in the ideal (checked)): the remainder modulo the Gröbner basis x^2, y is x -/
+#guard_msgs (whitespace := lax, substring := true) in
+#cas [member x, y] x [x^2, y]
+
+/-- Output (expectation): m^4 + 6*v*m^2 + 3*v^2 -/
+#guard_msgs (whitespace := lax, substring := true) in
+#cas [expectation X ~ Normal m v] X^4
+
+/-- Output (variance): n*p*(1 - p) -/
+#guard_msgs (whitespace := lax, substring := true) in
+#cas [variance X ~ Binomial n p] X
+
+/-- Output (covariance): 1/12 -/
+#guard_msgs (whitespace := lax, substring := true) in
+#cas [covariance X ~ Uniform 0 1] (X, X^2)
+
+/-- Digits: 0.02844396682 -/
+#guard_msgs (whitespace := lax, substring := true) in
+#cas [probability N ~ Binomial 100 (1/2)] N ≥ 60
+
+/-- Output (quantile): 1/2 -/
+#guard_msgs (whitespace := lax, substring := true) in
+#cas [quantile X ~ Beta 2 2] 1/2
+
+/-- Output (quantile): 0.3857275681 -/
+#guard_msgs (whitespace := lax, substring := true) in
+#cas [quantile X ~ Beta 2 3] 1/2
+
+/-- Output (least squares): a = 7/6, b = 3/2 -/
+#guard_msgs (whitespace := lax, substring := true) in
+#cas [fit a b, (x, y) ∈ [(0, 1), (1, 3), (2, 4)]] (y ≈ a + b*x)
+
+/-- Output (least squares): x = ![(p + 2*q - 5*x 1)/5, x 1] -/
+#guard_msgs (whitespace := lax, substring := true) in
+#cas [leastSquares] (!![1, 1; 2, 2], ![p, q])
+
+/-- Output (exact maximum): max = 34 at x = 6, y = 4 -/
+#guard_msgs (whitespace := lax, substring := true) in
+#cas [maximize x y, x + 2*y ≤ 14, 3*x - y ≥ 0, x - y ≤ 2, x ≥ 0, y ≥ 0] (3*x + 4*y)
+
+/-- Output (sine series): ∑ (n ≥ 2) 2*n*((-1)^n + 1)/((n - 1)*(n + 1)*pi)*sin(n*x) -/
+#guard_msgs (whitespace := lax, substring := true) in
+#cas [fourierSinSeries x n in [0, pi]] cos x
+
+/-- Output (up to a constant): t = c*sqrt(ℓ/g) -/
+#guard_msgs (whitespace := lax, substring := true) in
+#cas [dimensionless ℓ : L, g : L/T^2, m : M] (t : T)
+
+/-! ## Proofs with a metavariable -/
+
+/-- info: false -/
+#guard_msgs in
+run_meta do
+  let n ← mkFreshExprMVar (mkConst ``Nat)
+  logInfo m!"{(← CAS.Command.Stability.prove? (← mkEq n n) (← `(tactic| rfl))).isSome}"

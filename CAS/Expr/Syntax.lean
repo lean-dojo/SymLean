@@ -406,6 +406,11 @@ theorem eval_eq_eval_update_of_not_containsVar {ι : Type*} [DecidableEq ι]
     expr.eval (Function.update ρ v t) = expr.eval ρ := by
   induction expr <;> simp_all [containsVar, eval]
 
+/-- An expression without variables has the same value everywhere. -/
+theorem eval_eq_of_forall_containsVar_eq_false {ι : Type*} [DecidableEq ι] (expr : Expr ι)
+    (h : ∀ v, containsVar v expr = false) (ρ σ : ι → ℝ) : expr.eval ρ = expr.eval σ := by
+  induction expr <;> simp_all [containsVar, eval]
+
 end Expr
 
 end CAS.Verified

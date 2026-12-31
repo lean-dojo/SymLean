@@ -16,10 +16,10 @@ under `CAS/`. It prints six counts and their lists, one item per line:
 * `UNUSED`: library declarations that no declaration of SymLean uses (examples included) and that
   nothing else is known to use: not an instance, a `simp` or `csimp` lemma; not registered in a
   table that Lean or SymLean reads (an elaborator, a macro, an unexpander, the target of
-  `implemented_by`, a route or a goal predicate of `@[cas_route]`); not a declaration that
-  `scripts/dups.targets` lists by name with its reason; not a declaration that a downstream
-  project references or cites (`scripts/downstream.names`); and, by `scripts/dups_check.py`, not
-  named in a source file of SymLean outside its own declaration;
+  `implemented_by`, a route or a goal predicate of `@[cas_route]`, a law of `@[cas_law]`); not a
+  declaration that `scripts/dups.targets` lists by name with its reason; not a declaration that a
+  downstream project references or cites (`scripts/downstream.names`); and, by
+  `scripts/dups_check.py`, not named in a source file of SymLean outside its own declaration;
 * `EQUIV`: library theorems `∀ xs, c₁ xs = c₂ xs` or `↔` between two definitions, at least one of
   them in the library, applied to exactly the bound variables;
 * `MISSING`: names of `scripts/downstream.names` that are no longer constants: a deletion or a
@@ -124,7 +124,7 @@ def stripForall : Expr → Nat → Expr × Nat
   if downstream.isEmpty then throwError "scripts/downstream.names lists no declaration"
   let missing := (downstream.filter fun n ↦ !env.contains n).map toString |>.qsort (· < ·)
   -- The declarations that a table names: Lean's elaborators, macros and unexpanders, and the
-  -- routes and goal predicates of `@[cas_route]`.
+  -- routes and goal predicates of `@[cas_route]`, and the laws of `@[cas_law]`.
   let mut registered : NameSet := downstream.foldl (·.insert ·) {}
   for names in [(Elab.Term.termElabAttribute.ext.getState env).declNames,
       (Elab.Command.commandElabAttribute.ext.getState env).declNames,
@@ -136,6 +136,7 @@ def stripForall : Expr → Nat → Expr × Nat
   for registration in CAS.Tactic.RouteRegistry.registrations env do
     registered := registered.insert registration.declaration
     if let some goal := registration.goal? then registered := registered.insert goal
+  registered := (CAS.Tactic.LawRegistry.registry.getState env).foldl (·.insert ·) registered
   let simpLemmas := (simpExtension.getState env).lemmaNames
   let mut defs : Std.HashMap (Expr × Expr) (Array Name) := {}
   let mut thms : Std.HashMap Expr (Array Name) := {}

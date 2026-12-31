@@ -7,6 +7,7 @@ Authors: SymLean Team
 module -- shake: keep-all
 
 public import CAS.CEGA
+public import CAS.Calculus.AsymptoticStability
 public import CAS.Command.Algebra.Apart
 public import CAS.Command.Algebra.Collect
 public import CAS.Command.Algebra.PolynomialAlgebra
@@ -16,50 +17,81 @@ public import CAS.Command.Calls
 public import CAS.Command.CEGA
 public import CAS.Command.ComplexRoots
 public import CAS.Command.Constant
+public import CAS.Command.DefiniteSum
+public import CAS.Command.DefiniteSumGoals
 public import CAS.Command.Differential
 public import CAS.Command.Digits
 public import CAS.Command.DSolve
 public import CAS.Command.DSolveOrder
 public import CAS.Command.DSolveParam
 public import CAS.Command.DSolveRoot
+public import CAS.Command.Dimensionless
+public import CAS.Command.DimensionlessGoals
+public import CAS.Command.Eliminate
+public import CAS.Command.EliminateGoals
+public import CAS.Command.Equilibria
+public import CAS.Command.EquilibriaGoals
+public import CAS.Command.Expectation
+public import CAS.Command.ExpectationGoals
+public import CAS.Command.Express
 public import CAS.Command.FindRoot
 public import CAS.Command.FindRootSystem
+public import CAS.Command.Fit
 public import CAS.Command.FullSimplify
 public import CAS.Command.InfiniteSum
 public import CAS.Command.Gamma
+public import CAS.Command.GeneratingFunction
+public import CAS.Command.GeneratingFunctionGoals
 public import CAS.Command.Goals
 public import CAS.Command.FourierProduct
+public import CAS.Command.FourierSeries
+public import CAS.Command.FourierSeriesGoals
 public import CAS.Command.FourierTransform
 public import CAS.Command.Ideal
 public import CAS.Command.Integration
 public import CAS.Command.IntervalExtrema
 public import CAS.Command.Laplace
 public import CAS.Command.Laurent
+public import CAS.Command.LeastSquares
 public import CAS.Command.LinearAlgebra.Eigen
 public import CAS.Command.LinearAlgebra.Operations
 public import CAS.Command.Limits
+public import CAS.Command.MarkovChain
+public import CAS.Command.MarkovGoals
 public import CAS.Command.Matrix
 public import CAS.Command.Minimize
 public import CAS.Command.NIntegrate
 public import CAS.Command.NIntegrateSingular
+public import CAS.Command.NSum
+public import CAS.Command.NSumGoals
 public import CAS.Command.NumberTheory.Functions
 public import CAS.Command.OrthogonalPolynomials
 public import CAS.Command.ParamEquations
 public import CAS.Command.ParamSystems
+public import CAS.Command.PiecewiseIntegralGoals
 public import CAS.Command.PolySystems
+public import CAS.Command.Probability
+public import CAS.Command.ProbabilityGoals
 public import CAS.Command.Product
+public import CAS.Command.QuadraticGoals
+public import CAS.Command.Quantile
+public import CAS.Command.QuantileGoals
 public import CAS.Command.RSolve
 public import CAS.Command.RSolveGoals
 public import CAS.Command.Reduce
 public import CAS.Command.Roots
 public import CAS.Command.RootSplit
 public import CAS.Command.Series
+public import CAS.Command.SeriesCoefficient
 public import CAS.Command.Simplification
 public import CAS.Command.Solving
 public import CAS.Command.SpecialFunctions
+public import CAS.Command.Stability
+public import CAS.Command.StabilityGoals
 public import CAS.Command.Sum
 public import CAS.Command.SumGosper
 public import CAS.Command.Systems
+public import CAS.Command.ZTransform
 public import CAS.Command.Zeta
 public import CAS.Command.Erf
 public import CAS.Command.GaussianIntegral
@@ -133,6 +165,9 @@ determines the input syntax:
 #cas [fourier x n] (x^2)
 #cas [fourier x n] (x * sin x)
 #cas [fourierSin x n pi] (x * (pi - x))
+#cas [stable s] (s^3 + 2*s^2 + 3*s + K = 0)
+#cas [schurStable z] (z^2 = a*z + b)
+#cas [stable] (!![0, 1; -k, -b])
 #cas [positiveDefinite] !![2, 1; 1, 2]
 #cas [eigenvalueBounds] !![2, 1; 1, 2]
 ```

@@ -69,6 +69,7 @@ structure ReportSummary where
   furtherResults : Array (String × String) := #[]
   /-- Optional side conditions under which the reported theorem applies. -/
   conditions? : Option String := none
+deriving Inhabited
 
 /--
 A collapsible node in the detailed symbolic computation tree. Its plain children are lines, each on

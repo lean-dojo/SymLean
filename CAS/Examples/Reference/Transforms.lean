@@ -12,7 +12,7 @@ public import CAS
 # Integral transforms
 
 The compiled examples of the docstrings of the Transforms family: Laplace transforms and their
-inverses, Fourier coefficients on `[-π, π]`, sine and cosine series on `[0, L]`, and Fourier
+inverses, Fourier series and their coefficients, sine and cosine series on `[0, L]`, and Fourier
 transforms of Gaussians. Each section pins the report lines that a docstring shows and proves its
 theorem, and checks the axioms of that proof.
 -/
@@ -293,5 +293,136 @@ fourierTransform: expected c * exp (-α x ^ 2 + β x + γ) with rational c, α, 
 -/
 #guard_msgs (whitespace := lax, substring := true) in
 #cas [fourierTransform x ξ] (exp (x ^ 2))
+
+/-! ## fourierSeries -/
+
+/--
+Output (Fourier series): pi^2/3 + ∑ (n ≥ 1) 4*(-1)^n/n^2*cos(n*x)
+Equal to f: -pi ≤ x ≤ pi
+Sum of squares: ∑ (n ≥ 1) 16/n^4 = 8*pi^4/45
+-/
+#guard_msgs (whitespace := lax, substring := true) in
+#cas [fourierSeries x n in [-pi, pi]] x^2
+
+/--
+Output (Fourier series): ∑ (n ≥ 1) 2*(1 - (-1)^n)/(n*pi)*sin(n*x)
+Equal to f: -pi < x < pi, x ≠ 0
+Value at x = -pi, 0, pi: 0
+Sum of squares: ∑ (n ≥ 1) 8*(1 - (-1)^n)/(n^2*pi^2) = 2
+-/
+#guard_msgs (whitespace := lax, substring := true) in
+#cas [fourierSeries x n in [-pi, pi]] (if x < 0 then -1 else 1)
+
+/--
+Output (Fourier series): A*d/T + ∑ (k ≥ 1) 2*A*sin(k*pi*d/T)/(k*pi)*cos(2*k*pi*t/T)
+Equal to f: -(T/2) ≤ t ≤ T/2, t ≠ -(d/2), t ≠ d/2
+Value at t = -(d/2), d/2: A/2
+Sum of squares: ∑ (k ≥ 1) 4*A^2*sin(k*pi*d/T)^2/(k^2*pi^2) = 2*(T - d)*A^2*d/T^2
+Conditions: 0 < d, d < T
+-/
+#guard_msgs (whitespace := lax, substring := true) in
+#cas [fourierSeries t k in [-T/2, T/2], 0 < d, d < T] (if |t| < d/2 then A else 0)
+
+/-- The series of `x` on `[-π, π]`. -/
+theorem fourierSeries_id (x : ℝ) (hx : x ∈ Set.Ioo (-Real.pi) Real.pi) :
+    Filter.Tendsto (fun N : ℕ ↦ ∑ n ∈ Finset.Icc 1 N, 2 * (-1 : ℝ) ^ (n + 1) / n * Real.sin (n * x))
+      Filter.atTop (nhds x) := by
+  cas
+
+/--
+info: 'CAS.Examples.Reference.Transforms.fourierSeries_id' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+-/
+#guard_msgs (whitespace := lax) in
+#print axioms fourierSeries_id
+
+/--
+fourierSeries: no antiderivative of
+-/
+#guard_msgs (whitespace := lax, substring := true) in
+#cas [fourierSeries x n in [0, 1]] (1/x)
+
+/--
+fourierSeries: the interval needs 1 < 0: the formula needs 1 < 0, which is false here
+-/
+#guard_msgs (whitespace := lax, substring := true) in
+#cas [fourierSeries x n in [1, 0]] x
+
+/-! ## fourierCosSeries -/
+
+/--
+Output (cosine series): L/2 + ∑ (n ≥ 1) 2*L*((-1)^n - 1)/(n^2*pi^2)*cos(n*pi*x/L)
+Equal to f: 0 ≤ x ≤ L
+Sum of squares: ∑ (n ≥ 1) 8*L^2*(1 - (-1)^n)/(n^4*pi^4) = L^2/6
+Conditions: 0 < L
+-/
+#guard_msgs (whitespace := lax, substring := true) in
+#cas [fourierCosSeries x n in [0, L]] x
+
+/--
+Output (cosine series): 2/pi + ∑ (n ≥ 2) 2*((-1)^n + 1)/((1 - n)*(n + 1)*pi)*cos(n*x)
+Equal to f: 0 ≤ x ≤ pi
+-/
+#guard_msgs (whitespace := lax, substring := true) in
+#cas [fourierCosSeries x n in [0, pi]] sin x
+
+/-- The cosine series of `x` on `[0, π]`. -/
+theorem fourierCosSeries_id (x : ℝ) (hx : x ∈ Set.Icc 0 Real.pi) :
+    Filter.Tendsto (fun N : ℕ ↦ Real.pi / 2 + ∑ n ∈ Finset.Icc 1 N,
+      2 * ((-1 : ℝ) ^ n - 1) / (n ^ 2 * Real.pi) * Real.cos (n * x)) Filter.atTop (nhds x) := by
+  cas
+
+/--
+info: 'CAS.Examples.Reference.Transforms.fourierCosSeries_id' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+-/
+#guard_msgs (whitespace := lax) in
+#print axioms fourierCosSeries_id
+
+/--
+fourierCosSeries: the interval starts at 0, as in [0, L]
+-/
+#guard_msgs (whitespace := lax, substring := true) in
+#cas [fourierCosSeries x n in [1, 2]] x
+
+/-! ## fourierSinSeries -/
+
+/--
+Output (sine series): ∑ (n ≥ 1) 4*L^2*(1 - (-1)^n)/(n^3*pi^3)*sin(n*pi*x/L)
+Equal to f: 0 ≤ x ≤ L
+Sum of squares: ∑ (n ≥ 1) 32*L^4*(1 - (-1)^n)/(n^6*pi^6) = L^4/15
+Conditions: 0 < L
+-/
+#guard_msgs (whitespace := lax, substring := true) in
+#cas [fourierSinSeries x n in [0, L]] (x*(L - x))
+
+/--
+Output (sine series): ∑ (n ≥ 2) 2*n*((-1)^n + 1)/((n - 1)*(n + 1)*pi)*sin(n*x)
+Equal to f: 0 < x < pi
+Value at x = 0, pi: 0
+-/
+#guard_msgs (whitespace := lax, substring := true) in
+#cas [fourierSinSeries x n in [0, pi]] cos x
+
+/-- The coefficients of the sine series of `1`. -/
+theorem halfSinCoeff_one (L : ℝ) (hL : 0 < L) (n : ℕ) (hn : 0 < n) :
+    CAS.Fourier.halfSinCoeff (fun _ ↦ 1) L n = 2 * (1 - (-1) ^ n) / (n * Real.pi) := by
+  cas
+
+/--
+info: 'CAS.Examples.Reference.Transforms.halfSinCoeff_one' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+-/
+#guard_msgs (whitespace := lax) in
+#print axioms halfSinCoeff_one
+
+/--
+fourierSinSeries: the interval starts at 0, as in [0, L]
+-/
+#guard_msgs (whitespace := lax, substring := true) in
+#cas [fourierSinSeries x n in [1, 2]] x
 
 end CAS.Examples.Reference.Transforms

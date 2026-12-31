@@ -7,7 +7,7 @@ module
 
 public import CAS.Command.Common
 public import CAS.Command.Groebner
-public import CAS.Polynomial.Sparse.Groebner
+public import CAS.Command.IdealCertificate
 public import CAS.Tactic.RouteRegistry
 public import CAS.Tactic.Syntax
 public import Mathlib.Algebra.MvPolynomial.Funext
@@ -15,6 +15,7 @@ public import Mathlib.RingTheory.Ideal.Span
 public import Mathlib.Tactic.Ring.Basic
 public meta import CAS.Command.Common
 public meta import CAS.Command.Groebner
+public meta import CAS.Command.IdealCertificate
 public meta import CAS.Command.PolySystems
 public meta import CAS.Command.Report
 public meta import CAS.Command.Syntax
@@ -34,8 +35,8 @@ inputs for the lexicographic order `x > y` with SymLean's Buchberger algorithm a
 coefficient. It proves, in `MvPolynomial (Fin n) ℚ`, that the `gⱼ` span the ideal of the inputs
 and that they are a Gröbner basis for `MonomialOrder.lex`: the leading term of every nonzero
 element of the ideal is divisible by the leading term of one of them.
-`#cas [member x, y] f [g₁, ..., gₘ]` proves `f ∈ Ideal.span {g₁, ..., gₘ}`. The bare `cas`
-tactic proves equalities of spans and memberships in any commutative ring, and the Gröbner
+`#cas [member x, y] f [g₁, ..., gₘ]` proves `f ∈ Ideal.span {g₁, ..., gₘ}` or `f ∉ …`. The bare
+`cas` tactic proves equalities of spans and memberships in any commutative ring, and the Gröbner
 property for `MonomialOrder.lex` of a set literal in `MvPolynomial (Fin n) ℚ`; it refuses the
 property for another monomial order before any division.
 
@@ -44,6 +45,7 @@ property for another monomial order before any division.
 * `CAS.Command.Ideal.spanEquality`: the proof that the basis of a Buchberger run spans the ideal
   of its inputs.
 * `CAS.Command.Ideal.groebnerProperty`: the proof of the Gröbner property of a basis.
+* `CAS.Command.Ideal.notMemberOfIdeal`: the proof that a polynomial is not in an ideal.
 * `CAS.Command.Ideal.idealRoute`: the route of `cas` for ideal goals.
 
 ## Implementation notes
@@ -52,18 +54,21 @@ The search, Buchberger's algorithm in `CAS/Command/Groebner.lean`, records how e
 of the derivation arises from earlier ones. Each step becomes one identity
 `(D + 1) * a = ∑ cᵢ tᵢ` between ring elements, where every `tᵢ` is already known to lie in the
 ideal; `ring1` proves the identity and closure of the ideal under sums and multiples gives `a`.
-A factor `D + 1` other than one is cancelled only in a ℚ-algebra.
+A factor `D + 1` other than one is cancelled only in a ℚ-algebra. This proves memberships and
+equalities of spans in any commutative ring.
 
-For the Gröbner property we divide the S-polynomial of every pair of basis elements by the basis
-in meta code and record the quotients. The kernel checks on sparse polynomials that each
-S-polynomial is the combination of the basis with these quotients and that every term of a
-quotient times the leading monomial of its divisor lies below the least common multiple of the
-two leading monomials (`CAS.Polynomial.Sparse.groebnerCertified`); Buchberger's criterion
-(`CAS.Polynomial.Buchberger.exists_leadingTerm_dvd_of_sPolynomial`) turns the certificate into the
-property. The checker and `CAS.Polynomial.Sparse.isGroebner_of_groebnerCertified`, which applies
-the criterion to it, are in `CAS/Polynomial/Sparse/Groebner.lean`; the criterion itself is
-proved in `CAS/Polynomial/Buchberger.lean`. A nonzero remainder of `f` modulo the computed basis
-is reported as a hint and never as a proof that `f` is not in the ideal.
+In `MvPolynomial (Fin n) ℚ` the theorems of `#cas [groebner]` come from certificates
+(`CAS.Polynomial.IntegerPoint.Certificate`, found by `CAS.Command.IdealCertificate`). One has the
+derivation of the basis, the divisions of the inputs by the basis and the standard representations
+of enough S-polynomials, all as identities between integer polynomials that the kernel checks at one
+integer point. The Gröbner property of polynomials that are given follows from the certificate of
+their ideal, when each leading monomial of its basis is divisible by one of theirs
+(`CAS.Polynomial.IntegerPoint.Certificate.exists_leadingTerm_dvd`).
+
+A nonzero remainder of `f` in the division by the basis proves in the same ring that `f` is not in
+the ideal, since no leading monomial of the basis divides a term of it
+(`CAS.Polynomial.IntegerPoint.Certificate.written_notMem_span`). In another commutative ring the
+variables are elements that may satisfy further equations, and a remainder proves nothing.
 -/
 
 public section
@@ -109,6 +114,12 @@ iff. -/
 theorem span_le_of_subset {R : Type*} [Semiring R] {s : Set R} {J : Ideal R} (h : s ⊆ J) :
     Ideal.span s ≤ J := Ideal.span_le.mpr h
 
+/-- If a multiple of `f` and an element outside an ideal differ by an element of the ideal, then `f`
+is not in the ideal. -/
+theorem notMem_of_mul_sub_mem {R : Type*} [CommRing R] {I : Ideal R} {a f r : R}
+    (h : a * f - r ∈ I) (hr : r ∉ I) : f ∉ I := fun hf ↦
+  hr ((sub_sub_cancel (a * f) r) ▸ I.sub_mem (I.mul_mem_left a hf) h)
+
 end CAS.IdealCertificate
 
 end
@@ -120,6 +131,9 @@ namespace CAS.Command.Ideal
 open Lean Elab Command Meta Term
 open CAS.Command.InfoView
 open CAS.Command.Groebner
+open CAS.Command.IdealCertificate
+open CAS.Polynomial.IntegerPoint (Terms Certificate Certificate.given Certificate.isGivenGroebner
+  Certificate.isRemainder Scaled scaled_nil scaled_cons)
 
 /-- Whether `type` is a division ring, so that `a / k` for a numeral `k ≠ 0` is `a * k⁻¹`. -/
 def isDivisionRing (type : Lean.Expr) : MetaM Bool := do
@@ -230,20 +244,6 @@ def poly? {n : Nat} : Verified.Expr (Fin n) → Option Groebner.Poly
 
 /-- Whether a polynomial is the constant one. -/
 def isOne (p : Groebner.Poly) : Bool := constantOf? p == some 1
-
-/-- The least common multiple of the denominators of the coefficients. -/
-def denLcm (ps : List Groebner.Poly) : Nat :=
-  ps.foldl (fun acc p ↦ p.foldl (fun (acc : Nat) (_, c) ↦ Nat.lcm acc c.den) acc) 1
-
-/-- The positive rational `s` such that `s * p` has coprime integer coefficients. -/
-def primitiveScale (p : Groebner.Poly) : ℚ :=
-  let l := denLcm [p]
-  let g := p.foldl (fun (acc : Nat) (_, c) ↦ Nat.gcd acc (c * (l : ℚ)).num.natAbs) 0
-  if g == 0 then 1 else (l : ℚ) / g
-
-/-- The primitive scale, with the sign that makes the leading coefficient positive. -/
-def normalScale (p : Groebner.Poly) : ℚ :=
-  if (Groebner.lead p).2 < 0 then -primitiveScale p else primitiveScale p
 
 /-- `a ^ k` for a natural number `k`. -/
 def mkPowNat (a : Lean.Expr) (k : Nat) : MetaM Lean.Expr := do
@@ -469,8 +469,8 @@ def funextIdentity (g : MVarId) : TermElabM Unit := do
   let remaining ← Lean.Elab.Tactic.run g <| Lean.Elab.Tactic.evalTactic (← `(tactic|
     (apply MvPolynomial.funext; intro v
      simp only [MvPolynomial.eval_X, MvPolynomial.eval_C, map_add, map_sub, map_mul, map_neg,
-       map_pow, map_one, map_zero, map_ofNat, map_natCast]
-     ring1)))
+       map_pow, map_one, map_zero, map_ofNat, map_natCast, map_intCast, Int.cast_ofNat,
+       Int.cast_one] <;> ring1)))
   unless remaining.isEmpty do
     throwError "internal error: the identity was not proved"
 
@@ -599,69 +599,6 @@ def memberOfIdeal (ctx : Ctx) (I : Lean.Expr) (facts : Array Fact) (result : Gro
   let proof ← memberFrom ctx I input row
   return (proof, none)
 
-/-- The basis of a Buchberger run in decreasing order of leading monomials. -/
-def sortedBasis (result : Groebner.Result) : Array Nat :=
-  result.basis.toArray.insertionSort fun a b ↦
-    Groebner.monoCmp (Groebner.lead (result.poly a)).1 (Groebner.lead (result.poly b)).1 == .gt
-
-/-- The statement `Ideal.span {f₁, ..., fₘ} = Ideal.span {g₁, ..., gₖ}` for the inputs and the
-basis of a Buchberger run on them, each `gᵢ` scaled to coprime integer coefficients with a
-positive leading coefficient, and its proof. Also returns the scaled basis. -/
-def spanEquality (ctx : Ctx) (inputs : Array Input) (result : Groebner.Result) :
-    TermElabM (Array Groebner.Poly × Lean.Expr) := do
-  let n := ctx.vars.size
-  let (setF, fMembers) ← setLiteral ctx.ring (inputs.map (·.term))
-  let idealF ← mkAppM ``Ideal.span #[setF]
-  let mut facts : Array Fact := #[]
-  for h : i in [0:inputs.size] do
-    let fact ← inputFact ctx idealF inputs[i] fMembers[i]!
-    facts := facts.push fact
-  let basisNodes := sortedBasis result
-  let nodeFacts ← deriveFacts ctx idealF result facts (result.closure basisNodes.toList)
-  let scales := basisNodes.map fun k ↦ normalScale (result.poly k)
-  let gs := (basisNodes.zip scales).map fun (k, b) ↦ Groebner.scale b (result.poly k)
-  let mut gExprs : Array Lean.Expr := #[]
-  for g in gs do
-    let gExpr ← polyExpr ctx g
-    gExprs := gExprs.push gExpr
-  if gExprs.isEmpty then
-    let zero ← mkNumeral ctx.ring 0
-    gExprs := #[zero]
-  let (setG, gMembers) ← setLiteral ctx.ring gExprs
-  let idealG ← mkAppM ``Ideal.span #[setG]
-  let mut gInF : Array Lean.Expr := #[]
-  if basisNodes.isEmpty then
-    let zeroIn ← combine ctx idealF gExprs[0]! none #[] ringIdentity
-    gInF := #[zeroIn]
-  for h : i in [0:basisNodes.size] do
-    let k := basisNodes[i]
-    let some fact := nodeFacts.getD k none |
-      throwError "internal error: a basis element has no proof"
-    if gExprs[i]! == fact.term then
-      gInF := gInF.push fact.proof
-    else
-      let proof ← proveFrom ctx idealF gExprs[i]! scales[i]! (result.poly k)
-        #[(fact, Groebner.constant n 1)] ringIdentity
-      gInF := gInF.push proof
-  let mut gFacts : Array Fact := #[]
-  for h : i in [0:basisNodes.size] do
-    let proof ← mkAppM ``CAS.IdealCertificate.mem_span_of_mem #[gMembers[i]!]
-    gFacts := gFacts.push
-      { term := gExprs[i]!, base := result.poly basisNodes[i], scale := scales[i]!, proof }
-  let mut fInG : Array Lean.Expr := #[]
-  for input in inputs do
-    let some (remainder, quotients) := Groebner.reduce result.nodes result.basis input.poly |
-      throwError "internal error: the division by the basis did not finish"
-    unless remainder.isEmpty do
-      throwError "internal error: an input has a nonzero remainder modulo the basis"
-    let row := (basisNodes.zip gFacts).map fun (k, fact) ↦
-      (fact, ((quotients.find? (·.1 == k)).map (·.2)).getD [])
-    let proof ← memberFrom ctx idealG input row
-    fInG := fInG.push proof
-  let statement ← mkEq idealF idealG
-  let proof ← mkAppM ``le_antisymm #[← spanLe fInG, ← spanLe gInF]
-  return (gs, ← mkExpectedTypeHint proof statement)
-
 /-- The statement `Ideal.span {f₁, ..., fₘ} = Ideal.span {g₁, ..., gₖ}` and its proof from
 cofactors that a search proposes: `toBasis[k]` writes `gₖ` over the inputs and `fromBasis[i]`
 writes `fᵢ` over the basis. Zero elements of the basis are allowed, and the empty basis of the
@@ -697,138 +634,171 @@ def spanEqualityOfRows (ctx : Ctx) (inputs : Array Input) (gs : Array Groebner.P
   let proof ← mkAppM ``le_antisymm #[← spanLe fInG, ← spanLe gInF]
   mkExpectedTypeHint proof statement
 
-/-- The terms of a polynomial in `n` variables as a list of pairs of a coefficient and the list of
-the `n` exponents, the argument of `CAS.Polynomial.Sparse.ofTerms`. -/
-def rawTerms (n : Nat) (p : Groebner.Poly) : MetaM Lean.Expr := do
-  let natType := Lean.mkConst ``Nat
-  let listNat := mkApp (Lean.mkConst ``List [Level.zero]) natType
-  let ratType := Lean.mkConst ``Rat
-  let termType := mkApp2 (Lean.mkConst ``Prod [Level.zero, Level.zero]) ratType listNat
-  let terms ← p.mapM fun (m, c) ↦ do
-    let exponents := (List.range n).map fun i ↦ mkNatLit (m.getD i 0)
-    return mkApp4 (Lean.mkConst ``Prod.mk [Level.zero, Level.zero]) ratType listNat
-      (toExpr c) (← mkListLit natType exponents)
-  mkListLit termType terms
+/-! ## Certificates at an integer point -/
 
-/-- The type `MvPoly n` of sparse polynomials in `n` variables. -/
-def sparseType (n : Nat) : Lean.Expr :=
-  mkApp (Lean.mkConst ``CAS.Verified.Expr.Alg.MvPoly) (mkNatLit n)
+/-- An ideal certificate with the kernel checks and the variables of its polynomials. -/
+structure Certified where
+  /-- The certificate. -/
+  certificate : Certificate
+  /-- The certificate as a term. -/
+  term : Lean.Expr
+  /-- The proof that its polynomials are in `n` variables and fit the integer point. -/
+  valid : Lean.Expr
+  /-- The proof that its inputs and its basis generate the same ideal. -/
+  spans : Lean.Expr
 
-/-- The sparse polynomial `CAS.Polynomial.Sparse.ofTerms` of a polynomial in `n` variables. -/
-def sparseTerm (n : Nat) (p : Groebner.Poly) : MetaM Lean.Expr := do
-  return mkApp2 (Lean.mkConst ``CAS.Polynomial.Sparse.ofTerms) (mkNatLit n) (← rawTerms n p)
+/-- The kernel's proof of `check = true`. -/
+def certifyCheck (mode : String) (check : Lean.Expr) : MetaM Lean.Expr := do
+  CAS.Tactic.KernelReadBack.decideByKernel mode (← mkEq check (Lean.mkConst ``Bool.true))
 
-/-- The quotients of a division of the S-polynomial of `gs[i]` and `gs[j]` by `gs`, one for each
-element of `gs`. The error is the nonzero remainder, or `none` when the division ran out of
-steps. -/
-def pairQuotients (gs : Array Groebner.Poly) (i j : Nat) :
-    Except (Option Groebner.Poly) (Array Groebner.Poly) := do
-  let nodes : Array Groebner.Node := gs.map fun g ↦ { poly := g, combo := [], input := true }
-  let (mi, ci) := Groebner.lead gs[i]!
-  let (mj, cj) := Groebner.lead gs[j]!
-  let s := Groebner.sub (Groebner.mulTerm (Groebner.monoDiv mj mi) cj gs[i]!)
-    (Groebner.mulTerm (Groebner.monoDiv mi mj) ci gs[j]!)
-  let some (r, quotients) := Groebner.reduce nodes (List.range gs.size) s | throw none
-  unless r.isEmpty do throw (some r)
-  return (Array.range gs.size).map fun l ↦ ((quotients.find? (·.1 == l)).map (·.2)).getD []
+/-- The refusal of `mode` when the search for a Gröbner basis ended for `reason`. -/
+def searchRefusal (mode reason : String) : MessageData :=
+  if mode == "groebner" then
+    m!"groebner: {reason}; `#cas [groebner …, oracle := o]` with CASOracle asks an external system \
+      instead"
+  else m!"{mode}: {reason}"
 
-/-- The certificate of the Gröbner property of `gs`: for every pair `i < j`, the quotients of a
-division of the S-polynomial of `gs[i]` and `gs[j]` by `gs`. The error is the first pair whose
-S-polynomial does not reduce to zero. -/
-def groebnerCertificate (gs : Array Groebner.Poly) :
-    Except (Nat × Nat × Option Groebner.Poly) (Array (Array (Array Groebner.Poly))) := do
-  let mut rows := #[]
-  for i in [0:gs.size] do
-    let mut row := #[]
-    for j in [0:gs.size] do
-      if i < j then
-        match pairQuotients gs i j with
-        | .ok qs => row := row.push qs
-        | .error r => throw (i, j, r)
-      else
-        row := row.push #[]
-    rows := rows.push row
-  return rows
+/-- The checked certificate for the reduced lexicographic Gröbner basis of some polynomials in `n`
+variables, which are first multiplied by the denominators of their coefficients. -/
+def certified (mode : String) (n : Nat) (ps : Array Groebner.Poly) : MetaM Certified := do
+  let inputs := ps.toList.map fun p ↦ toTerms (Groebner.scale (denLcm [p]) p)
+  let certificate : Certificate ← match certify n inputs with
+    | .ok certificate => pure certificate
+    | .error reason => throwError searchRefusal mode reason
+  let term := toExpr certificate
+  return {
+    certificate, term
+    valid := ← certifyCheck mode (mkApp2 (Lean.mkConst ``Certificate.isValid) term (mkNatLit n))
+    spans := ← certifyCheck mode (mkApp (Lean.mkConst ``Certificate.spans) term) }
 
-/-- The term of a certificate of `groebnerCertificate`, a list of rows of lists of sparse
-polynomials. -/
-def certificateTerm (n : Nat) (cert : Array (Array (Array Groebner.Poly))) :
-    MetaM Lean.Expr := do
-  let polyType := sparseType n
-  let listPolyType := mkApp (Lean.mkConst ``List [Level.zero]) polyType
-  let listListType := mkApp (Lean.mkConst ``List [Level.zero]) listPolyType
-  let rows ← cert.toList.mapM fun row ↦ do
-    let entries ← row.toList.mapM fun qs ↦ do
-      mkListLit polyType (← qs.toList.mapM (sparseTerm n))
-    mkListLit listPolyType entries
-  mkListLit listListType rows
+/-- The variables of `ctx` as a list and the proof that they are `X 0, X 1, …`. -/
+def variableList (ctx : Ctx) : MetaM (Lean.Expr × Lean.Expr) := do
+  let xs ← mkListLit ctx.ring ctx.vars.toList
+  return (xs, ← mkEqRefl xs)
 
-/-- The function `MvPolynomial.X : Fin n → MvPolynomial (Fin n) ℚ`. -/
-def variablesFunction (n : Nat) : TermElabM Lean.Expr := do
-  let nT : Term := ⟨Syntax.mkNumLit (toString n)⟩
-  elabClosed (← `((MvPolynomial.X : Fin $nT → MvPolynomial (Fin $nT) ℚ)))
-
-/-- A proof of `lhs = rhs`, where `lhs` is `CAS.Polynomial.Sparse.listPolynomial xs raw` and `rhs`
-is a term of the same polynomial of `MvPolynomial (Fin n) ℚ`: unfolding and `ring1`, or evaluation
-at every point when constants `C q` are written differently on the two sides. When both fail, the
-error names the basis element `rhs`. -/
-def writtenIdentity (mode : String) (lhs rhs : Lean.Expr) : TermElabM Lean.Expr := do
-  let goal ← mkFreshExprMVar (← mkEq lhs rhs)
-  let saved ← Lean.Elab.Term.saveState
-  try
-    let remaining ← Lean.Elab.Tactic.run goal.mvarId! do
-      Lean.Elab.Tactic.evalTactic (← `(tactic| simp only [CAS.Polynomial.Sparse.listPolynomial,
-        CAS.Polynomial.Sparse.listMonomial, map_neg, map_ofNat, map_one, pow_zero, pow_one,
-        mul_one, one_mul, add_zero]))
-    for g in remaining do ringIdentity g
-  catch _ =>
-    saved.restore
-    try
-      let remaining ← Lean.Elab.Tactic.run goal.mvarId! do
-        Lean.Elab.Tactic.evalTactic (← `(tactic| simp only [CAS.Polynomial.Sparse.listPolynomial,
-          CAS.Polynomial.Sparse.listMonomial]))
-      for g in remaining do funextIdentity g
-    catch _ =>
+/-- A proof of `Scaled xs L es`: each polynomial of `L`, written in the variables of `ctx`, is the
+integer multiple of the corresponding term by the factor beside it. The error names the term. -/
+def scaledProof (mode : String) (ctx : Ctx) (xs : Lean.Expr)
+    (rows : List (Terms × Int × Lean.Expr)) : TermElabM Lean.Expr := do
+  let writer ← Writer.of ctx.ring
+  let mut proof ← mkAppM ``scaled_nil #[xs]
+  for (p, a, e) in rows.reverse do
+    let written ← writer.write ctx.vars p
+    let factor := toExpr a
+    let product ← mkAppM ``HMul.hMul
+      #[← mkAppOptM ``Int.cast #[some ctx.ring, none, some factor], e]
+    let goal ← mkFreshExprMVar (← mkEq written product)
+    let saved ← Lean.Elab.Term.saveState
+    try ringIdentity goal.mvarId! catch _ =>
       saved.restore
-      throwError "{mode}: could not identify the basis element{indentExpr rhs}\nwith its sparse \
-        form"
-  instantiateMVars goal
+      try funextIdentity goal.mvarId! catch _ =>
+        saved.restore
+        throwError "{mode}: could not identify the polynomial{indentExpr e}\nwith its sparse form"
+    let notZero ← mkDecideProof (← mkAppM ``Ne #[factor, toExpr (0 : Int)])
+    proof ← mkAppOptM ``scaled_cons #[none, some xs, some (toExpr p), some e, some factor, none,
+      none, some notZero, some (← instantiateMVars goal), some proof]
+  return proof
+
+/-- The statement `Ideal.span {f₁, ..., fₘ} = Ideal.span {g₁, ..., gₖ}` for the inputs and their
+reduced Gröbner basis, each `gᵢ` with coprime integer coefficients and a positive leading
+coefficient, and its proof. Also returns the basis and the number of polynomials in its
+derivation. -/
+def spanEquality (mode : String) (ctx : Ctx) (inputs : Array Input) :
+    TermElabM (Array Groebner.Poly × Lean.Expr × Nat) := do
+  let n := ctx.vars.size
+  let c ← certified mode n (inputs.map (·.poly))
+  let (xs, hx) ← variableList ctx
+  let given := c.certificate.given.zip (inputs.toList.map fun f ↦ ((denLcm [f.poly] : Int), f.term))
+  let basis := c.certificate.basis.map c.certificate.poly
+  let gs := basis.map ofTerms
+  let gExprs ← gs.mapM fun g ↦ polyExpr ctx g
+  let hf ← scaledProof mode ctx xs given
+  let hg ← scaledProof mode ctx xs (basis.zip (gExprs.map ((1 : Int), ·)))
+  let ideal (terms : Array Lean.Expr) : MetaM Lean.Expr := do
+    let terms ← if terms.isEmpty then pure #[← mkNumeral ctx.ring 0] else pure terms
+    mkAppM ``Ideal.span #[(← setLiteral ctx.ring terms).1]
+  let statement ← mkEq (← ideal (inputs.map (·.term))) (← ideal gExprs.toArray)
+  let proof ← mkAppM ``Certificate.span_literalSet_eq #[c.valid, c.spans, hx, hf, hg]
+  return (gs.toArray, ← mkExpectedTypeHint proof statement, c.certificate.polys.length)
+
+/-- A proof of `f ∉ I` in `MvPolynomial (Fin n) ℚ` for the ideal `I` of the inputs with the facts
+`facts`, from the remainder of `f` in its division by the basis of a Buchberger run on the inputs,
+which is not zero, and the quotients. A multiple of the remainder with integer coefficients is
+outside the ideal by the Gröbner property, and `f` differs from it by an element of the ideal. -/
+def notMemberOfIdeal (mode : String) (ctx : Ctx) (I : Lean.Expr) (inputs : Array Input)
+    (facts : Array Fact) (result : Groebner.Result) (f : Input) (remainder : Groebner.Poly)
+    (quotients : Groebner.Combo) : TermElabM Lean.Expr := do
+  let c ← certified mode ctx.vars.size (inputs.map (·.poly))
+  let groebner ← certifyCheck mode (mkApp (Lean.mkConst ``Certificate.isGroebner) c.term)
+  let scale := denLcm [remainder]
+  let multiple := Groebner.scale scale remainder
+  let terms := toTerms multiple
+  let isRemainder ← certifyCheck mode (mkApp3 (Lean.mkConst ``Certificate.isRemainder) c.term
+    (mkNatLit ctx.vars.size) (toExpr terms))
+  let (xs, hx) ← variableList ctx
+  let hf ← scaledProof mode ctx xs <| c.certificate.given.zip <|
+    inputs.toList.map fun f ↦ ((denLcm [f.poly] : Int), f.term)
+  let outside ← mkAppM ``Certificate.written_notMem_span
+    #[c.valid, c.spans, groebner, hx, hf, isRemainder]
+  let written ← (← Writer.of ctx.ring).write ctx.vars terms
+  let outside ← mkExpectedTypeHint outside
+    (mkNot (← mkAppM ``Membership.mem #[I, written]))
+  let difference : Input := {
+    term := ← mkSub (← mkMul (← mkNumeral ctx.ring scale) f.term) written
+    poly := Groebner.sub (Groebner.scale scale f.poly) multiple
+    integral := f.integral }
+  let (inside, _) ← memberOfIdeal ctx I facts result difference
+    (quotients.map fun (k, q) ↦ (k, Groebner.scale scale q))
+  mkAppM ``CAS.IdealCertificate.notMem_of_mul_sub_mem #[inside, outside]
+
+/-- The first pair of `gs` whose S-polynomial has a nonzero remainder on division by `gs`, with
+the remainder. -/
+def failingPair? (gs : Array Groebner.Poly) : Option (Nat × Nat × Groebner.Poly) := do
+  let nodes : Array Groebner.Node := gs.map fun g ↦ { poly := g, combo := [], input := true }
+  for i in [0:gs.size] do
+    for j in [i + 1:gs.size] do
+      let (mi, ci) := Groebner.lead gs[i]!
+      let (mj, cj) := Groebner.lead gs[j]!
+      let s := Groebner.sub (Groebner.mulTerm (Groebner.monoDiv mj mi) cj gs[i]!)
+        (Groebner.mulTerm (Groebner.monoDiv mi mj) ci gs[j]!)
+      if let some (r, _) := Groebner.reduce nodes (List.range gs.size) s then
+        unless r.isEmpty do return (i, j, r)
+  none
+
+/-- The Gröbner property for `MonomialOrder.lex` of a set `S` of `MvPolynomial (Fin n) ℚ`,
+`∀ p ∈ Ideal.span S, p ≠ 0 → ∃ g ∈ S, MonomialOrder.lex.leadingTerm g ∣ …`. `groebnerGoalProof`
+compares it, for the `S` that `groebnerGoal?` takes from `Ideal.span S`, with the whole goal up
+to reducible definitional equality. That comparison does not identify equal sets: a goal whose
+set after `∃ g ∈` lists the same polynomials in another order is refused there. -/
+def lexGroebnerStatement (n : Nat) (S : Lean.Expr) : TermElabM Lean.Expr := do
+  let nT : Term := ⟨Syntax.mkNumLit (toString n)⟩
+  let property ← elabClosed (← `(fun S : Set (MvPolynomial (Fin $nT) ℚ) ↦
+    ∀ p ∈ Ideal.span S, p ≠ 0 →
+      ∃ g ∈ S, MonomialOrder.lex.leadingTerm g ∣ MonomialOrder.lex.leadingTerm p))
+  return property.beta #[S]
 
 /-- A proof of the Gröbner property for `MonomialOrder.lex` of the set literal of `gExprs` in
-`MvPolynomial (Fin n) ℚ`, where `gExprs[i]` is a term of `gs[i]`. The kernel checks the
-divisions of the S-polynomials (`CAS.Polynomial.Sparse.groebnerCertified`), and Buchberger's
-criterion gives the property (`CAS.Polynomial.Sparse.isGroebner_of_groebnerCertified`). -/
+`MvPolynomial (Fin n) ℚ`, where `gExprs[i]` is a term of `gs[i]`. The certificate is that of the
+reduced basis of their ideal, and the kernel also checks that each of its leading monomials is
+divisible by one of the leading monomials of `gs` (`Certificate.exists_leadingTerm_dvd`). -/
 def groebnerProperty (mode : String) (ctx : Ctx) (gs : Array Groebner.Poly)
     (gExprs : Array Lean.Expr) : TermElabM Lean.Expr := do
-  let n := ctx.vars.size
-  let cert ← match groebnerCertificate gs with
-    | .ok cert => pure cert
-    | .error (i, j, some r) => do
-        throwError "{mode}: the basis is not a Gröbner basis for `MonomialOrder.lex`: the \
-          S-polynomial of{indentExpr gExprs[i]!}\nand{indentExpr gExprs[j]!}\nleaves the \
-          remainder{indentExpr (← polyExpr ctx r)}\non division by the basis"
-    | .error (i, j, none) =>
-        throwError "{mode}: the division of the S-polynomial of{indentExpr gExprs[i]!}\n\
-          and{indentExpr gExprs[j]!}\nby the basis ran out of steps"
-  let raws ← gs.mapM fun g ↦ rawTerms n g
-  let basis ← mkListLit (sparseType n)
-    (raws.toList.map (mkApp2 (Lean.mkConst ``CAS.Polynomial.Sparse.ofTerms) (mkNatLit n)))
-  let statement ← mkEq (mkApp3 (Lean.mkConst ``CAS.Polynomial.Sparse.groebnerCertified)
-    (mkNatLit n) basis (← certificateTerm n cert)) (Lean.mkConst ``Bool.true)
-  let certified ← CAS.Tactic.KernelReadBack.decideByKernel mode statement
-  let xs ← mkListLit ctx.ring ctx.vars.toList
-  let hxs ← mkExpectedTypeHint (← mkEqRefl xs)
-    (← mkEq (← mkAppM ``List.ofFn #[← variablesFunction n]) xs)
-  let mut members : Array Lean.Expr := #[]
-  for (raw, gExpr) in raws.zip gExprs do
-    let lhs := mkApp3 (Lean.mkConst ``CAS.Polynomial.Sparse.listPolynomial) (mkNatLit n) xs raw
-    let quoted ← mkAppM ``CAS.Polynomial.Sparse.toMvPolynomial_ofTerms #[xs, hxs, raw]
-    members := members.push (← mkEqTrans quoted (← writtenIdentity mode lhs gExpr))
-  let some last := members.back? | throwError "internal error: an empty basis"
-  let mut hS ← mkAppM ``CAS.Polynomial.Sparse.mem_singleton_iff_exists_toMvPolynomial #[last]
-  for h in members.pop.reverse do
-    hS ← mkAppM ``CAS.Polynomial.Sparse.mem_insert_iff_exists_toMvPolynomial #[h, hS]
-  mkAppM ``CAS.Polynomial.Sparse.isGroebner_of_groebnerCertified #[certified, hS]
+  let c ← certified mode ctx.vars.size gs
+  unless c.certificate.isGivenGroebner do
+    let some (i, j, r) := failingPair? gs
+      | throwError "{mode}: the basis is not a Gröbner basis for `MonomialOrder.lex`"
+    throwError "{mode}: the basis is not a Gröbner basis for `MonomialOrder.lex`: the \
+      S-polynomial of{indentExpr gExprs[i]!}\nand{indentExpr gExprs[j]!}\nleaves the \
+      remainder{indentExpr (← polyExpr ctx r)}\non division by the basis"
+  let groebner ← certifyCheck mode (mkApp (Lean.mkConst ``Certificate.isGroebner) c.term)
+  let covers ← certifyCheck mode (mkApp (Lean.mkConst ``Certificate.isGivenGroebner) c.term)
+  let (xs, hx) ← variableList ctx
+  let hgs ← scaledProof mode ctx xs <| c.certificate.given.zip <|
+    (gs.zip gExprs).toList.map fun (g, e) ↦ ((denLcm [g] : Int), e)
+  let proof ← mkAppM ``Certificate.exists_leadingTerm_dvd
+    #[c.valid, c.spans, groebner, covers, hx, hgs]
+  mkExpectedTypeHint proof
+    (← lexGroebnerStatement ctx.vars.size (← setLiteral ctx.ring gExprs).1)
 
 /-- A proof that the basis `gs` of `#cas [groebner]`, written in `ctx` as in the span equality,
 is a Gröbner basis for `MonomialOrder.lex`; the empty basis of the zero ideal is written `{0}`. -/
@@ -890,18 +860,6 @@ def polynomialOver (n : Nat) (term : Lean.Expr) : MetaM Groebner.Poly := do
     throwError "cas: {term} is not a polynomial with rational coefficients"
   return p
 
-/-- The Gröbner property for `MonomialOrder.lex` of a set `S` of `MvPolynomial (Fin n) ℚ`,
-`∀ p ∈ Ideal.span S, p ≠ 0 → ∃ g ∈ S, MonomialOrder.lex.leadingTerm g ∣ …`. `groebnerGoalProof`
-compares it, for the `S` that `groebnerGoal?` takes from `Ideal.span S`, with the whole goal up
-to reducible definitional equality. That comparison does not identify equal sets: a goal whose
-set after `∃ g ∈` lists the same polynomials in another order is refused there. -/
-def lexGroebnerStatement (n : Nat) (S : Lean.Expr) : TermElabM Lean.Expr := do
-  let nT : Term := ⟨Syntax.mkNumLit (toString n)⟩
-  let property ← elabClosed (← `(fun S : Set (MvPolynomial (Fin $nT) ℚ) ↦
-    ∀ p ∈ Ideal.span S, p ≠ 0 →
-      ∃ g ∈ S, MonomialOrder.lex.leadingTerm g ∣ MonomialOrder.lex.leadingTerm p))
-  return property.beta #[S]
-
 /-- A proof of the goal `target`, the Gröbner property for `MonomialOrder.lex` of the set `set`
 of the ring `ring`, both taken by `groebnerGoal?` from the outer shape of the goal. The ring must
 be `MvPolynomial (Fin n) ℚ` for a numeral `n`. Then the whole goal must be
@@ -927,6 +885,41 @@ def groebnerGoalProof (ring set target : Lean.Expr) : TermElabM Lean.Expr := do
   unless ← Elaboration.DefEq.agree (← inferType proof) target do
     throwError "cas: the goal is not the Gröbner property for `MonomialOrder.lex`"
   return proof
+
+/-- The Buchberger run of `mode` on the inputs, with its error as a refusal. -/
+def runBuchberger (ref : Syntax) (mode : String) (inputs : Array Input) :
+    TermElabM Groebner.Result := do
+  match Groebner.groebner (inputs.map (·.poly)).toList with
+  | .ok result => return result
+  | .error reason => throwErrorAt ref (searchRefusal mode reason)
+
+/-- The ideal `I` and the element `f` of a goal `f ∉ I`. -/
+def notMemberGoal? (target : Lean.Expr) : Option (Lean.Expr × Lean.Expr) := do
+  let (``Membership.mem, #[_, _, _, ideal, element]) := (← target.not?).getAppFnArgs | none
+  return (ideal, element)
+
+/-- A proof of the goal `element ∉ ideal` in `MvPolynomial (Fin n) ℚ` for a numeral `n`, where the
+ideal is the span of a set literal. -/
+def notMemberGoalProof (ideal element : Lean.Expr) : TermElabM Lean.Expr := do
+  let (``Ideal.span, #[ring, _, set]) := ideal.getAppFnArgs
+    | throwError "cas: the ideal is not `Ideal.span` of a set literal"
+  let some n ← finVariables? ring |
+    throwError "cas: `f ∉ Ideal.span S` is proved in `MvPolynomial (Fin n) ℚ` for a numeral `n`"
+  let some members ← setMembers? set |
+    throwError "cas: the ideal is not `Ideal.span` of a set literal"
+  let ctx ← Ctx.mvPolynomial n
+  let input (term : Lean.Expr) : MetaM Input := do
+    let integral := (term.find? (·.isAppOf ``MvPolynomial.C)).isNone
+    return { term, poly := ← polynomialOver n term, integral }
+  let f ← input element
+  let inputs ← members.mapM fun (g, _) ↦ input g
+  let result ← runBuchberger (← getRef) "cas" inputs
+  let some (remainder, quotients) := Groebner.reduce result.nodes result.basis f.poly |
+    throwError "cas: the division by the Gröbner basis did not finish"
+  if remainder.isEmpty then throwError "cas: {element} is in the ideal: its remainder modulo a \
+    basis of the ideal is zero"
+  let facts ← (inputs.zip (members.map (·.2))).mapM fun (g, h) ↦ inputFact ctx ideal g h
+  notMemberOfIdeal "cas" ctx ideal inputs facts result f remainder quotients
 
 /-- A monomial as text, such as `x^2*y`, or the empty string for one. -/
 def monoText (names : Array String) (m : Groebner.Mono) : String :=
@@ -973,6 +966,10 @@ def combinationText (names generators : Array String) (cofactors : Array Groebne
       out := out ++ (if negative then s!" - {body}" else s!" + {body}")
   return if out.isEmpty then "0" else out
 
+/-- The text of a term without the parentheses around it. -/
+private def textOf (stx : Syntax) : String :=
+  surfaceText (if stx.isOfKind ``Lean.Parser.Term.paren then stx[1] else stx)
+
 /-- The polynomial of a term in the variables `names`, as an input in the context
 `MvPolynomial (Fin n) ℚ`. -/
 def readPolynomial (ctx : Ctx) (mode : String) (names : Array Name) (stx : Syntax) :
@@ -982,11 +979,11 @@ def readPolynomial (ctx : Ctx) (mode : String) (names : Array Name) (stx : Synta
   if h : reified.names.length = n then
     let expr : Verified.Expr (Fin n) := h ▸ reified.expr
     let some poly := poly? expr |
-      throwErrorAt stx "{mode}: {surfaceText stx} is not a polynomial with rational coefficients"
+      throwErrorAt stx "{mode}: {textOf stx} is not a polynomial with rational coefficients"
     let (term, integral) ← typedExpr ctx expr
     return { term, poly, integral }
   else
-    throwErrorAt stx "{mode}: {surfaceText stx} mentions symbols other than \
+    throwErrorAt stx "{mode}: {textOf stx} mentions symbols other than \
       {renderNames names.toList}"
 
 /-- The domain line of the reports, such as
@@ -1009,18 +1006,6 @@ def logIdealReport (ref : Syntax) (summary : ReportSummary) (details : Array Mes
   withScope (fun scope ↦ { scope with openDecls := .simple `MvPolynomial [] :: scope.openDecls })
     (logReport ref summary details)
 
-/-- The Buchberger run of `mode` on the inputs, with its error as a refusal. -/
-def runBuchberger (ref : Syntax) (mode : String) (inputs : Array Input) :
-    TermElabM Groebner.Result := do
-  match Groebner.groebner (inputs.map (·.poly)).toList with
-  | .ok result => return result
-  | .error reason =>
-      if mode == "groebner" then
-        throwErrorAt ref "groebner: {reason}; `#cas [groebner …, oracle := o]` with CASOracle \
-          asks an external system instead"
-      else
-        throwErrorAt ref "{mode}: {reason}"
-
 /-- Run `#cas [groebner x, y] [f₁, ..., fₘ]`. -/
 def logGroebner (ref : Syntax) (variableIds : Array (TSyntax `ident))
     (polynomials : Array Term) : CommandElabM Unit := do
@@ -1029,10 +1014,9 @@ def logGroebner (ref : Syntax) (variableIds : Array (TSyntax `ident))
   let (gs, proof, groebner, size) ← liftTermElabM <| PolySystems.withProofBudget do
     let ctx ← Ctx.mvPolynomial names.size
     let inputs ← polynomials.mapM fun p ↦ readPolynomial ctx "groebner" names p
-    let result ← runBuchberger ref "groebner" inputs
-    let (gs, proof) ← spanEquality ctx inputs result
+    let (gs, proof, size) ← spanEquality "groebner" ctx inputs
     let groebner ← basisGroebnerProperty "groebner" ctx gs
-    return (gs, proof, groebner, (result.closure result.basis).length)
+    return (gs, proof, groebner, size)
   let report ← liftTermElabM <| withMvPolynomialNames do
     let step ← CAS.Tactic.Explanation.UncheckedExplanationStep.ofProof "Ideal of the inputs" proof
     let basisStep ← CAS.Tactic.Explanation.UncheckedExplanationStep.ofProof
@@ -1056,42 +1040,51 @@ def logMember (ref : Syntax) (variableIds : Array (TSyntax `ident)) (element : T
     (generators : Array Term) : CommandElabM Unit := do
   let names := variableIds.map (·.getId)
   let shown := names.map renderName
-  let elementText := if element.raw.isOfKind ``Lean.Parser.Term.paren then
-      surfaceText element.raw[1] else surfaceText element
-  let (target, cofactors?, proof) ← liftTermElabM <| PolySystems.withProofBudget do
+  let elementText := textOf element
+  let (target, answer, proof) ← liftTermElabM <| PolySystems.withProofBudget do
     let ctx ← Ctx.mvPolynomial names.size
     let target ← readPolynomial ctx "member" names element
     let inputs ← generators.mapM fun g ↦ readPolynomial ctx "member" names g
     let result ← runBuchberger ref "member" inputs
     let some (remainder, quotients) := Groebner.reduce result.nodes result.basis target.poly |
       throwErrorAt ref "member: the division by the basis did not finish"
-    unless remainder.isEmpty do
-      throwErrorAt ref "member: {elementText} is not shown to be in the ideal: its remainder \
-        modulo the computed lexicographic basis is {renderPoly shown remainder}. The basis is not \
-        proved to be a Gröbner basis, so this proves nothing about non-membership"
     let (set, members) ← setLiteral ctx.ring (inputs.map (·.term))
     let ideal ← mkAppM ``Ideal.span #[set]
     let mut facts : Array Fact := #[]
     for h : i in [0:inputs.size] do
       let fact ← inputFact ctx ideal inputs[i] members[i]!
       facts := facts.push fact
-    let (proof, cofactors?) ← memberOfIdeal ctx ideal facts result target quotients
     let statement ← mkAppM ``Membership.mem #[ideal, target.term]
-    return (target, cofactors?, ← mkExpectedTypeHint proof statement)
+    unless remainder.isEmpty do
+      let proof ← notMemberOfIdeal "member" ctx ideal inputs facts result target remainder quotients
+      let basis := result.basis.map fun k ↦
+        let g := (result.nodes.getD k default).poly
+        renderPoly shown (Groebner.scale (normalScale g) g)
+      let basis := if basis.isEmpty then "0" else ", ".intercalate basis
+      return (target, Except.error (α := Option (Array Groebner.Poly)) (basis, remainder),
+        ← mkExpectedTypeHint proof (mkNot statement))
+    let (proof, cofactors?) ← memberOfIdeal ctx ideal facts result target quotients
+    return (target, .ok cofactors?, ← mkExpectedTypeHint proof statement)
   let report ← liftTermElabM <| withMvPolynomialNames do
     let step ← CAS.Tactic.Explanation.UncheckedExplanationStep.ofProof
-      "Membership in the ideal of the generators" proof
+      (if answer.toOption.isSome then "Membership in the ideal of the generators"
+        else "Not a member of the ideal of the generators") proof
     evidenceReportMessage #[step]
   let generatorTexts := generators.map fun g ↦ surfaceText g
-  let combination := match cofactors? with
-    | some cofactors => combinationText shown generatorTexts cofactors
-    | none => "a combination of the generators with cofactors of more than 2000 terms"
+  let (output, outputType) := match answer with
+    | .ok (some cofactors) =>
+        (s!"{renderPoly shown target.poly} = {combinationText shown generatorTexts cofactors}",
+          "a combination of the generators (checked)")
+    | .ok none => (s!"{renderPoly shown target.poly} = a combination of the generators with \
+        cofactors of more than 2000 terms", "a combination of the generators (checked)")
+    | .error (basis, remainder) =>
+        (s!"the remainder modulo the Gröbner basis {basis} is \
+          {renderPoly shown remainder}", "not in the ideal (checked)")
   logIdealReport ref {
     domain := domainText names
     input := s!"{elementText} and ⟨{", ".intercalate generatorTexts.toList}⟩"
     inputType := "polynomial and ideal"
-    output := s!"{renderPoly shown target.poly} = {combination}"
-    outputType := "a combination of the generators (checked)"
+    output, outputType
   } #[report]
 
 /-- The ring and the generators of an ideal `Ideal.span {g₁, ..., gₘ}`, each with a proof that it
@@ -1133,8 +1126,8 @@ def membersOf (ctx : Ctx) (I : Lean.Expr) (generators : Array Input) (facts : Ar
       throwError "cas: the division by the Gröbner basis did not finish"
     unless remainder.isEmpty do
       throwError "cas: {target.term} is not shown to be in the ideal: its remainder modulo the \
-        computed lexicographic basis is not zero. The basis is not proved to be a Gröbner basis, \
-        so this proves nothing about non-membership"
+        computed lexicographic basis is not zero. In `MvPolynomial (Fin n) ℚ`, `cas` proves then \
+        that it is not in the ideal; for other rings this proves nothing about non-membership"
     let (proof, _) ← memberOfIdeal ctx I facts result target quotients
     return proof
 
@@ -1175,6 +1168,8 @@ def idealGoalProof (target : Lean.Expr) : TermElabM Lean.Expr := do
       let gInF ← membersOf ctx lhs fInputs fFacts gInputs
       mkAppM ``le_antisymm #[← spanLe fInG, ← spanLe gInF]
   | _ =>
+      if let some (ideal, element) := notMemberGoal? target then
+        return ← notMemberGoalProof ideal element
       match groebnerGoal? target with
       | some (ring, set) => groebnerGoalProof ring set target
       | none => throwError "cas: not an ideal goal"
@@ -1187,21 +1182,23 @@ def isSetLiteral (s : Lean.Expr) : Bool :=
 def isSpanOfLiteral (e : Lean.Expr) : Bool :=
   e.isAppOfArity ``Ideal.span 3 && isSetLiteral e.appArg!
 
-/-- The goals of the route `ideal`: `f ∈ Ideal.span {g₁, ..., gₘ}`,
+/-- The goals of the route `ideal`: `f ∈ Ideal.span {g₁, ..., gₘ}` and its negation,
 `Ideal.span {f₁, ..., fₘ} = Ideal.span {g₁, ..., gₖ}` and `∀ p ∈ Ideal.span S, p ≠ 0 → ∃ x, …`,
 of which the route proves only the Gröbner property for `MonomialOrder.lex`. -/
 def isIdealGoal : CAS.Tactic.RouteRegistry.GoalPredicate := fun target ↦ do
   let target := (← instantiateMVars target).consumeMData
   match target.getAppFnArgs with
   | (``Membership.mem, #[_, _, _, ideal, _]) => return isSpanOfLiteral ideal
+  | (``Not, #[_]) => return (notMemberGoal? target).any fun (ideal, _) ↦ isSpanOfLiteral ideal
   | (``Eq, #[_, lhs, rhs]) => return isSpanOfLiteral lhs && isSpanOfLiteral rhs
   | _ => return (groebnerGoal? target).isSome
 
 /-- The route `ideal` of `cas`: a goal `f ∈ Ideal.span {g₁, ..., gₘ}` or
 `Ideal.span {f₁, ..., fₘ} = Ideal.span {g₁, ..., gₖ}` in a commutative ring, proved from a
-Buchberger run on the generators over the atoms of the goal, or the Gröbner property
+Buchberger run on the generators over the atoms of the goal, `f ∉ Ideal.span {g₁, ..., gₘ}` in
+`MvPolynomial (Fin n) ℚ`, proved from the remainder of `f`, or the Gröbner property
 `∀ p ∈ Ideal.span S, p ≠ 0 → ∃ g ∈ S, MonomialOrder.lex.leadingTerm g ∣ …` of a set literal `S`
-in `MvPolynomial (Fin n) ℚ`, proved from the divisions of its S-polynomials. The kernel checks
+in `MvPolynomial (Fin n) ℚ`, proved from a certificate for its ideal. The kernel checks
 the proof. The property for another monomial order is refused before any division. -/
 @[cas_route ideal (priority := 1950) (goal := isIdealGoal)]
 def idealRoute : CAS.Tactic.RouteRegistry.Closer := fun _ ↦ do
@@ -1240,13 +1237,12 @@ ideal and is a Gröbner basis.
 The report proves two propositions in `MvPolynomial (Fin n) ℚ`, where the listed variables are
 `X 0`, `X 1`, … in that order. The first is
 `Ideal.span {f₁, …, fₘ} = Ideal.span {g₁, …, gₖ}`: every `gⱼ` is a combination of the inputs
-and every input a combination of the `gⱼ`, with explicit cofactors checked by `ring`. The
-second is the Gröbner property for `MonomialOrder.lex`, with `X 0` the
-largest variable:
+and every input a combination of the `gⱼ`. The second is the Gröbner property for
+`MonomialOrder.lex`, with `X 0` the largest variable:
 `∀ p ∈ Ideal.span {g₁, …, gₖ}, p ≠ 0 → ∃ g ∈ {g₁, …, gₖ}, MonomialOrder.lex.leadingTerm g ∣
-MonomialOrder.lex.leadingTerm p`. It follows from Buchberger's criterion
-(`CAS.Polynomial.Buchberger`) and a division of the S-polynomial of every pair of the `gⱼ` by the
-basis, which the kernel checks (`CAS.Polynomial.Sparse.groebnerCertified`). That the basis is the
+MonomialOrder.lex.leadingTerm p`. It follows from Buchberger's criterion with the product and the
+chain criterion (`CAS.Polynomial.Buchberger`). Both propositions come from certificates, whose
+identities the kernel checks (`CAS.Polynomial.IntegerPoint.Certificate`). That the basis is the
 reduced one is not proved.
 
 ## Conditions and limits
@@ -1298,7 +1294,8 @@ theorem groebner_basis :
 ```
 
 ## See also
-Mathematica `GroebnerBasis`, SymPy `groebner`. The modes `member` and `solve x, y`. Oracle route:
+Mathematica `GroebnerBasis`, SymPy `groebner`. The modes `member`, `eliminate` and
+`solve x, y`. Oracle route:
 `#cas [groebner x, y, oracle := sage] [f₁, …, fₘ]`, which asks Sage, Singular or SymPy for the
 basis and checks it in the same way.
 
@@ -1329,12 +1326,15 @@ not as sets. Last, `S` must be a set literal such as `{g₁, g₂}`, read withou
 -/
 syntax (name := casGroebnerCommand) "#cas" "[" &"groebner" ident,+ "]" "[" term,+ "]" : command
 
-/-- `#cas [member x, y] f [g₁, …, gₘ]` proves that the polynomial `f` lies in the ideal generated by
-`g₁, …, gₘ` and prints `f` as a combination of the generators.
+/-- `#cas [member x, y] f [g₁, …, gₘ]` decides whether the polynomial `f` lies in the ideal
+generated by `g₁, …, gₘ`. It prints `f` as a combination of the generators, or its remainder modulo
+a Gröbner basis when `f` is not in the ideal.
 
 ## Theorem
 The report proves `f ∈ Ideal.span {g₁, …, gₘ}` in `MvPolynomial (Fin n) ℚ`, where the `i`-th
-listed variable is `X i`, by explicit cofactors checked by `ring`.
+listed variable is `X i`, by explicit cofactors checked by `ring`, or `f ∉ Ideal.span {g₁, …, gₘ}`,
+from the Gröbner property of the computed basis and the remainder of `f`
+(`CAS.Polynomial.IntegerPoint.Certificate.written_notMem_span`).
 
 ## Conditions and limits
 `f` and the generators are polynomials in the listed variables with rational coefficients. The
@@ -1358,6 +1358,12 @@ Output (a combination of the generators (checked)): x^2 - 1 = (x*y - 1) + x*(x -
 ```output
 Output (a combination of the generators (checked)): x^3 - y^3 = (x^2 + x*y + y^2)*(x - y)
 ```
+```lean
+#cas [member x, y] x [x^2, y]
+```
+```output
+Output (not in the ideal (checked)): the remainder modulo the Gröbner basis x^2, y is x
+```
 
 ## In a proof
 ```lean
@@ -1367,19 +1373,19 @@ theorem mem_span_real (a b : ℝ) : a ^ 2 - 1 ∈ Ideal.span {a * b - 1, a - b} 
 
 ## See also
 Mathematica `PolynomialReduce`, SymPy `reduced`. The mode `groebner`, and the tactic `cas`, which
-proves `f ∈ Ideal.span {g₁, …, gₘ}` in a commutative ring; a certificate with denominators needs
-a ℚ-algebra. Oracle route: `cas [oracle := o]`, which asks Sage, Singular or SymPy for the
-cofactors.
+proves `f ∈ Ideal.span {g₁, …, gₘ}` in a commutative ring, where a certificate with denominators
+needs a ℚ-algebra, and `f ∉ Ideal.span {g₁, …, gₘ}` in `MvPolynomial (Fin n) ℚ`. Oracle route:
+`cas [oracle := o]`, which asks Sage, Singular or SymPy for the cofactors.
 
 ## Possible issues
 ```lean
-#cas [member x, y] x [x^2, y]
+#cas [member x, y] (sin y) [x^2, y]
 ```
 ```output
-member: x is not shown to be in the ideal: its remainder modulo the computed lexicographic basis
-is x. The basis is not proved to be a Gröbner basis, so this proves nothing about non-membership
+member: sin y is not a polynomial with rational coefficients
 ```
-A nonzero remainder proves nothing about non-membership; `x` is in fact outside this ideal.
+The polynomials are elements of `ℚ[x, y]`. For real numbers `x` and `y` in place of the variables,
+the ideal can be larger, and `cas` proves only memberships.
 -/
 syntax (name := casMemberCommand) "#cas" "[" &"member" ident,+ "]" term:max "[" term,+ "]" :
   command

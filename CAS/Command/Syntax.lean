@@ -312,6 +312,13 @@ private def integerPowerLiteralWithFuel : Nat → Syntax → Option Int
 private def integerPowerLiteral? (stx : Syntax) : Option Int :=
   integerPowerLiteralWithFuel (syntaxTraversalFuel stx) stx
 
+/-- The constant that a name stands for in the input: `π` for `pi`, `Real.pi` and `π`, and
+`exp 1` for `e`. -/
+private def constant? (name : Name) : Option (ReflectedExpr Name Nat) :=
+  if [`pi, `Real.pi, `π].contains name then some (.constant .pi)
+  else if name = `e then some (.constant .e)
+  else none
+
 private def parseExprWithFuel {m : Type → Type} [Monad m] [MonadError m]
     (boundName? : Option Name) :
     Nat → Syntax → m (ReflectedExpr Name Nat)
@@ -328,10 +335,8 @@ private def parseExprWithFuel {m : Type → Type} [Monad m] [MonadError m]
         let name := stx.getId
         if boundName? == some name then
           return .coordinate name
-        if name = `pi ∨ name = `Real.pi ∨ name = `π then
-          return .constant .pi
-        if name = `e then
-          return .constant .e
+        if let some constant := constant? name then
+          return constant
         if isReservedFunction name then
           throwErrorAt stx "symbolic function '{name}' requires exactly one argument"
         return .coordinate name
@@ -531,6 +536,26 @@ def reifyExact (declared : List Name) (named : ReflectedExpr Name Nat) :
     throw s!"expression contains undeclared variables: {names}"
   lowerWithNames named declared
 
+/-- Refuse the name of a constant as the name of a variable, since the parser reads it as the
+constant. -/
+def checkVariable {m : Type → Type} [Monad m] [MonadError m]
+    (ref : Syntax) (command? : Option String) (name : Name) : m Unit := do
+  if (constant? name).isSome then
+    let start := command?.elim "" (s!"{·}: ")
+    throwErrorAt ref "{start}{renderName name} is the name of a constant"
+
+/-- The names of the variables that a mode declares. The name of a constant is refused, and so is a
+name that occurs twice. -/
+def declareVariables {m : Type → Type} [Monad m] [MonadError m] (command : String)
+    (idents : Array (TSyntax `ident)) : m (Array Name) := do
+  let mut names := #[]
+  for x in idents do
+    let name := x.getId.eraseMacroScopes
+    checkVariable x command name
+    if names.contains name then throwErrorAt x "{command}: {x} is named twice"
+    names := names.push name
+  return names
+
 /-- Parse and reify a term with inferred variable order. -/
 def parseInferred {m : Type → Type} [Monad m] [MonadError m]
     (stx : Syntax) : m ReifiedExpr := do
@@ -542,6 +567,7 @@ def parseInferred {m : Type → Type} [Monad m] [MonadError m]
 /-- Parse and reify a term with the declared variables placed first. -/
 def parseWithLeading {m : Type → Type} [Monad m] [MonadError m]
     (stx : Syntax) (declared : List Name) : m ReifiedExpr := do
+  declared.forM (checkVariable stx none)
   let named ← parseExpr stx
   match reifyWithLeading declared named with
   | .ok reified => return { reified with surface.text? := some (surfaceText stx) }
@@ -595,6 +621,7 @@ def parseScalarInput {m : Type → Type} [Monad m] [MonadError m]
 /-- Parse and reify a term in exactly the declared coordinate space. -/
 def parseExact {m : Type → Type} [Monad m] [MonadError m]
     (stx : Syntax) (declared : List Name) : m ReifiedExpr := do
+  declared.forM (checkVariable stx none)
   let named ← parseExpr stx
   match reifyExact declared named with
   | .ok reified => return { reified with surface.text? := some (surfaceText stx) }

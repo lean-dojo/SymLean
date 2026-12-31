@@ -4,7 +4,7 @@ kind = "mode"
 title = "laplace"
 summary = "The Laplace transform of a sum of polynomial, exponential, trigonometric and hyperbolic terms, with a theorem about the integral."
 forms = ["CAS.Command.casLaplaceCommand"]
-see_also = ["inverseLaplace", "dsolve", "integrate", "fourierTransform", "gamma"]
+see_also = ["inverseLaplace", "dsolve", "integrate", "fourierTransform", "zTransform", "gamma"]
 tutorials = ["proving"]
 +++
 

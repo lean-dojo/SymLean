@@ -127,6 +127,76 @@ inductive Outcome where
   /-- A closed enclosure `lo ≤ x ≤ hi` with decimal endpoints over `10 ^ k`. -/
   | enclosure (lo hi : Int) (k : Nat)
 
+/-- The bounds of a number `x` that an outcome states: `lo / 10 ^ k ≤ x` and `x ≤ hi / 10 ^ k`,
+where each inequality may be strict, and `10 ^ k` is a factor for `scaled`. -/
+structure Bounds where
+  /-- The numerator of the lower bound. -/
+  lo : Int
+  /-- The numerator of the upper bound. -/
+  hi : Int
+  /-- The exponent of ten. -/
+  k : Nat
+  /-- Whether the bounds are `lo * 10 ^ k` and `hi * 10 ^ k`. -/
+  scaled : Bool := false
+  /-- Whether the lower bound is strict. -/
+  strictLo : Bool := false
+  /-- Whether the upper bound is strict. -/
+  strictHi : Bool := false
+
+/-- The bounds that an outcome states. Truncated digits exclude the end away from zero. -/
+def Outcome.bounds : Outcome → Bounds
+  | .positiveDecimal m k => { lo := m, hi := m + 1, k, strictHi := true }
+  | .negativeDecimal m k => { lo := -(m + 1), hi := -m, k, strictLo := true }
+  | .positiveScaled m k => { lo := m, hi := m + 1, k, scaled := true, strictHi := true }
+  | .negativeScaled m k => { lo := -(m + 1), hi := -m, k, scaled := true, strictLo := true }
+  | .enclosure lo hi k => { lo, hi, k }
+
+/-- The bound with the numerator `z`. -/
+def Bounds.value (B : Bounds) (z : Int) : ℚ :=
+  if B.scaled then z * 10 ^ B.k else z / 10 ^ B.k
+
+/-- The bound with the numerator `z` as a real number, with a power of ten or, for `literal`, with
+its value. -/
+def Bounds.term (B : Bounds) (z : Int) (literal := false) : MetaM Lean.Expr := do
+  let magnitude ← realNumeral z.natAbs
+  let numerator ← if z < 0 then mkAppM ``Neg.neg #[magnitude] else pure magnitude
+  if B.k = 0 then return numerator
+  let power ← if literal then realNumeral (10 ^ B.k) else
+    mkAppM ``HPow.hPow #[← realNumeral 10, toExpr B.k]
+  mkAppM (if B.scaled then ``HMul.hMul else ``HDiv.hDiv) #[numerator, power]
+
+/-- The statement of the bounds for the real number `x`. -/
+def Bounds.statement (B : Bounds) (x : Lean.Expr) (literal := false) : MetaM Lean.Expr := do
+  let relation (strict : Bool) : Name := if strict then ``LT.lt else ``LE.le
+  mkAppM ``And #[← mkAppM (relation B.strictLo) #[← B.term B.lo literal, x],
+    ← mkAppM (relation B.strictHi) #[x, ← B.term B.hi literal]]
+
+/-- A proof of `B.statement x` from proofs of `a < x` or `a ≤ x` and of `x < b` or `x ≤ b` for
+rational numbers `a` and `b` between the bounds. -/
+def Bounds.prove (B : Bounds) (lower upper : Lean.Expr) (literal := false) : MetaM Lean.Expr := do
+  let read (proof : Lean.Expr) : MetaM (Bool × Lean.Expr × Lean.Expr) := do
+    match (← instantiateMVars (← inferType proof)).getAppFnArgs with
+    | (``LT.lt, #[_, _, a, b]) => return (true, a, b)
+    | (``LE.le, #[_, _, a, b]) => return (false, a, b)
+    | _ => throwError "internal error: a bound"
+  -- The step from the bound to the number that the given proof compares with `x`.
+  let step (strict : Bool) (a b : Lean.Expr) : MetaM Lean.Expr :=
+    withOptions (Lean.exponentiation.threshold.set · 10000) <| Term.TermElabM.run' do
+      let goal ← mkAppM (if strict then ``LT.lt else ``LE.le) #[a, b]
+      let proof ← Term.withoutErrToSorry <| Term.elabTermEnsuringType (← `(by norm_num)) goal
+      Term.synthesizeSyntheticMVarsNoPostponing
+      instantiateMVars proof
+  let relax (needed : Bool) (proof : Lean.Expr) : MetaM Lean.Expr := do
+    if needed || !(← read proof).1 then return proof else mkAppM ``le_of_lt #[proof]
+  let (strictLower, a, x) ← read lower
+  let (strictUpper, _, b) ← read upper
+  let lower ← mkAppM ``Trans.trans
+    #[← step (B.strictLo && !strictLower) (← B.term B.lo literal) a, lower]
+  let upper ← mkAppM ``Trans.trans
+    #[upper, ← step (B.strictHi && !strictUpper) b (← B.term B.hi literal)]
+  mkExpectedTypeHint (← mkAppM ``And.intro #[← relax B.strictLo lower, ← relax B.strictHi upper])
+    (← B.statement x literal)
+
 /-- Truncated digits of a positive interval, when both endpoints agree on them. -/
 def positiveDigits? (digits : Nat) (lo hi : ℚ) : Option Outcome :=
   let exponent := decimalExponent lo

@@ -212,12 +212,18 @@ ratio has factors 999 apart, and the command searches up to degree 100
 set_option maxHeartbeats 2000 in
 #cas [sum k 1 n] (1 / (k * (k + 96)))
 
-/--
-error: sum: the summand may contain only the summation variable k; sums with parameters, here a,
-are not supported
--/
-#guard_msgs in
+-- A constant factor may be a parameter: this sum goes to creative telescoping.
+/-- Output (closed form): n*a/(n + 1) -/
+#guard_msgs (whitespace := lax, substring := true) in
 #cas [sum k 1 n] (a / (k * (k + 1)))
+
+-- With a numeral upper bound the summand has no parameters.
+/--
+error: sum: the summand may contain only the summation variable k here; parameters, such as a, need
+a variable as the upper bound
+-/
+#guard_msgs (whitespace := lax) in
+#cas [sum k 1 10] (a / (k * (k + 1)))
 
 /-! The powers of the summand may be written in any way that `collectPowers` reads. -/
 

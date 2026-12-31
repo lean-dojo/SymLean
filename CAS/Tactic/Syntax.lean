@@ -36,10 +36,11 @@ inequalities on bounded real variables.
   `ring`, `norm_num`, `positivity`, `linarith` and `nlinarith` prove, and a real equality that the
   checked symbolic normalizer proves, such as `Real.sin x ^ 2 + Real.cos x ^ 2 = 1`;
 - `Ideal.span {f₁, …, fₘ} = Ideal.span {g₁, …, gₖ}` and `f ∈ Ideal.span {g₁, …, gₘ}` in a
-  commutative ring, with cofactors from a Gröbner basis that `ring` checks;
+  commutative ring, with cofactors from a Gröbner basis that `ring` checks, and
+  `f ∉ Ideal.span {g₁, …, gₘ}` in `MvPolynomial (Fin n) ℚ`;
 - the Gröbner property `∀ p ∈ Ideal.span S, p ≠ 0 → ∃ g ∈ S, MonomialOrder.lex.leadingTerm g ∣
   MonomialOrder.lex.leadingTerm p` of a set literal `S` in `MvPolynomial (Fin n) ℚ`, by
-  Buchberger's criterion from divisions of its S-polynomials that the kernel checks;
+  Buchberger's criterion from a certificate that the kernel checks;
 - a goal with determinants `Matrix.det A` of matrix literals, which `cas` evaluates first;
 - `deriv f x = e`, `HasDerivAt f e x`, `HasDerivWithinAt f e s x`, `DifferentiableAt ℝ f x`,
   and `iteratedDeriv n f x = e` and `iteratedDerivWithin n f s x = e` of a literal order `n`,
@@ -52,6 +53,9 @@ inequalities on bounded real variables.
   with their convergence, `IntegrableOn f (Set.Ioi 0) ∧ ∫ t in Set.Ioi 0, f t = v`, by the
   checked integration planner, which applies an analytic theorem, one integration by parts or a
   checked primitive;
+- equations and inequalities with integrals `∫ x in a..b, f x` whose function is written with `if`,
+  `|u|`, `max` or `min`, or contains a natural number `n`, such as
+  `∫ x in 0..π, x * sin (n * x) = v` (`CAS.Command.PiecewiseIntegralGoals`);
 - `Set.EqOn f g s` and `ApproxOn f g s 0` between ordinary functions, pointwise, and these two
   and `ResidualBound r s 0` over checked symbolic expressions;
 - the printed theorems of the `#cas` commands: algebra, matrix and number theory results, limits
@@ -59,6 +63,52 @@ inequalities on bounded real variables.
   roots;
 - `a t = Y` and `∀ n, a n = Y n` for a sequence `a : ℕ → ℝ` whose linear recurrence and initial
   values are hypotheses, by the theorem of `#cas [rsolve a n, …]` (`CAS.Command.RSolveGoals`);
+- `∑ k ∈ I, f k = g` for an interval `I` of natural numbers whose upper bound is `u * n + v`, with
+  binomial coefficients, factorials, powers and parameters in `f` and `g`, by the creative
+  telescoping of `#cas [sum k a b]` (`CAS.Command.DefiniteSumGoals`);
+- `Summable f`, `HasSum f v`, equations and inequalities with `∑' k, f k`, and conjunctions of
+  these, for a series over `ℕ` without parameters whose terms are those of `#cas [nsum k a ∞]`, by
+  bounds with as many digits as the goal needs, or by the sum when it is rational
+  (`CAS.Command.NSumGoals`);
+- `HasSum f v`, `Summable f` and equations with `∑' n, f n` for a power series `a n * x ^ n` or
+  `a n / z ^ n` with parameters, where `a` is a sequence of `#cas [generatingFunction x n]` or has a
+  linear recurrence among the hypotheses, and the hypotheses give the conditions for the convergence
+  (`CAS.Command.GeneratingFunctionGoals`);
+- `∀ s : ℂ, L = R → s.re < 0` and `∀ μ ∈ spectrum ℂ A, μ.re < 0`, their equivalence with a
+  condition on real parameters, the same with `‖s‖ < 1`, and the existence of a root outside the
+  region, by the test of `#cas [stable s]` and `#cas [schurStable z]`
+  (`CAS.Command.StabilityGoals`);
+- an equation between real numbers that follows from hypotheses between rational functions with
+  further variables, and `(∀ t : ℝ, MvPolynomial.aeval ![f, g] P = 0) ↔ P ∈ Ideal.span S` for
+  rational functions `f`, `g` of `t`, by the elimination of `#cas [eliminate t]`
+  (`CAS.Command.EliminateGoals`);
+- equations and inequalities with expectations `∫ ω, f (X ω) ∂P`, variances, covariances, moments
+  and moment generating functions, and `Integrable f P`, for the laws of `#cas [expectation X ~ …]`,
+  where `P` is such a law or hypotheses `HasLaw X μ P` give the laws of the random variables
+  (`CAS.Command.ExpectationGoals`);
+- equations and inequalities with probabilities `μ.real s` and `P.real {ω | p (X ω)}` of the events
+  of `#cas [probability X ~ …]` and with `cdf μ x`, for the same laws
+  (`CAS.Command.ProbabilityGoals`), and `IsLeast {y | p ≤ μ.real (Set.Iic y)} x` and relations with
+  the infimum of this set, the quantile of `#cas [quantile X ~ …]`
+  (`CAS.Command.QuantileGoals`);
+- statements about a finite Markov chain with a transition matrix `P` or a rate matrix `G` that is
+  written out: `μ.real {ω | ∃ n, X n ω ∈ A} = p` and `∫⁻ ω, hittingTime A (X · ω) ∂μ = t` from
+  `IsMarkovChain P X μ`, `q = ![…]` from `q ᵥ* P = q` or `q ᵥ* G = 0`, and the limits of `P ^ n` and
+  `exp (t • G)`, by the theorems of `#cas [stationary]`, `#cas [hittingProbability A]` and
+  `#cas [hittingTime A]` (`CAS.Command.MarkovGoals`);
+- the convergence of a Fourier series at the points `x ∈ Set.Icc p q` of its interval,
+  `Tendsto (fun N ↦ A + ∑ n ∈ Finset.Icc 1 N, t n x) atTop (𝓝 (f x))`, for the functions of
+  `#cas [fourierSeries x n in [a, b]]` and of the sine and cosine series, and equations with the
+  coefficients `Fourier.cosCoeff f p q n` and `Fourier.sinCoeff f p q n`
+  (`CAS.Command.FourierSeriesGoals`);
+- laws that hold in all units, from a hypothesis that a function `F` changes with the units as its
+  dimension says: `∃ g, ∀ ρ v …, 0 < ρ → … → F ρ v … = A * g p …`, equations between values of `F`,
+  and the equivalence of `#cas [dimensionless …]` (`CAS.Command.DimensionlessGoals`);
+- `m ≤ J ∧ (J = m ↔ x = s ∧ y = t)` for a quadratic function `J` of `x`, `y`, …, a mean of squares
+  of `#cas [fit a b, …]` or the squared distance of `#cas [leastSquares]`, and `∀ B, ∃ x y, J < B`
+  for a function that is unbounded below; the theorems of `#cas [minimize x y, 0 ≤ x, …]` under
+  linear inequalities; and `a ≤ b` or `a < b` when `b - a` is quadratic in several variables, by its
+  minimum under the linear hypotheses (`CAS.Command.QuadraticGoals`);
 - an inequality on real variables bounded by rational literal hypotheses, by the box route of
   `cega`;
 - `a < b`, `a ≤ b`, `a > b`, `a ≥ b`, `a ≠ b` and `a = b` between closed real terms without
@@ -70,21 +120,24 @@ inequalities on bounded real variables.
 
 ## Conditions and limits
 The routes run in the order that `CAS.ExactTactic.routeOrder` lists: determinants, ideals, the
-theorems of the `#cas` commands, derivatives, integrals, the checked evaluator, closed forms of
-recurrences, signs of closed constants, the arithmetic script, equation hints and polynomial
-consequences of equation hypotheses, the checked identity route, identities and roundings of
-closed constants, the box route, the elementary rewrites (multiple-angle formulas, the exponential
-of a multiple of a logarithm and sums of real exponents, under the hypotheses they need),
-`norm_num` on a proposition without variables, and `grind` last, under the budget
-`cas.grindHeartbeats`. Other modules add routes with `@[cas_route]`, and derivative backends for
-the Euclidean operators with `@[cas_derivative_backend]`. Every route checks its proof against the
-original goal.
-A derivative or an integral whose function needs a domain condition, such as `x ≠ 0` for
-`Real.log x`, takes the evidence from `cas using h`; a nested derivative needs it only at the
-point. When every route fails, the goal is unchanged and the message lists what each route
-tried; the failure does not show that the goal is false. A route that proves the goal false ends
-the search instead and says so: the algebra route when the computed value differs from the stated
-one, and the sign route when the certified sign of `a - b` contradicts the goal and every local
+theorems of the `#cas` commands, derivatives, dimensional analysis, minima of quadratic functions,
+integrals, the checked evaluator, Markov chains, definite sums, signs of closed constants,
+expectations, probabilities, Fourier series, series, quantiles, closed forms of recurrences,
+stability of polynomials, power series, the arithmetic script, equation hints and polynomial
+consequences of equation hypotheses, the checked identity route, identities and roundings of closed
+constants, the box route, the elementary rewrites (multiple-angle formulas, the exponential of a
+multiple of a logarithm and sums of real exponents, under the hypotheses they need), elimination of
+variables, quadratic inequalities, `norm_num` on a proposition without variables, and `grind` last,
+under the budget `cas.grindHeartbeats`. Other modules add routes with `@[cas_route]`, and derivative
+backends for the Euclidean operators with `@[cas_derivative_backend]`. Every route checks its proof
+against the original goal. A derivative or an integral whose function needs a domain condition, such
+as `x ≠ 0` for `Real.log x`, takes the evidence from `cas using h`; a nested derivative needs it
+only at the point. When every route fails, the goal is unchanged and the message lists what each
+route tried; the failure does not show that the goal is false. A route that proves the goal false
+ends the search instead and says so: the algebra route when the computed value differs from the
+stated one, the routes for quadratic functions when the goal fails at a point that they find, the
+routes for series, probabilities and quantiles when the bounds of the value contradict the goal,
+and the sign route when the certified sign of `a - b` contradicts the goal and every local
 is a local definition.
 
 ## Options

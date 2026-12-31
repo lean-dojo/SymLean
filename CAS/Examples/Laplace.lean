@@ -485,10 +485,16 @@ error: laplace accepts powers t ^ n with n ≤ 8
 #cas [laplace t s] (t ^ 9)
 
 /--
-error: laplace: the variables t and s must be different
+error: laplace: t is named twice
 -/
 #guard_msgs in
 #cas [laplace t t] (exp t)
+
+/--
+error: laplace: e is the name of a constant
+-/
+#guard_msgs in
+#cas [laplace t e] (t ^ 2)
 
 /--
 error: laplace accepts at most 8 terms

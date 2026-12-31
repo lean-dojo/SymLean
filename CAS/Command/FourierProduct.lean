@@ -671,6 +671,7 @@ partial def rightSides (e : Lean.Expr) : MetaM (List String) := do
 
 /-- Run `#cas [fourier x n] f`. -/
 def logProduct (ref : Syntax) (x n : TSyntax `ident) (input : Syntax) : CommandElabM Unit := do
+  discard <| declareVariables "fourier" #[x, n]
   let reified ← parseExact input [x.getId]
   unless reified.names.length = 1 do
     throwErrorAt input "fourier: the function may depend only on {x.getId}"
@@ -822,9 +823,8 @@ def logProduct (ref : Syntax) (x n : TSyntax `ident) (input : Syntax) : CommandE
 
 /-! ## Sine and cosine series on `[0, L]` -/
 
-/-- `q π ^ e` with `e ≤ 1`; the only variable is `π`. -/
+/-- `q π ^ e` with `e ≤ 1`, for a term without variables. -/
 partial def piMultiple? {ι : Type} : Verified.Expr ι → Option (ℚ × Nat)
-  | .var _ => some (1, 1)
   | .nat k => some (k, 0)
   | .int k => some (k, 0)
   | .rat p q => if q = 0 then none else some ((p : ℚ) / q, 0)
@@ -848,7 +848,8 @@ partial def piMultiple? {ι : Type} : Verified.Expr ι → Option (ℚ × Nat)
 def logHalf (ref : Syntax) (sine : Bool) (x n : TSyntax `ident) (Lstx : TSyntax `term)
     (input : Syntax) : CommandElabM Unit := do
   let cmd := if sine then "fourierSin" else "fourierCos"
-  let Lr ← parseExact Lstx [`π]
+  discard <| declareVariables cmd #[x, n]
+  let Lr ← parseWithLeading Lstx []
   let some (q, ep) := piMultiple? Lr.expr
     | throwErrorAt Lstx "{cmd}: L must be a positive rational number or a rational multiple of π"
   unless q > 0 do throwErrorAt Lstx "{cmd}: L must be positive"
@@ -1027,8 +1028,9 @@ theorem fourier_b_one : 1 / Real.pi * ∫ x in -Real.pi..Real.pi, x * Real.sin x
 ```
 
 ## See also
-Mathematica `FourierCoefficient` and `FourierSeries`, SymPy `fourier_series`. The modes
-`fourierSin`, `fourierCos`, `fourierTransform` and `integrate`.
+Mathematica `FourierCoefficient` and `FourierSeries`, SymPy `fourier_series`. The mode
+`fourierSeries` for the series on any interval with the proof that it converges, and `fourierSin`,
+`fourierCos`, `fourierTransform` and `integrate`.
 
 ## Possible issues
 ```lean
@@ -1087,8 +1089,8 @@ theorem fourierSin_b_one : ∫ x in (0 : ℝ)..Real.pi, x * (Real.pi - x) * Real
 ```
 
 ## See also
-Mathematica `FourierSinCoefficient` and `FourierSinSeries`, SymPy `fourier_series`. The modes
-`fourierCos` and `fourier`.
+Mathematica `FourierSinCoefficient` and `FourierSinSeries`, SymPy `fourier_series`. The mode
+`fourierSinSeries` for the series with the proof that it converges, and `fourierCos` and `fourier`.
 
 ## Possible issues
 ```lean
@@ -1104,8 +1106,8 @@ Give a positive length `L`.
 ```output
 fourierSin: on [0, L] the function must be a sum of terms c x ^ j e ^ (a x)
 ```
-Sines, cosines and other functions are refused on `[0, L]`; `fourier` on `[-π, π]` accepts sines
-and cosines with integer frequencies.
+Sines, cosines and other functions are refused on `[0, L]`; `fourierSinSeries` accepts sines and
+cosines.
 -/
 syntax (name := casFourierSinCommand)
   "#cas" "[" &"fourierSin" ident ident term "]" term : command
@@ -1149,8 +1151,8 @@ theorem fourierCos_a_one :
 ```
 
 ## See also
-Mathematica `FourierCosCoefficient` and `FourierCosSeries`, SymPy `fourier_series`. The modes
-`fourierSin` and `fourier`.
+Mathematica `FourierCosCoefficient` and `FourierCosSeries`, SymPy `fourier_series`. The mode
+`fourierCosSeries` for the series with the proof that it converges, and `fourierSin` and `fourier`.
 
 ## Possible issues
 ```lean
@@ -1159,7 +1161,7 @@ Mathematica `FourierCosCoefficient` and `FourierCosSeries`, SymPy `fourier_serie
 ```output
 fourierCos: on [0, L] the function must be a sum of terms c x ^ j e ^ (a x)
 ```
-Sines and cosines are refused on `[0, L]`; `fourier` on `[-π, π]` accepts them.
+Sines and cosines are refused on `[0, L]`; `fourierCosSeries` accepts them.
 ```lean
 #cas [fourierCos x n (sqrt 2)] (x)
 ```

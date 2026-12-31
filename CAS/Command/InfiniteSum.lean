@@ -7,6 +7,7 @@ Authors: SymLean Team
 module
 
 public import CAS.Command.Algebra.Basic
+public import CAS.Command.NSum
 public import CAS.Command.Sum
 
 /-!
@@ -23,8 +24,8 @@ closed form of the partial sums is that of `#cas [sum k a n]`, and `S` is its co
 all others tend to `0`. The kernel checks this by one evaluation in rational arithmetic, with
 `Verified.Expr.hasSum_of_sumCheck`. A term with `|r| ≥ 1` makes the series diverge, and the
 command refuses it before any proof. A summand `c / k ^ (2m)` is summed by the zeta values of
-`CAS.Command.Zeta`, whose handler of this command leaves every other
-summand to the one here.
+`CAS.Command.Zeta`, whose handler of this command leaves every other summand to the one here. Any
+other summand goes to `CAS.Command.NSum`, which finds rational sums such as `∑ 1 / (k (k + 1)) = 1`.
 -/
 
 public meta section
@@ -56,13 +57,11 @@ def logInfiniteSum (ref : Syntax) (k : TSyntax `ident) (aStx : Syntax) (input : 
   let a ← parseRational "sum" aStx
   unless a.den = 1 && 0 ≤ a do throwErrorAt aStx "sum: the lower bound must be a natural number"
   let aNat := a.num.toNat
-  let reified ← Sum.parseSummand input k.getId
-  let f : Verified.Expr (Fin 1) ← match reified with
-    | ⟨[_], expression, _⟩ => pure expression
-    | _ => throwErrorAt input "sum: the summand must be an expression in {k.getId}"
-  let some geo := f.geoPoly?
-    | throwErrorAt input "sum: infinite sums are computed for sums of terms c k ^ j r ^ k with \
-        rational c and r"
+  let reified? ← try some <$> Sum.parseSummand input k.getId catch _ => pure none
+  let some (reified, f, geo) := reified?.bind fun reified ↦ match reified with
+      | ⟨[_], expression, _⟩ => expression.geoPoly?.map fun geo ↦ (reified, expression, geo)
+      | _ => none
+    | NSum.logSeries ref none k aStx ⟨input⟩
   for (r, _) in geo do
     unless |r| < 1 do
       throwErrorAt input "sum: the term with ratio {r} has |{r}| ≥ 1, so the series diverges \
@@ -109,10 +108,11 @@ namespace CAS.Command
 open Lean Elab Command
 
 /-- `#cas [sum k a ∞] e` sums the series of `e` from the natural number `a`, for sums of terms
-`c * k ^ j * r ^ k` with rational `c`, `r` and `|r| < 1`, and for `c / k ^ (2 * m)` by the
-values of `zeta`; see `#cas [sum k a b]`. It proves `HasSum (fun k : ℕ ↦ e (k + a)) S` with the
+`c * k ^ j * r ^ k` with rational `c`, `r` and `|r| < 1`, for `c / k ^ (2 * m)` by the
+values of `zeta`, and for the summands of `#cas [nsum k a ∞]` when the sum is a rational number that
+its search finds; see `#cas [sum k a b]`. It proves `HasSum (fun k : ℕ ↦ e (k + a)) S` with the
 exact `S`, which states convergence as well as the value, and refuses a term with `|r| ≥ 1`,
-whose series diverges. The tactic `cas` does not prove these statements.
+whose series diverges. The tactic `cas` proves these statements when `S` is rational.
 -/
 syntax (name := casInfiniteSumCommand) "#cas" "[" &"sum" ident term:max "∞" "]" term : command
 

@@ -11,9 +11,10 @@ public import CAS
 /-!
 # Sums, products and recurrences
 
-The compiled examples of the docstrings of the Sums family: finite sums in closed form or by
-value, series, finite products, and linear recurrences. Each section pins the report lines that a
-docstring shows and proves its theorem, and checks the axioms of that proof.
+The compiled examples of the docstrings of the Sums family: finite sums in closed form or by value,
+series and their digits, generating functions, finite products, and linear recurrences. Each section
+pins the report lines that a docstring shows, and most prove its theorem and check the axioms of
+that proof.
 -/
 
 @[expose] public section
@@ -36,6 +37,17 @@ Output (closed form (Gosper)): n/(n + 1)
 #guard_msgs (whitespace := lax, substring := true) in
 #cas [sum k 1 n] (1 / (k * (k + 1)))
 
+/-- Output (closed form): choose(2*n, n) -/
+#guard_msgs (whitespace := lax, substring := true) in
+#cas [sum k 0 n] (binomial n k ^ 2)
+
+/--
+Output (closed form): (x^(n + 1) - 1)/(x - 1)
+Conditions: x ≠ 1
+-/
+#guard_msgs (whitespace := lax, substring := true) in
+#cas [sum k 0 n] (x ^ k)
+
 /--
 Output (sum of the series (ζ value)): pi^2/6
 -/
@@ -46,6 +58,11 @@ Output (sum of the series (ζ value)): pi^2/6
 `n * (n + 1) * (2 * n + 1) / 6`. -/
 theorem sum_squares :
     ∀ n : ℕ, ∑ k ∈ Finset.Icc 1 n, (k : ℝ) ^ 2 = n * (n + 1) * (2 * n + 1) / 6 := by
+  cas
+
+/-- The sum of the squares of a row of Pascal's triangle. -/
+theorem sum_choose_sq (n : ℕ) :
+    ∑ k ∈ Finset.range (n + 1), n.choose k ^ 2 = (2 * n).choose n := by
   cas
 
 /--
@@ -72,6 +89,99 @@ sum: the summand is not a sum of terms c k ^ j r ^ k with rational c and r
 -/
 #guard_msgs (whitespace := lax, substring := true) in
 #cas [sum k 1 n] (sin k)
+
+/-! ## nsum -/
+
+/--
+Output (first 10 significant digits, truncated): 1.202056903
+
+-/
+#guard_msgs (whitespace := lax, substring := true) in
+#cas [nsum k 1 ∞] (1/k^3)
+
+/-- Output (exact sum of the series): 1/2 -/
+#guard_msgs (whitespace := lax, substring := true) in
+#cas [nsum k 1 ∞] (1/(4*k^2-1))
+
+/-- The series `∑ 1 / k ^ 3` converges, and its sum has the digits `1.202056903`. -/
+theorem nsum_zeta_three :
+    (Summable fun k : ℕ ↦ 1 / ((k + 1 : ℕ) : ℝ) ^ 3) ∧
+      1202056903 / 10 ^ 9 ≤ ∑' k : ℕ, 1 / ((k + 1 : ℕ) : ℝ) ^ 3 ∧
+        ∑' k : ℕ, 1 / ((k + 1 : ℕ) : ℝ) ^ 3 < 1202056904 / 10 ^ 9 := by
+  cas
+
+/--
+info: 'CAS.Examples.Reference.Sums.nsum_zeta_three' depends on axioms: [propext,
+Classical.choice, Quot.sound]
+-/
+#guard_msgs (whitespace := lax) in
+#print axioms nsum_zeta_three
+
+/-- nsum: the terms have the size of k^(-1) for large k, so that the series diverges -/
+#guard_msgs (error, whitespace := lax, substring := true) in
+#cas [nsum k 1 ∞] (1/k)
+
+/-! ## generatingFunction -/
+
+/--
+Output (generating function): r*x*(1 + r*x)/(1 - r*x)^3
+Conditions: |r*x| < 1
+-/
+#guard_msgs (whitespace := lax, substring := true) in
+#cas [generatingFunction x n] (n^2 * r^n)
+
+/--
+Output (generating function): x/(1 - x - x^2)
+Conditions: |x| + x^2 < 1
+-/
+#guard_msgs (whitespace := lax, substring := true) in
+#cas [generatingFunction x n, a 0 = 0, a 1 = 1] (a (n + 2) = a (n + 1) + a n)
+
+/-- Where it converges, the power series of the squares times `r ^ n` is a rational function. -/
+theorem generatingFunction_squares (r x : ℝ) (h : |r * x| < 1) :
+    HasSum (fun n : ℕ ↦ (n : ℝ) ^ 2 * r ^ n * x ^ n)
+      (r * x * (1 + r * x) / (1 - r * x) ^ 3) := by
+  cas
+
+/--
+info: 'CAS.Examples.Reference.Sums.generatingFunction_squares' depends on axioms: [propext,
+Classical.choice, Quot.sound]
+-/
+#guard_msgs (whitespace := lax) in
+#print axioms generatingFunction_squares
+
+/--
+generatingFunction: the sequence contains x, the variable of the generating function
+-/
+#guard_msgs (error, whitespace := lax, substring := true) in
+#cas [generatingFunction x n] (x^n)
+
+/-! ## seriesCoefficient -/
+
+/--
+Output (coefficient): 3*3^n - 2*2^n
+Conditions: |x| < 1/3
+-/
+#guard_msgs (whitespace := lax, substring := true) in
+#cas [seriesCoefficient x n] (1/((1-2*x)*(1-3*x)))
+
+/-! ## zTransform -/
+
+/--
+Output (Z-transform): z*r/(z - r)^2
+Conditions: |r| < |z|
+-/
+#guard_msgs (whitespace := lax, substring := true) in
+#cas [zTransform n z] (n * r^n)
+
+/-! ## inverseZTransform -/
+
+/--
+Output (sequence): 2 - 2/2^n
+Conditions: 1 < |z|
+-/
+#guard_msgs (whitespace := lax, substring := true) in
+#cas [inverseZTransform z n] (z/((z-1)*(z-1/2)))
 
 /-! ## product -/
 
