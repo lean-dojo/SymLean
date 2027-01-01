@@ -54,14 +54,14 @@ SymLean only ever sets that option to `false` (`CAS/Tactic/ProofCarrier.lean`, a
   decimal are read off the proved word outside the kernel and are checked by nothing; only the
   theorem is. A `#cas [sign]` report prints its enclosure and the size of its certificate the
   same way: the kernel checked the certificate, not the printed text.
-- The refutations of bare `cas`. A route that computes another value than the stated one, bounds
-  that contradict the goal, or a point where it fails, makes `cas` fail with "this goal is false"
-  and the statement it proved, such as the rank of the matrix. It does so only when the kernel has
-  accepted a proof of the negation of the goal for all values of the locals, `¬ ∀ x …, goal`, or of
-  `¬ goal` when every local is a local definition, since another local, such as a hypothesis, may
-  prove the goal. Otherwise the route fails and `cas` goes on. `cas` keeps no declaration of that
-  proof, so the claim is a message and not a theorem; `#cas [sign]` of the difference of two
-  constants states it as one.
+- The refutations of bare `cas`. A route that computes another value than the stated one or
+  evaluates a clause of an LU factorization to false, bounds that contradict the goal, or a point
+  where it fails, makes `cas` fail with "this goal is false" and the statement it proved, such as
+  the rank of the matrix. It does so only when the kernel has accepted a proof of the negation of
+  the goal for all values of the locals, `¬ ∀ x …, goal`, or of `¬ goal` when every local is a
+  local definition, since another local, such as a hypothesis, may prove the goal. Otherwise the
+  route fails and `cas` goes on. `cas` keeps no declaration of that proof, so the claim is a
+  message and not a theorem; `#cas [sign]` of the difference of two constants states it as one.
 - Embedded inputs. A theorem proved from `include_str` or `json_data%` is about the file's content
   when the module was built, and the `SymLean.embeddedInputs` facet makes Lake rebuild when the file
   changes, within the exclusions documented in `CAS/IncludeStr.lean`. `pinned_hex%` also compares

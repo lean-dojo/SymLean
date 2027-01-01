@@ -4,7 +4,7 @@ kind = "mode"
 title = "rowReduce"
 summary = "The reduced row echelon form of a matrix with rational entries, with the row operations that prove it."
 forms = ["CAS.Command.casRowReduceCommand"]
-see_also = ["matrixRank", "nullSpace", "linearSolve", "inverse", "det"]
+see_also = ["matrixRank", "nullSpace", "linearSolve", "inverse", "det", "luDecomposition"]
 tutorials = ["proving"]
 +++
 

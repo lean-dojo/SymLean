@@ -280,7 +280,7 @@ definiteness, as here `Matrix.PosDef.det_pos`.
 
 ## See also
 Mathematica `PositiveDefiniteMatrixQ`, SymPy `Matrix.is_positive_definite`. The modes
-`eigenvalueBounds` and `eigenvalues`.
+`eigenvalueBounds`, `eigenvalues` and `luDecomposition`.
 
 ## Possible issues
 ```lean

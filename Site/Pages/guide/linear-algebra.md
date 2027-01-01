@@ -2,7 +2,7 @@
 id = "linear-algebra"
 kind = "guide"
 title = "Linear algebra"
-summary = "Determinants, inverses, ranks, linear systems and eigenvalues of matrices with rational entries, and linear systems with real entries to a proved error, each with a theorem about Mathlib’s `Matrix`."
+summary = "Determinants, inverses, ranks, linear systems, LU factorizations and eigenvalues of matrices with rational entries, and linear systems with real entries to a proved error, each with a theorem about Mathlib’s `Matrix`."
 related_guides = ["numerics", "polynomials", "equations", "tactics"]
 tutorials = ["first-hour", "proving"]
 +++
@@ -24,6 +24,9 @@ You write matrices with rational entries in Mathlib’s own notation, such as `!
 - nullSpace
 - linearSolve
 - leastSquares
+### Factorizations
+- luDecomposition
+- pluDecomposition
 ### Eigenvalues
 - characteristicPolynomial
 - eigenvalues

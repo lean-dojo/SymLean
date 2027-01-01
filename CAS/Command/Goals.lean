@@ -67,8 +67,8 @@ The route closes these goals:
   equations, and for `∃! x, x ∈ Set.Icc a b ∧ f x = g x`, from the certificate of
   `#cas [findRoot]` (`Verified.Expr.existsUnique_root_of_rootCheck`);
 * the goals of the algebra, matrix and number theory commands (polynomial gcds and divisions in
-  `ℚ[X]`, inverses, ranks and characteristic polynomials of matrix literals, modular powers,
-  inverses in `ZMod m`, Jacobi symbols, finite sums and products, Gamma values), by
+  `ℚ[X]`, inverses, ranks, characteristic polynomials and LU factorizations of matrix literals,
+  modular powers, inverses in `ZMod m`, Jacobi symbols, finite sums and products, Gamma values), by
   `CAS.Command.AlgebraGoals.close`.
 
 Every proof is an ordinary term: the certificate checks are kernel evaluations, and the identity
@@ -92,6 +92,7 @@ open Lean Elab Tactic Meta
 open CAS.Polynomial CAS.Polynomial.RealRoot
 open CAS.Command.SpecialFunctions (quoteRat quoteRats ratCast)
 open CAS.Tactic
+open CAS.Tactic.CommandShapes (conjuncts)
 open CAS.Tactic.KernelReadBack (decideByKernel)
 
 /-! ## Reification in one variable -/
@@ -614,13 +615,6 @@ def closeRootCount : TacticM Unit := withMainContext do
   let lengthProof ← decideByKernel "cas root route" (← mkEq length count)
   goal.assign (← mkEqTrans cardProof lengthProof)
   replaceMainGoal []
-
-/-- The conjuncts of a conjunction. -/
-partial def conjuncts (proposition : Expr) : Array Expr :=
-  let proposition := proposition.consumeMData
-  if proposition.isAppOfArity ``And 2 then
-    conjuncts proposition.getAppArgs[0]! ++ conjuncts proposition.getAppArgs[1]!
-  else #[proposition]
 
 /-- A bound `c < x`, `c ≤ x`, `x < c` or `x ≤ c` with a rational numeral `c`, as
 `(isLower, c, strict)`. -/

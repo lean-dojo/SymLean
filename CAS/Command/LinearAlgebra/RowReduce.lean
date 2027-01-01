@@ -362,8 +362,8 @@ The matrix `E` comes from the theorem in the report of the first example, and ke
 the proof of the report, checks the product.
 
 ## See also
-Mathematica `RowReduce`, SymPy `Matrix.rref`. The modes `matrixRank`, `nullSpace` and
-`linearSolve`.
+Mathematica `RowReduce`, SymPy `Matrix.rref`. The modes `matrixRank`, `nullSpace`,
+`linearSolve` and `luDecomposition`.
 
 ## Possible issues
 ```lean

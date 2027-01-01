@@ -4,7 +4,7 @@ kind = "mode"
 title = "det"
 summary = "The determinant of a square matrix with rational entries, with a theorem about Mathlib’s `Matrix.det`."
 forms = ["CAS.Command.casDetCommand"]
-see_also = ["inverse", "characteristicPolynomial", "matrixRank", "cas", "hex"]
+see_also = ["inverse", "characteristicPolynomial", "matrixRank", "luDecomposition", "cas", "hex"]
 tutorials = ["first-hour", "proving"]
 +++
 
