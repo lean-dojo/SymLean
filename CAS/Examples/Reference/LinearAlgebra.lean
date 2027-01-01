@@ -14,8 +14,8 @@ public import CAS
 The compiled examples of the docstrings of the LinearAlgebra family: determinants, products,
 transposes, traces, inverses and powers of matrices with rational entries, row reduction, rank,
 null spaces and linear systems, characteristic polynomials, eigenvalues and eigenvectors,
-Rayleigh bounds and positive definiteness. Each section pins the report lines that a docstring
-shows and proves its theorem, and checks the axioms of that proof.
+Rayleigh bounds and positive definiteness, and LU factorizations. Each section pins the report
+lines that a docstring shows and proves its theorem, and checks the axioms of that proof.
 -/
 
 @[expose] public section
@@ -610,5 +610,242 @@ positiveDefinite: the matrix must be square
 -/
 #guard_msgs (whitespace := lax, substring := true) in
 #cas [positiveDefinite] !![1, 2, 3; 4, 5, 6]
+
+/-! ## luDecomposition -/
+
+/--
+Output (LU factorization): L = !![1, 0; 2, 1], U = !![2, 1; 0, 3]
+-/
+#guard_msgs (whitespace := lax, substring := true) in
+#cas [luDecomposition] !![2, 1; 4, 5]
+
+/--
+Output (LU factorization): L = !![1, 0, 0; 4, 1, 0; 7, 2, 1],
+U = !![1, 2, 3; 0, -3, -6; 0, 0, 1]
+-/
+#guard_msgs (whitespace := lax, substring := true) in
+#cas [luDecomposition] !![1, 2, 3; 4, 5, 6; 7, 8, 10]
+
+-- A zero pivot above a nonzero entry: row `2` is cleared with row `0` instead of row `1`.
+/--
+Output (LU factorization): L = !![1, 0, 0; 0, 1, 0; 1, 0, 1], U = !![0, 1, 0; 0, 0, 0; 0, 0, 1]
+-/
+#guard_msgs (whitespace := lax, substring := true) in
+#cas [luDecomposition] !![0, 1, 0; 0, 0, 0; 0, 1, 1]
+
+/--
+info: Try this:
+  [apply] example :
+      !![(2 : ℚ), (1 : ℚ); (4 : ℚ), (5 : ℚ)] =
+          !![(1 : ℚ), (0 : ℚ); (2 : ℚ), (1 : ℚ)] * !![(2 : ℚ), (1 : ℚ); (0 : ℚ), (3 : ℚ)] ∧
+        !![(1 : ℚ), (0 : ℚ); (2 : ℚ), (1 : ℚ)].IsLowerTriangular ∧
+          (∀ (i : Fin (2 : ℕ)), !![(1 : ℚ), (0 : ℚ); (2 : ℚ), (1 : ℚ)] i i = (1 : ℚ)) ∧
+            !![(2 : ℚ), (1 : ℚ); (0 : ℚ), (3 : ℚ)].IsUpperTriangular := by
+    cas
+-/
+#guard_msgs (whitespace := lax, substring := true) in
+set_option cas.suggest true in
+#cas [luDecomposition] !![2, 1; 4, 5]
+
+/-- The rational matrix `!![2, 1; 4, 5]` is the product of a unit lower triangular matrix and an
+upper triangular one. -/
+theorem lu_two : ∃ L U : Matrix (Fin 2) (Fin 2) ℚ, !![2, 1; 4, 5] = L * U ∧
+    L.IsLowerTriangular ∧ (∀ i, L i i = 1) ∧ U.IsUpperTriangular := by
+  cas
+
+/--
+info: 'CAS.Examples.Reference.LinearAlgebra.lu_two' depends on axioms: [propext, Classical.choice,
+Quot.sound]
+-/
+#guard_msgs (whitespace := lax) in
+#print axioms lu_two
+
+/-- The same with the factors written out. -/
+example : !![(2 : ℚ), 1; 4, 5] = !![1, 0; 2, 1] * !![2, 1; 0, 3] ∧
+    Matrix.IsLowerTriangular !![(1 : ℚ), 0; 2, 1] ∧
+    (∀ i, !![(1 : ℚ), 0; 2, 1] i i = 1) ∧ Matrix.IsUpperTriangular !![(2 : ℚ), 1; 0, 3] := by
+  cas
+
+/-- An abbreviation of an index type, which `cas` unfolds. -/
+abbrev Two := Fin 2
+
+/-- A matrix may be a numeral, here the identity. -/
+example : ∃ L U : Matrix Two Two ℚ, (1 : Matrix Two Two ℚ) = L * U ∧
+    L.IsLowerTriangular ∧ (∀ i, L i i = 1) ∧ U.IsUpperTriangular := by
+  cas
+
+/-- A factor may be a numeral too, and a condition may be missing. -/
+example : !![(2 : ℚ), 1; 0, 5] = 1 * !![2, 1; 0, 5] ∧
+    (1 : Matrix (Fin 2) (Fin 2) ℚ).IsLowerTriangular ∧
+    Matrix.IsUpperTriangular !![(2 : ℚ), 1; 0, 5] := by
+  cas
+
+/--
+info: Try this:
+  [apply] #cas [pluDecomposition] !![0, 1; 1, 0]
+---
+error: luDecomposition: found no multiples of the rows above that clear the entries left of the
+diagonal in row 1; use #cas [pluDecomposition] !![0, 1; 1, 0]
+-/
+#guard_msgs (whitespace := lax) in
+#cas [luDecomposition] !![0, 1; 1, 0]
+
+/--
+luDecomposition: the matrix must be square
+-/
+#guard_msgs (whitespace := lax, substring := true) in
+#cas [luDecomposition] !![1, 2, 3; 4, 5, 6]
+
+-- `cas` refuses for the same reason as the mode.
+/--
+error: cas could not prove this statement of a `#cas` command.
+Command theorem route:
+  cas LU factorization: found no multiples of the rows above that clear the entries left of the
+  diagonal in row 1; use #cas [pluDecomposition] !![0, 1; 1, 0]
+-/
+#guard_msgs (error, whitespace := lax, substring := true) in
+example : ∃ L U : Matrix (Fin 2) (Fin 2) ℚ, !![0, 1; 1, 0] = L * U ∧
+    L.IsLowerTriangular ∧ (∀ i, L i i = 1) ∧ U.IsUpperTriangular := by
+  cas
+
+-- The matrix has a variable entry.
+/--
+error: cas could not prove this statement of a `#cas` command.
+Command theorem route:
+  cas LU factorization: the matrix is not a literal with rational entries
+-/
+#guard_msgs (error, whitespace := lax, substring := true) in
+example (a : ℚ) : ∃ L U : Matrix (Fin 2) (Fin 2) ℚ, !![a, 1; 1, 1] = L * U ∧
+    L.IsLowerTriangular ∧ (∀ i, L i i = 1) ∧ U.IsUpperTriangular := by
+  cas
+
+-- The matrix is not square.
+/--
+error: cas could not prove this statement of a `#cas` command.
+Command theorem route:
+  cas LU factorization: the matrix must be square
+-/
+#guard_msgs (error, whitespace := lax, substring := true) in
+example : ∃ (L : Matrix (Fin 2) (Fin 2) ℚ) (U : Matrix (Fin 2) (Fin 3) ℚ),
+    !![1, 2, 3; 4, 5, 6] = L * U ∧ L.IsLowerTriangular := by
+  cas
+
+-- `cas` only looks for an `L` with the diagonal `1`, and then `U` has the diagonal `2`, `3`.
+/--
+error: cas could not prove this statement of a `#cas` command.
+Command theorem route:
+  cas LU factorization: evaluation did not prove the statement: a clause is false for these
+  factors, or an entry is not a rational number
+-/
+#guard_msgs (error, whitespace := lax, substring := true) in
+example : ∃ L U : Matrix (Fin 2) (Fin 2) ℚ, !![2, 1; 4, 5] = L * U ∧
+    L.IsLowerTriangular ∧ (∀ i, U i i = 1) ∧ U.IsUpperTriangular := by
+  cas
+
+-- `cas` finds both factors or checks both.
+/--
+error: cas could not prove this statement of a `#cas` command.
+Command theorem route:
+  cas LU factorization: quantify the permutation, if there is one, and both factors by `∃`, and
+  nothing else, or write all of them out
+-/
+#guard_msgs (error, whitespace := lax, substring := true) in
+example : ∃ U : Matrix (Fin 2) (Fin 2) ℚ, !![2, 1; 4, 5] = !![1, 0; 2, 1] * U ∧
+    U.IsUpperTriangular := by
+  cas
+
+-- Over `ℝ` the statement is not that of the command.
+/--
+error: cas could not prove this statement of a `#cas` command.
+Command theorem route:
+  cas LU factorization: expected `A = L * U` or `σ.permMatrix ℚ * A = L * U` for matrices over `ℚ`
+-/
+#guard_msgs (error, whitespace := lax, substring := true) in
+example : ∃ L U : Matrix (Fin 2) (Fin 2) ℝ, !![2, 1; 4, 5] = L * U ∧
+    L.IsLowerTriangular ∧ (∀ i, L i i = 1) ∧ U.IsUpperTriangular := by
+  cas
+
+-- Factors that make the statement false are refuted with a proof.
+/--
+error: this goal is false: cas proved
+  !![1, 0; 2, 1] * !![2, 1; 0, 4] = !![2, 1; 4, 6]
+-/
+#guard_msgs (error) in
+example : !![(2 : ℚ), 1; 4, 5] = !![1, 0; 2, 1] * !![2, 1; 0, 4] ∧
+    Matrix.IsLowerTriangular !![(1 : ℚ), 0; 2, 1] ∧
+    (∀ i, !![(1 : ℚ), 0; 2, 1] i i = 1) ∧ Matrix.IsUpperTriangular !![(2 : ℚ), 1; 0, 4] := by
+  cas
+
+/--
+error: this goal is false: cas proved
+  ¬!![2, 1; 1, 3].IsUpperTriangular
+-/
+#guard_msgs (error) in
+example : !![(2 : ℚ), 1; 3, 4] = !![1, 0; 1, 1] * !![2, 1; 1, 3] ∧
+    Matrix.IsLowerTriangular !![(1 : ℚ), 0; 1, 1] ∧
+    (∀ i, !![(1 : ℚ), 0; 1, 1] i i = 1) ∧ Matrix.IsUpperTriangular !![(2 : ℚ), 1; 1, 3] := by
+  cas
+
+/-! ## pluDecomposition -/
+
+/--
+Output (PLU factorization): σ = swap 0 1, rows of A in the order [1, 0], L = !![1, 0; 0, 1],
+U = !![1, 0; 0, 1]
+-/
+#guard_msgs (whitespace := lax, substring := true) in
+#cas [pluDecomposition] !![0, 1; 1, 0]
+
+/--
+Output (PLU factorization): σ = swap 0 2 * swap 1 2, rows of A in the order [2, 0, 1],
+L = !![1, 0, 0; 1/7, 1, 0; 4/7, 1/2, 1], U = !![7, 8, 10; 0, 6/7, 11/7; 0, 0, -1/2]
+-/
+#guard_msgs (whitespace := lax, substring := true) in
+#cas [pluDecomposition] !![1, 2, 3; 4, 5, 6; 7, 8, 10]
+
+-- On a tie of absolute values the first row stays, and `σ` is `1`.
+/--
+Output (PLU factorization): σ = 1, rows of A in the order [0, 1], L = !![1, 0; -1, 1],
+U = !![1, 2; 0, 5]
+-/
+#guard_msgs (whitespace := lax, substring := true) in
+#cas [pluDecomposition] !![1, 2; -1, 3]
+
+/-- After a permutation of its rows, the rational matrix `!![0, 1; 1, 0]` is the product of a unit
+lower triangular matrix and an upper triangular one. -/
+theorem plu_swap : ∃ (σ : Equiv.Perm (Fin 2)) (L U : Matrix (Fin 2) (Fin 2) ℚ),
+    σ.permMatrix ℚ * !![0, 1; 1, 0] = L * U ∧
+    L.IsLowerTriangular ∧ (∀ i, L i i = 1) ∧ U.IsUpperTriangular := by
+  cas
+
+/--
+info: 'CAS.Examples.Reference.LinearAlgebra.plu_swap' depends on axioms: [propext,
+Classical.choice, Quot.sound]
+-/
+#guard_msgs (whitespace := lax) in
+#print axioms plu_swap
+
+/-- The variables and the clauses may come in any order, a clause may be missing, the equation may
+be either way round, and the triangularities may be the `Matrix.BlockTriangular` that they
+abbreviate. -/
+example : ∃ (U L : Matrix (Fin 2) (Fin 2) ℚ) (σ : Equiv.Perm (Fin 2)),
+    U.BlockTriangular id ∧ L * U = σ.permMatrix ℚ * !![0, 1; 1, 0] ∧
+      L.BlockTriangular OrderDual.toDual := by
+  cas
+
+/-- The permutation and the factors written out, for an order of three rows that is not its own
+inverse. -/
+example : (Equiv.swap (0 : Fin 3) 2 * Equiv.swap 1 2).permMatrix ℚ *
+      !![0, 1, 0; 0, 0, 1; 1, 0, 0] =
+      !![1, 0, 0; 0, 1, 0; 0, 0, 1] * !![1, 0, 0; 0, 1, 0; 0, 0, 1] ∧
+    Matrix.IsLowerTriangular !![(1 : ℚ), 0, 0; 0, 1, 0; 0, 0, 1] ∧
+    (∀ i, !![(1 : ℚ), 0, 0; 0, 1, 0; 0, 0, 1] i i = 1) ∧
+    Matrix.IsUpperTriangular !![(1 : ℚ), 0, 0; 0, 1, 0; 0, 0, 1] := by
+  cas
+
+/--
+pluDecomposition: the matrix must be square
+-/
+#guard_msgs (whitespace := lax, substring := true) in
+#cas [pluDecomposition] !![1, 2, 3; 4, 5, 6]
 
 end CAS.Examples.Reference.LinearAlgebra

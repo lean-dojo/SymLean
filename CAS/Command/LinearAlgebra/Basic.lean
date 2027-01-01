@@ -34,6 +34,7 @@ literals (`kernelDecide`, `detTactic`) are built here too.
 
 Nothing computed here is trusted. The commands state their results about Mathlib's
 `Matrix (Fin m) (Fin n) ℚ` and prove them in `CAS/Command/LinearAlgebra/Operations.lean`,
+`CAS/Command/LinearAlgebra/Decomposition.lean`,
 `CAS/Command/LinearAlgebra/RowReduce.lean`, `CAS/Command/LinearAlgebra/Eigen.lean` and
 `CAS/Command/Matrix.lean`: equations between matrix literals by kernel evaluation
 (`decide +kernel`), determinants by Mathlib's `norm_det`, null spaces and solution sets by
@@ -109,8 +110,8 @@ def residue (p : Nat) (q : ℚ) : ℚ := ((q.num * Nat.gcdA q.den p) % p : Int)
 /-- The reduced row echelon form `R`, an invertible `E` with `E A = R`, and the pivot columns,
 by Gauss–Jordan elimination with the first nonzero pivot of each column. Row `i` of `R` has its
 leading `1` in column `pivots[i]`, the other entries of that column are `0`, and the rows after
-the last pivot row are zero. This is the one elimination of the commands: inverses, ranks, null
-spaces and the solutions of linear systems (`particularSolution`, `solve?`) are read off it.
+the last pivot row are zero. Inverses, ranks, null spaces and the solutions of linear systems
+(`particularSolution`, `solve?`) are read off it.
 
 `reduce` maps every entry to the representative of its class, so with `residue p` the elimination
 is the one over the field with `p` elements. -/

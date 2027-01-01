@@ -215,8 +215,8 @@ theorem det_three : Matrix.det !![(1 : ℚ), 2, 3; 4, 5, 6; 7, 8, 10] = -3 := by
 ```
 
 ## See also
-Mathematica `Det`, SymPy `Matrix.det`. The modes `inverse`, `characteristicPolynomial` and
-`matrixRank`, and Mathlib's tactic `eval_det`.
+Mathematica `Det`, SymPy `Matrix.det`. The modes `inverse`, `characteristicPolynomial`,
+`matrixRank` and `luDecomposition`, and Mathlib's tactic `eval_det`.
 
 ## Possible issues
 ```lean
